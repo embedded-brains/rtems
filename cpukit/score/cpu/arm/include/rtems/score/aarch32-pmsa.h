@@ -213,6 +213,10 @@ extern "C" {
     .end = (uint32_t) bsp_section_start_end, \
     .attributes = AARCH32_PMSA_CODE_CACHED \
   }, { \
+    .begin = (uint32_t) bsp_section_startdata_begin, \
+    .end = (uint32_t) bsp_section_startdata_end, \
+    .attributes = AARCH32_PMSA_DATA_READ_WRITE_UNCACHED \
+  }, { \
     .begin = (uint32_t) bsp_section_vector_begin, \
     .end = (uint32_t) bsp_section_vector_end, \
     .attributes = AARCH32_PMSA_CODE_CACHED \
