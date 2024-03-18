@@ -34,7 +34,6 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include <bsp.h>
 #include <bsp/bootcard.h>
 
 void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
@@ -47,8 +46,6 @@ void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
 
   (void) source;
   (void) code;
-
-  zynqmp_debug_console_flush();
 
   /*
    * This is a workaround for:

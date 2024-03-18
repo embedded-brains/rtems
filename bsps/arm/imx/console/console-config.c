@@ -90,23 +90,27 @@ static int imx_uart_read_polled(rtems_termios_device_context *base)
   }
 }
 
-void imx_uart_console_drain(void)
-{
-  volatile imx_uart *regs;
-
-  regs = imx_uart_get_regs(&imx_uart_console->base);
-
-  if (regs != NULL) {
-    while ((regs->usr2 & IMX_UART_USR2_TXFE) == 0) {
-      /* Wait */
-    }
-  }
-}
-
 static int imx_output_char(int c)
 {
   if ( rtems_output_char_is_drain( c ) ) {
-    return -1;
+    volatile imx_uart *regs;
+
+    regs = imx_uart_get_regs( &imx_uart_console->base );
+
+    if ( regs == NULL ) {
+      return 0;
+    }
+
+    /* The transmitter is complete after the stop bits of the last character */
+    if ( rtems_output_char_is_try( c ) ) {
+      return ( regs->usr2 & IMX_UART_USR2_TXDC ) != 0 ? 0 : -1;
+    }
+
+    while ( ( regs->usr2 & IMX_UART_USR2_TXDC ) == 0 ) {
+      /* Wait */
+    }
+
+    return 0;
   }
 
   if (

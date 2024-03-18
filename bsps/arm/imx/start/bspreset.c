@@ -36,8 +36,6 @@ void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
   (void) source;
   (void) code;
 
-  imx_uart_console_drain();
-
   pcr = (volatile uint16_t *) 0x30280000;
   *pcr = WDOG_CR_WDE;
   *pcr = WDOG_CR_WDE;

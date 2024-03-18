@@ -72,8 +72,6 @@ extern "C" {
 #define BSP_ARM_GIC_MULTI_PROCESSOR_SECONDARY
 #endif
 
-void zynqmp_debug_console_flush(void);
-
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

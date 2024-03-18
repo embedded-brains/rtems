@@ -201,6 +201,10 @@ void bsp_fatal_extension(
     printk("\n");
   #endif
 
+  #if BSP_DRAIN_KERNEL_CHAR_OUTPUT
+    (void) ( *BSP_output_char )( RTEMS_OUTPUT_CHAR_DRAIN );
+  #endif
+
   /*
    *  Check both conditions -- if you want to ask for reboot, then
    *  you must have meant to reset the board.

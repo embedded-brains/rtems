@@ -45,8 +45,6 @@ void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
   (void) source;
   (void) code;
 
-  versal_debug_console_flush();
-
   /*
    * This is a workaround for:
    *

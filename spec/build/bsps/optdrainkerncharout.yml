@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-integer: null
+- define: null
+build-type: option
+copyrights:
+- Copyright (C) 2024 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: 1
+description: |
+  If defined to a non-zero value, drain the kernel character output device
+  provided by the BSP before the system reset of the default BSP fatal
+  extension.
+enabled-by: true
+format: '{}'
+links: []
+name: BSP_DRAIN_KERNEL_CHAR_OUTPUT
+type: build
