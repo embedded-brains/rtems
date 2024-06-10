@@ -1087,6 +1087,30 @@ void ProduceAndCheckFatalError(
   SetFatalHandler( NULL, NULL );
 }
 
+bool MaybeProduceAndCheckFatalError(
+  void ( *produce )( void * ),
+  FatalHandler check,
+  void        *arg
+)
+{
+  produce_and_check_fatal_context ctx;
+  bool                            fatal_error;
+
+  ctx.check = check;
+  ctx.arg = arg;
+  SetFatalHandler( CheckFatalError, &ctx );
+
+  if ( setjmp( ctx.before_fatal ) == 0 ) {
+    ( *produce )( arg );
+    fatal_error = false;
+  } else {
+    fatal_error = true;
+  }
+
+  SetFatalHandler( NULL, NULL );
+  return fatal_error;
+}
+
 static rtems_id task_switch_id;
 
 static rtems_task_switch_extension task_switch_extension;

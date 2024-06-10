@@ -1943,6 +1943,28 @@ void ProduceAndCheckFatalError(
 );
 
 /**
+ * @brief Calls the produce handler and checks a fatal error, if one occurs.
+ *
+ * The function calls the produce handler, which may produce a fatal error.  A
+ * fatal handler calls the check handler for the fatal error and returns to
+ * this function with longjmp().  The function removes the fatal handler before
+ * it returns.  The test suite shall use FatalInitialExtension() as its fatal
+ * extension.
+ *
+ * @param produce is the handler which may produce the fatal error.
+ * @param check is the handler which checks the fatal source and code.
+ * @param arg is the argument of both handlers.
+ *
+ * @retval true A fatal error occurred.
+ * @retval false The produce handler returned.
+ */
+bool MaybeProduceAndCheckFatalError(
+  void ( *produce )( void * ),
+  FatalHandler check,
+  void        *arg
+);
+
+/**
  * @brief Sets the thread switch extension.
  *
  * The function creates the extension set for the first extension and deletes
