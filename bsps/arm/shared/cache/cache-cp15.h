@@ -116,15 +116,6 @@ static inline uint32_t arm_cache_l1_get_set_way_param(
     << way_shift ) | ( set << log_2_line_bytes ) | ( cache_level_idx << 1 ) );
 }
 
-static inline void arm_cache_l1_flush_1_data_line( const void *d_addr )
-{
-  /* Flush the Data cache */
-  arm_cp15_data_cache_clean_and_invalidate_line( d_addr );
-
-  /* Wait for L1 flush to complete */
-  _ARM_Data_synchronization_barrier();
-}
-
 static inline void arm_cache_l1_flush_entire_data( void )
 {
   uint32_t l1LineSize, l1Associativity, l1NumSets;
@@ -240,27 +231,6 @@ static inline void arm_cache_l1_flush_data_range(
     /* Wait for L1 store to complete */
     _ARM_Data_synchronization_barrier();
   }
-}
-
-
-static inline void arm_cache_l1_invalidate_1_data_line(
-  const void *d_addr )
-{
-  /* Invalidate the data cache line */
-  arm_cp15_data_cache_invalidate_line( d_addr );
-
-  /* Wait for L1 invalidate to complete */
-  _ARM_Data_synchronization_barrier();
-}
-
-static inline void arm_cache_l1_invalidate_1_instruction_line(
-  const void *i_addr )
-{
-  /* Invalidate the Instruction cache line */
-  arm_cp15_instruction_cache_invalidate_line( i_addr );
-
-  /* Wait for L1 invalidate to complete */
-  _ARM_Data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_data_range(

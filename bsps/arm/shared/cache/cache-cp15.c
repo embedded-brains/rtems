@@ -58,11 +58,6 @@
   #define CACHE_CP15_IS_CORTEX_R5
 #endif
 
-static inline void _CPU_cache_flush_1_data_line(const void *d_addr)
-{
-  arm_cache_l1_flush_1_data_line(d_addr);
-}
-
 static inline void
 _CPU_cache_flush_data_range(
   const void *d_addr,
@@ -80,11 +75,6 @@ _CPU_cache_flush_data_range(
  _ARM_Data_synchronization_barrier();
 }
 
-static inline void _CPU_cache_invalidate_1_data_line(const void *d_addr)
-{
-  arm_cache_l1_invalidate_1_data_line(d_addr);
-}
-
 static inline void
 _CPU_cache_invalidate_data_range(
   const void *addr_first,
@@ -95,11 +85,6 @@ _CPU_cache_invalidate_data_range(
     addr_first,
     n_bytes
   );
-}
-
-static inline void _CPU_cache_invalidate_1_instruction_line(const void *d_addr)
-{
-  arm_cache_l1_invalidate_1_instruction_line(d_addr);
 }
 
 static inline void
