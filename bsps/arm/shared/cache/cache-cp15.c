@@ -64,7 +64,6 @@ _CPU_cache_flush_data_range(
   size_t      n_bytes
 )
 {
-  _ARM_Data_synchronization_barrier();
   arm_cache_l1_flush_data_range(
     d_addr,
     n_bytes
@@ -96,7 +95,6 @@ _CPU_cache_invalidate_instruction_range( const void *i_addr, size_t n_bytes)
 
 static inline void _CPU_cache_flush_entire_data(void)
 {
-  _ARM_Data_synchronization_barrier();
 #if defined(CACHE_CP15_IS_CORTEX_R5)
   arm_cp15_data_cache_clean_level(0);
 #elif __ARM_ARCH >= 7

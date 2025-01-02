@@ -122,8 +122,7 @@ static inline void arm_cache_l1_flush_entire_data( void )
   uint32_t s, w;
   uint32_t set_way_param;
 
-  /* ensure ordering with previous memory accesses */
-  _ARM_Data_memory_barrier();
+  arm_cache_l1_errata_764369_handler();
 
   /* Get the L1 cache properties */
   arm_cache_l1_properties_for_level( &l1LineSize,
@@ -153,8 +152,7 @@ static inline void arm_cache_l1_invalidate_entire_data( void )
   uint32_t s, w;
   uint32_t set_way_param;
 
-  /* ensure ordering with previous memory accesses */
-  _ARM_Data_memory_barrier();
+  arm_cache_l1_errata_764369_handler();
 
   /* Get the L1 cache properties */
   arm_cache_l1_properties_for_level( &l1LineSize,
@@ -184,9 +182,7 @@ static inline void arm_cache_l1_clean_and_invalidate_entire_data( void )
   uint32_t s, w;
   uint32_t set_way_param;
 
-  /* ensure ordering with previous memory accesses */
-  _ARM_Data_memory_barrier();
-
+  arm_cache_l1_errata_764369_handler();
 
   /* Get the L1 cache properties */
   arm_cache_l1_properties_for_level( &l1LineSize,
