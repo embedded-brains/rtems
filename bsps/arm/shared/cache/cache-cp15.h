@@ -281,29 +281,14 @@ static inline void arm_cache_l1_invalidate_instruction_range(
 
 static inline void arm_cache_l1_invalidate_entire_instruction( void )
 {
-  uint32_t ctrl = arm_cp15_get_control();
-
-
-  #ifdef RTEMS_SMP
-
-  /* invalidate I-cache inner shareable */
+#ifdef RTEMS_SMP
+  /* The inner shareable operation reaches the caches of each processor */
   arm_cp15_instruction_cache_inner_shareable_invalidate_all();
-
-  /* I+BTB cache invalidate */
+#else
   arm_cp15_instruction_cache_invalidate();
-  #else /* RTEMS_SMP */
-  /* I+BTB cache invalidate */
-  arm_cp15_instruction_cache_invalidate();
-  #endif /* RTEMS_SMP */
+#endif
 
-  if ( ( ctrl & ARM_CP15_CTRL_Z ) != 0 ) {
-    #if defined(__ARM_ARCH_7A__)
-    arm_cp15_branch_predictor_inner_shareable_invalidate_all();
-    #endif
-    #if defined(__ARM_ARCH_6KZ__) || defined(__ARM_ARCH_7A__)
-    arm_cp15_branch_predictor_invalidate_all();
-    #endif
-  }
+  _ARM_Instruction_synchronization_barrier();
 }
 
 static inline size_t arm_cache_l1_get_data_cache_size( void )

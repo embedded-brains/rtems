@@ -140,7 +140,6 @@ static inline void _CPU_cache_disable_data(void)
 static inline void _CPU_cache_invalidate_entire_instruction(void)
 {
   arm_cache_l1_invalidate_entire_instruction();
-  _ARM_Instruction_synchronization_barrier();
 }
 
 static inline void _CPU_cache_enable_instruction(void)
