@@ -31,29 +31,6 @@
 
 #define CPU_INSTRUCTION_CACHE_ALIGNMENT 16
 
-/*
- * There is no complete cache lock (only 2 ways of 4 can be locked)
- */
-static inline void _CPU_cache_freeze_data(void)
-{
-  /* Do nothing */
-}
-
-static inline void _CPU_cache_unfreeze_data(void)
-{
-  /* Do nothing */
-}
-
-static inline void _CPU_cache_freeze_instruction(void)
-{
-  /* Do nothing */
-}
-
-static inline void _CPU_cache_unfreeze_instruction(void)
-{
-  /* Do nothing */
-}
-
 static inline void _CPU_cache_enable_instruction(void)
 {
   bsp_cacr_clear_flags( MCF548X_CACR_IDCM);

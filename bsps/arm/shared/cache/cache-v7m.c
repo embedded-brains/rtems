@@ -56,16 +56,6 @@ static inline void _CPU_cache_invalidate_data_range(
   );
 }
 
-static inline void _CPU_cache_freeze_data(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_data(void)
-{
-  /* TODO */
-}
-
 static inline void _CPU_cache_invalidate_instruction_range(
   const void *i_addr,
   size_t n_bytes
@@ -79,16 +69,6 @@ static inline void _CPU_cache_invalidate_instruction_range(
   rtems_interrupt_disable(level);
   SCB_InvalidateICache();
   rtems_interrupt_enable(level);
-}
-
-static inline void _CPU_cache_freeze_instruction(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_instruction(void)
-{
-  /* TODO */
 }
 
 static inline void _CPU_cache_flush_entire_data(void)

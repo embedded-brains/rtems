@@ -989,20 +989,6 @@ l2c_310_clean_and_invalidate_entire( void )
   }
 }
 
-static inline void
-l2c_310_freeze( void )
-{
-  /* To be implemented as needed, if supported
-   by hardware at all */
-}
-
-static inline void
-l2c_310_unfreeze( void )
-{
-  /* To be implemented as needed, if supported
-   by hardware at all */
-}
-
 static inline size_t
 l2c_310_get_cache_size( void )
 {
@@ -1273,20 +1259,6 @@ _CPU_cache_invalidate_entire_data( void )
 }
 
 static inline void
-_CPU_cache_freeze_data( void )
-{
-  arm_cache_l1_freeze_data();
-  l2c_310_freeze();
-}
-
-static inline void
-_CPU_cache_unfreeze_data( void )
-{
-  arm_cache_l1_unfreeze_data();
-  l2c_310_unfreeze();
-}
-
-static inline void
 _CPU_cache_invalidate_instruction_range( const void *i_addr, size_t n_bytes)
 {
   arm_cache_l1_invalidate_instruction_range( i_addr, n_bytes );
@@ -1296,20 +1268,6 @@ static inline void
 _CPU_cache_invalidate_entire_instruction( void )
 {
   arm_cache_l1_invalidate_entire_instruction();
-}
-
-static inline void
-_CPU_cache_freeze_instruction( void )
-{
-  arm_cache_l1_freeze_instruction();
-  l2c_310_freeze();
-}
-
-static inline void
-_CPU_cache_unfreeze_instruction( void )
-{
-  arm_cache_l1_unfreeze_instruction();
-  l2c_310_unfreeze();
 }
 
 static inline size_t

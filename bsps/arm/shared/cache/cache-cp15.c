@@ -97,16 +97,6 @@ _CPU_cache_invalidate_data_range(
   );
 }
 
-static inline void _CPU_cache_freeze_data(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_data(void)
-{
-  /* TODO */
-}
-
 static inline void _CPU_cache_invalidate_1_instruction_line(const void *d_addr)
 {
   arm_cache_l1_invalidate_1_instruction_line(d_addr);
@@ -117,16 +107,6 @@ _CPU_cache_invalidate_instruction_range( const void *i_addr, size_t n_bytes)
 {
   arm_cache_l1_invalidate_instruction_range( i_addr, n_bytes );
   _ARM_Instruction_synchronization_barrier();
-}
-
-static inline void _CPU_cache_freeze_instruction(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_instruction(void)
-{
-  /* TODO */
 }
 
 static inline void _CPU_cache_flush_entire_data(void)

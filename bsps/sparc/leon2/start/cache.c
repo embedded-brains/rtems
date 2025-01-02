@@ -35,10 +35,6 @@ static inline void _CPU_cache_invalidate_instruction_range(
 
 /* XXX these need to be addressed */
 
-static inline void _CPU_cache_freeze_instruction( void ) {}
-
-static inline void _CPU_cache_unfreeze_instruction( void ) {}
-
 static inline void _CPU_cache_enable_instruction( void ) {}
 
 static inline void _CPU_cache_disable_instruction( void ) {}

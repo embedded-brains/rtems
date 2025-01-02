@@ -93,15 +93,19 @@ static inline void _CPU_cache_invalidate_entire_data(void)
   _CPU_CACR_OR( 0x00000800 );
 }
 
-static inline void _CPU_cache_freeze_data(void)
+static inline void m68k_cache_freeze_data(void)
 {
   _CPU_CACR_OR( 0x00000200 );
 }
 
-static inline void _CPU_cache_unfreeze_data(void)
+#define _CPU_cache_freeze_data m68k_cache_freeze_data
+
+static inline void m68k_cache_unfreeze_data(void)
 {
   _CPU_CACR_AND( 0xFFFFFDFF );
 }
+
+#define _CPU_cache_unfreeze_data m68k_cache_unfreeze_data
 
 static inline void _CPU_cache_enable_data(void)
 {
@@ -131,15 +135,19 @@ static inline void _CPU_cache_invalidate_entire_instruction(void)
   _CPU_CACR_OR( 0x00000008 );
 }
 
-static inline void _CPU_cache_freeze_instruction(void)
+static inline void m68k_cache_freeze_instruction(void)
 {
   _CPU_CACR_OR( 0x00000002);
 }
 
-static inline void _CPU_cache_unfreeze_instruction(void)
+#define _CPU_cache_freeze_instruction m68k_cache_freeze_instruction
+
+static inline void m68k_cache_unfreeze_instruction(void)
 {
   _CPU_CACR_AND( 0xFFFFFFFD );
 }
+
+#define _CPU_cache_unfreeze_instruction m68k_cache_unfreeze_instruction
 
 static inline void _CPU_cache_enable_instruction(void)
 {
@@ -153,12 +161,6 @@ static inline void _CPU_cache_disable_instruction(void)
 
 
 #elif ( defined(__mc68040__) || defined (__mc68060__) )
-
-/* Cannot be frozen */
-static inline void _CPU_cache_freeze_data(void) {}
-static inline void _CPU_cache_unfreeze_data(void) {}
-static inline void _CPU_cache_freeze_instruction(void) {}
-static inline void _CPU_cache_unfreeze_instruction(void) {}
 
 static inline void _CPU_cache_flush_1_data_line(
   const void * d_addr

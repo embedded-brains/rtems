@@ -66,16 +66,6 @@ _CPU_cache_invalidate_data_range(
   alt_dcache_flush_no_writeback(d_addr, n_bytes);
 }
 
-static inline void _CPU_cache_freeze_data(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_data(void)
-{
-  /* TODO */
-}
-
 static inline void _CPU_cache_invalidate_1_instruction_line(const void *i_addr)
 {
   alt_icache_flush(i_addr, ALT_CPU_ICACHE_LINE_SIZE);
@@ -85,16 +75,6 @@ static inline void
 _CPU_cache_invalidate_instruction_range( const void *i_addr, size_t n_bytes)
 {
   alt_icache_flush(i_addr, n_bytes);
-}
-
-static inline void _CPU_cache_freeze_instruction(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_instruction(void)
-{
-  /* TODO */
 }
 
 static inline void _CPU_cache_flush_entire_data(void)

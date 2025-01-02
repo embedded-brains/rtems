@@ -253,16 +253,6 @@ static inline void arm_cache_l1_invalidate_1_data_line(
   _ARM_Data_synchronization_barrier();
 }
 
-static inline void arm_cache_l1_freeze_data( void )
-{
-  /* To be implemented as needed, if supported by hardware at all */
-}
-
-static inline void arm_cache_l1_unfreeze_data( void )
-{
-  /* To be implemented as needed, if supported by hardware at all */
-}
-
 static inline void arm_cache_l1_invalidate_1_instruction_line(
   const void *i_addr )
 {
@@ -348,16 +338,6 @@ static inline void arm_cache_l1_invalidate_entire_instruction( void )
     arm_cp15_branch_predictor_invalidate_all();
     #endif
   }
-}
-
-static inline void arm_cache_l1_freeze_instruction( void )
-{
-  /* To be implemented as needed, if supported by hardware at all */
-}
-
-static inline void arm_cache_l1_unfreeze_instruction( void )
-{
-  /* To be implemented as needed, if supported by hardware at all */
 }
 
 static inline size_t arm_cache_l1_get_data_cache_size( void )

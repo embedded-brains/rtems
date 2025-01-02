@@ -287,14 +287,14 @@ rtems_cache_get_data_cache_size( uint32_t level )
 void
 rtems_cache_freeze_data( void )
 {
-#if defined(CPU_DATA_CACHE_ALIGNMENT)
+#if defined(_CPU_cache_freeze_data)
   _CPU_cache_freeze_data();
 #endif
 }
 
 void rtems_cache_unfreeze_data( void )
 {
-#if defined(CPU_DATA_CACHE_ALIGNMENT)
+#if defined(_CPU_cache_unfreeze_data)
   _CPU_cache_unfreeze_data();
 #endif
 }
@@ -468,14 +468,14 @@ rtems_cache_get_instruction_cache_size( uint32_t level )
 void
 rtems_cache_freeze_instruction( void )
 {
-#if defined(CPU_INSTRUCTION_CACHE_ALIGNMENT)
+#if defined(_CPU_cache_freeze_instruction)
   _CPU_cache_freeze_instruction();
 #endif
 }
 
 void rtems_cache_unfreeze_instruction( void )
 {
-#if defined(CPU_INSTRUCTION_CACHE_ALIGNMENT)
+#if defined(_CPU_cache_unfreeze_instruction)
   _CPU_cache_unfreeze_instruction();
 #endif
 }
