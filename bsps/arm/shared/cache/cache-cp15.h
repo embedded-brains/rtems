@@ -212,21 +212,21 @@ static inline void arm_cache_l1_flush_data_range(
   size_t      n_bytes
 )
 {
-  if ( n_bytes != 0 ) {
-    uint32_t       adx       = (uint32_t) d_addr
-                               & ~ARM_CACHE_L1_DATA_LINE_MASK;
-    const uint32_t ADDR_LAST =
-      (uint32_t)( (size_t) d_addr + n_bytes - 1 );
+  uintptr_t addr;
+  uintptr_t end;
 
-    arm_cache_l1_errata_764369_handler();
+  addr = (uintptr_t) d_addr;
+  end = addr + n_bytes;
+  addr &= ~ARM_CACHE_L1_DATA_LINE_MASK;
 
-    for (; adx <= ADDR_LAST; adx += ARM_CACHE_L1_CPU_DATA_ALIGNMENT ) {
-      /* Store and invalidate the Data cache line */
-      arm_cp15_data_cache_clean_and_invalidate_line( (void*)adx );
-    }
-    /* Wait for L1 store to complete */
-    _ARM_Data_synchronization_barrier();
+  arm_cache_l1_errata_764369_handler();
+
+  while ( addr < end ) {
+    arm_cp15_data_cache_clean_and_invalidate_line( (void *) addr );
+    addr += ARM_CACHE_L1_CPU_DATA_ALIGNMENT;
   }
+
+  _ARM_Data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_data_range(
@@ -234,24 +234,21 @@ static inline void arm_cache_l1_invalidate_data_range(
   size_t      n_bytes
 )
 {
-  if ( n_bytes != 0 ) {
-    uint32_t       adx = (uint32_t) d_addr
-                         & ~ARM_CACHE_L1_DATA_LINE_MASK;
-    const uint32_t end =
-      (uint32_t)( (size_t)d_addr + n_bytes -1);
+  uintptr_t addr;
+  uintptr_t end;
 
-    arm_cache_l1_errata_764369_handler();
-    
-    /* Back starting address up to start of a line and invalidate until end */
-    for (;
-         adx <= end;
-         adx += ARM_CACHE_L1_CPU_DATA_ALIGNMENT ) {
-        /* Invalidate the Instruction cache line */
-        arm_cp15_data_cache_invalidate_line( (void*)adx );
-    }
-    /* Wait for L1 invalidate to complete */
-    _ARM_Data_synchronization_barrier();
+  addr = (uintptr_t) d_addr;
+  end = addr + n_bytes;
+  addr &= ~ARM_CACHE_L1_DATA_LINE_MASK;
+
+  arm_cache_l1_errata_764369_handler();
+
+  while ( addr < end ) {
+    arm_cp15_data_cache_invalidate_line( (void *) addr );
+    addr += ARM_CACHE_L1_CPU_DATA_ALIGNMENT;
   }
+
+  _ARM_Data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_instruction_range(
@@ -259,24 +256,21 @@ static inline void arm_cache_l1_invalidate_instruction_range(
   size_t      n_bytes
 )
 {
-  if ( n_bytes != 0 ) {
-    uint32_t       adx = (uint32_t) i_addr
-                         & ~ARM_CACHE_L1_INSTRUCTION_LINE_MASK;
-    const uint32_t end =
-      (uint32_t)( (size_t)i_addr + n_bytes -1);
+  uintptr_t addr;
+  uintptr_t end;
 
-    arm_cache_l1_errata_764369_handler();
+  addr = (uintptr_t) i_addr;
+  end = addr + n_bytes;
+  addr &= ~ARM_CACHE_L1_DATA_LINE_MASK;
 
-    /* Back starting address up to start of a line and invalidate until end */
-    for (;
-         adx <= end;
-         adx += ARM_CACHE_L1_CPU_INSTRUCTION_ALIGNMENT ) {
-        /* Invalidate the Instruction cache line */
-        arm_cp15_instruction_cache_invalidate_line( (void*)adx );
-    }
-    /* Wait for L1 invalidate to complete */
-    _ARM_Data_synchronization_barrier();
+  arm_cache_l1_errata_764369_handler();
+
+  while ( addr < end ) {
+    arm_cp15_instruction_cache_invalidate_line( (void *) addr );
+    addr += ARM_CACHE_L1_CPU_DATA_ALIGNMENT;
   }
+
+  _ARM_Data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_entire_instruction( void )
