@@ -68,10 +68,6 @@ _CPU_cache_flush_data_range(
     d_addr,
     n_bytes
   );
-#if __ARM_ARCH < 7
-  arm_cp15_drain_write_buffer();
-#endif
- _ARM_Data_synchronization_barrier();
 }
 
 static inline void
@@ -90,7 +86,6 @@ static inline void
 _CPU_cache_invalidate_instruction_range( const void *i_addr, size_t n_bytes)
 {
   arm_cache_l1_invalidate_instruction_range( i_addr, n_bytes );
-  _ARM_Instruction_synchronization_barrier();
 }
 
 static inline void _CPU_cache_flush_entire_data(void)

@@ -57,6 +57,15 @@ extern "C" {
   ( ARM_CACHE_L1_CPU_INSTRUCTION_ALIGNMENT \
     - 1 )
 
+static void arm_cache_l1_data_synchronization_barrier( void )
+{
+#if __ARM_ARCH < 7
+  arm_cp15_drain_write_buffer();
+#else
+  _ARM_Data_synchronization_barrier();
+#endif
+}
+
 /* Errata Handlers */
 static void arm_cache_l1_errata_764369_handler( void )
 {
@@ -142,8 +151,7 @@ static inline void arm_cache_l1_flush_entire_data( void )
     }
   }
 
-  /* Wait for L1 flush to complete */
-  _ARM_Data_synchronization_barrier();
+  arm_cache_l1_data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_entire_data( void )
@@ -172,8 +180,7 @@ static inline void arm_cache_l1_invalidate_entire_data( void )
     }
   }
 
-  /* Wait for L1 invalidate to complete */
-  _ARM_Data_synchronization_barrier();
+  arm_cache_l1_data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_clean_and_invalidate_entire_data( void )
@@ -203,8 +210,7 @@ static inline void arm_cache_l1_clean_and_invalidate_entire_data( void )
     }
   }
 
-  /* Wait for L1 invalidate to complete */
-  _ARM_Data_synchronization_barrier();
+  arm_cache_l1_data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_flush_data_range( 
@@ -226,7 +232,7 @@ static inline void arm_cache_l1_flush_data_range(
     addr += ARM_CACHE_L1_CPU_DATA_ALIGNMENT;
   }
 
-  _ARM_Data_synchronization_barrier();
+  arm_cache_l1_data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_data_range(
@@ -248,7 +254,7 @@ static inline void arm_cache_l1_invalidate_data_range(
     addr += ARM_CACHE_L1_CPU_DATA_ALIGNMENT;
   }
 
-  _ARM_Data_synchronization_barrier();
+  arm_cache_l1_data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_instruction_range(
@@ -270,7 +276,7 @@ static inline void arm_cache_l1_invalidate_instruction_range(
     addr += ARM_CACHE_L1_CPU_DATA_ALIGNMENT;
   }
 
-  _ARM_Data_synchronization_barrier();
+  arm_cache_l1_data_synchronization_barrier();
 }
 
 static inline void arm_cache_l1_invalidate_entire_instruction( void )
