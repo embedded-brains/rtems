@@ -41,12 +41,12 @@ const RCC_OscInitTypeDef stm32h7_config_oscillator = {
   .HSI48State = RCC_HSI48_ON,
   .PLL.PLLState = RCC_PLL_ON,
   .PLL.PLLSource = RCC_PLLSOURCE_HSE,
-  .PLL.PLLM = 5,
-  .PLL.PLLN = 192,
+  .PLL.PLLM = 1,
+  .PLL.PLLN = 120,
   .PLL.PLLP = 2,
-  .PLL.PLLQ = 12,
+  .PLL.PLLQ = 4,
   .PLL.PLLR = 2,
-  .PLL.PLLRGE = RCC_PLL1VCIRANGE_2,
+  .PLL.PLLRGE = RCC_PLL1VCIRANGE_3,
   .PLL.PLLVCOSEL = RCC_PLL1VCOWIDE,
   .PLL.PLLFRACN = 0
 };
