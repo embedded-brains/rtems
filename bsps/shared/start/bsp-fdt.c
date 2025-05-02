@@ -72,19 +72,16 @@ void bsp_fdt_copy(const void *src)
 #else
   uint32_t *d = RTEMS_DECONST(uint32_t *, &bsp_fdt_blob[0]);
 #endif
+  size_t m = MIN(sizeof(bsp_fdt_blob), fdt_totalsize(src));
+  size_t aligned_size = roundup2(m, CPU_CACHE_LINE_BYTES);
+  size_t n = (m + sizeof(*d) - 1) / sizeof(*d);
+  size_t i;
 
-  if (s != d) {
-    size_t m = MIN(sizeof(bsp_fdt_blob), fdt_totalsize(src));
-    size_t aligned_size = roundup2(m, CPU_CACHE_LINE_BYTES);
-    size_t n = (m + sizeof(*d) - 1) / sizeof(*d);
-    size_t i;
-
-    for (i = 0; i < n; ++i) {
-      d[i] = s[i];
-    }
-
-    rtems_cache_flush_multiple_data_lines(d, aligned_size);
+  for (i = 0; i < n; ++i) {
+    d[i] = s[i];
   }
+
+  rtems_cache_flush_multiple_data_lines(d, aligned_size);
 }
 
 const void *bsp_fdt_get(void)
