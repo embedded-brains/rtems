@@ -14,6 +14,7 @@ links:
 - role: build-dependency
   uid: grp
 source:
+- bsps/arm/shared/cache/cache-v7m-disable-data.S
 - bsps/arm/shared/cache/cache-v7m.c
 - bsps/arm/stm32h7/boards/stm/stm32h743i-eval/ext-mem-ctl.c
 - bsps/arm/stm32h7/boards/stm/stm32h743i-eval/stm32h7-bspstarthooks.c

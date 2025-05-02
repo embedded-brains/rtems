@@ -34,6 +34,8 @@
 
 #define CPU_CACHE_SUPPORT_PROVIDES_RANGE_FUNCTIONS
 
+#define CPU_CACHE_SUPPORT_PROVIDES_DISABLE_DATA
+
 static inline void _CPU_cache_flush_data_range(
   const void *d_addr,
   size_t n_bytes
@@ -95,15 +97,6 @@ static inline void _CPU_cache_enable_data(void)
 
   rtems_interrupt_disable(level);
   SCB_EnableDCache();
-  rtems_interrupt_enable(level);
-}
-
-static inline void _CPU_cache_disable_data(void)
-{
-  rtems_interrupt_level level;
-
-  rtems_interrupt_disable(level);
-  SCB_DisableDCache();
   rtems_interrupt_enable(level);
 }
 

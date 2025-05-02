@@ -17,6 +17,7 @@ links:
 - role: build-dependency
   uid: tststm32h757i-eval
 source:
+- bsps/arm/shared/cache/cache-v7m-disable-data.S
 - bsps/arm/shared/cache/cache-v7m.c
 - bsps/arm/stm32h7/boards/stm/Components/mt25tl01g/mt25tl01g.c
 - bsps/arm/stm32h7/boards/stm/stm32h757i-eval/stm32h7-bspstarthooks.c

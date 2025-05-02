@@ -157,6 +157,7 @@ install:
   - bsps/arm/stm32u5/start/linkcmds.ospi
 links: []
 source:
+- bsps/arm/shared/cache/cache-v7m-disable-data.S
 - bsps/arm/shared/cache/cache-v7m.c
 - bsps/arm/shared/clock/clock-armv7m.c
 - bsps/arm/shared/cpucounter/cpucounter-armv7m.c
