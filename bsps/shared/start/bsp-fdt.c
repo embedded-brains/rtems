@@ -34,12 +34,11 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include <sys/param.h>
-
-#include <libfdt.h>
-
 #include <bsp/fdt.h>
+
+#include <bsp/fatal.h>
 #include <bsp/linker-symbols.h>
+#include <libfdt.h>
 
 #ifdef BSP_DTB_IS_SUPPORTED
 #include BSP_DTB_HEADER_PATH
@@ -72,10 +71,14 @@ void bsp_fdt_copy(const void *src)
 #else
   uint32_t *d = RTEMS_DECONST(uint32_t *, &bsp_fdt_blob[0]);
 #endif
-  size_t m = MIN(sizeof(bsp_fdt_blob), fdt_totalsize(src));
-  size_t aligned_size = roundup2(m, CPU_CACHE_LINE_BYTES);
+  size_t m = fdt_totalsize(src);
+  size_t aligned_size = RTEMS_ALIGN_UP(m, CPU_CACHE_LINE_BYTES);
   size_t n = (m + sizeof(*d) - 1) / sizeof(*d);
   size_t i;
+
+  if (aligned_size > sizeof(bsp_fdt_blob)) {
+    bsp_fatal(BSP_FATAL_FDT_OVERFLOW);
+  }
 
   for (i = 0; i < n; ++i) {
     d[i] = s[i];
