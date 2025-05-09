@@ -101,5 +101,5 @@ void rtems_test_run( rtems_task_argument arg, const RTEMS_TEST_STATE state )
     rtems_test_end( rtems_test_name );
   }
 
-  rtems_test_exit( 0 );
+  rtems_test_exit( exit_code );
 }

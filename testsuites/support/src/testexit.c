@@ -42,6 +42,5 @@
 
 void rtems_test_exit( int status )
 {
-  (void) status;
-  rtems_shutdown_executive( 0 );
+  rtems_fatal( RTEMS_FATAL_SOURCE_EXIT, status );
 }
