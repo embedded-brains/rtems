@@ -174,7 +174,7 @@ void _Stack_Allocator_do_initialize( void );
  * @brief Allocates the IDLE thread storage area from the workspace.
  *
  * If the thread storage area cannot be allocated, then the
- * ::INTERNAL_ERROR_NO_MEMORY_FOR_IDLE_TASK_STACK fatal error will occur.
+ * ::INTERNAL_ERROR_NO_MEMORY_FOR_IDLE_TASK_STORAGE fatal error will occur.
  *
  * @param unused is an unused parameter.
  *
