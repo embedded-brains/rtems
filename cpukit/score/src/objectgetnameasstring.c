@@ -47,10 +47,14 @@
  */
 static bool _Objects_Name_char_is_printable( char c )
 {
-  unsigned char uc;
+  unsigned uc;
+  unsigned space;
+  unsigned tilde;
 
   uc = (unsigned char) c;
-  return uc >= ' ' && uc <= '~';
+  space = (unsigned char) ' ';
+  tilde = (unsigned char) '~';
+  return ( uc - space ) <= ( tilde - space );
 }
 
 size_t _Objects_Name_to_string(
