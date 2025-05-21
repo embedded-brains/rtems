@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2013, 2016 embedded brains GmbH & Co. KG
+ * Copyright (C) 2013, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -215,6 +215,52 @@ static inline void *_CPU_Get_TLS_thread_pointer(
 }
 
 RTEMS_NO_RETURN void _CPU_Exception_resume( const CPU_Exception_frame *frame );
+
+static inline void *_CPU_Exception_get_program_counter(
+  const CPU_Exception_frame *frame
+)
+{
+  return frame->register_pc;
+}
+
+/* This mask contains the IT bits of the CPSR and of the xPSR */
+#define ARM_PSR_IT_MASK 0x0600fc00U
+
+static inline void _CPU_Exception_set_program_counter(
+  CPU_Exception_frame *frame,
+  const void *program_counter
+)
+{
+  uintptr_t address;
+
+  /* Bit 0 of a function address selects the Thumb instruction set */
+  address = (uintptr_t) program_counter;
+
+#if defined(ARM_MULTILIB_ARCH_V4)
+  if ( ( address & 1 ) != 0 ) {
+    frame->register_cpsr |= ARM_PSR_T;
+  } else {
+    frame->register_cpsr &= ~ARM_PSR_T;
+  }
+
+  frame->register_cpsr &= ~ARM_PSR_IT_MASK;
+#else
+  frame->register_xpsr &= ~ARM_PSR_IT_MASK;
+#endif
+
+  frame->register_pc = (void *) ( address & ~(uintptr_t) 1 );
+}
+
+static inline bool _CPU_Exception_are_interrupts_enabled(
+  const CPU_Exception_frame *frame
+)
+{
+#if defined(ARM_MULTILIB_ARCH_V4)
+  return ( frame->register_cpsr & ARM_PSR_I ) == 0;
+#elif defined(ARM_MULTILIB_ARCH_V7M)
+  return frame->register_basepri == 0;
+#endif
+}
 
 #ifdef __cplusplus
 }

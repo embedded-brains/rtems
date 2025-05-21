@@ -8,7 +8,7 @@
  */
 
 /*
- * Copyright (C) 2013, 2018 embedded brains GmbH & Co. KG
+ * Copyright (C) 2013, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -498,6 +498,33 @@ static inline void *_CPU_Get_TLS_thread_pointer(
 )
 {
   return (void *) context->tp;
+}
+
+static inline void *_CPU_Exception_get_program_counter(
+  const CPU_Exception_frame *frame
+)
+{
+  return (void *) frame->Interrupt_frame.epc;
+}
+
+static inline void _CPU_Exception_set_program_counter(
+  CPU_Exception_frame *frame,
+  const void *program_counter
+)
+{
+  frame->Interrupt_frame.epc = (uintptr_t) program_counter;
+}
+
+static inline bool _CPU_Exception_are_interrupts_enabled(
+  const CPU_Exception_frame *frame
+)
+{
+  /* The trap entry moves the interrupt enable bit to its previous state bit */
+#ifdef RISCV_USE_S_MODE
+  return ( frame->Interrupt_frame.status & SSTATUS_SPIE ) != 0;
+#else
+  return ( frame->Interrupt_frame.status & MSTATUS_MPIE ) != 0;
+#endif
 }
 
 #ifdef __cplusplus

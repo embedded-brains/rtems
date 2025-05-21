@@ -11,7 +11,7 @@
 
 /*
  * Copyright (c) 1989, 2007 On-Line Applications Research Corporation (OAR)
- * Copyright (C) 2013, 2016 embedded brains GmbH & Co. KG
+ * Copyright (C) 2013, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -263,6 +263,30 @@ static inline void *_CPU_Get_TLS_thread_pointer(
 )
 {
   return (void *) context->g7;
+}
+
+static inline void *_CPU_Exception_get_program_counter(
+  const CPU_Exception_frame *frame
+)
+{
+  return (void *) frame->pc;
+}
+
+static inline void _CPU_Exception_set_program_counter(
+  CPU_Exception_frame *frame,
+  const void *program_counter
+)
+{
+  /* The resume continues at the nPC after the instruction at the PC */
+  frame->pc = (uint32_t) program_counter;
+  frame->npc = (uint32_t) program_counter + 4;
+}
+
+static inline bool _CPU_Exception_are_interrupts_enabled(
+  const CPU_Exception_frame *frame
+)
+{
+  return ( frame->psr & SPARC_PSR_PIL_MASK ) == 0;
 }
 
 #if defined(RTEMS_PROFILING)

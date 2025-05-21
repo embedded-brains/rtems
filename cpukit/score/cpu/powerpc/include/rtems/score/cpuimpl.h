@@ -15,7 +15,7 @@
  *
  * Copyright (C) 2007 Till Straumann <strauman@slac.stanford.edu>
  *
- * Copyright (C) 2009, 2017 embedded brains GmbH & Co. KG
+ * Copyright (C) 2009, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -315,6 +315,28 @@ static inline void *_CPU_Get_TLS_thread_pointer(
 }
 
 RTEMS_NO_RETURN void _CPU_Exception_resume( const CPU_Exception_frame *frame );
+
+static inline void *_CPU_Exception_get_program_counter(
+  const CPU_Exception_frame *frame
+)
+{
+  return (void *) frame->EXC_SRR0;
+}
+
+static inline void _CPU_Exception_set_program_counter(
+  CPU_Exception_frame *frame,
+  const void *program_counter
+)
+{
+  frame->EXC_SRR0 = (uintptr_t) program_counter;
+}
+
+static inline bool _CPU_Exception_are_interrupts_enabled(
+  const CPU_Exception_frame *frame
+)
+{
+  return ( frame->EXC_SRR1 & MSR_EE ) != 0;
+}
 
 #ifdef __cplusplus
 }
