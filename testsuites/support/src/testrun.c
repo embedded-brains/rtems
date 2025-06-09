@@ -46,7 +46,7 @@
 static char buffer[ 512 ];
 
 static const T_action actions[] = {
-  T_report_hash_sha256,
+  T_report_hash_sha256_output_char,
   T_check_task_context,
   T_check_file_descriptors,
   T_check_rtems_barriers,

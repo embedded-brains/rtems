@@ -45,11 +45,13 @@
 #endif
 
 #include <rtems/base64.h>
+#include <rtems/bspIo.h>
 
 typedef struct {
-  SHA256_CTX sha256;
-  T_putchar  putchar;
-  void      *putchar_arg;
+  SHA256_CTX                    sha256;
+  T_putchar                     putchar;
+  void                         *putchar_arg;
+  BSP_output_char_function_type output_char;
 } T_report_hash_sha256_context;
 
 static T_report_hash_sha256_context T_report_hash_sha256_instance;
@@ -116,6 +118,72 @@ void T_report_hash_sha256( T_event event, const char *name )
       break;
     case T_EVENT_RUN_FINALIZE_LATE:
       T_report_hash_sha256_finalize();
+      break;
+    default:
+      break;
+  };
+}
+
+static int T_report_hash_sha256_output_char_wrapper( int c )
+{
+  T_report_hash_sha256_context *ctx;
+  int                           rv;
+  char                          ch;
+
+  ctx = &T_report_hash_sha256_instance;
+  rv = ( *ctx->output_char )( c );
+
+  if ( rv == 0 && ( c < 0 || ( c & RTEMS_OUTPUT_CHAR_DRAIN ) == 0 ) ) {
+    ch = (char) c;
+
+    if ( ch != '\r' ) {
+      SHA256_Update( &ctx->sha256, &ch, sizeof( ch ) );
+    }
+  }
+
+  return rv;
+}
+
+static void T_report_hash_sha256_output_char_initialize( void )
+{
+  T_report_hash_sha256_context *ctx;
+
+  ctx = &T_report_hash_sha256_instance;
+  SHA256_Init( &ctx->sha256 );
+  ctx->output_char = BSP_output_char;
+  BSP_output_char = T_report_hash_sha256_output_char_wrapper;
+}
+
+static void T_report_hash_sha256_output_char_finalize( void )
+{
+  T_report_hash_sha256_context *ctx;
+  unsigned char                 hash[ 32 ];
+
+  ctx = &T_report_hash_sha256_instance;
+  SHA256_Final( hash, &ctx->sha256 );
+  BSP_output_char = T_report_hash_sha256_instance.output_char;
+  T_printf( "Y:ReportHash:SHA256:" );
+  (void) _Base64url_Encode(
+    rtems_put_char,
+    NULL,
+    hash,
+    sizeof( hash ),
+    NULL,
+    INT_MAX
+  );
+  T_printf( "\n" );
+}
+
+void T_report_hash_sha256_output_char( T_event event, const char *name )
+{
+  (void) name;
+
+  switch ( event ) {
+    case T_EVENT_RUN_INITIALIZE_EARLY:
+      T_report_hash_sha256_output_char_initialize();
+      break;
+    case T_EVENT_RUN_FINALIZE_LATE:
+      T_report_hash_sha256_output_char_finalize();
       break;
     default:
       break;
