@@ -207,7 +207,7 @@
 .endm
 
 .macro CLEAR_RESERVATIONS REG
-#ifdef __riscv_atomic
+#if defined(__riscv_atomic) && !defined(RTEMS_RISCV_NO_ATOMIC_RESERVATIONS)
 	/*
 	 * Clear reservations, see also RISC-V User-Level ISA V2.3, comment in
 	 * section 8.2 "Load-Reserved/Store-Conditional Instructions".

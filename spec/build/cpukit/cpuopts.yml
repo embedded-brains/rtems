@@ -101,5 +101,7 @@ links:
   uid: optversion
 - role: build-dependency
   uid: optjffs2summary
+- role: build-dependency
+  uid: optriscvnoatomicreservations
 target: cpukit/include/rtems/score/cpuopts.h
 type: build

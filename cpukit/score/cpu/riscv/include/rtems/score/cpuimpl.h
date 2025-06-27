@@ -47,7 +47,11 @@
  * @{
  */
 
-#if defined(__riscv_atomic)
+#if defined(__riscv_atomic) && !defined(RTEMS_RISCV_NO_ATOMIC_RESERVATIONS)
+#define RISCV_HAS_ATOMIC_RESERVATIONS
+#endif
+
+#if defined(RISCV_HAS_ATOMIC_RESERVATIONS)
 #define RISCV_CPU_PER_CPU_ATOMIC_SIZE 16
 #else
 #define RISCV_CPU_PER_CPU_ATOMIC_SIZE 0
@@ -367,7 +371,7 @@ typedef struct {
 } RISCV_PLIC_regs;
 
 typedef struct {
-#ifdef __riscv_atomic
+#ifdef RISCV_HAS_ATOMIC_RESERVATIONS
   uint64_t clear_reservations;
   uint32_t reserved_for_alignment_of_interrupt_frame[ 2 ];
 #endif
