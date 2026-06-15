@@ -112,6 +112,17 @@ void rtems_test_run( rtems_task_argument arg, const RTEMS_TEST_STATE state )
   rtems_test_printer.printer = previous_printer;
 #endif
 
+  /*
+   * Some test runners do not reliably detect the end of a program which
+   * terminates on a processor other than processor 0.  A scheduler without
+   * thread processor affinity support rejects this processor set, so the
+   * runner stays on its processor.
+   */
+  cpu_set_t set;
+  CPU_ZERO( &set );
+  CPU_SET( 0, &set );
+  (void) rtems_task_set_affinity( RTEMS_SELF, sizeof( set ), &set );
+
   if ( exit_code == 0 ) {
     rtems_test_end( rtems_test_name );
   }
