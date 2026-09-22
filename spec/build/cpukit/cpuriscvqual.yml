@@ -23,7 +23,10 @@ source:
 - cpukit/compiler-rt/lib/builtins/ctzdi2.c
 - cpukit/compiler-rt/lib/builtins/ctzsi2.c
 - cpukit/compiler-rt/lib/builtins/ffsdi2.c
+- cpukit/compiler-rt/lib/builtins/ffssi2.c
 - cpukit/compiler-rt/lib/builtins/paritydi2.c
+- cpukit/compiler-rt/lib/builtins/paritysi2.c
 - cpukit/compiler-rt/lib/builtins/popcountdi2.c
+- cpukit/compiler-rt/lib/builtins/popcountsi2.c
 - cpukit/libc/misc/init-array.c
 type: build
