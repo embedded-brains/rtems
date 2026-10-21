@@ -711,8 +711,9 @@ static void PrepareOwnerBlocked( Context *ctx )
 static void CleanupOwnerBlocked( Context *ctx )
 {
   StopBusy( ctx, WORKER_C );
+  ctx->busy[ WORKER_A ] = false;
   ResumeTask( ctx->worker_id[ WORKER_A ] );
-  StopBusy( ctx, WORKER_A );
+  WaitForExecutionStop( ctx->worker_id[ WORKER_A ] );
   SendAndSync( ctx, WORKER_A, EVENT_RELEASE );
   SetPriority( ctx->worker_id[ WORKER_B ], PRIO_HIGH );
   SendEvents( ctx->worker_id[ WORKER_B ], EVENT_RELEASE );
