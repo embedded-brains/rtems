@@ -962,7 +962,7 @@ static void ScoreSchedSmpEdfReqSetAffinity_Action(
 
   if ( ctx->task_pinned ) {
     SetSelfAffinityOne( 1 );
-    TQSendAndSynchronizeRunner( &ctx->tq_ctx, TASK, TQ_EVENT_PIN );
+    TQSendAndWaitForExecutionStop( &ctx->tq_ctx, TASK, TQ_EVENT_PIN );
     SetSelfAffinityAll();
   }
 
