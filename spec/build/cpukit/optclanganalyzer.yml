@@ -3,8 +3,14 @@ actions:
 - get-boolean: null
 - env-enable: null
 - define-condition: null
-- set-value: -D_Atomic=
+- set-value-enabled-by:
+  - enabled-by: RTEMS_CLANG_STATIC_ANALYZER
+    value:
+    - -D_Atomic=
+  - enabled-by: true
+    value: []
 - env-append: CFLAGS
+- env-append: CXXFLAGS
 build-type: option
 copyrights:
 - Copyright (C) 2021 embedded brains GmbH & Co. KG
