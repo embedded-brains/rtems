@@ -70,17 +70,23 @@ pre-conditions:
   states:
   - name: IntendToBlock
     test-code: |
+      rtems_tcb       *worker;
       Per_CPU_Control *cpu;
 
       TQEnqueuePrepare( ctx->tq_ctx );
       TQSendAndWaitForIntendToBlock( ctx->tq_ctx, TQ_BLOCKER_A, TQ_EVENT_ENQUEUE );
-      cpu = _Thread_Get_CPU( ctx->tq_ctx->worker_tcb[ TQ_BLOCKER_A ] );
+      worker = ctx->tq_ctx->worker_tcb[ TQ_BLOCKER_A ];
+      cpu = _Thread_Get_CPU( worker );
 
       /*
-       * We have to make sure that the worker thread inserted its thread
-       * timer.  Checking the intend to block wait state is not enough to
-       * ensure this.
+       * The worker sets its wait flags before it disables thread dispatching
+       * and inserts its thread timer.  Wait for the timer, then for the end
+       * of the enqueue callout.
        */
+      while ( !_Watchdog_Is_scheduled( &worker->Timer.Watchdog ) ) {
+        RTEMS_COMPILER_MEMORY_BARRIER();
+      }
+
       while ( cpu->thread_dispatch_disable_level != 0 ) {
         /* Wait */
       }
