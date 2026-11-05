@@ -3,7 +3,8 @@ build-type: test-program
 cflags: []
 copyrights:
 - Copyright (C) 2026 OHB System AG
-cppflags: []
+cppflags:
+- -D_GNU_SOURCE
 cxxflags: []
 enabled-by: true
 features: c cprogram
@@ -15,6 +16,7 @@ source:
 - testsuites/validation/tc-pthread-create-return.c
 - testsuites/validation/tc-pthread-create-thread-initialize.c
 - testsuites/validation/tc-pthread-create.c
+- testsuites/validation/tc-pthread-getattr-np.c
 - testsuites/validation/tc-pthread-getschedparam.c
 - testsuites/validation/tr-thread-initialize.c
 - testsuites/validation/ts-validation-posix-threads-0.c
