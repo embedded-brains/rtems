@@ -645,10 +645,9 @@ typedef struct Per_CPU_Control {
 } Per_CPU_Control;
 
 #if defined( RTEMS_SMP )
-typedef struct {
+typedef union {
   Per_CPU_Control per_cpu;
-  char            unused_space_for_cache_line_alignment
-    [ PER_CPU_CONTROL_SIZE - sizeof( Per_CPU_Control ) ];
+  char unused_space_for_cache_line_alignment[ PER_CPU_CONTROL_SIZE ];
 } Per_CPU_Control_envelope;
 #else
 typedef struct {
