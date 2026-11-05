@@ -1,0 +1,1061 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 Critical Software S.A.
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/getattr-np
+- role: requirement-refinement
+  uid: ../../req/group-posix-api
+- path: man3/pthread_getattr_np.3.html
+  role: reference
+  uid: /ref/man/linux
+post-conditions:
+- name: Status
+  states:
+  - name: Ok
+    test-code: |
+      T_eq_int( ctx->status, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getattr-np:/name} shall be zero.
+  - name: Inval
+    test-code: |
+      T_eq_int( ctx->status, EINVAL );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getattr-np:/name} shall be
+      ${/c/errno/if/einval:/name}.
+  - name: Srch
+    test-code: |
+      T_eq_int( ctx->status, ESRCH );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/getattr-np:/name} shall be
+      ${/c/errno/if/esrch:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Object
+  states:
+  - name: Zero
+    test-code: |
+      pthread_attr_t zero;
+
+      memset( &zero, 0, sizeof( zero ) );
+      T_eq_mem( &ctx->attr_obj, &zero, sizeof( zero ) );
+    text: |
+      Each byte of the object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be zero.
+  test-epilogue: null
+  test-prologue: null
+- name: Initialized
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_eq_int( ctx->attr_obj.is_initialized, 1 );
+    text: |
+      The object referenced by the ${../if/getattr-np:/params[1]/name} parameter
+      shall be an initialized ${../glossary/thread:/term} attributes object.
+  test-epilogue: null
+  test-prologue: null
+- name: StackAddr
+  states:
+  - name: Begin
+    test-code: |
+      T_eq_ptr( ctx->attr_obj.stackaddr, ctx->storage );
+    text: |
+      The ${../glossary/thread-stack-address:/term} of the
+      ${../glossary/thread:/term} attributes object referenced by the
+      ${../if/getattr-np:/params[1]/name} parameter shall be the begin of the stack
+      of the ${../glossary/thread:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: StackSize
+  states:
+  - name: Size
+    test-code: |
+      CheckStackSize( ctx );
+    text: |
+      The ${../glossary/thread-stack-size:/term} of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be the size of the stack of the ${../glossary/thread:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: DetachState
+  states:
+  - name: Joinable
+    test-code: |
+      T_eq_int( ctx->attr_obj.detachstate, PTHREAD_CREATE_JOINABLE );
+    text: |
+      The ${../glossary/thread-detach-state:/term} of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be ${../if/create-joinable:/name}.
+  - name: Detached
+    test-code: |
+      T_eq_int( ctx->attr_obj.detachstate, PTHREAD_CREATE_DETACHED );
+    text: |
+      The ${../glossary/thread-detach-state:/term} of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be ${../if/create-detached:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: InheritSched
+  states:
+  - name: Explicit
+    test-code: |
+      T_eq_int( ctx->attr_obj.inheritsched, PTHREAD_EXPLICIT_SCHED );
+    text: |
+      The ${../glossary/thread-inherit-scheduler:/term} of the
+      ${../glossary/thread:/term} attributes object referenced by the
+      ${../if/getattr-np:/params[1]/name} parameter shall be
+      ${../if/explicit-sched:/name}.
+  - name: Inherit
+    test-code: |
+      T_eq_int( ctx->attr_obj.inheritsched, PTHREAD_INHERIT_SCHED );
+    text: |
+      The ${../glossary/thread-inherit-scheduler:/term} of the
+      ${../glossary/thread:/term} attributes object referenced by the
+      ${../if/getattr-np:/params[1]/name} parameter shall be
+      ${../if/inherit-sched:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Policy
+  states:
+  - name: Fifo
+    test-code: |
+      T_eq_int( ctx->attr_obj.schedpolicy, SCHED_FIFO );
+    text: |
+      The ${/c/sched/glossary/policy:/term} of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be ${/c/sched/if/fifo:/name}.
+  - name: Other
+    test-code: |
+      T_eq_int( ctx->attr_obj.schedpolicy, SCHED_OTHER );
+    text: |
+      The ${/c/sched/glossary/policy:/term} of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be ${/c/sched/if/other:/name}.
+  - name: RR
+    test-code: |
+      T_eq_int( ctx->attr_obj.schedpolicy, SCHED_RR );
+    text: |
+      The ${/c/sched/glossary/policy:/term} of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be ${/c/sched/if/rr:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Priority
+  states:
+  - name: Real
+    test-code: |
+      T_eq_int(
+        ctx->attr_obj.schedparam.sched_priority,
+        (int) ( ctx->maximum_priority - ctx->priority )
+      );
+    text: |
+      The priority of the scheduling parameters of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be the maximum priority of the
+      ${/glossary/scheduler-home:/term} of the ${../glossary/thread:/term} minus its
+      ${/glossary/priority-real:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Scope
+  states:
+  - name: Process
+    test-code: |
+      T_eq_int( ctx->attr_obj.contentionscope, PTHREAD_SCOPE_PROCESS );
+    text: |
+      The ${../glossary/thread-contention-scope:/term} of the
+      ${../glossary/thread:/term} attributes object referenced by the
+      ${../if/getattr-np:/params[1]/name} parameter shall be
+      ${../if/scope-process:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: GuardSize
+  states:
+  - name: Zero
+    test-code: |
+      T_eq_sz( ctx->attr_obj.guardsize, 0 );
+    text: |
+      The ${../glossary/thread-guard-size:/term} of the ${../glossary/thread:/term}
+      attributes object referenced by the ${../if/getattr-np:/params[1]/name}
+      parameter shall be zero.
+  test-epilogue: null
+  test-prologue: null
+- name: Affinity
+  states:
+  - name: Thread
+    test-code: |
+      CheckAffinity( &ctx->attr_obj, &ctx->affinity );
+    text: |
+      The processor affinity set of the ${../glossary/thread:/term} attributes object
+      referenced by the ${../if/getattr-np:/params[1]/name} parameter shall be a
+      ${/c/if/cpu_set_t:/name} object which contains each processor of the
+      ${/glossary/taskprocessoraffinity:/term} of the ${../glossary/thread:/term} and
+      no other processor.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Attr
+  states:
+  - name: Obj
+    test-code: |
+      memset( &ctx->attr_obj, 0xff, sizeof( ctx->attr_obj ) );
+      ctx->attr = &ctx->attr_obj;
+    text: |
+      While the ${../if/getattr-np:/params[1]/name} parameter references an object of
+      type ${/c/if/pthread_attr_t:/name}.
+  - name: 'Null'
+    test-code: |
+      ctx->attr = NULL;
+    text: |
+      While the ${../if/getattr-np:/params[1]/name} parameter is ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Thread
+  states:
+  - name: Executing
+    representatives:
+    - name: Self
+      test-code: |
+        ctx->thread_kind = THREAD_SELF;
+    - name: Zero
+      test-code: |
+        ctx->thread_kind = THREAD_ZERO;
+    test-code: null
+    text: |
+      While the ${../if/getattr-np:/params[0]/name} parameter is associated with the
+      calling ${../glossary/thread:/term}.
+  - name: Other
+    test-code: |
+      ctx->thread_kind = THREAD_OTHER;
+    text: |
+      While the ${../if/getattr-np:/params[0]/name} parameter is associated with a
+      ${../glossary/thread:/term} other than the calling ${../glossary/thread:/term}.
+  - name: Invalid
+    representatives:
+    - name: NoObj
+      test-code: |
+        ctx->thread_kind = THREAD_INVALID;
+        ctx->thread = INVALID_ID;
+    - name: OtherClass
+      test-code: |
+        ctx->thread_kind = THREAD_INVALID;
+        ctx->thread = ctx->mutex_id;
+    - name: Deleted
+      test-code: |
+        ctx->thread_kind = THREAD_INVALID;
+        ctx->thread = ctx->deleted_id;
+    test-code: null
+    text: |
+      While the ${../if/getattr-np:/params[0]/name} parameter is associated with no
+      ${../glossary/thread:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: DetachState
+  states:
+  - name: Joinable
+    test-code: |
+      ctx->detached = false;
+    text: |
+      While the ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is a
+      ${../glossary/joinable-thread:/term}.
+  - name: Detached
+    test-code: |
+      ctx->detached = true;
+    text: |
+      While the ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is a
+      ${../glossary/detached-thread:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: InheritSched
+  states:
+  - name: Explicit
+    test-code: |
+      ctx->inherit = false;
+    text: |
+      While the ${../glossary/thread-inherit-scheduler:/term} of the
+      ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is ${../if/explicit-sched:/name}.
+  - name: Inherit
+    test-code: |
+      ctx->inherit = true;
+    text: |
+      While the ${../glossary/thread-inherit-scheduler:/term} of the
+      ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is ${../if/inherit-sched:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Policy
+  states:
+  - name: Fifo
+    test-code: |
+      ctx->policy = SCHED_FIFO;
+    text: |
+      While the ${/c/sched/glossary/policy:/term} of the started
+      ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is ${/c/sched/if/fifo:/name}.
+  - name: Other
+    test-code: |
+      ctx->policy = SCHED_OTHER;
+    text: |
+      While the ${/c/sched/glossary/policy:/term} of the started
+      ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is ${/c/sched/if/other:/name}.
+  - name: RR
+    test-code: |
+      ctx->policy = SCHED_RR;
+    text: |
+      While the ${/c/sched/glossary/policy:/term} of the started
+      ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is ${/c/sched/if/rr:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Priority
+  states:
+  - name: Any
+    representatives:
+    - name: High
+      test-code: |
+        ctx->priority = PRIO_HIGH;
+    - name: Low
+      test-code: |
+        ctx->priority = PRIO_LOW;
+    test-code: null
+    text: |
+      While the ${/glossary/priority-real:/term} of the ${../glossary/thread:/term}
+      associated with the ${../if/getattr-np:/params[0]/name} parameter is any
+      priority of its ${/glossary/scheduler-home:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: CurrentPriority
+  states:
+  - name: Real
+    test-code: |
+      ctx->raise_priority = false;
+    text: |
+      While the ${/glossary/priority-current:/term} of the
+      ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter is equal to its
+      ${/glossary/priority-real:/term}.
+  - name: Raised
+    test-code: |
+      ctx->raise_priority = true;
+    text: |
+      While the ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter owns a mutex with the
+      ${/rtems/attr/if/priority-ceiling:/name} locking protocol and a ceiling
+      priority which is higher than the ${/glossary/priority-real:/term} of the
+      ${../glossary/thread:/term}, so that its ${/glossary/priority-current:/term} is
+      higher than its ${/glossary/priority-real:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: Stack
+  states:
+  - name: Any
+    representatives:
+    - name: Small
+      test-code: |
+        ctx->storage = storage_small;
+        ctx->storage_size = sizeof( storage_small );
+    - name: Large
+      test-code: |
+        ctx->storage = storage_large;
+        ctx->storage_size = sizeof( storage_large );
+    test-code: null
+    text: |
+      While the ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter uses any memory area which the
+      system accepts for its stack, its ${/glossary/tls:/term} area, and its
+      floating-point context.
+  test-epilogue: null
+  test-prologue: null
+- name: Affinity
+  states:
+  - name: Any
+    representatives:
+    - name: All
+      test-code: |
+        ctx->affinity = ctx->online;
+    - name: One
+      test-code: |
+        CPU_ZERO( &ctx->affinity );
+        CPU_SET( 0, &ctx->affinity );
+    test-code: null
+    text: |
+      While the ${../glossary/thread:/term} associated with the
+      ${../if/getattr-np:/params[0]/name} parameter has any
+      ${/glossary/taskprocessoraffinity:/term} which the system accepts.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  The standard does not contain ${../if/getattr-np:/name}. The Linux manual page
+  pthread_getattr_np(3) describes it: the call initializes the
+  ${../glossary/thread:/term} attributes object so that it contains the actual
+  attribute values of the ${../glossary/thread:/term}. It names
+  ${/c/errno/if/enomem:/name} as the only error. RTEMS stores the processor
+  affinity set in the attributes object and allocates no memory, so it does not
+  return this error. This processor affinity set has the size of
+  ${/c/if/cpu_set_t:/name}, which can contain each processor of every
+  architecture which RTEMS supports. Getting the processor affinity set therefore
+  does not fail, and the function returns no error for it.
+
+  The manual page does not define the behaviour where the
+  ${../if/getattr-np:/params[1]/name} parameter is ${/c/if/null:/name} or where
+  the ${../if/getattr-np:/params[0]/name} parameter is associated with no
+  ${../glossary/thread:/term}. Dimensions Attr and Thread specify the behaviour
+  of RTEMS: it returns ${/c/errno/if/einval:/name} and
+  ${/c/errno/if/esrch:/name}. RTEMS clears the object before it looks up the
+  ${../glossary/thread:/term}, which post-condition Object specifies.
+
+  Dimension Thread covers the ${../glossary/thread:/term} which the identifier
+  reaches. The identifier zero is associated with the calling
+  ${../glossary/thread:/term}. In state Executing, the
+  ${../glossary/thread:/term} under test calls the function itself. State Invalid
+  takes an identifier without an object, the identifier of a semaphore, and the
+  identifier of a deleted ${/glossary/task:/term}.
+
+  In RTEMS, the identifier of a ${/glossary/task:/term} is the identifier of a
+  ${../glossary/thread:/term}. Dimensions DetachState, InheritSched, Policy,
+  Priority, Stack and Affinity give each attribute which this function reads its
+  values. The manual page states that a joinable ${../glossary/thread:/term} may
+  have been detached after its creation, which ${../if/detach:/name} does in
+  state Detached. The function copies the ${/glossary/priority-real:/term}, the
+  stack and the ${/glossary/taskprocessoraffinity:/term} of the
+  ${../glossary/thread:/term}, so each of the dimensions Priority, Stack and
+  Affinity has one state. The two representatives of the state give the attribute
+  two values.
+
+  RTEMS records whether ${../if/create:/name} created the
+  ${../glossary/thread:/term} with the
+  ${../glossary/thread-inherit-scheduler:/term} ${../if/inherit-sched:/name}.
+  Each other ${../glossary/thread:/term} has the
+  ${../glossary/thread-inherit-scheduler:/term} ${../if/explicit-sched:/name}. A
+  started ${/glossary/task:/term} with the ${/rtems/mode/if/no-timeslice:/name}
+  mode has the ${/c/sched/glossary/policy:/term} ${/c/sched/if/fifo:/name}, and a
+  started ${/glossary/task:/term} with the ${/rtems/mode/if/timeslice:/name} mode
+  has the ${/c/sched/glossary/policy:/term} ${/c/sched/if/other:/name}. In state
+  Explicit, the test constructs a ${/glossary/task:/term} with
+  ${/rtems/task/if/construct:/name} for these two policies. For the
+  ${/c/sched/glossary/policy:/term} ${/c/sched/if/rr:/name}, it creates the
+  ${../glossary/thread:/term} with ${../if/create:/name} and an attributes object
+  with ${../if/explicit-sched:/name} and ${/c/sched/if/rr:/name}. In state
+  Inherit, the test creates the ${../glossary/thread:/term} with
+  ${../if/create:/name} and an attributes object with
+  ${../if/inherit-sched:/name}, so that the ${../glossary/thread:/term} gets the
+  ${/c/sched/glossary/policy:/term} of the calling thread. For
+  ${/c/sched/if/fifo:/name} and ${/c/sched/if/other:/name}, the runner task
+  creates it with the ${/rtems/mode/if/no-timeslice:/name} or
+  ${/rtems/mode/if/timeslice:/name} mode. For ${/c/sched/if/rr:/name}, a
+  ${../glossary/thread:/term} with this ${/c/sched/glossary/policy:/term} creates
+  it. The system assigns the CPU budget of a ${../glossary/thread:/term} when it
+  starts the ${../glossary/thread:/term}. A ${../glossary/thread:/term} which is
+  not started has the ${/c/sched/glossary/policy:/term}
+  ${/c/sched/if/fifo:/name}, so pre-condition Policy names a started
+  ${../glossary/thread:/term}. ${../if/create:/name} starts the
+  ${../glossary/thread:/term}, and the test starts each ${/glossary/task:/term}.
+
+  The priority of the scheduling parameters is the maximum priority of the
+  ${/glossary/scheduler-home:/term} minus the ${/glossary/priority-real:/term}.
+  Dimension CurrentPriority shows that the function does not report the
+  ${/glossary/priority-current:/term}. The ${../glossary/thread:/term} starts
+  with the high priority or with the priority of the calling thread, so that it
+  runs before the call, and gets the ${/glossary/priority-real:/term} of
+  dimension Priority afterwards.
+
+  The stack of the ${../glossary/thread:/term} begins at the begin of the memory
+  area which the test provides: the task storage area of a
+  ${/glossary/task:/term}, or the stack of the attributes object of a
+  ${../glossary/thread:/term} which ${../if/create:/name} creates. The stack does
+  not contain the ${/glossary/tls:/term} area and the floating-point context of
+  the ${../glossary/thread:/term}, which the system allocates at the end of this
+  memory area. The stack and the memory area therefore begin at the same address
+  and differ in size. The memory area provides a floating-point context, since
+  ${../if/create:/name} requires one for each ${../glossary/thread:/term}. The
+  test checks the stack size through the address of a local variable of the
+  ${../glossary/thread:/term}, which lies in the stack, and the address of a
+  thread-local object, which lies above the stack in the memory area. This check
+  does not find a stack size which is a few bytes too small.
+
+  RTEMS provides no guard area and supports only the
+  ${../glossary/thread-contention-scope:/term} ${../if/scope-process:/name}, so
+  each of these attributes has one value. After the creation of a
+  ${../glossary/thread:/term}, its ${/glossary/taskprocessoraffinity:/term}
+  contains each online processor. A processor is online, if it is owned by a
+  scheduler. Representative One of pre-condition Affinity sets it to the
+  processor with index zero after the start. In uniprocessor configurations, both
+  representatives give the same set.
+
+  The ${../glossary/thread:/term} attributes object of RTEMS contains further
+  data which no function of RTEMS reads. The item does not specify it. The item
+  does not specify the parameters of the sporadic server policy in the scheduling
+  parameters, which RTEMS writes only where the configuration enables the POSIX
+  API.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  if ( ctx->thread_kind != THREAD_INVALID ) {
+    CreateThread( ctx );
+
+    T_rsc_success( rtems_task_set_affinity(
+      ctx->task_id,
+      sizeof( ctx->affinity ),
+      &ctx->affinity
+    ) );
+
+    SetPriority( ctx->task_id, ctx->priority );
+
+    if ( ctx->detached ) {
+      T_eno_success( pthread_detach( (pthread_t) ctx->task_id ) );
+    }
+
+    if ( ctx->thread_kind == THREAD_OTHER ) {
+      ctx->thread = (pthread_t) ctx->task_id;
+      ctx->status = pthread_getattr_np( ctx->thread, ctx->attr );
+    } else {
+      SendEvents( ctx->task_id, EVENT_CALL );
+      (void) ReceiveAllEvents( EVENT_READY );
+    }
+  } else {
+    ctx->status = pthread_getattr_np( ctx->thread, ctx->attr );
+  }
+test-brief: null
+test-cleanup: |
+  if ( ctx->task_id != 0 ) {
+    SendEvents( ctx->task_id, EVENT_RELEASE );
+    (void) ReceiveAllEvents( EVENT_READY );
+    DeleteTask( ctx->task_id );
+  }
+test-context:
+- brief: |
+    This member specifies the ${../if/getattr-np:/params[0]/name} parameter value.
+  description: null
+  member: pthread_t thread
+- brief: |
+    This member specifies the ${../if/getattr-np:/params[1]/name} parameter value.
+  description: null
+  member: pthread_attr_t *attr
+- brief: |
+    This member contains the return value of the ${../if/getattr-np:/name} call.
+  description: null
+  member: int status
+- brief: |
+    This member contains the ${../glossary/thread:/term} attributes object.
+  description: null
+  member: pthread_attr_t attr_obj
+- brief: |
+    This member specifies the kind of the ${../if/getattr-np:/params[0]/name}
+    parameter.
+  description: null
+  member: ThreadKind thread_kind
+- brief: |
+    This member contains the identifier of a deleted ${/glossary/task:/term}.
+  description: null
+  member: rtems_id deleted_id
+- brief: |
+    This member is true, if the ${../glossary/thread-inherit-scheduler:/term} of
+    the ${../glossary/thread:/term} shall be ${../if/inherit-sched:/name}.
+  description: null
+  member: bool inherit
+- brief: |
+    This member specifies the ${/c/sched/glossary/policy:/term} of the
+    ${../glossary/thread:/term}.
+  description: null
+  member: int policy
+- brief: |
+    This member is true, if the ${../glossary/thread:/term} shall be a
+    ${../glossary/detached-thread:/term}.
+  description: null
+  member: bool detached
+- brief: |
+    This member specifies the ${/glossary/taskprocessoraffinity:/term} of the
+    ${../glossary/thread:/term}.
+  description: null
+  member: cpu_set_t affinity
+- brief: |
+    This member specifies the ${/glossary/priority-real:/term} of the
+    ${../glossary/thread:/term}.
+  description: null
+  member: rtems_task_priority priority
+- brief: |
+    This member specifies the memory area for the stack, the ${/glossary/tls:/term}
+    area, and the floating-point context of the ${../glossary/thread:/term}.
+  description: null
+  member: void *storage
+- brief: |
+    This member specifies the size of the memory area for the stack, the
+    ${/glossary/tls:/term} area, and the floating-point context of the
+    ${../glossary/thread:/term}.
+  description: null
+  member: size_t storage_size
+- brief: |
+    This member contains the identifier of the ${../glossary/thread:/term}.
+  description: null
+  member: rtems_id task_id
+- brief: |
+    This member contains the maximum priority of the
+    ${/glossary/scheduler-home:/term} of the ${../glossary/thread:/term}.
+  description: null
+  member: rtems_task_priority maximum_priority
+- brief: |
+    This member is true, if the ${../glossary/thread:/term} shall own the mutex.
+  description: null
+  member: bool raise_priority
+- brief: |
+    This member contains the identifier of the runner task.
+  description: null
+  member: rtems_id runner_id
+- brief: |
+    This member contains the identifier of the mutex with the
+    ${/rtems/attr/if/priority-ceiling:/name} locking protocol.
+  description: null
+  member: rtems_id mutex_id
+- brief: |
+    This member contains the address of a local variable of the
+    ${../glossary/thread:/term}.
+  description: null
+  member: uintptr_t stack_object
+- brief: |
+    This member contains the address of a thread-local object of the
+    ${../glossary/thread:/term}.
+  description: null
+  member: uintptr_t tls_object
+- brief: |
+    This member contains the set of online processors.
+  description: null
+  member: cpu_set_t online
+test-context-support: |
+  typedef enum {
+    THREAD_SELF,
+    THREAD_ZERO,
+    THREAD_OTHER,
+    THREAD_INVALID
+  } ThreadKind;
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- pthread.h
+- rtems.h
+- sched.h
+- string.h
+test-local-includes:
+- tx-support.h
+test-prepare: |
+  ctx->detached = false;
+  ctx->raise_priority = false;
+  ctx->inherit = false;
+  ctx->policy = SCHED_FIFO;
+  ctx->priority = PRIO_HIGH;
+  ctx->storage = storage_small;
+  ctx->storage_size = sizeof( storage_small );
+  ctx->task_id = 0;
+  ctx->status = -1;
+test-setup:
+  brief: null
+  code: |
+    uint32_t cpu_index;
+
+    ctx->runner_id = rtems_task_self();
+    SetSelfPriority( PRIO_NORMAL );
+    ctx->deleted_id = CreateTask( "DELE", PRIO_LOW );
+    DeleteTask( ctx->deleted_id );
+    T_rsc_success( rtems_scheduler_get_maximum_priority(
+      GetSelfScheduler(),
+      &ctx->maximum_priority
+    ) );
+    T_rsc_success( rtems_semaphore_create(
+      rtems_build_name( 'M', 'U', 'T', 'X' ),
+      1,
+      RTEMS_BINARY_SEMAPHORE | RTEMS_PRIORITY | RTEMS_PRIORITY_CEILING,
+      PRIO_VERY_HIGH,
+      &ctx->mutex_id
+    ) );
+    CPU_ZERO( &ctx->online );
+
+    for (
+      cpu_index = 0; cpu_index < rtems_scheduler_get_processor_maximum();
+      ++cpu_index
+    ) {
+      rtems_id id;
+
+      if (
+        rtems_scheduler_ident_by_processor( cpu_index, &id ) == RTEMS_SUCCESSFUL
+      ) {
+        CPU_SET( (int) cpu_index, &ctx->online );
+      }
+    }
+  description: null
+test-stop: null
+test-support: |
+  #define TASK_ATTRIBUTES RTEMS_FLOATING_POINT
+
+  #define STORAGE_SIZE_SMALL                             \
+    RTEMS_ALIGN_UP(                                      \
+      RTEMS_TASK_STORAGE_SIZE(                           \
+        TEST_MAXIMUM_TLS_SIZE + TEST_MINIMUM_STACK_SIZE, \
+        TASK_ATTRIBUTES                                  \
+      ),                                                 \
+      RTEMS_TASK_STORAGE_ALIGNMENT                       \
+    )
+
+  #define STORAGE_SIZE_LARGE ( STORAGE_SIZE_SMALL + 1024 )
+
+  #define EVENT_READY RTEMS_EVENT_0
+
+  #define EVENT_RELEASE RTEMS_EVENT_1
+
+  #define EVENT_CREATOR_DONE RTEMS_EVENT_2
+
+  #define EVENT_CALL RTEMS_EVENT_3
+
+  RTEMS_ALIGNED( RTEMS_TASK_STORAGE_ALIGNMENT )
+  static char storage_small[ STORAGE_SIZE_SMALL ];
+
+  RTEMS_ALIGNED( RTEMS_TASK_STORAGE_ALIGNMENT )
+  static char storage_large[ STORAGE_SIZE_LARGE ];
+
+  typedef ${.:/test-context-type} Context;
+
+  static _Thread_local volatile int tls_object;
+
+  static void Worker( rtems_task_argument arg )
+  {
+    Context     *ctx;
+    volatile int stack_object;
+
+    ctx = (Context *) arg;
+    ctx->stack_object = (uintptr_t) &stack_object;
+    ctx->tls_object = (uintptr_t) &tls_object;
+
+    if ( ctx->raise_priority ) {
+      ObtainMutex( ctx->mutex_id );
+    }
+
+    SendEvents( ctx->runner_id, EVENT_READY );
+
+    if ( ( ReceiveAnyEvents() & EVENT_CALL ) != 0 ) {
+      pthread_t thread;
+
+      if ( ctx->thread_kind == THREAD_ZERO ) {
+        thread = 0;
+      } else {
+        thread = pthread_self();
+      }
+
+      ctx->thread = thread;
+      ctx->status = pthread_getattr_np( thread, ctx->attr );
+      SendEvents( ctx->runner_id, EVENT_READY );
+      (void) ReceiveAllEvents( EVENT_RELEASE );
+    }
+
+    if ( ctx->raise_priority ) {
+      ReleaseMutex( ctx->mutex_id );
+    }
+
+    SendEvents( ctx->runner_id, EVENT_READY );
+    SuspendSelf();
+  }
+
+  static void *PthreadWorker( void *arg )
+  {
+    int oldtype;
+
+    /*
+     * The system creates the thread with the deferred cancel type.  Use the
+     * asynchronous cancel type, so that rtems_task_delete() terminates the
+     * suspended thread.
+     */
+    T_eq_int(
+      pthread_setcanceltype( PTHREAD_CANCEL_ASYNCHRONOUS, &oldtype ),
+      0
+    );
+    Worker( (rtems_task_argument) arg );
+
+    return NULL;
+  }
+
+  static void CreatePthread(
+    Context *ctx,
+    void *( *routine )(void *),
+    char      *storage,
+    size_t     storage_size,
+    int        inheritsched,
+    int        policy,
+    pthread_t *thread
+  )
+  {
+    pthread_attr_t     attr;
+    struct sched_param param;
+
+    T_eq_int( pthread_attr_init( &attr ), 0 );
+
+    if ( storage != NULL ) {
+      T_eq_int( pthread_attr_setstack( &attr, storage, storage_size ), 0 );
+    }
+
+    T_eq_int( pthread_attr_setinheritsched( &attr, inheritsched ), 0 );
+    T_eq_int( pthread_attr_setschedpolicy( &attr, policy ), 0 );
+    memset( &param, 0, sizeof( param ) );
+    param.sched_priority = (int) ( ctx->maximum_priority - PRIO_HIGH );
+    T_eq_int( pthread_attr_setschedparam( &attr, &param ), 0 );
+    T_assert_eq_int( pthread_create( thread, &attr, routine, ctx ), 0 );
+    T_eq_int( pthread_attr_destroy( &attr ), 0 );
+  }
+
+  static void *RoundRobinCreator( void *arg )
+  {
+    Context  *ctx;
+    pthread_t thread;
+
+    ctx = arg;
+    CreatePthread(
+      ctx,
+      PthreadWorker,
+      ctx->storage,
+      ctx->storage_size,
+      PTHREAD_INHERIT_SCHED,
+      SCHED_FIFO,
+      &thread
+    );
+    ctx->task_id = (rtems_id) thread;
+    SendEvents( ctx->runner_id, EVENT_CREATOR_DONE );
+
+    return NULL;
+  }
+
+  static void CreateThread( Context *ctx )
+  {
+    pthread_t thread;
+
+    if ( !ctx->inherit && ctx->policy != SCHED_RR ) {
+      rtems_task_config config;
+
+      memset( &config, 0, sizeof( config ) );
+      config.name = rtems_build_name( 'A', 'T', 'T', 'R' );
+      config.initial_priority = PRIO_HIGH;
+      config.storage_area = ctx->storage;
+      config.storage_size = ctx->storage_size;
+      config.maximum_thread_local_storage_size = TEST_MAXIMUM_TLS_SIZE;
+
+      if ( ctx->policy == SCHED_FIFO ) {
+        config.initial_modes = RTEMS_NO_TIMESLICE;
+      } else {
+        config.initial_modes = RTEMS_TIMESLICE;
+      }
+
+      config.attributes = TASK_ATTRIBUTES;
+      T_rsc_success( rtems_task_construct( &config, &ctx->task_id ) );
+      StartTask( ctx->task_id, Worker, ctx );
+    } else if ( !ctx->inherit ) {
+      CreatePthread(
+        ctx,
+        PthreadWorker,
+        ctx->storage,
+        ctx->storage_size,
+        PTHREAD_EXPLICIT_SCHED,
+        SCHED_RR,
+        &thread
+      );
+      ctx->task_id = (rtems_id) thread;
+    } else if ( ctx->policy == SCHED_RR ) {
+      pthread_t creator;
+
+      CreatePthread(
+        ctx,
+        RoundRobinCreator,
+        NULL,
+        0,
+        PTHREAD_EXPLICIT_SCHED,
+        SCHED_RR,
+        &creator
+      );
+      (void) ReceiveAllEvents( EVENT_CREATOR_DONE );
+      T_eq_int( pthread_join( creator, NULL ), 0 );
+    } else {
+      if ( ctx->policy == SCHED_FIFO ) {
+        (void) SetMode( RTEMS_NO_TIMESLICE, RTEMS_TIMESLICE_MASK );
+      } else {
+        (void) SetMode( RTEMS_TIMESLICE, RTEMS_TIMESLICE_MASK );
+      }
+
+      CreatePthread(
+        ctx,
+        PthreadWorker,
+        ctx->storage,
+        ctx->storage_size,
+        PTHREAD_INHERIT_SCHED,
+        SCHED_FIFO,
+        &thread
+      );
+      RestoreRunnerMode();
+      ctx->task_id = (rtems_id) thread;
+    }
+
+    (void) ReceiveAllEvents( EVENT_READY );
+  }
+
+  static void CheckAffinity(
+    const pthread_attr_t *attr,
+    const cpu_set_t      *expected
+  )
+  {
+    T_assert_eq_ptr( attr->affinityset, &attr->affinitysetpreallocated );
+    T_eq_sz( attr->affinitysetsize, sizeof( attr->affinitysetpreallocated ) );
+    T_true( CPU_EQUAL( attr->affinityset, expected ) );
+  }
+
+  static void CheckStackSize( const Context *ctx )
+  {
+    uintptr_t begin;
+    uintptr_t end;
+
+    begin = (uintptr_t) ctx->attr_obj.stackaddr;
+    end = begin + ctx->attr_obj.stacksize;
+    T_ge_uptr( ctx->stack_object, begin );
+    T_lt_uptr( ctx->stack_object, end );
+    T_ge_uptr( ctx->tls_object, end );
+    T_lt_uptr( ctx->tls_object, (uintptr_t) ctx->storage + ctx->storage_size );
+  }
+test-target: testsuites/validation/tc-pthread-getattr-np.c
+test-teardown:
+  brief: null
+  code: |
+    DeleteMutex( ctx->mutex_id );
+    RestoreRunnerPriority();
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status:
+    - if:
+        pre-conditions:
+          Attr: 'Null'
+      then: Inval
+    - if:
+        pre-conditions:
+          Thread: Invalid
+      then: Srch
+    - else: Ok
+    Object:
+    - if:
+        post-conditions:
+          Status: Srch
+      then: Zero
+    - else: N/A
+    Initialized:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: 'Yes'
+    - else: N/A
+    StackAddr:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Begin
+    - else: N/A
+    StackSize:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Size
+    - else: N/A
+    DetachState:
+    - if:
+        post-conditions:
+          Status: Ok
+      then-specified-by: DetachState
+    - else: N/A
+    InheritSched:
+    - if:
+        post-conditions:
+          Status: Ok
+      then-specified-by: InheritSched
+    - else: N/A
+    Policy:
+    - if:
+        post-conditions:
+          Status: Ok
+      then-specified-by: Policy
+    - else: N/A
+    Priority:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Real
+    - else: N/A
+    Scope:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Process
+    - else: N/A
+    GuardSize:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Zero
+    - else: N/A
+    Affinity:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Thread
+    - else: N/A
+  pre-conditions:
+    Attr: all
+    Thread: all
+    DetachState:
+      applicable:
+        pre-conditions:
+          Attr: Obj
+          Thread:
+          - Executing
+          - Other
+    InheritSched:
+      applicable:
+        pre-conditions:
+          Attr: Obj
+          Thread:
+          - Executing
+          - Other
+    Policy:
+      applicable:
+        pre-conditions:
+          Attr: Obj
+          Thread:
+          - Executing
+          - Other
+    Priority:
+      applicable:
+        pre-conditions:
+          Attr: Obj
+          Thread:
+          - Executing
+          - Other
+    CurrentPriority:
+      applicable:
+        pre-conditions:
+          Attr: Obj
+          Thread:
+          - Executing
+          - Other
+    Stack:
+      applicable:
+        pre-conditions:
+          Attr: Obj
+          Thread:
+          - Executing
+          - Other
+    Affinity:
+      applicable:
+        pre-conditions:
+          Attr: Obj
+          Thread:
+          - Executing
+          - Other
+type: requirement
