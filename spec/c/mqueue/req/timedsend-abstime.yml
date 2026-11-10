@@ -1,0 +1,395 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+- Copyright (C) 2026 Critical Software S.A.
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/timedsend
+- role: requirement-refinement
+  uid: ../../req/group-posix-api
+- role: reference
+  uid: /ref/std/posix-2024/mq-send
+post-conditions:
+- name: Status
+  states:
+  - name: MinusOne
+    test-code: |
+      T_eq_int( ctx->status, -1 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/timedsend:/name} shall be minus
+      one.
+  test-epilogue: null
+  test-prologue: null
+- name: Errno
+  states:
+  - name: Inval
+    test-code: |
+      T_eq_int( ctx->errno_value, EINVAL );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be ${/c/errno/if/einval:/name}.
+  - name: TimedOut
+    test-code: |
+      T_eq_int( ctx->errno_value, ETIMEDOUT );
+    text: |
+      The value of ${/c/errno/if/errno:/name} shall be
+      ${/c/errno/if/etimedout:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Wait
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_false( ctx->done );
+    text: |
+      The calling thread shall wait for space in the ${/glossary/messagequeue:/term}.
+  - name: 'No'
+    test-code: |
+      T_true( ctx->done );
+    text: |
+      The ${../if/timedsend:/name} call shall return.
+  test-epilogue: null
+  test-prologue: null
+- name: Timer
+  states:
+  - name: Realtime
+    test-code: |
+      T_eq_int( ctx->timer_info.state, TASK_TIMER_REALTIME );
+    text: |
+      The timer of the calling thread shall be active using the
+      ${/glossary/clock-realtime:/term}.
+  - name: Inactive
+    test-code: |
+      T_eq_int( ctx->timer_info.state, TASK_TIMER_INACTIVE );
+    text: |
+      The timer of the calling thread shall be inactive.
+  test-epilogue: null
+  test-prologue: null
+- name: Expire
+  states:
+  - name: Last
+    test-code: |
+      T_eq_u64( ctx->timer_info.expire_ticks, 0xffffffffffffffff );
+    text: |
+      The timer of the calling thread shall expire at the last valid time point of
+      the ${/glossary/clock-realtime:/term}.
+  - name: Absolute
+    test-code: |
+      T_eq_i64( ctx->timer_info.expire_timespec.tv_sec, ctx->abstime_obj.tv_sec );
+      T_eq_long(
+        ctx->timer_info.expire_timespec.tv_nsec,
+        ctx->abstime_obj.tv_nsec
+      );
+    text: |
+      The timer of the calling thread shall expire at the time point specified by the
+      ${../if/timedsend:/params[4]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Abstime
+  states:
+  - name: Valid
+    test-code: |
+      ctx->abstime = &ctx->abstime_obj;
+    text: |
+      While the ${../if/timedsend:/params[4]/name} parameter references an object of
+      type ${/c/if/timespec:/name}.
+  - name: 'Null'
+    test-code: |
+      ctx->abstime = NULL;
+    text: |
+      While the ${../if/timedsend:/params[4]/name} parameter is ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: AbstimeNsec
+  states:
+  - name: Zero
+    test-code: |
+      ctx->abstime_obj.tv_nsec = 0;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter is zero.
+  - name: Max
+    test-code: |
+      ctx->abstime_obj.tv_nsec = 999999999;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter is 999999999.
+  - name: Negative
+    test-code: |
+      ctx->abstime_obj.tv_nsec = -1;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter is minus one.
+  - name: TooLarge
+    test-code: |
+      ctx->abstime_obj.tv_nsec = 1000000000;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter is 1000000000.
+  test-epilogue: null
+  test-prologue: null
+- name: AbstimeSec
+  states:
+  - name: Negative
+    test-code: |
+      ctx->abstime_obj.tv_sec = -1;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter is negative.
+  - name: Past
+    test-code: |
+      ctx->abstime_obj.tv_sec = 0;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter is greater than or equal to zero
+      and less than the current time of the ${/glossary/clock-realtime:/term} in
+      seconds.
+  - name: Future
+    test-code: |
+      T_eq_int( clock_gettime( CLOCK_REALTIME, &now ), 0 );
+      ctx->abstime_obj.tv_sec = now.tv_sec + 1;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter is greater than the current time
+      of the ${/glossary/clock-realtime:/term} in seconds and specifies a time point
+      which is within the implementation limits.
+  - name: FarFuture
+    test-code: |
+      ctx->abstime_obj.tv_sec = INT64_MAX;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/timedsend:/params[4]/name} parameter specifies a time point which is
+      past the implementation limit.
+  test-epilogue: null
+  test-prologue: |
+    struct timespec now;
+rationale: |
+  ${/ref/std/posix-2024/mq-send:/name} specifies that ${../if/timedsend:/name}
+  waits for space in a full ${/glossary/messagequeue:/term} until the time point
+  specified by the ${../if/timedsend:/params[4]/name} parameter. The standard
+  requires ${/c/errno/if/einval:/name} for an invalid time point where the call
+  would block and ${/c/errno/if/etimedout:/name} where the time point already
+  passed. The ${/glossary/messagequeue:/term} of the test is full and open for
+  reading and writing. Its ${/c/fcntl/if/o-nonblock:/name} flag is cleared, so
+  each call would block. ${timedsend:/spec} specifies the call where the
+  ${/glossary/messagequeue:/term} has space.
+
+  Pre-condition Abstime gives an object and ${/c/if/null:/name}. Pre-condition
+  AbstimeNsec gives the bounds of the `tv_nsec` member. Pre-condition AbstimeSec
+  gives a negative `tv_sec` member and a time point before and after the current
+  time. State FarFuture gives a time point beyond the last time point of the
+  timer, see post-condition Expire. RTEMS checks the `tv_nsec` member before the
+  time point, so an invalid `tv_nsec` member gives ${/c/errno/if/einval:/name}
+  also for a time point in the past.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  ResumeTask( ctx->worker_id );
+  WaitForExecutionStop( ctx->worker_id );
+  GetTaskTimerInfo( ctx->worker_id, &ctx->timer_info );
+test-brief: null
+test-cleanup: |
+  if ( !ctx->done ) {
+    char buf[ MSG_SIZE ];
+
+    /* The receive call ends the wait of the worker */
+    T_eq_ssz(
+      mq_receive( ctx->queue_id, buf, sizeof( buf ), NULL ),
+      MSG_SIZE
+    );
+    WaitForExecutionStop( ctx->worker_id );
+    T_true( ctx->done );
+    T_eq_int( ctx->status, 0 );
+  }
+
+  T_eq_int( mq_close( ctx->queue_id ), 0 );
+  T_eq_int( mq_unlink( NAME ), 0 );
+test-context:
+- brief: |
+    This member contains the ${../glossary/mqdes:/term} of the
+    ${/glossary/messagequeue:/term} created for the test.
+  description: null
+  member: |
+    mqd_t queue_id
+- brief: |
+    This member contains the identifier of the worker task which calls
+    ${../if/timedsend:/name}.
+  description: null
+  member: |
+    rtems_id worker_id
+- brief: |
+    This member provides the object referenced by the
+    ${../if/timedsend:/params[4]/name} parameter.
+  description: null
+  member: |
+    struct timespec abstime_obj
+- brief: |
+    This member specifies the ${../if/timedsend:/params[4]/name} parameter of the
+    call.
+  description: null
+  member: |
+    const struct timespec *abstime
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the call.
+  description: null
+  member: |
+    int status
+- brief: |
+    This member contains the value of ${/c/errno/if/errno:/name} after the call.
+  description: null
+  member: |
+    int errno_value
+- brief: |
+    If this member is true, then the ${../if/timedsend:/name} call returned.
+  description: null
+  member: |
+    bool done
+- brief: |
+    This member contains the timer information of the worker task.
+  description: null
+  member: |
+    TaskTimerInfo timer_info
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- fcntl.h
+- mqueue.h
+- stdint.h
+- string.h
+- time.h
+test-local-includes:
+- tx-support.h
+test-prepare: |
+  static const struct mq_attr attr = {
+    .mq_maxmsg = MAX_MSG,
+    .mq_msgsize = MSG_SIZE
+  };
+
+  ctx->abstime = NULL;
+  ctx->done = false;
+  ctx->queue_id = mq_open( NAME, O_CREAT | O_EXCL | O_RDWR, 0, &attr );
+  T_assert_ne_u32( ctx->queue_id, (mqd_t) -1 );
+  Send( ctx );
+  Send( ctx );
+test-setup:
+  brief: null
+  code: |
+    memset( ctx, 0, sizeof( *ctx ) );
+    SetSelfPriority( PRIO_NORMAL );
+    ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
+    StartTask( ctx->worker_id, Worker, ctx );
+    WaitForExecutionStop( ctx->worker_id );
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  #define NAME "/mq-timedsend-abstime"
+
+  #define ERRNO_POISON -1
+
+  #define MAX_MSG 2
+
+  #define MSG_SIZE 4
+
+  static void Send( Context *ctx )
+  {
+    char buf[ MSG_SIZE ];
+
+    /* The message queue has space for the message */
+    memset( buf, 0, sizeof( buf ) );
+    T_eq_int( mq_send( ctx->queue_id, buf, sizeof( buf ), 0 ), 0 );
+  }
+
+  static void Worker( rtems_task_argument arg )
+  {
+    Context *ctx;
+
+    ctx = (Context *) arg;
+
+    while ( true ) {
+      char buf[ MSG_SIZE ];
+
+      SuspendSelf();
+      memset( buf, 0, sizeof( buf ) );
+      errno = ERRNO_POISON;
+      ctx->status = mq_timedsend(
+        ctx->queue_id,
+        buf,
+        sizeof( buf ),
+        0,
+        ctx->abstime
+      );
+      ctx->errno_value = errno;
+      ctx->done = true;
+    }
+  }
+test-target: testsuites/validation/tc-posix-mq-timedsend-abstime.c
+test-teardown:
+  brief: null
+  code: |
+    DeleteTask( ctx->worker_id );
+    RestoreRunnerPriority();
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status:
+    - if: &id001
+      - pre-conditions:
+          Abstime: 'Null'
+      - pre-conditions:
+          AbstimeNsec:
+          - Negative
+          - TooLarge
+      then: MinusOne
+    - if: &id002
+        pre-conditions:
+          AbstimeSec:
+          - Negative
+          - Past
+      then: MinusOne
+    - else: N/A
+    Errno:
+    - if: *id001
+      then: Inval
+    - if: *id002
+      then: TimedOut
+    - else: N/A
+    Wait:
+    - if: &id003
+        post-conditions:
+          Status: N/A
+      then: 'Yes'
+    - else: 'No'
+    Timer:
+    - if: *id003
+      then: Realtime
+    - else: Inactive
+    Expire:
+    - if:
+        and:
+        - post-conditions:
+            Status: N/A
+        - pre-conditions:
+            AbstimeSec: FarFuture
+      then: Last
+    - if: *id003
+      then: Absolute
+    - else: N/A
+  pre-conditions:
+    Abstime: all
+    AbstimeNsec:
+      applicable:
+        pre-conditions: &id004
+          Abstime: Valid
+    AbstimeSec:
+      applicable:
+        pre-conditions: *id004
+type: requirement
