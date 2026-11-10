@@ -40,9 +40,10 @@ includes: []
 install:
 - destination: ${BSP_INCLUDEDIR}
   source:
-  - cpukit/include/rtems.h
   - cpukit/contrib/include/sha224.h
   - cpukit/contrib/include/sha256.h
+  - cpukit/include/mqueue.h
+  - cpukit/include/rtems.h
 - destination: ${BSP_INCLUDEDIR}/machine
   source:
   - cpukit/contrib/include/machine/_kernel_cpuset.h
@@ -123,6 +124,8 @@ install:
   - cpukit/include/rtems/posix/condimpl.h
   - cpukit/include/rtems/posix/key.h
   - cpukit/include/rtems/posix/keyimpl.h
+  - cpukit/include/rtems/posix/mqueue.h
+  - cpukit/include/rtems/posix/mqueueimpl.h
   - cpukit/include/rtems/posix/muteximpl.h
   - cpukit/include/rtems/posix/posixapi.h
   - cpukit/include/rtems/posix/priorityimpl.h
@@ -435,6 +438,20 @@ source:
 - cpukit/posix/src/keygetspecific.c
 - cpukit/posix/src/keysetspecific.c
 - cpukit/posix/src/keyzerokvp.c
+- cpukit/posix/src/mqueue.c
+- cpukit/posix/src/mqueueclose.c
+- cpukit/posix/src/mqueueconfig.c
+- cpukit/posix/src/mqueuedeletesupp.c
+- cpukit/posix/src/mqueuegetattr.c
+- cpukit/posix/src/mqueueopen.c
+- cpukit/posix/src/mqueuereceive.c
+- cpukit/posix/src/mqueuerecvsupp.c
+- cpukit/posix/src/mqueuesend.c
+- cpukit/posix/src/mqueuesendsupp.c
+- cpukit/posix/src/mqueuesetattr.c
+- cpukit/posix/src/mqueuetimedreceive.c
+- cpukit/posix/src/mqueuetimedsend.c
+- cpukit/posix/src/mqueueunlink.c
 - cpukit/posix/src/mutexattrdestroy.c
 - cpukit/posix/src/mutexattrgetprioceiling.c
 - cpukit/posix/src/mutexattrgetprotocol.c
@@ -459,6 +476,7 @@ source:
 - cpukit/posix/src/pspininit.c
 - cpukit/posix/src/pspinlock.c
 - cpukit/posix/src/pspinunlock.c
+- cpukit/posix/src/psxnametoid.c
 - cpukit/posix/src/psxpriorityisvalid.c
 - cpukit/posix/src/psxtransschedparam.c
 - cpukit/posix/src/pthread.c
@@ -646,6 +664,7 @@ source:
 - cpukit/score/src/coremsginsert.c
 - cpukit/score/src/coremsgseize.c
 - cpukit/score/src/coremsgsubmit.c
+- cpukit/score/src/coremsgwkspace.c
 - cpukit/score/src/coremutexseize.c
 - cpukit/score/src/coresem.c
 - cpukit/score/src/coretod.c
@@ -676,7 +695,9 @@ source:
 - cpukit/score/src/objectgetnoprotection.c
 - cpukit/score/src/objectidtoname.c
 - cpukit/score/src/objectinitializeinformation.c
+- cpukit/score/src/objectnamespaceremove.c
 - cpukit/score/src/objectnametoid.c
+- cpukit/score/src/objectnametoidstring.c
 - cpukit/score/src/objectshrinkinformation.c
 - cpukit/score/src/once.c
 - cpukit/score/src/percpu.c
@@ -762,5 +783,6 @@ source:
 - cpukit/score/src/wkspacefallbackdefault.c
 - cpukit/score/src/wkspacerbheap.c
 - cpukit/score/src/wkspacestoragedefault.c
+- cpukit/score/src/wkstringduplicate.c
 target: rtemscpu
 type: build
