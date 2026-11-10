@@ -179,6 +179,27 @@ SYM(_SPARC_Bad_trap):
 
 #if SPARC_HAS_FPU == 1
         st      %fsr, [%l7 + SPARC_EXCEPTION_OFFSET_FSR]
+
+        /*
+         * After an fp_exception trap, the floating-point deferred-trap queue
+         * is not empty.  Each floating-point instruction except STFSR and
+         * STDFQ raises a sequence_error trap until the queue is empty.  The
+         * frame slots of %f0 to %f3 take the queue entries and the FSR values
+         * before the registers overwrite them.
+         */
+        ld      [%l7 + SPARC_EXCEPTION_OFFSET_FSR], %l4
+        set     SPARC_FSR_QNE_MASK, %l5
+.Lempty_deferred_trap_queue:
+        andcc   %l4, %l5, %g0
+        be      .Ldeferred_trap_queue_is_empty
+         nop
+        std     %fq, [%l7 + SPARC_EXCEPTION_OFFSET_FP(0)]
+        SPARC_LEON3FT_B2BST_NOP
+        st      %fsr, [%l7 + SPARC_EXCEPTION_OFFSET_FP(1)]
+        ba      .Lempty_deferred_trap_queue
+         ld     [%l7 + SPARC_EXCEPTION_OFFSET_FP(1)], %l4
+.Ldeferred_trap_queue_is_empty:
+
         std     %f0, [%l7 + SPARC_EXCEPTION_OFFSET_FP(0)]
         SPARC_LEON3FT_B2BST_NOP
         std     %f2, [%l7 + SPARC_EXCEPTION_OFFSET_FP(1)]
