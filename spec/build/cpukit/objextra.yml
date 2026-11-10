@@ -27,7 +27,6 @@ install:
   - cpukit/include/aio.h
   - cpukit/include/endian.h
   - cpukit/include/memory.h
-  - cpukit/include/mqueue.h
 - destination: ${BSP_INCLUDEDIR}/arpa
   source:
   - cpukit/contrib/include/arpa/ftp.h
@@ -166,8 +165,6 @@ install:
   - cpukit/include/rtems/posix/aio_misc.h
   - cpukit/include/rtems/posix/barrierimpl.h
   - cpukit/include/rtems/posix/mmanimpl.h
-  - cpukit/include/rtems/posix/mqueue.h
-  - cpukit/include/rtems/posix/mqueueimpl.h
   - cpukit/include/rtems/posix/psignal.h
   - cpukit/include/rtems/posix/psignalimpl.h
   - cpukit/include/rtems/posix/rwlockimpl.h
@@ -684,20 +681,6 @@ source:
 - cpukit/posix/src/mlockall.c
 - cpukit/posix/src/mmap.c
 - cpukit/posix/src/mprotect.c
-- cpukit/posix/src/mqueue.c
-- cpukit/posix/src/mqueueclose.c
-- cpukit/posix/src/mqueueconfig.c
-- cpukit/posix/src/mqueuedeletesupp.c
-- cpukit/posix/src/mqueuegetattr.c
-- cpukit/posix/src/mqueueopen.c
-- cpukit/posix/src/mqueuereceive.c
-- cpukit/posix/src/mqueuerecvsupp.c
-- cpukit/posix/src/mqueuesend.c
-- cpukit/posix/src/mqueuesendsupp.c
-- cpukit/posix/src/mqueuesetattr.c
-- cpukit/posix/src/mqueuetimedreceive.c
-- cpukit/posix/src/mqueuetimedsend.c
-- cpukit/posix/src/mqueueunlink.c
 - cpukit/posix/src/msync.c
 - cpukit/posix/src/munlock.c
 - cpukit/posix/src/munlockall.c
@@ -719,7 +702,6 @@ source:
 - cpukit/posix/src/prwlockunlock.c
 - cpukit/posix/src/prwlockwrlock.c
 - cpukit/posix/src/psignalconfig.c
-- cpukit/posix/src/psxnametoid.c
 - cpukit/posix/src/psxsemaphore.c
 - cpukit/posix/src/psxsemaphoreconfig.c
 - cpukit/posix/src/psxtimerconfig.c
@@ -848,7 +830,6 @@ source:
 - cpukit/score/src/configstackspacesize.c
 - cpukit/score/src/contrib/kern_ntptime.c
 - cpukit/score/src/coremsgflushwait.c
-- cpukit/score/src/coremsgwkspace.c
 - cpukit/score/src/corerwlock.c
 - cpukit/score/src/corerwlockobtainread.c
 - cpukit/score/src/corerwlockobtainwrite.c
@@ -883,8 +864,6 @@ source:
 - cpukit/score/src/objectclose.c
 - cpukit/score/src/objectgetinfoid.c
 - cpukit/score/src/objectgetnext.c
-- cpukit/score/src/objectnamespaceremove.c
-- cpukit/score/src/objectnametoidstring.c
 - cpukit/score/src/objectsetname.c
 - cpukit/score/src/percpudata.c
 - cpukit/score/src/pheapallocate.c
@@ -949,5 +928,4 @@ source:
 - cpukit/score/src/timespectoticks.c
 - cpukit/score/src/wkspace.c
 - cpukit/score/src/wkspaceisunifieddefault.c
-- cpukit/score/src/wkstringduplicate.c
 type: build
