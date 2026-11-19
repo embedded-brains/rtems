@@ -45,6 +45,10 @@ bsp_stack_align = DEFINED (bsp_stack_align) ? bsp_stack_align : 16;
 
 bsp_stack_exception_size = DEFINED (bsp_stack_exception_size) ? bsp_stack_exception_size : 0;
 bsp_stack_exception_size = ALIGN (bsp_stack_exception_size, bsp_stack_align);
+bsp_stack_el3_size = DEFINED (bsp_stack_el3_size) ? bsp_stack_el3_size : 0;
+bsp_stack_el3_size = ALIGN (bsp_stack_el3_size, bsp_stack_align);
+bsp_stack_el2_size = DEFINED (bsp_stack_el2_size) ? bsp_stack_el2_size : 0;
+bsp_stack_el2_size = ALIGN (bsp_stack_el2_size, bsp_stack_align);
 
 bsp_vector_table_size = DEFINED (bsp_vector_table_size) ? bsp_vector_table_size : 64;
 
