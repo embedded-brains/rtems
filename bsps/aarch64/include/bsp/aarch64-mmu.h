@@ -213,9 +213,6 @@ aarch64_mmu_enable( const aarch64_mmu_control *control )
 
   /* CPUECTLR_EL1.SMPEN is already set on ZynqMP and is not writable */
 
-  /* Flush and invalidate cache */
-  rtems_cache_flush_entire_data();
-
   /*
    * The TLB of EL1 and EL0 may hold entries which belong to no translation
    * table of the BSP, for example of an image which ran before the reset.
