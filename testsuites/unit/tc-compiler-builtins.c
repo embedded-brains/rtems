@@ -91,9 +91,9 @@
  *
  * - Check the 64-bit left shift for a sample set of values.
  *
- * - Check signed 64-bit arithmetic right shift for a sample set of values.
+ * - Check the signed 64-bit arithmetic right shift for a sample set of values.
  *
- * - Check unsigned 64-bit logical right shift for a sample set of values.
+ * - Check the unsigned 64-bit logical right shift for a sample set of values.
  *
  * - Check signed 64-bit multiplication for a sample set of values.
  *
@@ -144,6 +144,10 @@ uint64_t __udivmoddi4( uint64_t n, uint64_t d, uint64_t *r );
 
 int64_t __ashldi3( int64_t a, int b );
 
+int64_t __ashrdi3( int64_t a, int b );
+
+int64_t __lshrdi3( int64_t a, int b );
+
 double __floatdidf( int64_t a );
 #endif
 
@@ -154,6 +158,34 @@ static void CheckShiftLeft( uint64_t value, int count, uint64_t expected )
   T_eq_u64( value << count, expected );
 #if defined( TEST_SPARC_BUILTINS )
   T_eq_u64( (uint64_t) __ashldi3( (int64_t) value, count ), expected );
+#endif
+}
+
+static void CheckShiftRightArithmetic(
+  int64_t value,
+  int     count,
+  int64_t expected
+)
+{
+  RTEMS_OBFUSCATE_VARIABLE( value );
+  RTEMS_OBFUSCATE_VARIABLE( count );
+  T_eq_i64( value >> count, expected );
+#if defined( TEST_SPARC_BUILTINS )
+  T_eq_i64( __ashrdi3( value, count ), expected );
+#endif
+}
+
+static void CheckShiftRightLogical(
+  uint64_t value,
+  int      count,
+  uint64_t expected
+)
+{
+  RTEMS_OBFUSCATE_VARIABLE( value );
+  RTEMS_OBFUSCATE_VARIABLE( count );
+  T_eq_u64( value >> count, expected );
+#if defined( TEST_SPARC_BUILTINS )
+  T_eq_u64( (uint64_t) __lshrdi3( (int64_t) value, count ), expected );
 #endif
 }
 
@@ -619,64 +651,141 @@ static void CompilerUnitBuiltins_Action_14( void )
 }
 
 /**
- * @brief Check signed 64-bit arithmetic right shift for a sample set of
+ * @brief Check the signed 64-bit arithmetic right shift for a sample set of
  *   values.
  */
 static void CompilerUnitBuiltins_Action_15( void )
 {
-  volatile int64_t i;
-  volatile int     s;
+  CheckShiftRightArithmetic(
+    INT64_C( 0x0123456789abcdef ),
+    0,
+    INT64_C( 0x0123456789abcdef )
+  );
+  CheckShiftRightArithmetic(
+    INT64_C( 0x0123456789abcdef ),
+    1,
+    INT64_C( 0x0091a2b3c4d5e6f7 )
+  );
+  CheckShiftRightArithmetic(
+    INT64_C( 0x0123456789abcdef ),
+    31,
+    INT64_C( 0x0000000002468acf )
+  );
+  CheckShiftRightArithmetic(
+    INT64_C( 0x0123456789abcdef ),
+    32,
+    INT64_C( 0x0000000001234567 )
+  );
+  CheckShiftRightArithmetic(
+    INT64_C( 0x0123456789abcdef ),
+    33,
+    INT64_C( 0x000000000091a2b3 )
+  );
+  CheckShiftRightArithmetic(
+    INT64_C( 0x0123456789abcdef ),
+    63,
+    INT64_C( 0x0000000000000000 )
+  );
 
-  i = 0;
-  RTEMS_OBFUSCATE_VARIABLE( i );
-  s = 0;
-  RTEMS_OBFUSCATE_VARIABLE( s );
-
-  i = INT64_C( 1 );
-  s = 0;
-  T_eq_i64( i >> s, INT64_C( 1 ) );
-
-  i = -INT64_C( 1 );
-  s = 0;
-  T_eq_i64( i >> s, -INT64_C( 1 ) );
-
-  i = INT64_C( 2 );
-  s = 1;
-  T_eq_i64( i >> s, INT64_C( 1 ) );
-
-  i = -INT64_C( 2 );
-  s = 1;
-  T_eq_i64( i >> s, -INT64_C( 1 ) );
+  CheckShiftRightArithmetic(
+    -INT64_C( 0x0123456789abcdf0 ),
+    0,
+    -INT64_C( 0x0123456789abcdf0 )
+  );
+  CheckShiftRightArithmetic(
+    -INT64_C( 0x0123456789abcdf0 ),
+    1,
+    -INT64_C( 0x0091a2b3c4d5e6f8 )
+  );
+  CheckShiftRightArithmetic(
+    -INT64_C( 0x0123456789abcdf0 ),
+    31,
+    -INT64_C( 0x0000000002468ad0 )
+  );
+  CheckShiftRightArithmetic(
+    -INT64_C( 0x0123456789abcdf0 ),
+    32,
+    -INT64_C( 0x0000000001234568 )
+  );
+  CheckShiftRightArithmetic(
+    -INT64_C( 0x0123456789abcdf0 ),
+    33,
+    -INT64_C( 0x000000000091a2b4 )
+  );
+  CheckShiftRightArithmetic(
+    -INT64_C( 0x0123456789abcdf0 ),
+    63,
+    -INT64_C( 0x0000000000000001 )
+  );
 }
 
 /**
- * @brief Check unsigned 64-bit logical right shift for a sample set of values.
+ * @brief Check the unsigned 64-bit logical right shift for a sample set of
+ *   values.
  */
 static void CompilerUnitBuiltins_Action_16( void )
 {
-  volatile uint64_t i;
-  volatile int      s;
+  CheckShiftRightLogical(
+    UINT64_C( 0x0123456789abcdef ),
+    0,
+    UINT64_C( 0x0123456789abcdef )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0x0123456789abcdef ),
+    1,
+    UINT64_C( 0x0091a2b3c4d5e6f7 )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0x0123456789abcdef ),
+    31,
+    UINT64_C( 0x0000000002468acf )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0x0123456789abcdef ),
+    32,
+    UINT64_C( 0x0000000001234567 )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0x0123456789abcdef ),
+    33,
+    UINT64_C( 0x000000000091a2b3 )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0x0123456789abcdef ),
+    63,
+    UINT64_C( 0x0000000000000000 )
+  );
 
-  i = 0;
-  RTEMS_OBFUSCATE_VARIABLE( i );
-  s = 0;
-  RTEMS_OBFUSCATE_VARIABLE( s );
-
-  i = UINT64_C( 1 );
-  s = 0;
-  T_eq_u64( i >> s, UINT64_C( 1 ) );
-
-  i = -UINT64_C( 1 );
-  s = 0;
-  T_eq_u64( i >> s, UINT64_C( 0xffffffffffffffff ) );
-
-  i = UINT64_C( 2 );
-  s = 1;
-  T_eq_u64( i >> s, UINT64_C( 1 ) );
-
-  i = -UINT64_C( 2 );
-  s = 1;
-  T_eq_u64( i >> s, UINT64_C( 0x7fffffffffffffff ) );
+  CheckShiftRightLogical(
+    UINT64_C( 0xfedcba9876543210 ),
+    0,
+    UINT64_C( 0xfedcba9876543210 )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0xfedcba9876543210 ),
+    1,
+    UINT64_C( 0x7f6e5d4c3b2a1908 )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0xfedcba9876543210 ),
+    31,
+    UINT64_C( 0x00000001fdb97530 )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0xfedcba9876543210 ),
+    32,
+    UINT64_C( 0x00000000fedcba98 )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0xfedcba9876543210 ),
+    33,
+    UINT64_C( 0x000000007f6e5d4c )
+  );
+  CheckShiftRightLogical(
+    UINT64_C( 0xfedcba9876543210 ),
+    63,
+    UINT64_C( 0x0000000000000001 )
+  );
 }
 
 /**
