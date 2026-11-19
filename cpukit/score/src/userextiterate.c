@@ -6,8 +6,9 @@
  * @ingroup RTEMSScoreUserExt
  *
  * @brief This source file contains the definition of ::_User_extensions_List
- *   and the implementation of _User_extensions_Fatal_visitor(),
- *   _User_extensions_Iterate(), _User_extensions_Thread_begin_visitor(),
+ *   and the implementation of _User_extensions_Fatal(),
+ *   _User_extensions_Fatal_visitor(), _User_extensions_Iterate(),
+ *   _User_extensions_Thread_begin_visitor(),
  *   _User_extensions_Thread_create_visitor(),
  *   _User_extensions_Thread_delete_visitor(),
  *   _User_extensions_Thread_exitted_visitor(),
@@ -173,34 +174,19 @@ void _User_extensions_Thread_terminate_visitor(
   }
 }
 
-void _User_extensions_Iterate(
+static void _User_extensions_Iterate_dynamic(
+  Thread_Control          *executing,
   void                    *arg,
   User_extensions_Visitor  visitor,
   Chain_Iterator_direction direction
 )
 {
-  Thread_Control              *executing;
-  const User_extensions_Table *initial_current;
-  const User_extensions_Table *initial_begin;
-  const User_extensions_Table *initial_end;
-  const Chain_Node            *end;
-  Chain_Node                  *node;
-  User_extensions_Iterator     iter;
-  ISR_lock_Context             lock_context;
-
-  executing = _Thread_Get_executing();
-
-  initial_begin = _User_extensions_Initial_extensions;
-  initial_end = initial_begin + _User_extensions_Initial_count;
+  const Chain_Node        *end;
+  Chain_Node              *node;
+  User_extensions_Iterator iter;
+  ISR_lock_Context         lock_context;
 
   if ( direction == CHAIN_ITERATOR_FORWARD ) {
-    initial_current = initial_begin;
-
-    while ( initial_current != initial_end ) {
-      ( *visitor )( executing, arg, initial_current );
-      ++initial_current;
-    }
-
     end = _Chain_Immutable_tail( &_User_extensions_List.Active );
   } else {
     end = _Chain_Immutable_head( &_User_extensions_List.Active );
@@ -229,7 +215,15 @@ void _User_extensions_Iterate(
 
   if ( executing != NULL ) {
     iter.previous = executing->last_user_extensions_iterator;
+
+    /*
+     * The thread references &iter only until the loop below ends.  The
+     * thread gets back its previous iterator before this function returns.
+     */
+    #pragma GCC diagnostic push
+    #pragma GCC diagnostic ignored "-Wdangling-pointer="
     executing->last_user_extensions_iterator = &iter;
+    #pragma GCC diagnostic pop
   }
 
   while ( ( node = _Chain_Iterator_next( &iter.Iterator ) ) != end ) {
@@ -252,6 +246,34 @@ void _User_extensions_Iterate(
   _Chain_Iterator_destroy( &iter.Iterator );
 
   _User_extensions_Release( &lock_context );
+}
+
+void _User_extensions_Iterate(
+  void                    *arg,
+  User_extensions_Visitor  visitor,
+  Chain_Iterator_direction direction
+)
+{
+  Thread_Control              *executing;
+  const User_extensions_Table *initial_current;
+  const User_extensions_Table *initial_begin;
+  const User_extensions_Table *initial_end;
+
+  executing = _Thread_Get_executing();
+
+  initial_begin = _User_extensions_Initial_extensions;
+  initial_end = initial_begin + _User_extensions_Initial_count;
+
+  if ( direction == CHAIN_ITERATOR_FORWARD ) {
+    initial_current = initial_begin;
+
+    while ( initial_current != initial_end ) {
+      ( *visitor )( executing, arg, initial_current );
+      ++initial_current;
+    }
+  }
+
+  _User_extensions_Iterate_dynamic( executing, arg, visitor, direction );
 
   if ( direction == CHAIN_ITERATOR_BACKWARD ) {
     initial_current = initial_end;
@@ -261,4 +283,43 @@ void _User_extensions_Iterate(
       ( *visitor )( executing, arg, initial_current );
     }
   }
+}
+
+/*
+ * The fatal error handling may run in a state in which the executing thread
+ * and the per-processor control are not available, for example in EL3 of
+ * AArch64.  The initial extension sets are read-only data.
+ */
+void _User_extensions_Fatal(
+  Internal_errors_Source source,
+  Internal_errors_t      error
+)
+{
+  const User_extensions_Table  *initial_current;
+  const User_extensions_Table  *initial_end;
+  User_extensions_Fatal_context ctx;
+
+  initial_current = _User_extensions_Initial_extensions;
+  initial_end = initial_current + _User_extensions_Initial_count;
+
+  while ( initial_current != initial_end ) {
+    User_extensions_fatal_extension callout;
+
+    callout = initial_current->fatal;
+
+    if ( callout != NULL ) {
+      ( *callout )( source, false, error );
+    }
+
+    ++initial_current;
+  }
+
+  ctx.source = source;
+  ctx.error = error;
+  _User_extensions_Iterate_dynamic(
+    _Thread_Get_executing(),
+    &ctx,
+    _User_extensions_Fatal_visitor,
+    CHAIN_ITERATOR_FORWARD
+  );
 }
