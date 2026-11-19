@@ -32,7 +32,7 @@
 #ifndef _NS16550_H_
 #define _NS16550_H_
 
-#include <rtems/termiostypes.h>
+#include <rtems/termiosdevice.h>
 #include <libchip/serial.h>
 
 #ifdef __cplusplus
@@ -93,7 +93,7 @@ struct ns16550_context{
   uint8_t line_control;
   uint32_t baud_divisor;
   size_t out_pending;
-  rtems_termios_tty *tty;
+  struct rtems_termios_tty *tty;
   ns16550_calculate_baud_divisor calculate_baud_divisor;
 };
 

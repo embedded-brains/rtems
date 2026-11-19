@@ -50,6 +50,7 @@
 #include <stdlib.h>
 
 #include <rtems/bspIo.h>
+#include <rtems/termiostypes.h>
 
 #include <bsp.h>
 
