@@ -12,6 +12,8 @@ links:
   uid: optstartel2
 - role: build-dependency
   uid: optstartel3
+- role: build-dependency
+  uid: optstartel3psci
 source:
 - bsps/aarch64/shared/start/start.S
 target: start.o

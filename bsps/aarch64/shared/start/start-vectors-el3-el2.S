@@ -38,6 +38,7 @@
 #include "config.h"
 #endif
 
+#include <bspopts.h>
 #include <rtems/asm.h>
 #include <rtems/score/cpu.h>
 
@@ -72,9 +73,7 @@
  * On entry, x0 holds the vector and the stack pointer points to the
  * exception frame, which holds x0 and x1 already.
  */
-.macro VECTOR_HANDLER name, el
-	.section ".text"
-\name:
+.macro SAVE_FRAME el
 	str	x0, [sp, #AARCH64_EXCEPTION_FRAME_REGISTER_VECTOR_OFFSET]
 	stp	x2, x3, [sp, #0x10]
 	stp	x4, x5, [sp, #0x20]
@@ -100,10 +99,63 @@
 	stp	x0, x1, [sp, #0x110]
 	mrs	x0, FAR_EL\el
 	str	x0, [sp, #0x120]
+.endm
+
+.macro VECTOR_HANDLER name, el
+	.section ".text"
+\name:
+	SAVE_FRAME \el
 	mov	x0, #FATAL_SOURCE_EXCEPTION
 	mov	x1, sp
 	bl	_Terminate
 .endm
+
+#ifdef BSP_START_ENABLE_EL3_PSCI
+/*
+ * The synchronous exception of a lower EL in AArch64 goes to the PSCI
+ * dispatcher.  Each other entry ends in the fatal error handling.
+ */
+	.section ".text"
+	.balign 0x800
+	.globl	_AArch64_Exception_table_el3_psci
+_AArch64_Exception_table_el3_psci:
+	.irp	entry, 0, 1, 2, 3, 4, 5, 6, 7
+	VECTOR_ENTRY .Lhandler_el3, VECTOR_BASE_EL3 + \entry
+	.endr
+	VECTOR_ENTRY .Lhandler_el3_psci, VECTOR_BASE_EL3 + 8
+	.irp	entry, 9, 10, 11, 12, 13, 14, 15
+	VECTOR_ENTRY .Lhandler_el3, VECTOR_BASE_EL3 + \entry
+	.endr
+
+/*
+ * The dispatcher returns for a served call.  The handler then restores the
+ * registers from the frame and returns behind the SMC.
+ */
+	.section ".text"
+.Lhandler_el3_psci:
+	SAVE_FRAME 3
+	mov	x0, sp
+	bl	_AArch64_Exception_el3_psci_dispatch
+	ldp	x0, x1, [sp, #0x00]
+	ldp	x2, x3, [sp, #0x10]
+	ldp	x4, x5, [sp, #0x20]
+	ldp	x6, x7, [sp, #0x30]
+	ldp	x8, x9, [sp, #0x40]
+	ldp	x10, x11, [sp, #0x50]
+	ldp	x12, x13, [sp, #0x60]
+	ldp	x14, x15, [sp, #0x70]
+	ldp	x16, x17, [sp, #0x80]
+	ldp	x18, x19, [sp, #0x90]
+	ldp	x20, x21, [sp, #0xa0]
+	ldp	x22, x23, [sp, #0xb0]
+	ldp	x24, x25, [sp, #0xc0]
+	ldp	x26, x27, [sp, #0xd0]
+	ldp	x28, x29, [sp, #0xe0]
+	ldr	lr, [sp, #AARCH64_EXCEPTION_FRAME_REGISTER_LR_OFFSET]
+	add	sp, sp, #AARCH64_EXCEPTION_FRAME_SIZE
+	eret
+
+#endif /* BSP_START_ENABLE_EL3_PSCI */
 
 	VECTOR_TABLE _AArch64_Exception_table_el3, .Lhandler_el3, VECTOR_BASE_EL3
 	VECTOR_TABLE _AArch64_Exception_table_el2, .Lhandler_el2, VECTOR_BASE_EL2
