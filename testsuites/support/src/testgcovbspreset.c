@@ -39,6 +39,7 @@
 #include "config.h"
 #endif
 
+#include <rtems/bspIo.h>
 #include <rtems/test-info.h>
 
 #include <rtems/score/cpu.h>
@@ -50,5 +51,6 @@ void __wrap_bsp_reset( rtems_fatal_source source, rtems_fatal_code code );
 void __wrap_bsp_reset( rtems_fatal_source source, rtems_fatal_code code )
 {
   rtems_test_gcov_dump_info();
+  (void) ( *BSP_output_char )( RTEMS_OUTPUT_CHAR_DRAIN );
   __real_bsp_reset( source, code );
 }
