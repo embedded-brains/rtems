@@ -113,10 +113,18 @@ BSP_START_TEXT_SECTION static void aarch64_mmu_set_descriptor(
 BSP_START_TEXT_SECTION static inline uint64_t *
 aarch64_mmu_page_table_alloc( aarch64_mmu_control *control )
 {
-  size_t used_page_tables = control->used_page_tables;
+  size_t    used_page_tables = control->used_page_tables;
+  uint64_t *page_table = control->free_page_tables;
 
   _Assert( used_page_tables < AARCH64_MMU_TRANSLATION_TABLE_PAGES );
   control->used_page_tables = used_page_tables + 1;
+
+  if ( page_table != NULL ) {
+    control->free_page_tables = (uint64_t *) (uintptr_t) page_table[ 0 ];
+    return page_table;
+  }
+
+  /* Without a free page table, each page table below the count is in use */
   return (uint64_t *)
     ( (uintptr_t) control->ttb + ( used_page_tables << MMU_PAGE_BITS ) );
 }
@@ -148,6 +156,35 @@ BSP_START_TEXT_SECTION static inline uint64_t *aarch64_mmu_get_table(
 {
   return (uint64_t *) (uintptr_t)
     ( page_table[ index ] & MMU_DESC_PAGE_TABLE_MASK );
+}
+
+/*
+ * The entries of a page table of level 2 are page descriptors, so a page
+ * table of that level references no page table.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_page_table_free(
+  aarch64_mmu_control *control,
+  uint64_t            *page_table,
+  int8_t               level
+)
+{
+  if ( level < 2 ) {
+    uintptr_t index;
+
+    for ( index = 0; index < ( 1U << MMU_BITS_PER_LEVEL ); ++index ) {
+      if ( aarch64_mmu_is_table( page_table, index ) ) {
+        aarch64_mmu_page_table_free(
+          control,
+          aarch64_mmu_get_table( page_table, index ),
+          level + 1
+        );
+      }
+    }
+  }
+
+  page_table[ 0 ] = (uintptr_t) control->free_page_tables;
+  control->free_page_tables = page_table;
+  --control->used_page_tables;
 }
 
 BSP_START_TEXT_SECTION static uint64_t *
@@ -215,20 +252,31 @@ BSP_START_TEXT_SECTION static void aarch64_mmu_map_block(
             page_flag = MMU_DESC_TYPE_PAGE;
           }
 
-          /* when page_flag is set the last level must be a page descriptor */
-          if ( page_flag || !aarch64_mmu_is_table( page_table, index ) ) {
-            /* no sub-table, apply block properties */
-            if ( count == NULL ) {
-              aarch64_mmu_set_descriptor(
-                &page_table[ index ],
-                addr | flags | page_flag
-              );
+          /*
+           * A block or page descriptor maps the chunk.  It replaces a table
+           * descriptor, and the page tables below that descriptor become
+           * free.
+           */
+          if ( count == NULL ) {
+            uint64_t *sub_table = NULL;
+
+            if ( level < 2 && aarch64_mmu_is_table( page_table, index ) ) {
+              sub_table = aarch64_mmu_get_table( page_table, index );
             }
 
-            size -= chunk_size;
-            addr += chunk_size;
-            continue;
+            aarch64_mmu_set_descriptor(
+              &page_table[ index ],
+              addr | flags | page_flag
+            );
+
+            if ( sub_table != NULL ) {
+              aarch64_mmu_page_table_free( control, sub_table, level + 1 );
+            }
           }
+
+          size -= chunk_size;
+          addr += chunk_size;
+          continue;
         }
       } else {
         /*

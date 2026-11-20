@@ -154,6 +154,15 @@ typedef struct {
    * A maximum of ::AARCH64_MMU_TRANSLATION_TABLE_PAGES can be used.
    */
   size_t used_page_tables;
+
+  /**
+   * @brief This member references the first free page table which a
+   *   translation table used before.
+   *
+   * The first entry of a free page table references the next free page table.
+   * The last free page table references NULL.
+   */
+  uint64_t *free_page_tables;
 } aarch64_mmu_control;
 
 /**
