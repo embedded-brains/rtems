@@ -72,6 +72,44 @@ BSP_START_TEXT_SECTION static inline void aarch64_mmu_page_table_set_blocks(
   }
 }
 
+/*
+ * While the MMU of EL1 is enabled, a change of a valid descriptor uses the
+ * break-before-make sequence of the Arm Architecture Reference Manual, section
+ * D5.10.1.  The invalidation reaches the TLB of each processor of the inner
+ * shareable domain.  The ISB after each DSB is the workaround of the Cortex-A72
+ * erratum 1387635.
+ */
+BSP_START_TEXT_SECTION static void aarch64_mmu_set_descriptor(
+  uint64_t *descriptor,
+  uint64_t  value
+)
+{
+  uint64_t old;
+
+  old = *descriptor;
+
+  if (
+    ( _AArch64_Read_sctlr_el1() & AARCH64_SCTLR_EL1_M ) != 0 &&
+    ( old & MMU_DESC_VALID ) != 0 && old != value
+  ) {
+    *descriptor = 0;
+    __asm__ volatile (
+      "dsb ishst\n"
+      "tlbi vmalle1is\n"
+      "dsb ish\n"
+      "isb"
+      : : : "memory"
+    );
+  }
+
+  *descriptor = value;
+  __asm__ volatile (
+    "dsb ish\n"
+    "isb"
+    : : : "memory"
+  );
+}
+
 BSP_START_TEXT_SECTION static inline uint64_t *
 aarch64_mmu_page_table_alloc( aarch64_mmu_control *control )
 {
@@ -126,8 +164,10 @@ aarch64_mmu_get_sub_table(
     shift - MMU_BITS_PER_LEVEL,
     *page_table_entry & ~MMU_DESC_PAGE_TABLE_MASK
   );
-  *page_table_entry = (uintptr_t) sub_table;
-  *page_table_entry |= MMU_DESC_TYPE_TABLE | MMU_DESC_VALID;
+  aarch64_mmu_set_descriptor(
+    page_table_entry,
+    (uintptr_t) sub_table | MMU_DESC_TYPE_TABLE | MMU_DESC_VALID
+  );
 
   return sub_table;
 }
@@ -164,7 +204,10 @@ BSP_START_TEXT_SECTION static inline rtems_status_code aarch64_mmu_map_block(
           /* when page_flag is set the last level must be a page descriptor */
           if ( page_flag || ( page_table[index] & MMU_DESC_TYPE_TABLE ) != MMU_DESC_TYPE_TABLE ) {
             /* no sub-table, apply block properties */
-            page_table[index] = addr | flags | page_flag;
+            aarch64_mmu_set_descriptor(
+              &page_table[ index ],
+              addr | flags | page_flag
+            );
             size -= chunk_size;
             addr += chunk_size;
             continue;
