@@ -97,9 +97,9 @@ void *SeizeObjects(
 
 void SurrenderObjects(
   void **objects,
-  rtems_status_code ( *delete )( uint32_t )
+  rtems_status_code ( *delete_object )( uint32_t )
 )
 {
   fail_all = false;
-  T_surrender_objects( objects, delete );
+  T_surrender_objects( objects, delete_object );
 }

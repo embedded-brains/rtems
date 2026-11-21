@@ -1356,11 +1356,12 @@ void *SeizeObjects(
  *
  * @param objects is the seized objects.
  *
- * @param delete is the object delete handler of T_surrender_objects().
+ * @param delete_object is the object delete handler of
+ *   T_surrender_objects().
  */
 void SurrenderObjects(
   void **objects,
-  rtems_status_code ( *delete )( uint32_t )
+  rtems_status_code ( *delete_object )( uint32_t )
 );
 
 /**
