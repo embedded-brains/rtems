@@ -2,6 +2,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 build-type: objects
 cflags:
 - -Wno-error
+- -Wno-missing-prototypes
 copyrights:
 - Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 cppflags: []
