@@ -139,7 +139,13 @@ T_thread_switch_log *T_thread_switch_record( T_thread_switch_log *log )
       const Per_CPU_Control *cpu;
 
       cpu = _Per_CPU_Get_by_index( cpu_index );
-      ctx->executing[ cpu_index ] = cpu->executing->Object.id;
+
+      /* A processor which did not start has no executing thread */
+      if ( _Per_CPU_Is_processor_online( cpu ) ) {
+        ctx->executing[ cpu_index ] = cpu->executing->Object.id;
+      } else {
+        ctx->executing[ cpu_index ] = 0;
+      }
     }
 
     _User_extensions_Add_set( &ctx->ext );
