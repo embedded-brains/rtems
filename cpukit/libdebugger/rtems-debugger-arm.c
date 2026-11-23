@@ -2166,6 +2166,9 @@ int rtems_debugger_target_thread_stepping(rtems_debugger_thread* thread) {
 
 int rtems_debugger_target_exception_to_signal(CPU_Exception_frame* frame) {
   int sig = RTEMS_DEBUGGER_SIGNAL_HUP;
+#if !defined(ARM_MULTILIB_ARCH_V4)
+  (void) frame;
+#endif
 #if defined(ARM_MULTILIB_ARCH_V4)
   switch (frame->vector) {
   case ARM_EXCEPTION_RESET:
