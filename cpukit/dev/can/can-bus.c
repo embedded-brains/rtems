@@ -710,7 +710,7 @@ static int can_bus_ioctl(
       );
       break;
 
-    case RTEMS_CAN_SET_BITRATE:
+    case RTEMS_CAN_SET_BITRATE: {
       struct rtems_can_set_bittiming bittime = *(
         struct rtems_can_set_bittiming *
       ) arg;
@@ -728,8 +728,9 @@ static int can_bus_ioctl(
         );
       }
       break;
+    }
 
-    case RTEMS_CAN_CHIP_SET_MODE:
+    case RTEMS_CAN_CHIP_SET_MODE: {
       uint32_t ctrlmode = (uintptr_t) arg;
       if ( rtems_can_test_bit( RTEMS_CAN_CHIP_RUNNING, &chip->flags ) == 1 ) {
         /* Cannot change the mode if chip has already started */
@@ -745,8 +746,9 @@ static int can_bus_ioctl(
         ret = RTEMS_SUCCESSFUL;
       }
       break;
+    }
 
-    case RTEMS_CAN_GET_BITTIMING:
+    case RTEMS_CAN_GET_BITTIMING: {
       struct rtems_can_get_bittiming
         *bittiming = (struct rtems_can_get_bittiming *) arg;
       ret = RTEMS_SUCCESSFUL;
@@ -777,14 +779,16 @@ static int can_bus_ioctl(
       }
 
       break;
+    }
 
-    case RTEMS_CAN_CHIP_GET_TIMESTAMP:
+    case RTEMS_CAN_CHIP_GET_TIMESTAMP: {
       uint64_t timestamp;
       if ( chip->chip_ops.get_chip_timestamp != NULL ) {
         ret = chip->chip_ops.get_chip_timestamp( chip, &timestamp );
         *(uint64_t *) arg = timestamp;
       }
       break;
+    }
 
     case RTEMS_CAN_CHIP_STATISTICS:
       *(struct rtems_can_stats *) arg = chip->chip_stats;
