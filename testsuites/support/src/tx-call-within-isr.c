@@ -116,7 +116,9 @@ static void CallWithinISRHandler( void *arg )
  * added to a chain in the foreground and removed in the ISR.
  */
 #pragma GCC diagnostic push
+#if defined(__GNUC__) && __GNUC__ >= 12
 #pragma GCC diagnostic ignored "-Wdangling-pointer"
+#endif
 void CallWithinISR( void ( *handler )( void * ), void *arg )
 {
   CallWithinISRRequest request;
