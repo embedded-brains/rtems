@@ -207,4 +207,39 @@
  *     - Easy access to FreeBSD software for RTEMS
  *
  *     - Support to stay in synchronization with FreeBSD
+ *
+ * @section RTEMSSDDIntroduction @sddclause{1} Software Design Document
+ *
+ * This documentation is the software design document (SDD) of RTEMS.  Doxygen
+ * generates it from the sources, so the design description changes together
+ * with the code.  Each software component is a group of the
+ * <a href="topics.html">topic list</a>.
+ *
+ * <div class="rtems-cards rtems-cards-5">
+ * <div class="rtems-card">
+ * <b>@subpage RTEMSSDDReferences</b>
+ * <span class="rtems-card-text">The documents which this design applies and
+ * refers to.</span>
+ * </div>
+ * <div class="rtems-card">
+ * <b>@subpage RTEMSGlossary</b>
+ * <span class="rtems-card-text">The terms and abbreviations of this
+ * documentation.</span>
+ * </div>
+ * <div class="rtems-card">
+ * <b>@subpage RTEMSSDDOverview</b>
+ * <span class="rtems-card-text">The layers, the system states, the thread
+ * states and the memory budget.</span>
+ * </div>
+ * <div class="rtems-card">
+ * <b>@subpage RTEMSSDDDesign</b>
+ * <span class="rtems-card-text">The mechanisms for the computational model,
+ * the error handling and the design of the components.</span>
+ * </div>
+ * <div class="rtems-card">
+ * <b>@subpage RTEMSSDDTraceability</b>
+ * <span class="rtems-card-text">The trace from the requirements to the
+ * components which implement them.</span>
+ * </div>
+ * </div>
  */
