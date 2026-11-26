@@ -30,9 +30,7 @@
 #include <bspopts.h>
 #include <gdt.h>
 
-#ifdef BSP_MULTIBOOT_SUPPORT
 #include <multiboot2.h>
-#endif
 
 	.text
 	.section	.text._start,"ax",@progbits
@@ -163,8 +161,10 @@ _multiboot2_info_ptr:
 /*
  * Virtual machine monitors such as Qemu start a kernel through the x86/HVM
  * direct boot ABI.  The entry point of this protocol is published by an ELF
- * note.  The processor is in 32-bit protected mode with paging disabled and
- * %ebx holds the physical address of the boot information.  Long mode must be
+ * note.  A multiboot2 loader such as GRUB terminates the EFI boot services and
+ * jumps to the entry address of the multiboot2 header.  In both cases, the
+ * processor is in 32-bit protected mode with paging disabled and %ebx holds
+ * the physical address of the boot information.  Long mode must be
  * established before the common start-up code can run.
  */
 
@@ -205,6 +205,66 @@ _multiboot2_info_ptr:
 	.quad		_pvh_start
 	.p2align	2
 
+	.section	.multiboot2_header,"a"
+
+	/*
+	 * The EFI loader of FreeBSD probes for multiboot2 before ELF.  It checks
+	 * only the first magic number in the first 32 KiB.  It falls back to ELF,
+	 * if the checksum of this header fails.  See
+	 * stand/efi/loader/arch/amd64/multiboot2.c in FreeBSD.  GRUB skips a
+	 * header with a wrong checksum and finds the next one.
+	 */
+	.p2align	3
+	.long	MULTIBOOT2_HEADER_MAGIC
+	.long	MULTIBOOT_ARCHITECTURE_I386
+	.long	0
+	.long	0
+
+	.p2align	3
+amd64_multiboot2_header:
+	.long	MULTIBOOT2_HEADER_MAGIC
+	.long	MULTIBOOT_ARCHITECTURE_I386
+	.long	amd64_multiboot2_header_end - amd64_multiboot2_header
+	.long	-(MULTIBOOT2_HEADER_MAGIC + MULTIBOOT_ARCHITECTURE_I386 + \
+	  (amd64_multiboot2_header_end - amd64_multiboot2_header))
+	.p2align	3
+1:
+	.short	MULTIBOOT_HEADER_TAG_INFORMATION_REQUEST
+	.short	MULTIBOOT_HEADER_TAG_OPTIONAL
+	.long	2f - 1b
+	.long	MULTIBOOT_TAG_TYPE_MMAP
+	.long	MULTIBOOT_TAG_TYPE_EFI_MMAP
+	.long	MULTIBOOT_TAG_TYPE_ACPI_OLD
+	.long	MULTIBOOT_TAG_TYPE_ACPI_NEW
+2:
+	.p2align	3
+1:
+	.short	MULTIBOOT_HEADER_TAG_ENTRY_ADDRESS
+	.short	0
+	.long	2f - 1b
+	.long	_multiboot2_start
+2:
+	.p2align	3
+	.short	MULTIBOOT_HEADER_TAG_END
+	.short	0
+	.long	8
+amd64_multiboot2_header_end:
+
+	.section	.text._multiboot2_start,"ax",@progbits
+	.code32
+	.p2align 4,,15
+	.globl	_multiboot2_start
+	.type	_multiboot2_start, @function
+_multiboot2_start:
+	cli
+	cld
+
+	/* The boot information is valid only with the magic number */
+	cmpl	$MULTIBOOT2_BOOTLOADER_MAGIC, %eax
+	jne	amd64_start_32
+	movl	%ebx, amd64_multiboot2_info_address
+	jmp	amd64_start_32
+
 	.section	.text._pvh_start,"ax",@progbits
 	.code32
 	.p2align 4,,15
@@ -217,6 +277,7 @@ _pvh_start:
 	/* The start code evaluates the boot information in long mode */
 	movl	%ebx, pvh_start_info_address
 
+amd64_start_32:
 	/* Clear the temporary page tables */
 	movl	$pvh_page_tables, %edi
 	movl	$PVH_PAGE_TABLE_DWORDS, %ecx
@@ -288,6 +349,7 @@ _pvh_start_64:
 	addq	$_ISR_Stack_size, %rsp
 
 	call	pvh_retrieve_boot_information
+	call	amd64_multiboot2_retrieve_boot_information
 	call	paging_init
 
 	xorl	%edi, %edi
@@ -299,6 +361,9 @@ _pvh_start_64:
 	.globl	pvh_start_info_address
 pvh_start_info_address:
 	.quad	0
+	.globl	amd64_multiboot2_info_address
+amd64_multiboot2_info_address:
+	.long	0
 
 	.section	.bss.pvh_page_tables,"aw",@nobits
 	.p2align	12

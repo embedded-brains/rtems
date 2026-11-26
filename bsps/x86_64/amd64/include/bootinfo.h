@@ -5,7 +5,8 @@
  *
  * @ingroup RTEMSBSPsX8664AMD64
  *
- * @brief Interfaces for the RAM regions which the boot loader reports.
+ * @brief Interfaces for the RAM regions which the boot loader reports, and
+ *   for the multiboot2 support.
  */
 
 /*
@@ -104,6 +105,22 @@ void amd64_boot_add_efi_memory_map(
   size_t      map_size,
   size_t      descriptor_size
 );
+
+/**
+ * @brief Physical address of the multiboot2 boot information.
+ *
+ * The start code sets this object.  It is zero if the system was not started
+ * through multiboot2.
+ */
+extern uint32_t amd64_multiboot2_info_address;
+
+/**
+ * @brief Evaluates the multiboot2 boot information.
+ *
+ * The start code calls this function before boot_card().  The function does
+ * nothing if the system was not started through multiboot2.
+ */
+void amd64_multiboot2_retrieve_boot_information( void );
 
 #ifdef __cplusplus
 }
