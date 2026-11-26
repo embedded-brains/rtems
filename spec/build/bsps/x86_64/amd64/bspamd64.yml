@@ -14,11 +14,16 @@ links:
   - role: build-dependency
     uid: ../../opto2
   - role: build-dependency
+    uid: optmemoryheapend
+  - role: build-dependency
     uid: grp
 source:
+  - bsps/shared/start/mallocinitmulti.c
+  - bsps/shared/start/wkspaceinitmulti.c
   - bsps/x86_64/amd64/clock/clock.c
   - bsps/x86_64/amd64/console/console.c
   - bsps/x86_64/amd64/start/bootinfo.c
+  - bsps/x86_64/amd64/start/bspgetworkarea.c
   - bsps/x86_64/amd64/start/freebsd_loader.c
   - bsps/x86_64/amd64/start/pvh.c
 type: build

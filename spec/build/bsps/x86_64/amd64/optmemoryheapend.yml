@@ -1,0 +1,24 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+  - get-integer: null
+  - assert-ge: 1
+  - assert-le: 512
+  - env-assign: null
+  - format-and-define: null
+build-type: option
+copyrights:
+  - Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+  - enabled-by: true
+    value: 4
+description: |
+  Defines the end of the heap in GiB.  The heap uses the RAM below this
+  end.  Drivers might pass memory of the heap to devices for DMA.  With the
+  default of 4 GiB, a device with 32-bit DMA addresses reaches every
+  address of the heap.  Set a larger value only if every device which
+  uses DMA accepts addresses up to this end.
+enabled-by: true
+format: '{}'
+links: []
+name: AMD64_MEMORY_HEAP_END_GIB
+type: build
