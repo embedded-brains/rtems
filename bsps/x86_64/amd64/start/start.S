@@ -83,6 +83,9 @@ after_load_gdt:
          */
         movl	4(%rbp), %edi
         call	retrieve_info_from_freebsd_loader
+
+        /* Only the page tables of the BSP map all RAM of the heap */
+        call	paging_init
 #endif
 
 	.cfi_def_cfa_offset 16
@@ -285,6 +288,7 @@ _pvh_start_64:
 	addq	$_ISR_Stack_size, %rsp
 
 	call	pvh_retrieve_boot_information
+	call	paging_init
 
 	xorl	%edi, %edi
 	movabsq	$boot_card, %rax

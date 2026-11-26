@@ -52,8 +52,8 @@ void bsp_start(void)
 #ifdef BSP_MULTIBOOT_SUPPORT
    process_multiboot2_info();
    if (!uefi_bootservices_running()) {
-#endif
      paging_init();
+#endif
      bool acpi_table_result = acpi_tables_initialize();
      _Assert(acpi_table_result);
      (void) acpi_table_result;
