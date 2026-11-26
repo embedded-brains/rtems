@@ -35,6 +35,7 @@
 
 #include <acpi/acpi.h>
 #include <acpi/acpica/acpi.h>
+#include <bootinfo.h>
 #include <pvh.h>
 
 #define PVH_START_INFO_MAGIC 0x336ec578
@@ -53,6 +54,33 @@ typedef struct {
   uint32_t reserved;
 } pvh_start_info;
 
+/* Memory map entry of the x86/HVM direct boot ABI */
+typedef struct {
+  uint64_t addr;
+  uint64_t size;
+  uint32_t type;
+  uint32_t reserved;
+} pvh_memmap_table_entry;
+
+static void pvh_retrieve_memory_map( const pvh_start_info *info )
+{
+  const pvh_memmap_table_entry *entry;
+  uint32_t                      i;
+
+  /* Version 0 of the start information ends before the memory map */
+  if ( info->version < 1 || info->memmap_paddr == 0 ) {
+    return;
+  }
+
+  entry = (const pvh_memmap_table_entry *) (uintptr_t) info->memmap_paddr;
+
+  for ( i = 0; i < info->memmap_entries; ++i ) {
+    if ( entry[ i ].type == AMD64_E820_RAM ) {
+      amd64_boot_add_ram( entry[ i ].addr, entry[ i ].addr + entry[ i ].size );
+    }
+  }
+}
+
 void pvh_retrieve_boot_information( void )
 {
   const pvh_start_info *info;
@@ -67,6 +95,8 @@ void pvh_retrieve_boot_information( void )
   if ( info->magic != PVH_START_INFO_MAGIC ) {
     return;
   }
+
+  pvh_retrieve_memory_map( info );
 
   if ( info->rsdp_paddr != 0 ) {
     acpi_rsdp_addr = info->rsdp_paddr;

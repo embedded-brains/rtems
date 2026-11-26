@@ -34,6 +34,7 @@
  */
 
 #include <acpi/acpi.h>
+#include <bootinfo.h>
 #include <freebsd_loader.h>
 
 #include <string.h>
@@ -44,6 +45,18 @@
 
 #define MODINFOMD_ENVP    0x0006  /* env variables (envp[]) */
 #define MODINFO_METADATA  0x8000  /* Module-specfic */
+
+/* Metadata type of sys/x86/include/metadata.h in FreeBSD */
+#define MODINFOMD_EFI_MAP 0x1004
+
+/* The EFI memory descriptors follow the header at this offset */
+#define EFI_MAP_HEADER_SIZE 32
+
+struct efi_map_header {
+  uint64_t memory_size;
+  uint64_t descriptor_size;
+  uint32_t descriptor_version;
+};
 
 static char* modules_metadata = NULL;
 
@@ -212,12 +225,27 @@ void retrieve_info_from_freebsd_loader(uint32_t modules_metadata_addr)
   const char* kernel_mod = NULL;
   const char* envp = NULL;
   const char* rsdp_str = NULL;
+  const char* efi_map = NULL;
 
   modules_metadata = (char*) ((uint64_t) modules_metadata_addr);
 
   kernel_mod = modules_metadata_search_by_type("elf kernel");
   if (kernel_mod == NULL) {
     kernel_mod = modules_metadata_search_by_type("elf64 kernel");
+  }
+
+  efi_map = module_metadata_search_info(
+    kernel_mod,
+    MODINFO_METADATA | MODINFOMD_EFI_MAP
+  );
+  if (efi_map != NULL) {
+    const struct efi_map_header* hdr = (const struct efi_map_header*) efi_map;
+
+    amd64_boot_add_efi_memory_map(
+      efi_map + EFI_MAP_HEADER_SIZE,
+      (size_t) hdr->memory_size,
+      (size_t) hdr->descriptor_size
+    );
   }
 
   envp = module_metadata_search_info(kernel_mod, MODINFO_METADATA | MODINFOMD_ENVP);

@@ -211,7 +211,7 @@ _pvh_start:
 	cli
 	cld
 
-	/* The boot information is evaluated once long mode is active */
+	/* The start code evaluates the boot information in long mode */
 	movl	%ebx, pvh_start_info_address
 
 	/* Clear the temporary page tables */
@@ -283,6 +283,8 @@ _pvh_start_64:
 
 	movabsq	$_ISR_Stack_area_begin, %rsp
 	addq	$_ISR_Stack_size, %rsp
+
+	call	pvh_retrieve_boot_information
 
 	xorl	%edi, %edi
 	movabsq	$boot_card, %rax

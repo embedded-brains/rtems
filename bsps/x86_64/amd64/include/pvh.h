@@ -54,7 +54,8 @@ extern uint64_t pvh_start_info_address;
 /**
  * @brief Evaluates the boot information passed by the x86/HVM direct boot ABI.
  *
- * The function does nothing if the system was not started through this ABI.
+ * The start code calls this function before boot_card().  The function does
+ * nothing if the system was not started through this ABI.
  */
 void pvh_retrieve_boot_information( void );
 
