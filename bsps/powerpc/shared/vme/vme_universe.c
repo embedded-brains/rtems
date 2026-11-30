@@ -101,6 +101,7 @@ typedef struct {
   void (*outbound_p_show)(FILE *);
   void (*inbound_p_show)(FILE *);
   void (*reset_bus)(void);
+  rtems_status_code (*bus_tas)(volatile void *);
   int (*install_irq_mgr)(int, int, int, ...);
   int irq_mgr_flags;
 } VMEOpsRec, *VMEOps;
@@ -128,6 +129,7 @@ static VMEOpsRec uniOpsRec = {
     .outbound_p_show = vmeUniverseMasterPortsShow,
     .inbound_p_show = vmeUniverseSlavePortsShow,
     .reset_bus = vmeUniverseResetBus,
+    .bus_tas = vmeUniverseBusTas,
     .install_irq_mgr = vmeUniverseInstallIrqMgrAlt,
     .irq_mgr_flags = VMEUNIVERSE_IRQ_MGR_FLAG_SHARED |
                      VMEUNIVERSE_IRQ_MGR_FLAG_PW_WORKAROUND,
@@ -158,6 +160,7 @@ static VMEOpsRec tsiOpsRec = {
     .outbound_p_show = vmeTsi148OutboundPortsShow,
     .inbound_p_show = vmeTsi148InboundPortsShow,
     .reset_bus = vmeTsi148ResetBus,
+    .bus_tas = vmeTsi148BusTas,
     .install_irq_mgr = vmeTsi148InstallIrqMgrAlt,
     .irq_mgr_flags = VMETSI148_IRQ_MGR_FLAG_SHARED,
 };
@@ -232,6 +235,10 @@ void BSP_VMEOutboundPortsShow(FILE *f) { theOps->outbound_p_show(f); }
 void BSP_VMEInboundPortsShow(FILE *f) { theOps->inbound_p_show(f); }
 
 void BSP_VMEResetBus(void) { theOps->reset_bus(); }
+
+rtems_status_code BSP_VMEBusTas(volatile void *addr) {
+  return theOps->bus_tas(addr);
+}
 
 int BSP_VMEDmaSetup(int channel, uint32_t bus_mode, uint32_t xfer_mode,
                     void *custom_setup) {
