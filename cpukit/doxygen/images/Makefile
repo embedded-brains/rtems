@@ -38,6 +38,10 @@ all: $(TEX_SOURCES:.tex=.svg)
 # REUSE-IgnoreStart
 SVG_HEADER = -e 's/^% \(SPDX-License-Identifier: .*\)$$/<!-- \1 -->/p' \
              -e 's/^% \(Copyright .*\)$$/<!-- \1 -->/p'
+
+INTER_COPYRIGHT = <!-- SPDX-FileCopyrightText: 2016 The Inter Project Authors -->
+INTER_LICENSE = <!-- SPDX-License-Identifier: OFL-1.1 -->
+rtems-logo.svg: SVG_NOTICE = $(INTER_COPYRIGHT)\n$(INTER_LICENSE)\n
 # REUSE-IgnoreEnd
 
 %.svg: %.tex

@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+
+/* Copyright (C) 2026 embedded brains GmbH & Co. KG */
+
+/*
+ * This style sheet adds the landing page elements of the main page to the
+ * style sheet of Doxygen.  It uses the colours of Doxygen, so it follows the
+ * light and the dark mode.
+ */
+
+.rtems-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2em;
+  margin: 0.5em 0 0.5em 0;
+}
+
+.rtems-hero-text {
+  flex: 1 1 20em;
+}
+
+.rtems-hero-figure {
+  flex: 1.6 1 36em;
+  max-width: 56em;
+}
+
+.rtems-hero-figure object,
+.rtems-hero-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 615.6 / 337.2;
+  /* The figure has dark text on a transparent background. */
+  background-color: white;
+  border-radius: 8px;
+}
+
+.rtems-lead {
+  display: block;
+  font-size: 1.6em;
+  line-height: 1.3;
+  margin: 0 0 0.6em 0;
+}
+
+.rtems-scope {
+  display: block;
+  margin: 0 0 0.6em 0;
+  font-weight: bold;
+}
+
+.rtems-scope:empty {
+  display: none;
+}
+
+.rtems-facts li {
+  margin-bottom: 0.4em;
+}
+
+.rtems-cards {
+  display: grid;
+  /* A grid has at most four columns. */
+  grid-template-columns: repeat(auto-fill,
+    minmax(max(14em, calc((100% - 3em) / 4)), 1fr));
+  gap: 1em;
+  margin: 1em 0 1.5em 0;
+}
+
+.rtems-cards-3 {
+  grid-template-columns: repeat(auto-fill,
+    minmax(max(14em, calc((100% - 2em) / 3)), 1fr));
+}
+
+.rtems-cards-5 {
+  grid-template-columns: repeat(auto-fill,
+    minmax(max(12em, calc((100% - 4em) / 5)), 1fr));
+}
+
+.rtems-card {
+  position: relative;
+  padding: 0.9em 1em;
+  border: 1px solid var(--memdef-border-color);
+  border-radius: 8px;
+  background-color: var(--memdef-proto-background-color);
+}
+
+.rtems-card:hover,
+.rtems-card:focus-within {
+  border-color: var(--page-link-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.rtems-card b {
+  font-size: 1.1em;
+}
+
+/* The link of the title covers the whole card. */
+.rtems-card b a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.rtems-card-text {
+  display: block;
+  margin: 0.4em 0 0 0;
+}
+
+#projectlogo img {
+  height: 3.5em;
+  width: auto;
+}
+
+/* The project name in the top bar already names the main page. */
+body:has(.rtems-hero) div.header {
+  display: none;
+}
