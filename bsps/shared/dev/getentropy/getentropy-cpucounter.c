@@ -1,5 +1,13 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 
+/**
+ * @file
+ *
+ * @ingroup libcsupport
+ *
+ * @brief This source file contains the implementation of getentropy().
+ */
+
 /*
  * Copyright (c) 2017 embedded brains GmbH & Co. KG
  *
@@ -34,9 +42,10 @@
  */
 
 #include <sys/param.h>
+#include <sys/time.h>
 #include <unistd.h>
 #include <string.h>
-#include <rtems/bsd.h>
+#include <rtems.h>
 #include <rtems/counter.h>
 #include <rtems/sysinit.h>
 
@@ -68,7 +77,7 @@ static void getentropy_init(void)
 {
   struct bintime bt;
 
-  rtems_bsd_bintime(&bt);
+  rtems_clock_get_realtime_bintime(&bt);
   state = (uint32_t) bt.frac;
   state ^= (uint32_t) (bt.frac >> 32);
   state ^= (uint32_t) bt.sec;

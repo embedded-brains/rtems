@@ -1,0 +1,25 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/arc4random
+- role: interface-function
+  uid: ../if/arc4random-buf
+- path: man.cgi?query=arc4random&sektion=3
+  role: reference
+  uid: /ref/man/freebsd
+rationale: |
+  ${../if/arc4random:/name} and ${../if/arc4random-buf:/name} share one
+  pseudo-random number generator. The generator takes a new seed after it
+  produced a count of bytes which it chooses at random from the range of 1048576
+  to 2097151 bytes.
+requirement-type: functional
+text: |
+  The pseudo-random number generator of ${../if/arc4random:/name} and
+  ${../if/arc4random-buf:/name} shall take a seed from
+  ${/c/unistd/if/getentropy:/name} before it produces its first output and after
+  it produced at most 2097152 bytes since it took the last seed.
+type: requirement

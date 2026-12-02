@@ -19,14 +19,14 @@ test-actions:
       );
     links:
     - role: validation
-      uid: ../req/free-invalid
+      uid: ../stdlib/req/free-invalid
   - brief: |
       Check that the address of the block is the fatal code.
     code: |
       T_step_eq_ulong( ${.:/step}, ctx->code, (rtems_fatal_code) FreeDoubleBlock );
     links:
     - role: validation
-      uid: ../req/free-invalid
+      uid: ../stdlib/req/free-invalid
   links: []
 test-brief: |
   Tests a free of a block which the application freed before.
