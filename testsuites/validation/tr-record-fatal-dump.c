@@ -401,14 +401,44 @@ static bool IsShutdownResponse( const rtems_record_item *last )
 #endif
 }
 
-static bool GetLastItemsOfBuffer(
-  uint32_t           cpu_index,
-  rtems_record_item *last
-);
+/*
+ * A fetch removes the items from the record buffers.  These are the last
+ * items which the fetches of the record buffers returned for each processor.
+ */
+static rtems_record_item fetched_last[ CPU_MAXIMUM_PROCESSORS ][ 4 ];
+
+static void FetchLastItemsOfBuffers( void )
+{
+  rtems_record_fetch_control control;
+  rtems_record_item          items[ 64 ];
+  rtems_record_fetch_status  status;
+
+  rtems_record_fetch_initialize( &control, items, RTEMS_ARRAY_SIZE( items ) );
+
+  do {
+    uint32_t current;
+    size_t   i;
+
+    status = rtems_record_fetch( &control );
+    current = (uint32_t) control.fetched_items[ 0 ].data;
+
+    for ( i = 1; i < control.fetched_count; ++i ) {
+      const rtems_record_item *item;
+
+      item = &control.fetched_items[ i ];
+
+      if ( item->event != RTEMS_RECORD_PER_CPU_OVERFLOW ) {
+        PushLast( fetched_last[ current ], item );
+      }
+    }
+  } while ( status == RTEMS_RECORD_FETCH_CONTINUE );
+}
 
 /*
  * Wait until the processor produced the items of the SMP shutdown response.
- * They are in the dump or in the record buffer of the processor.
+ * They are in the dump or in the record buffer of the processor.  The fetch
+ * keeps the items of all processors, so that the response of a processor
+ * which arrives while the test waits for another processor is not lost.
  */
 static bool WaitForShutdownResponse(
   uint32_t           cpu_index,
@@ -428,15 +458,21 @@ static bool WaitForShutdownResponse(
   }
 
   for ( i = 0; i < 1000000; ++i ) {
-    if (
-      GetLastItemsOfBuffer( cpu_index, last ) && IsShutdownResponse( last )
-    ) {
+    FetchLastItemsOfBuffers();
+
+    if ( IsShutdownResponse( fetched_last[ cpu_index ] ) ) {
+      memcpy( last, fetched_last[ cpu_index ], 4 * sizeof( *last ) );
       return true;
     }
   }
 
   return false;
 }
+
+static bool GetLastItemsOfBuffer(
+  uint32_t           cpu_index,
+  rtems_record_item *last
+);
 
 static bool GetLastItemsOfBuffer( uint32_t cpu_index, rtems_record_item *last )
 {
