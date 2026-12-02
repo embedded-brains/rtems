@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2020, 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -788,7 +788,8 @@ static void RtemsTaskReqConstruct_Pre_Free_Prepare(
   switch ( state ) {
     case RtemsTaskReqConstruct_Pre_Free_Yes: {
       /*
-       * While the system has at least one inactive task object available.
+       * While the system can allocate a task object as specified by
+       * spec:/score/object/req/allocate.
        */
       /* Nothing to do */
       break;
@@ -796,9 +797,10 @@ static void RtemsTaskReqConstruct_Pre_Free_Prepare(
 
     case RtemsTaskReqConstruct_Pre_Free_No: {
       /*
-       * While the system has no inactive task object available.
+       * While the system cannot allocate a task object as specified by
+       * spec:/score/object/req/allocate.
        */
-      ctx->seized_objects = T_seize_objects( Create, ctx );
+      ctx->seized_objects = SeizeObjects( Create, ctx );
       break;
     }
 
@@ -1571,7 +1573,7 @@ static void RtemsTaskReqConstruct_Cleanup( RtemsTaskReqConstruct_Context *ctx )
     ctx->id_obj = INVALID_ID;
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_task_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_task_delete );
 }
 
 /* clang-format off */

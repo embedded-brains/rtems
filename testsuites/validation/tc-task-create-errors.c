@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2020, 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -49,6 +49,7 @@
  *
  * @ingroup TestsuitesValidationNoClock0
  * @ingroup TestsuitesValidationOneCpu0
+ * @ingroup TestsuitesValidationUnlimited0
  *
  * @brief Tests the action requirement of rtems_task_create().
  *
@@ -412,7 +413,8 @@ static void RtemsTaskReqCreateErrors_Pre_Free_Prepare(
   switch ( state ) {
     case RtemsTaskReqCreateErrors_Pre_Free_Yes: {
       /*
-       * While the system has at least one inactive task object available.
+       * While the system can allocate a task object as specified by
+       * spec:/score/object/req/allocate.
        */
       /* Nothing to do */
       break;
@@ -420,9 +422,10 @@ static void RtemsTaskReqCreateErrors_Pre_Free_Prepare(
 
     case RtemsTaskReqCreateErrors_Pre_Free_No: {
       /*
-       * While the system has no inactive task object available.
+       * While the system cannot allocate a task object as specified by
+       * spec:/score/object/req/allocate.
        */
-      ctx->seized_objects = T_seize_objects( Create, ctx );
+      ctx->seized_objects = SeizeObjects( Create, ctx );
       break;
     }
 
@@ -765,7 +768,7 @@ static void RtemsTaskReqCreateErrors_Cleanup(
     ctx->id_value = INVALID_ID;
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_task_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_task_delete );
 }
 
 /* clang-format off */
