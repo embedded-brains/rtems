@@ -38,7 +38,7 @@
 #include <bsp/fatal.h>
 #include <bsp/fdt.h>
 #include <bsp/irq.h>
-#include <bsp/riscv-fdt-irq.h>
+#include <bsp/irqimpl.h>
 #include <bsp/riscv.h>
 #include <rtems/sysinit.h>
 
@@ -181,7 +181,9 @@ static void riscv_init_fdt_support(void)
   riscv_hart_count = max_hart_index + 1;
 #endif
 
+#ifndef RISCV_FIXED_IRQ
   riscv_fdt_irq_initialize();
+#endif
 }
 
 uint32_t riscv_get_hart_index_by_phandle(uint32_t phandle)
