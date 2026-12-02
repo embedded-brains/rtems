@@ -95,7 +95,7 @@ typedef enum {
 #if defined( RTEMS_SMP )
   #define WATCHDOG_INITIALIZER( routine )        \
   { { { NULL, NULL, NULL, WATCHDOG_INACTIVE } }, \
-    &_Per_CPU_Information[ 0 ].per_cpu,          \
+    &_Per_CPU_Information[ 0 ],                  \
     ( routine ),                                 \
     0,                                           \
     0 }

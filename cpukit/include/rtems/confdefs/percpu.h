@@ -71,7 +71,7 @@ extern "C" {
 const uint32_t
   _SMP_Processor_configured_maximum = _CONFIGURE_MAXIMUM_PROCESSORS;
 
-Per_CPU_Control_envelope _Per_CPU_Information[ _CONFIGURE_MAXIMUM_PROCESSORS ];
+Per_CPU_Control _Per_CPU_Information[ _CONFIGURE_MAXIMUM_PROCESSORS ];
 #endif
 
 /* Interrupt stack configuration */

@@ -376,12 +376,23 @@ typedef enum {
   PER_CPU_WATCHDOG_COUNT
 } Per_CPU_Watchdog_index;
 
+#if defined( RTEMS_SMP )
+  /*
+   * The alignment places each control on cache lines of its own and makes the
+   * size of the control equal to PER_CPU_CONTROL_SIZE.  Assembly code gets the
+   * control of a processor through a shift by PER_CPU_CONTROL_SIZE_LOG2.
+   */
+  #define PER_CPU_CONTROL_ALIGNMENT RTEMS_ALIGNED( PER_CPU_CONTROL_SIZE )
+#else
+  #define PER_CPU_CONTROL_ALIGNMENT
+#endif
+
 /**
  *  @brief Per CPU Core Structure
  *
  *  This structure is used to hold per core state information.
  */
-typedef struct Per_CPU_Control {
+typedef struct PER_CPU_CONTROL_ALIGNMENT Per_CPU_Control {
   #if CPU_PER_CPU_CONTROL_SIZE > 0
   /**
    * @brief CPU port specific control.
@@ -640,24 +651,12 @@ typedef struct Per_CPU_Control {
   Per_CPU_Stats Stats;
 } Per_CPU_Control;
 
-#if defined( RTEMS_SMP )
-typedef struct {
-  Per_CPU_Control per_cpu;
-  char            unused_space_for_cache_line_alignment
-    [ PER_CPU_CONTROL_SIZE - sizeof( Per_CPU_Control ) ];
-} Per_CPU_Control_envelope;
-#else
-typedef struct {
-  Per_CPU_Control per_cpu;
-} Per_CPU_Control_envelope;
-#endif
-
 /**
  *  @brief Set of Per CPU Core Information
  *
  *  This is an array of per CPU core information.
  */
-extern CPU_STRUCTURE_ALIGNMENT Per_CPU_Control_envelope _Per_CPU_Information[];
+extern CPU_STRUCTURE_ALIGNMENT Per_CPU_Control _Per_CPU_Information[];
 
 #define _Per_CPU_Acquire( cpu, lock_context ) \
   _ISR_lock_Acquire( &( cpu )->Lock, lock_context )
@@ -676,7 +675,7 @@ extern CPU_STRUCTURE_ALIGNMENT Per_CPU_Control_envelope _Per_CPU_Information[];
   #define _Per_CPU_Get_snapshot() _CPU_Get_current_per_CPU_control()
 #else
   #define _Per_CPU_Get_snapshot() \
-  ( &_Per_CPU_Information[ _SMP_Get_current_processor() ].per_cpu )
+  ( &_Per_CPU_Information[ _SMP_Get_current_processor() ] )
 #endif
 
 #if defined( RTEMS_SMP )
@@ -696,16 +695,13 @@ static inline Per_CPU_Control *_Per_CPU_Get( void )
 
 static inline Per_CPU_Control *_Per_CPU_Get_by_index( uint32_t index )
 {
-  return &_Per_CPU_Information[ index ].per_cpu;
+  return &_Per_CPU_Information[ index ];
 }
 
 static inline uint32_t _Per_CPU_Get_index( const Per_CPU_Control *cpu )
 {
 #if defined( RTEMS_SMP )
-  const Per_CPU_Control_envelope
-    *per_cpu_envelope = (const Per_CPU_Control_envelope *) cpu;
-
-  return (uint32_t) ( per_cpu_envelope - &_Per_CPU_Information[ 0 ] );
+  return (uint32_t) ( cpu - &_Per_CPU_Information[ 0 ] );
 #else
   (void) cpu;
   return 0;

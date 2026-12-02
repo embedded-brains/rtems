@@ -98,7 +98,7 @@ RTEMS_STATIC_ASSERT(
 
 #if defined( RTEMS_SMP )
 RTEMS_STATIC_ASSERT(
-  sizeof( Per_CPU_Control_envelope ) == PER_CPU_CONTROL_SIZE,
+  sizeof( Per_CPU_Control ) == PER_CPU_CONTROL_SIZE,
   PER_CPU_CONTROL_SIZE
 );
 #endif
