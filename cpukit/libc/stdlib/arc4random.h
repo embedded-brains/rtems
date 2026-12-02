@@ -72,15 +72,26 @@ _getentropy_fail(void)
 #endif
 }
 
+#ifndef __rtems__
 static inline int
+#else /* __rtems__ */
+static inline void
+#endif /* __rtems__ */
 _rs_allocate(struct _rs **rsp, struct _rsx **rsxp)
 {
 #ifdef _ARC4RANDOM_ALLOCATE
+#ifndef __rtems__
 	_ARC4RANDOM_ALLOCATE(rsp, rsxp);
+#else /* __rtems__ */
+	if (_ARC4RANDOM_ALLOCATE(rsp, rsxp) == -1)
+		_exit(1);
+#endif /* __rtems__ */
 #else
 	*rsp = &_arc4random_data.rs;
 	*rsxp = &_arc4random_data.rsx;
+#ifndef __rtems__
 	return (0);
+#endif /* __rtems__ */
 #endif
 }
 
