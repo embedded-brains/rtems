@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by:
+  or:
+  - bsps/riscv/noel
+  - bsps/sparc/leon3
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../../req/quality
+rationale: |
+  The ${/glossary/target:/term} has no hardware random number generator. The data
+  is therefore predictable and does not meet ${../../req/quality:/spec}.
+requirement-type: functional
+text: |
+  When ${/c/unistd/if/getentropy:/name} is called, the function shall fill the
+  memory area with data derived from the value of the CPU counter at the time of
+  the ${/c/unistd/if/getentropy:/name} call and from the time of the realtime
+  clock at the system initialization.
+type: requirement
