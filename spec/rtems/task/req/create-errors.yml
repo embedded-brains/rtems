@@ -1,11 +1,15 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2020, 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
 - role: interface-function
   uid: ../if/create
+- role: function-implementation
+  uid: /score/object/req/allocate
+- role: function-implementation
+  uid: /score/object/req/free
 post-conditions:
 - name: Status
   states:
@@ -189,12 +193,14 @@ pre-conditions:
     test-code: |
       /* Nothing to do */
     text: |
-      While the system has at least one inactive task object available.
+      While the system can allocate a task object as specified by
+      ${/score/object/req/allocate:/spec}.
   - name: 'No'
     test-code: |
-      ctx->seized_objects = T_seize_objects( Create, ctx );
+      ctx->seized_objects = SeizeObjects( Create, ctx );
     text: |
-      While the system has no inactive task object available.
+      While the system cannot allocate a task object as specified by
+      ${/score/object/req/allocate:/spec}.
   test-epilogue: null
   test-prologue: null
 - name: Stack
@@ -259,7 +265,7 @@ test-cleanup: |
     ctx->id_value = INVALID_ID;
   }
 
-  T_surrender_objects( &ctx->seized_objects, rtems_task_delete );
+  SurrenderObjects( &ctx->seized_objects, rtems_task_delete );
 test-context:
 - brief: null
   description: null
