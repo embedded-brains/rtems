@@ -150,7 +150,11 @@ void _RISCV_Interrupt_dispatch(uintptr_t cause, Per_CPU_Control *cpu_self)
     bsp_interrupt_handler_dispatch_unchecked(RISCV_INTERRUPT_VECTOR_SOFTWARE);
 #endif
   } else {
+#ifdef RISCV_INTERRUPT_EXCEPTION_COUNT
+    bsp_interrupt_handler_dispatch((rtems_vector_number) (cause >> 1));
+#else
     bsp_fatal(RISCV_FATAL_UNEXPECTED_INTERRUPT_EXCEPTION);
+#endif
   }
 }
 
@@ -345,6 +349,13 @@ bool bsp_interrupt_is_valid_vector(rtems_vector_number vector)
     return false;
   }
 
+#ifdef RISCV_INTERRUPT_EXCEPTION_COUNT
+  if (vector < RISCV_INTERRUPT_EXCEPTION_COUNT) {
+    uint64_t valid_interrupt_exceptions = UINT64_C(0xffffffffffff2aaa);
+    return (valid_interrupt_exceptions & (UINT64_C(1) << vector)) != 0;
+  }
+#endif
+
   max = RISCV_INTERRUPT_VECTOR_EXTERNAL(riscv_plic_get_interrupt_count());
 
   return vector < max;
@@ -358,7 +369,19 @@ rtems_status_code bsp_interrupt_get_attributes(
   bool is_external = RISCV_INTERRUPT_VECTOR_IS_EXTERNAL(vector);
 
   attributes->is_maskable = true;
+
+#ifdef RISCV_INTERRUPT_EXCEPTION_COUNT
+  if (vector < RISCV_INTERRUPT_EXCEPTION_COUNT) {
+    /* Supervisor mode and counter-overflow are optional */
+    uint64_t can_enable = UINT64_C(0xffffffffffff0888);
+    attributes->can_enable = (can_enable & (UINT64_C(1) << vector)) != 0;
+  } else {
+    attributes->can_enable = true;
+  }
+#else
   attributes->can_enable = true;
+#endif
+
   attributes->maybe_enable = true;
   attributes->can_disable = true;
   attributes->maybe_disable = true;
@@ -384,6 +407,10 @@ rtems_status_code bsp_interrupt_is_pending(
   bool               *pending
 )
 {
+#if !defined(RISCV_USE_S_MODE) && defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
+  uintptr_t one;
+#endif
+
   bsp_interrupt_assert(bsp_interrupt_is_valid_vector(vector));
   bsp_interrupt_assert(pending != NULL);
 
@@ -399,6 +426,7 @@ rtems_status_code bsp_interrupt_is_pending(
     return RTEMS_SUCCESSFUL;
   }
 
+#if defined(RISCV_USE_S_MODE) || !defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
   if (vector == RISCV_INTERRUPT_VECTOR_TIMER) {
 #ifdef RISCV_USE_S_MODE
     *pending = (read_csr(sip) & SIP_STIP) != 0;
@@ -413,6 +441,10 @@ rtems_status_code bsp_interrupt_is_pending(
   *pending = (read_csr(sip) & SIP_SSIP) != 0;
 #else
   *pending = (read_csr(mip) & MIP_MSIP) != 0;
+#endif
+#else
+  one = 1;
+  *pending = (read_csr(mip) & (one << vector)) != 0;
 #endif
   return RTEMS_SUCCESSFUL;
 }
@@ -459,6 +491,10 @@ rtems_status_code bsp_interrupt_vector_is_enabled(
   bool               *enabled
 )
 {
+#if !defined(RISCV_USE_S_MODE) && defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
+  uintptr_t one;
+#endif
+
   bsp_interrupt_assert(bsp_interrupt_is_valid_vector(vector));
   bsp_interrupt_assert(enabled != NULL);
 
@@ -500,6 +536,7 @@ rtems_status_code bsp_interrupt_vector_is_enabled(
     return RTEMS_SUCCESSFUL;
   }
 
+#if defined(RISCV_USE_S_MODE) || !defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
   if (vector == RISCV_INTERRUPT_VECTOR_TIMER) {
 #ifdef RISCV_USE_S_MODE
     *enabled = (read_csr(sie) & SIP_STIP) != 0;
@@ -515,11 +552,19 @@ rtems_status_code bsp_interrupt_vector_is_enabled(
 #else
   *enabled = (read_csr(mie) & MIP_MSIP) != 0;
 #endif
+#else
+  one = 1;
+  *enabled = (read_csr(mie) & (one << vector)) != 0;
+#endif
   return RTEMS_SUCCESSFUL;
 }
 
 rtems_status_code bsp_interrupt_vector_enable(rtems_vector_number vector)
 {
+#if !defined(RISCV_USE_S_MODE) && defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
+  uintptr_t one;
+#endif
+
   bsp_interrupt_assert(bsp_interrupt_is_valid_vector(vector));
 
   if (RISCV_INTERRUPT_VECTOR_IS_EXTERNAL(vector)) {
@@ -566,6 +611,7 @@ rtems_status_code bsp_interrupt_vector_enable(rtems_vector_number vector)
     return RTEMS_SUCCESSFUL;
   }
 
+#if defined(RISCV_USE_S_MODE) || !defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
   if (vector == RISCV_INTERRUPT_VECTOR_TIMER) {
 #ifdef RISCV_USE_S_MODE
     set_csr(sie, SIP_STIP);
@@ -581,11 +627,19 @@ rtems_status_code bsp_interrupt_vector_enable(rtems_vector_number vector)
 #else
   set_csr(mie, MIP_MSIP);
 #endif
+#else
+  one = 1;
+  set_csr(mie, one << vector);
+#endif
   return RTEMS_SUCCESSFUL;
 }
 
 rtems_status_code bsp_interrupt_vector_disable(rtems_vector_number vector)
 {
+#if !defined(RISCV_USE_S_MODE) && defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
+  uintptr_t one;
+#endif
+
   bsp_interrupt_assert(bsp_interrupt_is_valid_vector(vector));
 
   if (RISCV_INTERRUPT_VECTOR_IS_EXTERNAL(vector)) {
@@ -632,6 +686,7 @@ rtems_status_code bsp_interrupt_vector_disable(rtems_vector_number vector)
     return RTEMS_SUCCESSFUL;
   }
 
+#if defined(RISCV_USE_S_MODE) || !defined(RISCV_INTERRUPT_EXCEPTION_COUNT)
   if (vector == RISCV_INTERRUPT_VECTOR_TIMER) {
 #ifdef RISCV_USE_S_MODE
     clear_csr(sie, SIP_STIP);
@@ -646,6 +701,10 @@ rtems_status_code bsp_interrupt_vector_disable(rtems_vector_number vector)
   clear_csr(sie, SIP_SSIP);
 #else
   clear_csr(mie, MIP_MSIP);
+#endif
+#else
+  one = 1;
+  clear_csr(mie, one << vector);
 #endif
   return RTEMS_SUCCESSFUL;
 }
