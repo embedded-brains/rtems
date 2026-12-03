@@ -39,10 +39,22 @@
 
 #include "appl-config.h"
 
-/*
- * This C++ example application shows an RTEMS configuration which only uses
- * statically allocated resources.  The initialization task prints a message
- * protected by a std::mutex.
+/**
+ * @defgroup RTEMSExamplesCxx C++ Example
+ *
+ * @ingroup Examples
+ *
+ * @brief This group contains an application in C++ which prints a text while
+ *   it owns a std::mutex.
+ *
+ * The initialization task calls main(), which prints "Hello, C++ world!".  The
+ * example shows that an application in C++ uses the synchronization of the
+ * C++ standard library on RTEMS.
+ *
+ * The std::mutex is a self-contained object, so it needs no option of the
+ * application configuration.  The configuration therefore allows only the
+ * initialization task with #CONFIGURE_MAXIMUM_TASKS.  The other options are
+ * those of the @ref RTEMSExamplesBase.
  */
 
 static const char hello_world[] = "Hello, C++ world!\n";
