@@ -448,24 +448,20 @@ static inline void _User_extensions_Thread_exitted( Thread_Control *executing )
 }
 
 /**
- * @brief Forwards all visitors that there was a fatal failure.
+ * @brief Invokes the fatal extensions.
  *
- * @param source The error source.
- * @param error The error.
+ * The function calls the fatal extension of each initial extension set
+ * before it reads a writable object or acquires a lock.  It then calls the
+ * fatal extension of each dynamic extension set.
+ *
+ * @param source is the fatal source.
+ *
+ * @param error is the fatal code.
  */
-static inline void _User_extensions_Fatal(
+void _User_extensions_Fatal(
   Internal_errors_Source source,
   Internal_errors_t      error
-)
-{
-  User_extensions_Fatal_context ctx = { source, error };
-
-  _User_extensions_Iterate(
-    &ctx,
-    _User_extensions_Fatal_visitor,
-    CHAIN_ITERATOR_FORWARD
-  );
-}
+);
 
 /**
  * @brief Terminates the executing thread.

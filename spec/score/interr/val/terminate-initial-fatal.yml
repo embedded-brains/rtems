@@ -1,0 +1,42 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: validation
+  uid: ../req/terminate-initial-fatal
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: cpukit/score/src/interr.c
+    hash: S9AMyxF6jTOFSzKKJLG1vbgIKKOANLcHXHbwS_S6YU0vZAaOpt3rq2kF7ZUESxL6R71HQA0CTvb4zF62at8niw==
+    ranges:
+    - - 51
+      - 77
+    scope: file
+  - anchor: content
+    file: cpukit/score/src/userextiterate.c
+    hash: hGe4Wa-6uBwFCcy0VWOO6Wwatlr-D4jzKSr_u4lYDFgP_0fSFUjoyoML9rhw-uTnhagDmjEKLmiqskV5GNOpwQ==
+    ranges:
+    - - 288
+      - 325
+    scope: file
+  - anchor: content
+    file: cpukit/include/rtems/score/userextimpl.h
+    hash: OZ540gT8UfVkxZ6_9lXQH10qJeg-fpIwYo93V6GDiZUqNF4A_HFS8KCKdugaqLKdC6aomxYvKms3t03L_EfWWQ==
+    ranges:
+    - - 450
+      - 464
+    scope: file
+  uid: /ref/rtems/source
+method: by-inspection
+references: []
+text: |
+  Inspection of the referenced ${/glossary/sourcecode:/term} files showed that
+  ${../if/terminate:/name} disables the interrupts of the executing processor and
+  calls \_User_extensions_Fatal(). This function calls the fatal extension of
+  each initial extension set from the read-only table
+  \_User_extensions_Initial_extensions with the read-only count
+  \_User_extensions_Initial_count. It then determines the executing thread and
+  acquires the lock of the dynamic extension sets.
+type: validation
