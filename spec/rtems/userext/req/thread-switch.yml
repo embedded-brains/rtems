@@ -6,15 +6,14 @@ functional-type: function
 links:
 - role: requirement-refinement
   uid: ../if/group
-rationale: |
-  Before the context switch, the executing task still executes on the processor,
-  so no other processor frees its resources.
+- role: requirement-refinement
+  uid: /score/thread/req/switch-out
+rationale: null
 references: []
 requirement-type: functional
 text: |
-  When a ${/glossary/threaddispatch:/term} performs a
-  ${/glossary/contextswitch:/term} from the ${/glossary/executingtask:/term} to
-  the ${/glossary/heirtask:/term}, the thread switch
-  ${/glossary/userextensions:/term} shall be invoked with the executing task and
-  the heir task before the context switch.
+  When a ${/glossary/threaddispatch:/term} performs the
+  ${/glossary/threadswitchout:/term} of the ${/glossary/executingtask:/term}, the
+  thread switch ${/glossary/userextensions:/term} shall be invoked with the
+  executing task and the ${/glossary/heirtask:/term}.
 type: requirement

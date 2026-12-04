@@ -6,14 +6,13 @@ functional-type: function
 links:
 - role: requirement-refinement
   uid: ../if/group
-rationale: |
-  In SMP configurations, the context switch may select another task than the heir
-  task. The task which executes after the context switch exists while it
-  executes.
+- role: requirement-refinement
+  uid: /score/thread/req/switch-in
+rationale: null
 references: []
 requirement-type: functional
 text: |
-  When a ${/glossary/contextswitch:/term} to a task completed, the thread switch
-  in ${/glossary/userextensions:/term} shall be invoked with the task as the
-  ${/glossary/executingtask:/term}.
+  When the system performs the ${/glossary/threadswitchin:/term} of a task, the
+  thread switch in ${/glossary/userextensions:/term} shall be invoked with the
+  task as the ${/glossary/executingtask:/term}.
 type: requirement

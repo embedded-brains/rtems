@@ -45,6 +45,8 @@ test-actions:
       uid: ../req/thread-switch-in
     - role: validation
       uid: ../req/thread-switch-in-order
+    - role: validation
+      uid: /score/thread/req/switch-in-start
   - brief: |
       Check that the thread begin extensions were invoked in the right order.
     code: |
@@ -74,6 +76,99 @@ test-actions:
     links:
     - role: validation
       uid: ../req/thread-begin-iterate-remove
+  links: []
+- action-brief: |
+    Create five dynamic extensions. Resume a suspended thread of higher priority.
+    Clean up the used resources.
+  action-code: |
+    rtems_tcb *executing;
+    rtems_tcb *thread;
+    rtems_id   id;
+
+    id = CreateTask( "WORK", PRIO_HIGH );
+    thread = GetThread( id );
+    StartTask( id, SwitchWorker, NULL );
+    executing = StartTestCase( THREAD_SWITCH );
+    ResumeTask( id );
+    DeleteTask( id );
+    KillZombies();
+  checks:
+  - brief: |
+      Check that the thread switch extensions were invoked in the right order with
+      the executing thread and the resumed thread as the heir thread before the
+      context switch.
+    code: |
+      CheckForward( THREAD_SWITCH, 1, 1, executing, thread );
+    links:
+    - role: validation
+      uid: ../req/thread-switch
+    - role: validation
+      uid: ../req/thread-switch-order
+    - role: validation
+      uid: /score/thread/req/switch-out
+  - brief: |
+      Check that the thread switch extensions ran on the stack of the thread which
+      left the processor.
+    code: |
+      CheckSwitchOnStack();
+    links:
+    - role: validation
+      uid: /score/thread/req/switch-out-executing
+  - brief: |
+      Check that the thread switch in extensions were invoked in the right order with
+      the resumed thread after the thread switch extensions.
+    code: |
+      CheckForward( THREAD_SWITCH_IN, 8, 1, thread, NULL );
+    links:
+    - role: validation
+      uid: ../req/thread-switch-in
+    - role: validation
+      uid: ../req/thread-switch-in-order
+    - role: validation
+      uid: /score/thread/req/switch-in
+    - role: validation
+      uid: /score/thread/req/switch-order
+  - brief: |
+      Check that the other extensions were not invoked.
+    code: |
+      CheckForward( THREAD_BEGIN, 0, 0, NULL, NULL );
+      CheckForward( THREAD_CREATE, 0, 0, NULL, NULL );
+      CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
+      CheckForward( THREAD_EXITTED, 0, 0, NULL, NULL );
+      CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
+      CheckForward( THREAD_START, 0, 0, NULL, NULL );
+      CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
+    links: []
+  links: []
+- action-brief: |
+    Create five dynamic extensions. Let a thread restart itself. Clean up the used
+    resources.
+  action-code: |
+    rtems_tcb *thread;
+    rtems_id   id;
+
+    id = CreateTask( "WORK", PRIO_HIGH );
+    thread = GetThread( id );
+    StartTask( id, SwitchRestartWorker, NULL );
+    DeleteTask( id );
+    KillZombies();
+  checks:
+  - brief: |
+      Check that the thread switch in extensions were invoked in the right order with
+      the restarted thread after the seven thread restart extensions.
+    code: |
+      CheckForward( THREAD_SWITCH_IN, 8, 1, thread, NULL );
+    links:
+    - role: validation
+      uid: ../req/thread-switch-in
+    - role: validation
+      uid: /score/thread/req/switch-in-restart
+  - brief: |
+      Check that the thread switch extensions were not invoked, since the restart
+      performs no context switch.
+    code: |
+      CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+    links: []
   links: []
 - action-brief: |
     Create five dynamic extensions. Create a thread. Delete three dynamic extension
@@ -476,6 +571,8 @@ test-support: |
 
   static uint32_t thread_delete_allocator_owner_count;
 
+  static bool switch_on_stack[ RTEMS_ARRAY_SIZE( extension_ids ) ];
+
   static void StopTestCase( void )
   {
     ExtensionKind     kind;
@@ -531,6 +628,16 @@ test-support: |
       1,
       ATOMIC_ORDER_RELAXED
     );
+
+    if ( kind == THREAD_SWITCH ) {
+      uintptr_t frame;
+      uintptr_t begin;
+
+      frame = (uintptr_t) __builtin_frame_address( 0 );
+      begin = (uintptr_t) executing->Start.Initial_stack.area;
+      switch_on_stack[ index ] = frame >= begin &&
+        frame < begin + executing->Start.Initial_stack.size;
+    }
 
     if ( c < RTEMS_ARRAY_SIZE( extension_events[ index ][ kind ] ) ) {
       extension_events[ index ][ kind ][ c ].counter = gc;
@@ -686,6 +793,7 @@ test-support: |
     _Atomic_Store_uint( &global_counter, 0, ATOMIC_ORDER_RELAXED );
     memset( extension_counter, 0, sizeof( extension_counter ) );
     memset( extension_events, 0, sizeof( extension_events ) );
+    memset( switch_on_stack, 0, sizeof( switch_on_stack ) );
 
     extension_under_test = kind;
 
@@ -762,6 +870,15 @@ test-support: |
     }
   }
 
+  static void CheckSwitchOnStack( void )
+  {
+    size_t i;
+
+    for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
+      T_true( switch_on_stack[ i ] );
+    }
+  }
+
   static void CheckDeletedNotInvoked( ExtensionKind kind )
   {
     size_t index;
@@ -782,6 +899,25 @@ test-support: |
     T_eq_u32( arg, 0 );
     StopTestCase();
     rtems_task_exit();
+  }
+
+  static void SwitchWorker( rtems_task_argument arg )
+  {
+    T_eq_u32( arg, 0 );
+    SuspendSelf();
+    StopTestCase();
+    SuspendSelf();
+  }
+
+  static void SwitchRestartWorker( rtems_task_argument arg )
+  {
+    if ( arg == 0 ) {
+      (void) StartTestCase( THREAD_SWITCH );
+      (void) rtems_task_restart( RTEMS_SELF, 1 );
+    } else {
+      StopTestCase();
+      SuspendSelf();
+    }
   }
 
   static void ExittedWorker( rtems_task_argument arg )
