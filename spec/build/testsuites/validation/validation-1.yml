@@ -12,6 +12,7 @@ ldflags: []
 links: []
 source:
 - testsuites/validation/tc-task-construct.c
+- testsuites/validation/tr-task-create.c
 - testsuites/validation/tr-thread-initialize.c
 - testsuites/validation/ts-validation-1.c
 - testsuites/validation/tx-thread-create.c
