@@ -43,7 +43,7 @@
 #include <rtems/score/address.h>
 #include <rtems/score/assert.h>
 #include <rtems/score/chainimpl.h>
-#include <rtems/score/isrlevel.h>
+#include <rtems/score/smpimpl.h>
 #include <rtems/score/sysstate.h>
 #include <rtems/score/wkspace.h>
 
@@ -124,7 +124,6 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
    *  Do we need to grow the tables?
    */
   if ( do_extend ) {
-    ISR_lock_Context  lock_context;
     Objects_Control **object_blocks;
     Objects_Control **local_table;
     Objects_Maximum  *inactive_per_block;
@@ -227,18 +226,28 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
       local_table[ index ] = NULL;
     }
 
-    /* FIXME: https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/2280 */
-    _ISR_lock_ISR_disable( &lock_context );
-
     old_tables = information->object_blocks;
 
     information->object_blocks = object_blocks;
     information->inactive_per_block = inactive_per_block;
     information->local_table = local_table;
+
+    /*
+     * The new local table contains each entry of the old local table.
+     * _Objects_Get() reads the maximum identifier before the local table, and
+     * it reads the local table with interrupts disabled.  A processor performs
+     * the job of _SMP_Synchronize() with interrupts enabled.  After the
+     * synchronization, no processor reads the old local table.  A processor
+     * which reads the new maximum identifier reads the new local table.
+     */
+#if defined( RTEMS_SMP )
+    _SMP_Synchronize();
+#else
+    RTEMS_COMPILER_MEMORY_BARRIER();
+#endif
+
     information->maximum_id = api_class_and_node |
                               ( new_maximum << OBJECTS_INDEX_START_BIT );
-
-    _ISR_lock_ISR_enable( &lock_context );
 
     _Workspace_Free( old_tables );
 
