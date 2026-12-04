@@ -49,7 +49,18 @@
  * @{
  */
 
+/**
+ * @brief This define is defined, if the assertions are enabled.
+ *
+ * The assertions are enabled in debug configurations and in static analysis
+ * runs.  State which only assertions read is maintained if this define is
+ * defined.
+ */
 #if defined( RTEMS_DEBUG ) || defined( RTEMS_STATIC_ANALYSIS )
+  #define RTEMS_ASSERTIONS_ENABLED
+#endif
+
+#if defined( RTEMS_ASSERTIONS_ENABLED )
   #include <assert.h>
 #endif
 
@@ -61,7 +72,7 @@ extern "C" {
  * @brief Assertion similar to assert() controlled via RTEMS_DEBUG instead of
  *   NDEBUG and static analysis runs.
  */
-#if defined( RTEMS_DEBUG ) || defined( RTEMS_STATIC_ANALYSIS )
+#if defined( RTEMS_ASSERTIONS_ENABLED )
 
   /**
    * @brief Macro with method name used in assert output
@@ -94,6 +105,44 @@ extern "C" {
 
 #else
   #define _Assert( _e ) ( (void) 0 )
+#endif
+
+/**
+ * @brief Assertion which reads state maintained only in debug configurations.
+ *
+ * The state may change the layout of structures, for example the owner of a
+ * lock.  The static analysis runs use the layout of the build without
+ * RTEMS_DEBUG, so this assertion is only active with RTEMS_DEBUG.
+ *
+ * @param _e is the expression of the assertion.
+ */
+#if defined( RTEMS_DEBUG )
+  #define _Assert_debug( _e ) _Assert( _e )
+#else
+  #define _Assert_debug( _e ) ( (void) 0 )
+#endif
+
+/**
+ * @brief Hides the address from the static analysis.
+ *
+ * Some configurations use constant addresses, for example the addresses of
+ * memory-mapped registers.  The static analysis would report each access
+ * through such an address as a dereference of a fixed address.  A NULL
+ * address stays visible, so that the static analysis reports an access
+ * through a NULL pointer.  Builds without RTEMS_STATIC_ANALYSIS keep the
+ * address unchanged.
+ *
+ * @param _address is the variable which contains the address.
+ */
+#if defined( RTEMS_STATIC_ANALYSIS )
+  #define RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( _address ) \
+  do {                                                   \
+    if ( ( _address ) != NULL ) {                        \
+      RTEMS_OBFUSCATE_VARIABLE( _address );              \
+    }                                                    \
+  } while ( 0 )
+#else
+  #define RTEMS_STATIC_ANALYSIS_HIDE_ADDRESS( _address ) (void) ( _address )
 #endif
 
 /**
