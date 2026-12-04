@@ -8,7 +8,10 @@ links:
   uid: /acfg/req/record-extensions-enabled
 - role: requirement-refinement
   uid: buffer-append
-rationale: null
+rationale: |
+  The task switch extension produces the first two items before the context
+  switch. The task switch in extension produces the last item after the context
+  switch, so other items may come in between.
 requirement-type: functional
 text: |
   Where the ${/acfg/if/record-extensions-enabled:/name} application configuration
@@ -16,10 +19,10 @@ text: |
   application configuration option is greater than zero, when a processor
   switches from one thread to another thread, the system shall produce an
   ${../if/event:/enumerators[306]/name} ${../glossary/recorditem:/term} with the
-  identifier of the thread which the processor leaves as event data, followed by
-  an ${../if/event:/enumerators[299]/name} ${../glossary/recorditem:/term} with
-  the size of the ${/glossary/usedstackarea:/term} of this thread as event data,
-  followed by an ${../if/event:/enumerators[305]/name}
-  ${../glossary/recorditem:/term} with the identifier of the thread which the
-  processor enters as event data.
+  identifier of the thread which the processor leaves as event data, directly
+  followed by an ${../if/event:/enumerators[299]/name}
+  ${../glossary/recorditem:/term} with the size of the
+  ${/glossary/usedstackarea:/term} of this thread as event data, and afterwards
+  an ${../if/event:/enumerators[305]/name} ${../glossary/recorditem:/term} with
+  the identifier of the thread which the processor enters as event data.
 type: requirement

@@ -67,32 +67,48 @@ test-actions:
       uid: ../req/ext-thread-start
   - brief: |
       Check that the system produced for the switch from the runner to the task a
-      switch out item with the runner identifier, a stack item, and a switch in item
-      with the task identifier. The stack usage of the runner at the switch is
-      greater than at the frame of this action. It exceeds the usage at this frame by
-      less than the stack which the call chain of the start needs, and it is less
-      than the stack size.
+      switch out item with the runner identifier, directly followed by a stack item,
+      and afterwards a switch in item with the task identifier. The stack usage of
+      the runner at the switch is greater than at the frame of this action. It
+      exceeds the usage at this frame by less than the stack which the call chain of
+      the start needs, and it is less than the stack size.
     code: |
       size_t i;
+      size_t j;
 
       i = FindItem( ctx, 0, RTEMS_RECORD_THREAD_SWITCH_IN, ctx->worker_id );
       T_ne_sz( i, SIZE_MAX );
-      T_ge_sz( i, 2 );
+      j = SIZE_MAX;
 
-      if ( i != SIZE_MAX && i >= 2 ) {
-        T_true(
-          IsItem( ctx, i - 2, RTEMS_RECORD_THREAD_SWITCH_OUT, ctx->runner_id )
-        );
+      if ( i != SIZE_MAX ) {
+        size_t k;
+
+        for ( k = i; k > 0; --k ) {
+          if (
+            RTEMS_RECORD_GET_EVENT( ctx->items[ k - 1 ].event ) ==
+            RTEMS_RECORD_THREAD_SWITCH_OUT
+          ) {
+            j = k - 1;
+            break;
+          }
+        }
+      }
+
+      T_ne_sz( j, SIZE_MAX );
+
+      if ( j != SIZE_MAX ) {
+        T_true( IsItem( ctx, j, RTEMS_RECORD_THREAD_SWITCH_OUT, ctx->runner_id ) );
+        T_lt_sz( j + 1, i );
         T_eq_u32(
-          RTEMS_RECORD_GET_EVENT( ctx->items[ i - 1 ].event ),
+          RTEMS_RECORD_GET_EVENT( ctx->items[ j + 1 ].event ),
           RTEMS_RECORD_THREAD_STACK_CURRENT
         );
-        T_gt_ulong( ctx->items[ i - 1 ].data, ctx->runner_stack_usage );
+        T_gt_ulong( ctx->items[ j + 1 ].data, ctx->runner_stack_usage );
         T_lt_ulong(
-          ctx->items[ i - 1 ].data,
+          ctx->items[ j + 1 ].data,
           ctx->runner_stack_usage + CALL_CHAIN_STACK_MAX
         );
-        T_lt_ulong( ctx->items[ i - 1 ].data, ctx->runner_stack_size );
+        T_lt_ulong( ctx->items[ j + 1 ].data, ctx->runner_stack_size );
       }
     links:
     - role: validation
