@@ -32,10 +32,23 @@ TEX_SOURCES = $(wildcard *.tex)
 
 all: $(TEX_SOURCES:.tex=.svg)
 
+# The SVG image carries the license and copyright lines of its TikZ source.
+# An image which contains the glyph outlines of a font also carries the
+# license and copyright lines of the font in SVG_NOTICE.
+# REUSE-IgnoreStart
+SVG_HEADER = -e 's/^% \(SPDX-License-Identifier: .*\)$$/<!-- \1 -->/p' \
+             -e 's/^% \(Copyright .*\)$$/<!-- \1 -->/p'
+
+INTER_COPYRIGHT = <!-- SPDX-FileCopyrightText: 2016 The Inter Project Authors -->
+INTER_LICENSE = <!-- SPDX-License-Identifier: OFL-1.1 -->
+rtems-logo.svg: SVG_NOTICE = $(INTER_COPYRIGHT)\n$(INTER_LICENSE)\n
+# REUSE-IgnoreEnd
+
 %.svg: %.tex
 	pdflatex -interaction=nonstopmode -halt-on-error $<
 	dvisvgm --pdf --no-fonts --exact-bbox -o $@.tmp $*.pdf
-	sed '1a <!-- SPDX-License-Identifier: BSD-2-Clause -->' $@.tmp > $@
+	{ sed -n 1p $@.tmp; sed -n $(SVG_HEADER) $<; \
+	  printf '%b' '$(SVG_NOTICE)'; sed 1d $@.tmp; } > $@
 	rm -f $@.tmp $*.pdf $*.aux $*.log
 
 clean:

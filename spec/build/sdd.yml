@@ -185,6 +185,8 @@ do-build: |
       # names which the link hub of the package build expects in the tag file.
       roots = [rel(top.abspath()), rel(bld.bldnode.abspath())]
       tagfile = output.make_node("tagfile")
+      configuration = ("SMP" if "RTEMS_SMP" in bld.env.ENABLE else
+                       "uniprocessor")
       settings = [
           ("PROJECT_NAME",
            f"\"RTEMS Software Design Document [{bld.variant}]\""),
@@ -195,8 +197,17 @@ do-build: |
           # directory, so the roots follow the include directories.
           ("STRIP_FROM_INC_PATH", include_path + roots),
           # A Doxyfile which includes this one may set the location of the
-          # RTEMS documentation.
-          ("ALIASES", "\"rtemsdocs=https://docs.rtems.org/docs/main\""),
+          # RTEMS documentation and of the Software Development Handbook.  It
+          # may also number the pages of the software design document, name
+          # the package which contains the document and refer to the
+          # description of the examples in the package.
+          ("ALIASES", "\"rtemsdocs=https://docs.rtems.org/docs/main\" "
+           "\"sdh=https://embedded-brains.github.io/rtems-docs-ecss/doc/technical-notes/sdh\" "
+           "\"sddclause{1}=\" "
+           f"\"rtemsscope=This documentation covers the BSP {bld.variant} "
+           f"in the {configuration} configuration.\" "
+           "\"rtemspackage=\" "
+           "\"rtemsexamples=\""),
           ("TOC_INCLUDE_HEADINGS", "0"),
           ("EXTRACT_ALL", "YES"),
           ("EXTRACT_STATIC", "YES"),
@@ -209,6 +220,9 @@ do-build: |
           ("SOURCE_BROWSER", "YES"),
           ("HTML_OUTPUT", "."),
           ("GENERATE_TREEVIEW", "NO"),
+          ("HTML_DYNAMIC_SECTIONS", "YES"),
+          # An index tree unfolds the levels with at most 50 entries.
+          ("HTML_INDEX_NUM_ENTRIES", "50"),
           ("GENERATE_LATEX", "NO"),
           ("MACRO_EXPANSION", "YES"),
           ("INCLUDE_PATH", include_path + [rel(path)
@@ -229,6 +243,13 @@ do-build: |
       images = top.find_node("cpukit/doxygen/images")
       if images is not None:
           settings.append(("IMAGE_PATH", f"\"{rel(images.abspath())}\""))
+      style = top.find_node("cpukit/doxygen/rtems.css")
+      if style is not None:
+          settings.append(
+              ("HTML_EXTRA_STYLESHEET", f"\"{rel(style.abspath())}\""))
+      logo = top.find_node("cpukit/doxygen/images/rtems-logo.svg")
+      if logo is not None:
+          settings.append(("PROJECT_LOGO", f"\"{rel(logo.abspath())}\""))
       lines = [
           "# Run Doxygen in the directory DOXYGEN_BASE_DIRECTORY of the "
           "build.\n"
@@ -255,6 +276,8 @@ do-build: |
       if images is not None:
           # A changed figure runs Doxygen again.
           tsk.dep_nodes.extend(images.ant_glob("*.svg"))
+      # A changed style sheet or logo runs Doxygen again.
+      tsk.dep_nodes.extend(node for node in (style, logo) if node is not None)
       tsk.env = bld.env.derive()
       tsk.env.SDD_DOXYFILE = text
       tsk.doxyfile = doxyfile

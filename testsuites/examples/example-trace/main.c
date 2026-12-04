@@ -43,9 +43,55 @@
 
 #include "appl-config.h"
 
-/*
- * This example application runs a couple worker tasks for three seconds with
- * event recording enabled.
+/**
+ * @defgroup RTEMSExamplesTrace Event Recording Example
+ *
+ * @ingroup Examples
+ *
+ * @brief This group contains an application which records the thread switches
+ *   and the interrupts of periodic tasks.
+ *
+ * The event recording example runs ten periodic worker tasks on each processor
+ * for three seconds.  RTEMS records each thread switch and each interrupt in a
+ * ring buffer of each processor.  A timer then stops the worker tasks.  The
+ * example prints the processor usage of each thread and the statistics of each
+ * period.  The fatal error handler dumps the records in base64 encoding.  The
+ * tools of the host convert the dump into a trace.
+ *
+ * ### How it works
+ *
+ * @image html example-trace-timeline.svg "Worker tasks on four processors"
+ *
+ * The figure shows 20 ms of a run on four processors of the GR740 simulator.
+ * A worker task has the colour of its index, so TAA and TBA have the same
+ * colour.  The periods of the worker tasks are 10 ms, 10 ms, 20 ms, 30 ms,
+ * 50 ms, 80 ms, 130 ms, 210 ms, 340 ms and 550 ms.  Each worker task uses about
+ * 9 percent of a processor.
+ *
+ * In the SMP configuration, the EDF scheduler runs a ready task on any
+ * processor.  The worker tasks therefore migrate.  For example, TBI runs first
+ * on processor 1 and later on processor 3.
+ *
+ * A ring buffer keeps the latest 1024 records of its processor.  The dump
+ * therefore covers the end of the run.  The script
+ * cpukit/doxygen/images/example-trace-timeline.py draws the figure from the
+ * output of babeltrace2 for such a trace.
+ *
+ * ### Configuration
+ *
+ * The configuration adds these options to those of the basic example:
+ *
+ * | Option | Why the example sets it |
+ * | ------ | ----------------------- |
+ * | #CONFIGURE_RECORD_PER_PROCESSOR_ITEMS | Each processor has a ring buffer of 1024 records. |
+ * | #CONFIGURE_RECORD_EXTENSIONS_ENABLED | RTEMS records the thread events, for example each thread switch. |
+ * | #CONFIGURE_RECORD_INTERRUPTS_ENABLED | RTEMS records each interrupt entry and exit. |
+ * | #CONFIGURE_RECORD_FATAL_DUMP_BASE64 | The fatal error handler dumps the records. |
+ * | #CONFIGURE_APPLICATION_NEEDS_CLOCK_DRIVER, #CONFIGURE_MICROSECONDS_PER_TICK | The periods and the timer need a clock tick of 1 ms. |
+ * | #CONFIGURE_MAXIMUM_TASKS | The tasks are the initialization task and ten worker tasks for each processor. |
+ * | #CONFIGURE_MAXIMUM_BARRIERS | The barrier starts the worker tasks together. |
+ * | #CONFIGURE_MAXIMUM_PERIODS | Each worker task has a period. |
+ * | #CONFIGURE_MAXIMUM_TIMERS | The timer stops the worker tasks after three seconds. |
  */
 
 /*
@@ -64,7 +110,7 @@ static rtems_id worker_task_ids[CONFIGURE_MAXIMUM_PROCESSORS][TASK_COUNT_PER_CPU
  * This value is used to utilize the processor in the worker tasks for a
  * specific amount of time.
  */
-uint_fast32_t one_clock_tick_busy;
+static uint_fast32_t one_clock_tick_busy;
 
 /*
  * The worker tasks have an individual period.  Each worker task should utilize
@@ -92,7 +138,6 @@ static void worker_task(rtems_task_argument arg)
 		rtems_interval i;
 
 		(void)rtems_rate_monotonic_period(period_id, period_length);
-		assert(sc == RTEMS_SUCCESSFUL);
 
 		for (i = 0; i < period_length / TASK_COUNT_PER_CPU; ++i) {
 			T_busy(one_clock_tick_busy);

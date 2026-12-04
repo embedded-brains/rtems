@@ -1,0 +1,61 @@
+% SPDX-License-Identifier: BSD-2-Clause
+%
+% Copyright (C) 2026 embedded brains GmbH & Co. KG
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+% 1. Redistributions of source code must retain the above copyright
+%    notice, this list of conditions and the following disclaimer.
+% 2. Redistributions in binary form must reproduce the above copyright
+%    notice, this list of conditions and the following disclaimer in the
+%    documentation and/or other materials provided with the distribution.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+% LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+% CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+% SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+% INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+% CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ebblue}{HTML}{1F4E79}
+\definecolor{boxfill}{HTML}{EAF1F8}
+\definecolor{codefill}{HTML}{FFF4E0}
+\definecolor{codeline}{HTML}{9C6500}
+\definecolor{groupfill}{HTML}{F5F5F5}
+\definecolor{flow}{HTML}{404040}
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    state/.style={draw=ebblue, fill=boxfill, rounded corners=2pt,
+      minimum width=30mm, minimum height=10mm, align=center},
+    trans/.style={-{Stealth[length=2.5mm]}, thick, draw=flow},
+    lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}]
+  \node[state] (dormant) at (0,4) {Dormant};
+  \node[state] (ready) at (5,4) {Ready};
+  \node[state] (scheduled) at (11,4) {Scheduled};
+  \node[state] (blocked) at (8,0) {Blocked};
+  \node[state] (suspended) at (2,0) {Suspended};
+  \node[state] (zombie) at (14.5,0) {Zombie};
+  \draw[trans] (dormant) -- node[lbl] {start} (ready);
+  \draw[trans] ([yshift=2mm]ready.east) -- node[lbl, above=1mm]
+    {scheduler allocates\\a processor} ([yshift=2mm]scheduled.west);
+  \draw[trans] ([yshift=-2mm]scheduled.west) -- node[lbl, below=1mm]
+    {preemption} ([yshift=-2mm]ready.east);
+  \draw[trans] (scheduled) -- node[lbl] {wait for a resource,\\an event or a time} (blocked);
+  \draw[trans] (blocked) -- node[lbl] {unblock\\or timeout} (ready);
+  \draw[trans] ([xshift=-4mm]ready.south) -- node[lbl] {suspend} ([xshift=4mm]suspended.north);
+  \draw[trans] ([xshift=-12mm]suspended.north) -- node[lbl] {resume} ([xshift=-12mm]ready.south);
+  \draw[trans] (scheduled) -- node[lbl] {exit or\\delete} (zombie);
+\end{tikzpicture}
+\end{document}
