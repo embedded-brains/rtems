@@ -1,0 +1,20 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- get-boolean: null
+- define-condition: null
+- env-enable: null
+build-type: option
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+default:
+- enabled-by: true
+  value: false
+description: |
+  If this option is defined, then the default EL3 start hook installs an EL3
+  vector table which serves the PSCI calls CPU_ON and SYSTEM_RESET through the
+  back ends of the BSP.
+enabled-by: true
+format: '{}'
+links: []
+name: BSP_START_ENABLE_EL3_PSCI
+type: build

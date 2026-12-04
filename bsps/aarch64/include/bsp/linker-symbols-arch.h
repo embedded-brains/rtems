@@ -60,6 +60,8 @@ extern "C" {
 #endif
 
 LINKER_SYMBOL(bsp_stack_exception_size)
+LINKER_SYMBOL(bsp_stack_el3_size)
+LINKER_SYMBOL(bsp_stack_el2_size)
 LINKER_SYMBOL(bsp_stack_hyp_size)
 
 LINKER_SYMBOL(bsp_section_vector_begin)
