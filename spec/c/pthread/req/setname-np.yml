@@ -8,30 +8,28 @@ links:
   uid: ../if/setname-np
 - role: requirement-refinement
   uid: ../../req/group-posix-api
-- path: man3/pthread_setname_np.3.html
-  role: reference
-  uid: /ref/man/linux
+- role: reference
+  uid: /ref/man/linux/pthread-setname-np
 post-conditions:
 - name: Status
   states:
-  - name: Zero
+  - name: Ok
     test-code: |
       T_eq_int( ctx->status, 0 );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be equal
-      to zero.
-  - name: ESRCH
+      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be zero.
+  - name: Srch
     test-code: |
       T_eq_int( ctx->status, ESRCH );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be equal
-      to ${/c/errno/if/esrch:/name}.
-  - name: ERANGE
+      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be
+      ${/c/errno/if/esrch:/name}.
+  - name: Range
     test-code: |
       T_eq_int( ctx->status, ERANGE );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be equal
-      to ${/c/errno/if/erange:/name}.
+      The ${/glossary/returnvalue:/term} of ${../if/setname-np:/name} shall be
+      ${/c/errno/if/erange:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Name
@@ -180,7 +178,6 @@ rationale: |
   ${../if/setname-np:/params[1]/name} parameter relative to the maximum thread
   name size, 2 states. The test uses the lengths at the bound, the maximum thread
   name size minus one and the maximum thread name size.
-references: []
 requirement-type: functional
 skip-reasons:
   NoFittingName: |
@@ -286,12 +283,12 @@ transition-map:
           Thread:
           - NoObj
           - OtherClass
-      then: ESRCH
+      then: Srch
     - if:
         pre-conditions:
           Length: Fits
-      then: Zero
-    - else: ERANGE
+      then: Ok
+    - else: Range
     Name:
     - if:
         pre-conditions:

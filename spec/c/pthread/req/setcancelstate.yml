@@ -62,14 +62,20 @@ post-conditions:
   test-prologue: null
 - name: OldState
   states:
-  - name: Set
+  - name: Enable
     test-code: |
-      T_eq_int( ctx->oldstate_obj, ctx->cancel_state );
+      T_eq_int( ctx->oldstate_obj, PTHREAD_CANCEL_ENABLE );
     text: |
       The value of the object referenced by the
-      ${../if/setcancelstate:/params[1]/name} parameter shall be set to the
-      ${../glossary/thread-cancel-state:/term} of the
-      ${/glossary/executingtask:/term} before the call.
+      ${../if/setcancelstate:/params[1]/name} parameter shall be
+      ${../if/cancel-enable:/name}.
+  - name: Disable
+    test-code: |
+      T_eq_int( ctx->oldstate_obj, PTHREAD_CANCEL_DISABLE );
+    text: |
+      The value of the object referenced by the
+      ${../if/setcancelstate:/params[1]/name} parameter shall be
+      ${../if/cancel-disable:/name}.
   - name: Nop
     test-code: |
       T_eq_int( ctx->oldstate_obj, -1 );
@@ -304,8 +310,8 @@ rationale: |
   asynchronous type, the enabled state ends the block of the Task Life States
   section. The notes of ${/rtems/task/if/delete:/name} state that a terminating
   task with a protected task life executes normally until it disables the
-  protection. The item /rtems/task/req/restart states that a terminating task
-  which restarts terminates.
+  protection. The requirement of ${/rtems/task/if/restart:/name} states that a
+  terminating task which restarts terminates.
 
   A call during the termination of the executing task is no state of a dimension.
   ${/ref/std/posix-2024/thread-cancellation-cleanup-handlers:/name} leaves a
@@ -558,7 +564,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
@@ -586,7 +592,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
@@ -615,7 +621,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
@@ -690,7 +696,7 @@ transition-map:
         pre-conditions:
           OldState: 'Null'
       then: N/A
-    - else: Set
+    - specified-by: CancelState
     CancelType: Nop
     Life: Nop
     Return: 'Yes'
