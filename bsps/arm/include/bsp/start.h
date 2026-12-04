@@ -38,6 +38,7 @@
 
 #include <string.h>
 
+#include <bspopts.h>
 #include <bsp/linker-symbols.h>
 
 #ifdef __cplusplus
@@ -62,6 +63,17 @@ extern "C" {
 * @brief System start entry.
 */
 void _start(void);
+
+#ifdef BSP_START_IN_HYP_SUPPORT
+/**
+ * @brief Start entry hook in hypervisor mode.
+ *
+ * This hook will be called from the start entry code in hypervisor mode right
+ * before the switch to SVC mode is done.  This hook is only used if
+ * BSP_START_IN_HYP_SUPPORT is enabled.
+ */
+void bsp_start_hook_hyp_mode(void);
+#endif
 
 /**
 * @brief Start entry hook 0.
