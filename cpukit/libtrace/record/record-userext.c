@@ -100,17 +100,8 @@ void _Record_Thread_switch(
 
   (void) heir;
 
-#if defined( RTEMS_SMP )
-  /*
-   * The thread switch extensions run on the stack of the heir after the
-   * context switch.  The context of the executing thread contains its stack
-   * pointer.
-   */
-  stack_pointer = (uintptr_t) _CPU_Context_Get_SP( &executing->Registers );
-#else
   /* The thread switch extensions run on the stack of the executing thread. */
   stack_pointer = (uintptr_t) __builtin_frame_address( 0 );
-#endif
 
   stack_begin = (uintptr_t) executing->Start.Initial_stack.area;
   items[ 0 ].event = RTEMS_RECORD_THREAD_SWITCH_OUT;
