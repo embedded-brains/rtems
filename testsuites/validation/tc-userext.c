@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -64,7 +64,12 @@
  *   resources.
  *
  *   - Check that the thread switch extensions were invoked in the right order
- *     before the thread begin extensions.
+ *     with the executing thread and the thread as the heir thread before the
+ *     thread switch in extensions.
+ *
+ *   - Check that the thread switch in extensions were invoked in the right
+ *     order with the thread as the executing thread before the thread begin
+ *     extensions.
  *
  *   - Check that the thread begin extensions were invoked in the right order.
  *
@@ -176,6 +181,7 @@ typedef enum {
   THREAD_RESTART,
   THREAD_START,
   THREAD_SWITCH,
+  THREAD_SWITCH_IN,
   THREAD_TERMINATE,
   EXTENSION_KIND_COUNT
 } ExtensionKind;
@@ -258,8 +264,11 @@ static void Extension(
     extension_events[ index ][ kind ][ c ].thread = thread;
   }
 
-  if ( kind == THREAD_SWITCH ) {
-    /* Extension set deletion is not allowed in thread switch extensions */
+  if ( kind == THREAD_SWITCH || kind == THREAD_SWITCH_IN ) {
+    /*
+     * Extension set deletion is not allowed in thread switch and thread
+     * switch in extensions.
+     */
     return;
   }
 
@@ -352,6 +361,10 @@ static void Extension(
   {                                                                    \
     Extension( index, THREAD_SWITCH, executing, heir );                \
   }                                                                    \
+  linkage void ThreadSwitchInExtension##index( rtems_tcb *executing )  \
+  {                                                                    \
+    Extension( index, THREAD_SWITCH_IN, executing, NULL );             \
+  }                                                                    \
   linkage void ThreadTerminateExtension##index( rtems_tcb *executing ) \
   {                                                                    \
     Extension( index, THREAD_TERMINATE, executing, NULL );             \
@@ -360,17 +373,18 @@ static void Extension(
 DEFINE_EXTENSIONS( 0, )
 DEFINE_EXTENSIONS( 1, )
 
-#define DEFINE_EXTENSIONS_AND_TABLE( index )            \
-  DEFINE_EXTENSIONS( index, static )                    \
-  static const rtems_extensions_table table_##index = { \
-    .thread_begin = ThreadBeginExtension##index,        \
-    .thread_create = ThreadCreateExtension##index,      \
-    .thread_delete = ThreadDeleteExtension##index,      \
-    .thread_exitted = ThreadExittedExtension##index,    \
-    .thread_restart = ThreadRestartExtension##index,    \
-    .thread_start = ThreadStartExtension##index,        \
-    .thread_switch = ThreadSwitchExtension##index,      \
-    .thread_terminate = ThreadTerminateExtension##index \
+#define DEFINE_EXTENSIONS_AND_TABLE( index )             \
+  DEFINE_EXTENSIONS( index, static )                     \
+  static const rtems_extensions_table table_##index = {  \
+    .thread_begin = ThreadBeginExtension##index,         \
+    .thread_create = ThreadCreateExtension##index,       \
+    .thread_delete = ThreadDeleteExtension##index,       \
+    .thread_exitted = ThreadExittedExtension##index,     \
+    .thread_restart = ThreadRestartExtension##index,     \
+    .thread_start = ThreadStartExtension##index,         \
+    .thread_switch = ThreadSwitchExtension##index,       \
+    .thread_terminate = ThreadTerminateExtension##index, \
+    .thread_switch_in = ThreadSwitchInExtension##index   \
   }
 
 DEFINE_EXTENSIONS_AND_TABLE( 2 );
@@ -419,7 +433,7 @@ static void CheckForward(
   size_t i;
 
   for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
-    if ( i == 3 && kind != THREAD_SWITCH ) {
+    if ( i == 3 && kind != THREAD_SWITCH && kind != THREAD_SWITCH_IN ) {
       continue;
     }
 
@@ -447,7 +461,7 @@ static void CheckReverse(
   size_t i;
 
   for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
-    if ( i == 5 && kind != THREAD_SWITCH ) {
+    if ( i == 5 && kind != THREAD_SWITCH && kind != THREAD_SWITCH_IN ) {
       continue;
     }
 
@@ -574,14 +588,22 @@ static void RtemsUserextValUserext_Action_0( void )
 
   /*
    * Check that the thread switch extensions were invoked in the right order
-   * before the thread begin extensions.
+   * with the executing thread and the thread as the heir thread before the
+   * thread switch in extensions.
    */
   CheckForward( THREAD_SWITCH, 1, 1, executing, thread );
 
   /*
+   * Check that the thread switch in extensions were invoked in the right order
+   * with the thread as the executing thread before the thread begin
+   * extensions.
+   */
+  CheckForward( THREAD_SWITCH_IN, 8, 1, thread, NULL );
+
+  /*
    * Check that the thread begin extensions were invoked in the right order.
    */
-  CheckForward( THREAD_BEGIN, 8, 1, thread, NULL );
+  CheckForward( THREAD_BEGIN, 15, 1, thread, NULL );
 
   /*
    * Check that the other extensions were not invoked.
@@ -638,6 +660,7 @@ static void RtemsUserextValUserext_Action_1( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -685,6 +708,7 @@ static void RtemsUserextValUserext_Action_2( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -723,6 +747,7 @@ static void RtemsUserextValUserext_Action_3( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -761,6 +786,7 @@ static void RtemsUserextValUserext_Action_4( void )
   CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckForward( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -802,6 +828,7 @@ static void RtemsUserextValUserext_Action_5( void )
   CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckForward( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
@@ -842,6 +869,7 @@ static void RtemsUserextValUserext_Action_6( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
 
   /*
    * Check that the thread terminate extension of the extension set deleted
@@ -880,6 +908,7 @@ static void RtemsUserextValUserext_Action_7( void )
   CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
   CheckForward( THREAD_START, 0, 0, NULL, NULL );
   CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+  CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
   CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
 
   /*
