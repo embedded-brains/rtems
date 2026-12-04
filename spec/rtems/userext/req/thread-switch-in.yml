@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: |
+  In SMP configurations, the context switch may select another task than the heir
+  task. The task which executes after the context switch exists while it
+  executes.
+references: []
+requirement-type: functional
+text: |
+  When a ${/glossary/contextswitch:/term} to a task completed, the thread switch
+  in ${/glossary/userextensions:/term} shall be invoked with the task as the
+  ${/glossary/executingtask:/term}.
+type: requirement

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 links: []
 test-actions:
@@ -21,19 +21,34 @@ test-actions:
     KillZombies();
   checks:
   - brief: |
-      Check that the thread switch extensions were invoked in the right order before
-      the thread begin extensions.
+      Check that the thread switch extensions were invoked in the right order with
+      the executing thread and the thread as the heir thread before the thread switch
+      in extensions.
     code: |
       CheckForward( THREAD_SWITCH, 1, 1, executing, thread );
     links:
     - role: validation
       uid: ../req/optional
     - role: validation
+      uid: ../req/thread-switch
+    - role: validation
       uid: ../req/thread-switch-order
+  - brief: |
+      Check that the thread switch in extensions were invoked in the right order with
+      the thread as the executing thread before the thread begin extensions.
+    code: |
+      CheckForward( THREAD_SWITCH_IN, 8, 1, thread, NULL );
+    links:
+    - role: validation
+      uid: ../req/optional
+    - role: validation
+      uid: ../req/thread-switch-in
+    - role: validation
+      uid: ../req/thread-switch-in-order
   - brief: |
       Check that the thread begin extensions were invoked in the right order.
     code: |
-      CheckForward( THREAD_BEGIN, 8, 1, thread, NULL );
+      CheckForward( THREAD_BEGIN, 15, 1, thread, NULL );
     links:
     - role: validation
       uid: ../req/optional
@@ -103,6 +118,7 @@ test-actions:
       CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
       CheckForward( THREAD_START, 0, 0, NULL, NULL );
       CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+      CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
       CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
     links: []
   - brief: |
@@ -157,6 +173,7 @@ test-actions:
       CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
       CheckForward( THREAD_START, 0, 0, NULL, NULL );
       CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+      CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
       CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
     links: []
   - brief: |
@@ -203,6 +220,7 @@ test-actions:
       CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
       CheckForward( THREAD_START, 0, 0, NULL, NULL );
       CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+      CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
       CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
     links: []
   - brief: |
@@ -246,6 +264,7 @@ test-actions:
       CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
       CheckForward( THREAD_START, 0, 0, NULL, NULL );
       CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+      CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
       CheckForward( THREAD_TERMINATE, 0, 0, NULL, NULL );
     links: []
   - brief: |
@@ -293,6 +312,7 @@ test-actions:
       CheckReverse( THREAD_DELETE, 0, 0, NULL, NULL );
       CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
       CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+      CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
       CheckForward( THREAD_TERMINATE, 0, 0, NULL, NULL );
     links: []
   - brief: |
@@ -337,6 +357,7 @@ test-actions:
       CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
       CheckForward( THREAD_START, 0, 0, NULL, NULL );
       CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+      CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
     links: []
   - brief: |
       Check that the thread terminate extension of the extension set deleted before
@@ -383,6 +404,7 @@ test-actions:
       CheckForward( THREAD_RESTART, 0, 0, NULL, NULL );
       CheckForward( THREAD_START, 0, 0, NULL, NULL );
       CheckForward( THREAD_SWITCH, 0, 0, NULL, NULL );
+      CheckForward( THREAD_SWITCH_IN, 0, 0, NULL, NULL );
       CheckReverse( THREAD_TERMINATE, 0, 0, NULL, NULL );
     links: []
   - brief: |
@@ -433,6 +455,7 @@ test-support: |
     THREAD_RESTART,
     THREAD_START,
     THREAD_SWITCH,
+    THREAD_SWITCH_IN,
     THREAD_TERMINATE,
     EXTENSION_KIND_COUNT
   } ExtensionKind;
@@ -515,8 +538,11 @@ test-support: |
       extension_events[ index ][ kind ][ c ].thread = thread;
     }
 
-    if ( kind == THREAD_SWITCH ) {
-      /* Extension set deletion is not allowed in thread switch extensions */
+    if ( kind == THREAD_SWITCH || kind == THREAD_SWITCH_IN ) {
+      /*
+       * Extension set deletion is not allowed in thread switch and thread
+       * switch in extensions.
+       */
       return;
     }
 
@@ -609,6 +635,10 @@ test-support: |
     { \
       Extension( index, THREAD_SWITCH, executing, heir ); \
     } \
+    linkage void ThreadSwitchInExtension##index( rtems_tcb *executing ) \
+    { \
+      Extension( index, THREAD_SWITCH_IN, executing, NULL ); \
+    } \
     linkage void ThreadTerminateExtension##index( rtems_tcb *executing ) \
     { \
       Extension( index, THREAD_TERMINATE, executing, NULL ); \
@@ -627,7 +657,8 @@ test-support: |
       .thread_restart = ThreadRestartExtension##index, \
       .thread_start = ThreadStartExtension##index, \
       .thread_switch = ThreadSwitchExtension##index, \
-      .thread_terminate = ThreadTerminateExtension##index \
+      .thread_terminate = ThreadTerminateExtension##index, \
+      .thread_switch_in = ThreadSwitchInExtension##index \
     }
 
   DEFINE_EXTENSIONS_AND_TABLE( 2 );
@@ -683,7 +714,7 @@ test-support: |
     size_t i;
 
     for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
-      if ( i == 3 && kind != THREAD_SWITCH ) {
+      if ( i == 3 && kind != THREAD_SWITCH && kind != THREAD_SWITCH_IN ) {
         continue;
       }
 
@@ -711,7 +742,7 @@ test-support: |
     size_t i;
 
     for ( i = 0; i < RTEMS_ARRAY_SIZE( extension_ids ); ++i ) {
-      if ( i == 5 && kind != THREAD_SWITCH ) {
+      if ( i == 5 && kind != THREAD_SWITCH && kind != THREAD_SWITCH_IN ) {
         continue;
       }
 
