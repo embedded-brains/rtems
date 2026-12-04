@@ -67,6 +67,49 @@
   .word   0 /* reserved 5, PE COFF offset */
 #endif /* BSP_START_IMAGE_HEADER */
 
+/*
+ * The SCTLR_EL1 value has the RES1 bits 29, 28, 23, 22, 20, and 11 set.
+ */
+#if defined(RTEMS_DEBUG)
+#define AARCH64_START_SCTLR_EL1 0x30d00808
+#else
+#define AARCH64_START_SCTLR_EL1 0x30d00800
+#endif
+
+/*
+ * Returns the processor index in x0 and the end of the interrupt stack of the
+ * processor in x1.  A processor which is not configured waits forever.
+ */
+.macro GET_INTERRUPT_STACK_END
+#ifdef RTEMS_SMP
+  bl _AArch64_Get_current_processor_for_system_start
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w1, =_SMP_Processor_configured_maximum
+#else
+  ldr x1, =_SMP_Processor_configured_maximum
+#endif
+  ldr w1, [x1]
+  cmp x1, x0
+  b.gt 1f
+2:
+  wfe
+  b 2b
+1:
+#else
+  mov x0, #0
+#endif
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w1, =_ISR_Stack_size
+  ldr w2, =_ISR_Stack_area_begin
+#else
+  ldr x1, =_ISR_Stack_size
+  ldr x2, =_ISR_Stack_area_begin
+#endif
+  add x3, x0, #1
+  mul x1, x1, x3
+  add x1, x1, x2
+.endm
+
 /* Start entry */
 
 _start:
@@ -153,14 +196,6 @@ _start:
 #endif /* AARCH64_MULTILIB_VFP */
 #endif /* BSP_START_NEEDS_REGISTER_INITIALIZATION */
 
-  /* Initialize SCTLR_EL1 */
-  mov x0, XZR
-#if defined(RTEMS_DEBUG)
-  /* Enable Stack alignment checking */
-  orr x0, x0, #(1<<3)
-#endif
-  msr SCTLR_EL1, x0
-
 #if defined(BSP_START_ENABLE_EL2_START_SUPPORT) || \
   defined(BSP_START_ENABLE_EL3_START_SUPPORT)
   mrs x0, CurrentEL
@@ -172,52 +207,24 @@ _start:
   cmp x0, #(2<<2)
   b.eq .L_el2_start
 
-.L_el3_start:
-  /*
-   * Before leaving the Secure World, we need to initialize the GIC. We
-   * do that here in an early stack context in EL3. This will NOT work
-   * on secondary core boot! We assume only the primary boot core will
-   * start in EL3 if any. Usually on real hardware, we should be running
-   * on top of trusted firmware and will not boot in EL3. Qemu fakes it
-   * for us and will start the primary core in EL3 and secondary cores
-   * will be brought up in EL1NS as expected.
-   */
-  #ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
-    ldr w1, =_ISR_Stack_size
-    ldr w2, =_ISR_Stack_area_begin
-  #else
-    ldr x1, =_ISR_Stack_size
-    ldr x2, =_ISR_Stack_area_begin
-  #endif
-  add x3, x1, x2
-  /* using SP0 for the early init stack context at EL3 */
-  msr spsel, #0
-  mov sp, x3
+  bl bsp_start_hook_el3_early
 
-  /*
-   * Invoke the start hook 0.
-   * We don't set up exception handling, so this hook better behave.
-   */
+  GET_INTERRUPT_STACK_END
+
+  /* The EL3 stack is at the end of the interrupt stack of the processor */
+  msr spsel, #1
+  mov sp, x1
+  mov x19, x0
+
+  bl bsp_start_hook_el3
+
+  cbnz x19, .L_el3_no_boot_processor
   bl bsp_start_hook_0
+.L_el3_no_boot_processor:
 
-  /* Drop from EL3 to EL2 */
-
-  /* Initialize HCR_EL2 and SCTLR_EL2 */
-  msr HCR_EL2, XZR
-  msr SCTLR_EL2, XZR
-  /* Set EL2 Execution state via SCR_EL3 */
-  mrs x0, SCR_EL3
-  /* Set EL2 to AArch64 */
-  orr x0, x0, #(1<<10)
-  /* Set EL1 to NS */
-  orr x0, x0, #1
-  msr SCR_EL3, x0
-
-  /* set EL2h mode for eret */
-  mov x0, #0b01001
+  /* Return to EL2h with all exceptions masked */
+  mov x0, #0x3c9
   msr SPSR_EL3, x0
-
-  /* Set EL2 entry point */
   adr x0, .L_el2_start
   msr ELR_EL3, x0
   eret
@@ -226,30 +233,45 @@ _start:
 #if defined(BSP_START_ENABLE_EL2_START_SUPPORT) || \
   defined(BSP_START_ENABLE_EL3_START_SUPPORT)
 .L_el2_start:
-  /* Drop from EL2 to EL1 */
+  GET_INTERRUPT_STACK_END
 
-  /* Configure HCR_EL2 */
-  mrs x0, HCR_EL2
-  /* Set EL1 Execution state to AArch64 */
-  orr x0, x0, #(1<<31)
-  /* Disable ID traps */
-  bic x0, x0, #(1<<15)
-  bic x0, x0, #(1<<16)
-  bic x0, x0, #(1<<17)
-  bic x0, x0, #(1<<18)
-  msr HCR_EL2, x0
+  /* The EL2 stack is below the EL3 stack */
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w2, =bsp_stack_el3_size
+#else
+  ldr x2, =bsp_stack_el3_size
+#endif
+  sub x1, x1, x2
+  msr spsel, #1
+  mov sp, x1
 
-  /* Set to EL1h mode for eret */
-  mov x0, #0b00101
+  bl bsp_start_hook_el2
+
+  /* Return to EL1h with all exceptions masked */
+  mov x0, #0x3c5
   msr SPSR_EL2, x0
-
-  /* Set EL1 entry point */
   adr x0, .L_el1_start
   msr ELR_EL2, x0
   eret
 
 .L_el1_start:
 #endif
+
+  /*
+   * Initialize the EL1 and EL0 controls which have no architectural reset
+   * value or which the previous stage may have changed.
+   */
+  ldr x0, =AARCH64_START_SCTLR_EL1
+  msr SCTLR_EL1, x0
+  msr CNTV_CTL_EL0, XZR
+  msr CNTP_CTL_EL0, XZR
+  mov x0, #0xffffffff
+  msr PMCNTENCLR_EL0, x0
+  msr PMINTENCLR_EL1, x0
+  msr PMCR_EL0, XZR
+  msr MDSCR_EL1, XZR
+  msr CNTKCTL_EL1, XZR
+  isb
 
 #ifdef RTEMS_SMP
   bl _AArch64_Get_current_processor_for_system_start
@@ -283,7 +305,14 @@ _start:
 #endif
   add x1, x1, x0, lsl #PER_CPU_CONTROL_SIZE_LOG2
   msr TPIDR_EL1, x1
-
+#else
+  /* Store the per-CPU control in the Thread ID Register (TPIDR_EL1) */
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w1, =_Per_CPU_Information
+#else
+  ldr x1, =_Per_CPU_Information
+#endif
+  msr TPIDR_EL1, x1
 #endif
 
   /* Calculate interrupt stack area end for current processor */
@@ -327,6 +356,17 @@ _start:
 #else
   ldr x1, =bsp_stack_exception_size
 #endif
+  /* The exception stack of SP0 is below the EL3 and EL2 stacks */
+#ifdef AARCH64_MULTILIB_ARCH_V8_ILP32
+  ldr w2, =bsp_stack_el3_size
+  ldr w4, =bsp_stack_el2_size
+#else
+  ldr x2, =bsp_stack_el3_size
+  ldr x4, =bsp_stack_el2_size
+#endif
+  sub x3, x3, x2
+  sub x3, x3, x4
+
   /* Switch to SP0 and set exception stack */
   msr spsel, #0
   mov sp, x3

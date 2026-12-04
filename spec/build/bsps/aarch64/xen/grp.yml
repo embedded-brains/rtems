@@ -43,6 +43,14 @@ links:
 - role: build-dependency
   uid: ../start
 - role: build-dependency
+  uid: ../objstarthooks
+- role: build-dependency
+  uid: ../objstarthookel3early
+- role: build-dependency
+  uid: ../objstarthookel3
+- role: build-dependency
+  uid: ../objstarthookel2
+- role: build-dependency
   uid: ../../opto2
 - role: build-dependency
   uid: ../../bspopts

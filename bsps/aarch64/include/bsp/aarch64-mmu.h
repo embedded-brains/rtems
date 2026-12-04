@@ -154,6 +154,15 @@ typedef struct {
    * A maximum of ::AARCH64_MMU_TRANSLATION_TABLE_PAGES can be used.
    */
   size_t used_page_tables;
+
+  /**
+   * @brief This member references the first free page table which a
+   *   translation table used before.
+   *
+   * The first entry of a free page table references the next free page table.
+   * The last free page table references NULL.
+   */
+  uint64_t *free_page_tables;
 } aarch64_mmu_control;
 
 /**
@@ -178,8 +187,8 @@ extern aarch64_mmu_control aarch64_mmu_instance;
  * @retval ::RTEMS_INVALID_SIZE The end address of the memory region cannot be
  *   mapped by the MMU.
  *
- * @retval ::RTEMS_TOO_MANY There was no page table entry available to perform
- *   the mapping.
+ * @retval ::RTEMS_TOO_MANY The mapping needs more page tables than are
+ *   available.  The function changed no translation table entry.
  */
 rtems_status_code aarch64_mmu_set_translation_table_entries(
   aarch64_mmu_control *control,
@@ -213,8 +222,16 @@ aarch64_mmu_enable( const aarch64_mmu_control *control )
 
   /* CPUECTLR_EL1.SMPEN is already set on ZynqMP and is not writable */
 
-  /* Flush and invalidate cache */
-  rtems_cache_flush_entire_data();
+  /*
+   * The TLB of EL1 and EL0 may hold entries which belong to no translation
+   * table of the BSP, for example of an image which ran before the reset.
+   */
+  __asm__ volatile (
+    "tlbi vmalle1\n"
+    "dsb nsh\n"
+    "isb"
+    : : : "memory"
+  );
 
   _AArch64_Write_ttbr0_el1( (uintptr_t) control->ttb );
   _AARCH64_Instruction_synchronization_barrier();
