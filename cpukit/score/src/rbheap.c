@@ -286,10 +286,16 @@ static void _RBHeap_Slab_move(
   }
 }
 
-/*
- * Returns a spare descriptor.  A resident slab provides it first, and then the
- * fullest slab in an area.  The slabs with few live descriptors thus empty, so
- * that _RBHeap_Release_slab() can free them.
+/**
+ * @brief Gets a spare descriptor.
+ *
+ * A resident slab provides it first, and then the fullest slab in an area.
+ * The slabs with few live descriptors thus empty, so that
+ * _RBHeap_Release_slab() can free them.  The heap has a spare descriptor.
+ *
+ * @param[in, out] control is the control of the heap.
+ *
+ * @return Returns the descriptor, which is live afterwards.
  */
 static RBHeap_Descriptor *_RBHeap_Get_descriptor( RBHeap_Control *control )
 {
@@ -852,9 +858,19 @@ static RBHeap_Descriptor *_RBHeap_Carve(
   return used;
 }
 
-/*
- * Adds a slab of descriptors.  The slab provides the descriptors of its carve.
- * Returns false if the area has no room for the slab.
+/**
+ * @brief Adds a slab of descriptors.
+ *
+ * A heap with a slab source takes the slab from it.  Otherwise, the heap
+ * carves the slab out of a free block.  The slab provides the descriptors of
+ * its carve.
+ *
+ * @param[in, out] control is the control of the heap.
+ *
+ * @retval true The heap added a slab.
+ *
+ * @retval false The slab source returned no slab, or no free block holds a
+ *   slab.
  */
 static bool _RBHeap_New_slab( RBHeap_Control *control )
 {
@@ -1124,10 +1140,17 @@ static RBHeap_Slab *_RBHeap_Least_slab( const RBHeap_Control *control )
   return NULL;
 }
 
-/*
- * Moves up to RBHEAP_RELEASE_MOVES live descriptors of the draining slab,
- * besides its own, to other slabs.  Returns true if the draining slab has no
- * live descriptor besides its own.
+/**
+ * @brief Moves up to #RBHEAP_RELEASE_MOVES live descriptors of the draining
+ *   slab, besides its own, to other slabs.
+ *
+ * @param[in, out] control is the control of the heap.
+ *
+ * @param[in, out] slab is the draining slab.
+ *
+ * @retval true The draining slab has no live descriptor besides its own.
+ *
+ * @retval false The draining slab has another live descriptor.
  */
 static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
 {
@@ -1171,12 +1194,16 @@ static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
   return slab->live == 0;
 }
 
-/*
- * Empties and frees the slabs in the areas which the heap does not need, see
- * _RBHeap_Holds_entry().  The heap needs the capacity for one more entry and
- * the descriptors of one more slab.  The slab with the fewest live descriptors
- * goes first.  One call moves up to RBHEAP_RELEASE_MOVES of its live
- * descriptors to other slabs.
+/**
+ * @brief Empties and frees the slabs in the areas which the heap does not
+ *   need.
+ *
+ * The heap needs the capacity for one more entry and the descriptors of one
+ * more slab, see _RBHeap_Holds_entry().  The slab with the fewest live
+ * descriptors goes first.  One call moves up to #RBHEAP_RELEASE_MOVES of its
+ * live descriptors to other slabs, see _RBHeap_Drain().
+ *
+ * @param[in, out] control is the control of the heap.
  */
 static void _RBHeap_Release_slab( RBHeap_Control *control )
 {
@@ -1310,10 +1337,13 @@ static bool _RBHeap_Is_unused( const RBHeap_Control *control )
            _RBHeap_Is_slab( root ) );
 }
 
-/*
- * Empties the trees of a heap without a used block.  Each descriptor of a free
- * block returns to its slab.  The slab of the heap, if one exists, leaves the
- * slab lists.
+/**
+ * @brief Empties the trees of a heap without a used block.
+ *
+ * Each descriptor of a free block returns to its slab.  The slab of the heap,
+ * if one exists, leaves the slab lists.
+ *
+ * @param[in, out] control is the control of the heap.
  */
 static void _RBHeap_Clear( RBHeap_Control *control )
 {
@@ -2525,7 +2555,11 @@ static void _RBHeap_Processor_Clear_bit( Atomic_Ulong *bits, uintptr_t index )
   );
 }
 
-/* Moves one block of the kept list into its bin, also into a full bin. */
+/**
+ * @brief Moves one block of the kept list into its bin, also into a full bin.
+ *
+ * @param[in, out] cpu is the processor blocks of the current processor.
+ */
 static RTEMS_NO_INLINE void _RBHeap_Processor_Drain_kept(
   RBHeap_Processor *cpu
 )
@@ -2642,9 +2676,22 @@ void *_RBHeap_Allocate_from_processor(
   return block;
 }
 
-/*
- * Returns a bound descriptor of the processor for the used block, else NULL.
- * The heap lock is held.
+/**
+ * @brief Binds the used block to the processor.
+ *
+ * The heap ISR lock is held.
+ *
+ * @param control is the control of the heap.
+ *
+ * @param[in, out] cpu is the processor blocks of the current processor.
+ *
+ * @param begin is the begin of the used block.
+ *
+ * @param size is the size of the used block.
+ *
+ * @return Returns the bound descriptor of the block.  It returns NULL if the
+ *   block is too large, the processor has no spare pair or the bin of the
+ *   block is full.
  */
 static RBHeap_Descriptor *_RBHeap_Processor_Bind(
   const RBHeap_Control *control,
@@ -2676,9 +2723,22 @@ static RBHeap_Descriptor *_RBHeap_Processor_Bind(
   return &cpu->bound[ desc - cpu->descs ];
 }
 
-/*
- * Puts the block of the bound descriptor into the kept list of its processor.
- * Returns false for an invalid free.  The heap lock is held.
+/**
+ * @brief Puts the block of the bound descriptor into the kept list of its
+ *   processor.
+ *
+ * The heap ISR lock is held.
+ *
+ * @param control is the control of the heap.
+ *
+ * @param cpu is the processor blocks of the current processor.
+ *
+ * @param[in, out] bound is the bound descriptor of the block.
+ *
+ * @retval true The block is in the kept list of its processor.
+ *
+ * @retval false The block belongs to the current processor, or its kept bit
+ *   is set already.  The free is invalid.
  */
 static bool _RBHeap_Processor_Release(
   const RBHeap_Control   *control,
