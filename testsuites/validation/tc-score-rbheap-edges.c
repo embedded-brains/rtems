@@ -556,12 +556,13 @@ static void RunAddDescriptors( Context *ctx )
   T_true( _RBHeap_Walk( heap ) );
 
   /*
-   * The capacity of the added slabs exceeds the need, but the slabs lie
-   * outside of the areas, so the heap frees none of them.
+   * The capacity of the resident slabs exceeds the need, but the slabs lie
+   * outside of the areas, so the heap frees none of them.  Only the first
+   * slab in the area is releasable.
    */
   T_gt_uptr( heap->capacity, 2 * heap->entries + 3 + 2 * RBHEAP_SLAB_SLOTS );
-  T_eq_uptr( heap->area_slab_count, 0 );
-  T_eq_uptr( _RBHeap_Get_releasable_size( heap, 0 ), 0 );
+  T_eq_uptr( heap->area_slab_count, 1 );
+  T_eq_uptr( _RBHeap_Get_releasable_size( heap, 0 ), RBHEAP_SLAB_SIZE );
 }
 
 static void RunExtend( Context *ctx )
@@ -614,12 +615,16 @@ static size_t AllocateMany( Context *ctx, uintptr_t size )
   return i;
 }
 
+#define DRAIN_ROWS 4
+
 static void RunDrain( Context *ctx )
 {
   RBHeap_Control *heap;
   size_t          count;
   size_t          i;
   size_t          pass;
+  size_t          first;
+  size_t          step;
   bool            cancelled;
   bool            drained;
 
@@ -632,11 +637,15 @@ static void RunDrain( Context *ctx )
 
   /*
    * The first pass leaves the descriptors of the free blocks in their slabs.
-   * The second pass merges free blocks, so that the live descriptors spread
-   * over the slabs and a drain takes several calls.
+   * The next passes free the other blocks in DRAIN_ROWS interleaved rows and
+   * merge free blocks.  The live descriptors thus leave all slabs at the same
+   * rate, so that a drain takes several calls.
    */
-  for ( pass = 0; pass < 2 && !drained; ++pass ) {
-    for ( i = 1 - pass; i < count; i += 2 ) {
+  for ( pass = 0; pass <= DRAIN_ROWS && !drained; ++pass ) {
+    first = pass == 0 ? 1 : 2 * ( pass - 1 );
+    step = pass == 0 ? 2 : 2 * DRAIN_ROWS;
+
+    for ( i = first; i < count; i += step ) {
       T_quiet_true( _RBHeap_Free( heap, ctx->blocks[ i ] ) );
       ctx->blocks[ i ] = NULL;
 
@@ -1434,13 +1443,13 @@ static RBHeap_Descriptor *TopUsed( RBHeap_Control *heap, bool below )
 
     slab = SlabOf( desc );
 
-    for ( i = IndexOf( desc ) + 1; i < slab->untouched; ++i ) {
+    for ( i = IndexOf( desc ) + 1; i < slab->issued; ++i ) {
       if ( Slot( slab, i )->size != 0 ) {
         break;
       }
     }
 
-    if ( i == slab->untouched ) {
+    if ( i == slab->issued ) {
       return desc;
     }
   }
@@ -1486,7 +1495,7 @@ static bool HasTwoReturned( const RBHeap_Slab *slab )
 }
 
 /*
- * Returns a slab of the partial list or of the occupied lists with two
+ * Returns a slab of the resident list or of the occupied lists with two
  * returned descriptors, else NULL.
  */
 static RBHeap_Slab *ListedWithReturned( RBHeap_Control *heap )
@@ -1494,7 +1503,7 @@ static RBHeap_Slab *ListedWithReturned( RBHeap_Control *heap )
   RBHeap_Slab *slab;
   size_t       i;
 
-  for ( slab = heap->partial; slab != NULL; slab = slab->next ) {
+  for ( slab = heap->resident; slab != NULL; slab = slab->next ) {
     if ( HasTwoReturned( slab ) ) {
       return slab;
     }
@@ -1512,10 +1521,10 @@ static RBHeap_Slab *ListedWithReturned( RBHeap_Control *heap )
 }
 
 /*
- * Brings the heap into a state with two full added slabs, a listed slab with
- * two returned descriptors, and two added slabs without a live descriptor.
- * The first allocations take the descriptors of the first added slabs.  The
- * frees leave the blocks of these descriptors.
+ * Brings the heap into a state with two full resident slabs, a listed slab
+ * with two returned descriptors, and two resident slabs without a live
+ * descriptor.  The first allocations take the descriptors of the first
+ * resident slabs.  The frees leave the blocks of these descriptors.
  */
 static void PrepareCorruptSlabs( Context *ctx )
 {
@@ -1565,7 +1574,7 @@ static void RunCorruptWalkSlabs( Context *ctx )
 {
   RBHeap_Control    *heap;
   RBHeap_Slab       *full;
-  RBHeap_Slab       *added;
+  RBHeap_Slab       *resident;
   RBHeap_Slab       *occupied;
   RBHeap_Slab       *draining;
   RBHeap_Descriptor *desc;
@@ -1580,34 +1589,33 @@ static void RunCorruptWalkSlabs( Context *ctx )
   T_assert_true( _RBHeap_Walk( heap ) );
   full = (RBHeap_Slab *) ctx->slabs[ 0 ];
   T_assert_eq_u32( full->live, RBHEAP_SLAB_SLOTS - 1 );
-  added = heap->partial;
+  resident = heap->resident;
   T_assert_true(
-    added == (RBHeap_Slab *) ctx->slabs[ 2 ] ||
-    added == (RBHeap_Slab *) ctx->slabs[ 3 ]
+    resident == (RBHeap_Slab *) ctx->slabs[ 2 ] ||
+    resident == (RBHeap_Slab *) ctx->slabs[ 3 ]
   );
-  T_assert_eq_u32( added->live, 0 );
-  T_assert_not_null( added->next );
+  T_assert_eq_u32( resident->live, 0 );
+  T_assert_not_null( resident->next );
   occupied = ListedWithReturned( heap );
   T_assert_not_null( occupied );
 
   /* A slab without a live descriptor */
-  CHECK_CORRUPT( heap, added->untouched, 0 );
-  CHECK_CORRUPT( heap, added->untouched, RBHEAP_SLAB_SLOTS + 1 );
-  CHECK_CORRUPT( heap, added->live, RBHEAP_SLAB_SLOTS - 1 );
-  CHECK_CORRUPT( heap, added->next->prev, added->next );
-  CHECK_CORRUPT( heap, heap->empty, added );
-  CHECK_CORRUPT( heap, heap->home, added );
+  CHECK_CORRUPT( heap, resident->issued, 0 );
+  CHECK_CORRUPT( heap, resident->issued, RBHEAP_SLAB_SLOTS + 1 );
+  CHECK_CORRUPT( heap, resident->live, RBHEAP_SLAB_SLOTS - 1 );
+  CHECK_CORRUPT( heap, resident->next->prev, resident->next );
+  CHECK_CORRUPT( heap, heap->empty, resident );
 
   /* The list of the returned descriptors */
   desc = occupied->returned;
   other = (RBHeap_Descriptor *) desc->begin;
   CHECK_CORRUPT( heap, occupied->returned, other );
-  CHECK_CORRUPT( heap, desc->begin, (uintptr_t) Slot( added, 1 ) );
+  CHECK_CORRUPT( heap, desc->begin, (uintptr_t) Slot( resident, 1 ) );
   CHECK_CORRUPT( heap, desc->begin, (uintptr_t) Slot( occupied, 0 ) );
   CHECK_CORRUPT(
     heap,
     desc->begin,
-    (uintptr_t) Slot( occupied, occupied->untouched )
+    (uintptr_t) Slot( occupied, occupied->issued )
   );
   CHECK_CORRUPT( heap, desc->begin, (uintptr_t) other + 1 );
 
@@ -1631,7 +1639,7 @@ static void RunCorruptWalkSlabs( Context *ctx )
   /* The descriptors of the trees */
   desc = TopUsed( heap, false );
   T_assert_not_null( desc );
-  CHECK_CORRUPT( heap, SlabOf( desc )->untouched, (uint32_t) IndexOf( desc ) );
+  CHECK_CORRUPT( heap, SlabOf( desc )->issued, (uint32_t) IndexOf( desc ) );
   desc = UsedAfterEntry( heap );
   T_assert_not_null( desc );
   CHECK_CORRUPT( heap, desc->begin, desc->begin - RBHEAP_ALIGNMENT );
@@ -1644,18 +1652,18 @@ static void RunCorruptWalkSlabs( Context *ctx )
   );
 
   desc = Node( _RBTree_Minimum( &heap->Free_root ) );
-  copy = (RBHeap_Descriptor *) ( (uintptr_t) Slot( added, 1 ) +
+  copy = (RBHeap_Descriptor *) ( (uintptr_t) Slot( resident, 1 ) +
                                  sizeof( uintptr_t ) );
   copy->begin = desc->begin;
   copy->size = desc->size;
   _RBTree_Replace_node( &heap->Free_root, &desc->Node, &copy->Node );
-  added->untouched = 3;
+  resident->issued = 3;
   T_false( _RBHeap_Walk( heap ) );
-  added->untouched = 1;
+  resident->issued = 1;
   _RBTree_Replace_node( &heap->Free_root, &copy->Node, &desc->Node );
   T_true( _RBHeap_Walk( heap ) );
 
-  copy = Slot( added, 1 );
+  copy = Slot( resident, 1 );
   saved = *copy;
   copy->begin = desc->begin;
   copy->size = desc->size;
@@ -1664,24 +1672,24 @@ static void RunCorruptWalkSlabs( Context *ctx )
   _RBTree_Set_off_tree( &copy->Node );
   (void)
     _RBTree_Insert_inline( &heap->Free_root, &copy->Node, &key, FreeLess );
-  added->untouched = 2;
-  added->live = 1;
+  resident->issued = 2;
+  resident->live = 1;
   T_false( _RBHeap_Walk( heap ) );
   _RBTree_Extract( &heap->Free_root, &copy->Node );
-  added->untouched = 1;
-  added->live = 0;
+  resident->issued = 1;
+  resident->live = 0;
   *copy = saved;
   T_true( _RBHeap_Walk( heap ) );
 
   /* The counters */
-  copy = Slot( added, 1 );
+  copy = Slot( resident, 1 );
   saved = *copy;
   copy->size = 1;
-  added->untouched = 2;
-  added->live = 1;
+  resident->issued = 2;
+  resident->live = 1;
   T_false( _RBHeap_Walk( heap ) );
-  added->untouched = 1;
-  added->live = 0;
+  resident->issued = 1;
+  resident->live = 0;
   *copy = saved;
   T_true( _RBHeap_Walk( heap ) );
   CHECK_CORRUPT( heap, heap->entries, heap->entries + 1 );
@@ -1708,21 +1716,20 @@ static void RunCorruptWalkSlabs( Context *ctx )
   T_assert_true( _RBHeap_Walk( heap ) );
   draining = heap->draining;
   T_assert_gt_u32( heap->drain_slot, 1 );
-  added = heap->partial;
-  T_assert_eq_ptr( added, (RBHeap_Slab *) ctx->slabs[ 0 ] );
+  resident = heap->resident;
+  T_assert_eq_ptr( resident, (RBHeap_Slab *) ctx->slabs[ 0 ] );
   occupied = ListedInArea( heap );
   T_assert_not_null( occupied );
-  CHECK_CORRUPT( heap, heap->draining, added );
+  CHECK_CORRUPT( heap, heap->draining, resident );
   i = heap->drain_slot;
   heap->drain_slot = 1;
   CHECK_CORRUPT( heap, heap->draining, occupied );
   heap->drain_slot = (uint32_t) i;
   T_true( _RBHeap_Walk( heap ) );
-  CHECK_CORRUPT( heap, heap->home, draining );
   CHECK_CORRUPT( heap, draining->live, draining->live + 1 );
   CHECK_CORRUPT( heap, heap->drain_slot, 0 );
-  CHECK_CORRUPT( heap, heap->drain_slot, draining->untouched + 1 );
-  CHECK_CORRUPT( heap, heap->drain_slot, draining->untouched );
+  CHECK_CORRUPT( heap, heap->drain_slot, draining->issued + 1 );
+  CHECK_CORRUPT( heap, heap->drain_slot, draining->issued );
   CHECK_CORRUPT( heap, heap->spare, draining->live );
   desc = Slot( draining, 0 );
   CHECK_CORRUPT( heap, desc->size, RBHEAP_ALIGNMENT );
@@ -1879,20 +1886,20 @@ static void RunSlabNext( Context *ctx )
   Init( ctx, 0, AREA_SIZE );
   n = CarveSlabNext( ctx, 0 );
   n = CarveSlabNext( ctx, n );
-  T_eq_uptr( heap->area_slab_count, 2 );
+  T_eq_uptr( heap->area_slab_count, 3 );
 
   for ( i = 0; i < n; ++i ) {
     T_quiet_true( _RBHeap_Free( heap, ctx->blocks[ i ] ) );
   }
 
-  T_eq_uptr( heap->area_slab_count, 1 );
+  T_eq_uptr( heap->area_slab_count, 2 );
   T_true( _RBHeap_Walk( heap ) );
 }
 
 /*
- * The slab of the heap lies outside of its area, so the slab inside the area
- * is no home slab.  After all frees, this slab is the only entry of the
- * heap, and the addition of descriptors clears the heap.
+ * The first slab of the heap lies outside of its area.  After all frees, the
+ * slab inside the area is the only entry of the heap, and the addition of
+ * descriptors clears the heap.
  */
 static void RunClearAreaSlab( Context *ctx )
 {
@@ -2091,7 +2098,7 @@ static void RunSlabMove( Context *ctx )
   T_quiet_true( _RBHeap_Size_of_block( heap, ctx->blocks[ 0 ], &size ) );
   unit = size + RBHEAP_GUARD_SIZE;
 
-  /* Find two full slabs inside the area besides the home slab */
+  /* Find two full slabs inside the area */
   full = RBHEAP_SLAB_SLOTS - 1;
   a = NULL;
   b = NULL;
@@ -2101,7 +2108,7 @@ static void RunSlabMove( Context *ctx )
 
     slab = SlabOfBlock( heap, ctx->blocks[ i ] );
 
-    if ( slab != heap->home && slab != a && slab->live == full ) {
+    if ( slab != a && slab->live == full ) {
       if ( a == NULL ) {
         a = slab;
       } else {

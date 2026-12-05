@@ -142,8 +142,8 @@ static RBHeap_Descriptor *_RBHeap_Slot( RBHeap_Slab *slab, uintptr_t index )
 }
 
 /*
- * Returns true if the descriptor of the entry describes a slab.  Only the
- * first slot of a slab lies at the begin of a used block plus the size of a
+ * Returns true if the descriptor of the entry describes a slab.  Only slot 0
+ * of a slab lies at the begin of a used block plus the size of a
  * descriptor.  The block of a slab has the size of a slab.
  */
 static bool _RBHeap_Is_slab( const RBHeap_Descriptor *desc )
@@ -198,8 +198,8 @@ static void _RBHeap_Slab_add_outside(
   _RBHeap_Slot( slab, 0 )->begin = 0;
   slab->returned = NULL;
   slab->live = 0;
-  slab->untouched = 1;
-  _RBHeap_Slab_add( &control->partial, slab );
+  slab->issued = 1;
+  _RBHeap_Slab_add( &control->resident, slab );
   control->spare += RBHEAP_SLAB_SLOTS - 1;
   control->capacity += RBHEAP_SLAB_SLOTS - 1;
 }
@@ -212,15 +212,11 @@ static void _RBHeap_Slab_initialize(
   _RBHeap_Slot( slab, 0 )->begin = (uintptr_t) slab;
   slab->returned = NULL;
   slab->live = 0;
-  slab->untouched = 1;
+  slab->issued = 1;
 
-  if ( slab == control->home ) {
-    _RBHeap_Slab_add( &control->partial, slab );
-  } else {
-    _RBHeap_Slab_add( &control->empty, slab );
-    ++control->empty_count;
-    ++control->area_slab_count;
-  }
+  _RBHeap_Slab_add( &control->empty, slab );
+  ++control->empty_count;
+  ++control->area_slab_count;
 
   control->spare += RBHEAP_SLAB_SLOTS - 1;
   control->capacity += RBHEAP_SLAB_SLOTS - 1;
@@ -238,14 +234,14 @@ static RBHeap_Slab **_RBHeap_Slab_list(
 {
   uint32_t slab_class;
 
-  slab_class = _RBHeap_Slab_class( control, slab, live );
+  slab_class = _RBHeap_Slab_class( slab, live );
 
   if ( slab_class == RBHEAP_CLASS_FULL ) {
     return NULL;
   }
 
-  if ( slab_class == RBHEAP_CLASS_PARTIAL ) {
-    return &control->partial;
+  if ( slab_class == RBHEAP_CLASS_RESIDENT ) {
+    return &control->resident;
   }
 
   if ( slab_class == RBHEAP_CLASS_EMPTY ) {
@@ -290,10 +286,16 @@ static void _RBHeap_Slab_move(
   }
 }
 
-/*
- * Returns a spare descriptor.  An added slab provides it first, and then the
- * fullest slab in an area.  The slabs with few live descriptors thus empty, so
- * that _RBHeap_Release_slab() can free them.
+/**
+ * @brief Gets a spare descriptor.
+ *
+ * A resident slab provides it first, and then the fullest slab in an area.
+ * The slabs with few live descriptors thus empty, so that
+ * _RBHeap_Release_slab() can free them.  The heap has a spare descriptor.
+ *
+ * @param[in, out] control is the control of the heap.
+ *
+ * @return Returns the descriptor, which is live afterwards.
  */
 static RBHeap_Descriptor *_RBHeap_Get_descriptor( RBHeap_Control *control )
 {
@@ -302,7 +304,7 @@ static RBHeap_Descriptor *_RBHeap_Get_descriptor( RBHeap_Control *control )
   uint32_t           i;
 
   _Assert( control->spare > 0 );
-  slab = control->partial;
+  slab = control->resident;
 
   for ( i = RBHEAP_SLAB_CLASSES; slab == NULL && i > 0; --i ) {
     slab = control->occupied[ i - 1 ];
@@ -317,8 +319,8 @@ static RBHeap_Descriptor *_RBHeap_Get_descriptor( RBHeap_Control *control )
   if ( desc != NULL ) {
     slab->returned = (RBHeap_Descriptor *) (uintptr_t) desc->begin;
   } else {
-    desc = _RBHeap_Slot( slab, slab->untouched );
-    ++slab->untouched;
+    desc = _RBHeap_Slot( slab, slab->issued );
+    ++slab->issued;
   }
 
   _RBHeap_Slab_move( control, slab, slab->live + 1 );
@@ -856,9 +858,19 @@ static RBHeap_Descriptor *_RBHeap_Carve(
   return used;
 }
 
-/*
- * Adds a slab of descriptors.  The slab provides the descriptors of its carve.
- * Returns false if the area has no room for the slab.
+/**
+ * @brief Adds a slab of descriptors.
+ *
+ * A heap with a slab source takes the slab from it.  Otherwise, the heap
+ * carves the slab out of a free block.  The slab provides the descriptors of
+ * its carve.
+ *
+ * @param[in, out] control is the control of the heap.
+ *
+ * @retval true The heap added a slab.
+ *
+ * @retval false The slab source returned no slab, or no free block holds a
+ *   slab.
  */
 static bool _RBHeap_New_slab( RBHeap_Control *control )
 {
@@ -911,8 +923,8 @@ static bool _RBHeap_New_slab( RBHeap_Control *control )
  * Returns true if the capacity holds one more entry of the used tree.  With E
  * entries, at most E + 1 free blocks exist, so 2 * E + 1 descriptors hold each
  * block.  The heap keeps this capacity for one more entry after each
- * operation.  _RBHeap_Release_slab() keeps the slots of one more slab.  An
- * allocation and a free at this bound therefore do not carve and release a
+ * operation.  _RBHeap_Release_slab() keeps the descriptors of one more slab.
+ * An allocation and a free at this bound therefore do not carve and release a
  * slab each time.
  */
 static bool _RBHeap_Holds_entry( uintptr_t capacity, uintptr_t entries )
@@ -922,7 +934,7 @@ static bool _RBHeap_Holds_entry( uintptr_t capacity, uintptr_t entries )
 
 /*
  * Returns the draining slab to the list of its count of live descriptors.  The
- * spare slots of the slab form its list of returned descriptors again.
+ * spare descriptors of the slab form its list of returned descriptors again.
  */
 static void _RBHeap_Cancel_drain( RBHeap_Control *control )
 {
@@ -934,7 +946,7 @@ static void _RBHeap_Cancel_drain( RBHeap_Control *control )
   control->draining = NULL;
   slab->returned = NULL;
 
-  for ( i = 1; i < slab->untouched; ++i ) {
+  for ( i = 1; i < slab->issued; ++i ) {
     RBHeap_Descriptor *desc;
 
     desc = _RBHeap_Slot( slab, i );
@@ -1128,10 +1140,17 @@ static RBHeap_Slab *_RBHeap_Least_slab( const RBHeap_Control *control )
   return NULL;
 }
 
-/*
- * Moves up to RBHEAP_RELEASE_MOVES live descriptors of the draining slab,
- * besides its own, to other slabs.  Returns true if the draining slab has no
- * live descriptor besides its own.
+/**
+ * @brief Moves up to #RBHEAP_RELEASE_MOVES live descriptors of the draining
+ *   slab, besides its own, to other slabs.
+ *
+ * @param[in, out] control is the control of the heap.
+ *
+ * @param[in, out] slab is the draining slab.
+ *
+ * @retval true The draining slab has no live descriptor besides its own.
+ *
+ * @retval false The draining slab has another live descriptor.
  */
 static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
 {
@@ -1146,7 +1165,7 @@ static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
     RBHeap_Descriptor *other;
     RBTree_Control    *tree;
 
-    _Assert( i < slab->untouched );
+    _Assert( i < slab->issued );
     desc = _RBHeap_Slot( slab, i );
     ++i;
 
@@ -1175,12 +1194,16 @@ static bool _RBHeap_Drain( RBHeap_Control *control, RBHeap_Slab *slab )
   return slab->live == 0;
 }
 
-/*
- * Empties and frees the slabs in the areas which the heap does not need, see
- * _RBHeap_Holds_entry().  The heap needs the capacity for one more entry and
- * the slots of one more slab.  The slab with the fewest live descriptors goes
- * first.  One call moves up to RBHEAP_RELEASE_MOVES of its live descriptors to
- * other slabs.  The home slab stays.
+/**
+ * @brief Empties and frees the slabs in the areas which the heap does not
+ *   need.
+ *
+ * The heap needs the capacity for one more entry and the descriptors of one
+ * more slab, see _RBHeap_Holds_entry().  The slab with the fewest live
+ * descriptors goes first.  One call moves up to #RBHEAP_RELEASE_MOVES of its
+ * live descriptors to other slabs, see _RBHeap_Drain().
+ *
+ * @param[in, out] control is the control of the heap.
  */
 static void _RBHeap_Release_slab( RBHeap_Control *control )
 {
@@ -1191,7 +1214,10 @@ static void _RBHeap_Release_slab( RBHeap_Control *control )
   if ( slab == NULL ) {
     RBHeap_Slab **list;
 
-    /* Each slab in an area is an entry, so the capacity holds its slots. */
+    /*
+     * Each slab in an area is an entry, so the capacity holds its
+     * descriptors.
+     */
     if (
       control->entries == 0 ||
       control->capacity < 2 * ( RBHEAP_SLAB_SLOTS - 1 ) ||
@@ -1311,10 +1337,13 @@ static bool _RBHeap_Is_unused( const RBHeap_Control *control )
            _RBHeap_Is_slab( root ) );
 }
 
-/*
- * Empties the trees of a heap without a used block.  Each descriptor of a free
- * block returns to its slab.  The slab of the heap, if one exists, leaves the
- * slab lists.
+/**
+ * @brief Empties the trees of a heap without a used block.
+ *
+ * Each descriptor of a free block returns to its slab.  The slab of the heap,
+ * if one exists, leaves the slab lists.
+ *
+ * @param[in, out] control is the control of the heap.
  */
 static void _RBHeap_Clear( RBHeap_Control *control )
 {
@@ -1338,15 +1367,9 @@ static void _RBHeap_Clear( RBHeap_Control *control )
     if ( slab == control->draining ) {
       control->draining = NULL;
     } else {
-      if ( slab == control->home ) {
-        _RBHeap_Slab_remove( &control->partial, slab );
-        control->home = NULL;
-      } else {
-        _RBHeap_Slab_remove( &control->empty, slab );
-        --control->empty_count;
-        --control->area_slab_count;
-      }
-
+      _RBHeap_Slab_remove( &control->empty, slab );
+      --control->empty_count;
+      --control->area_slab_count;
       control->spare -= RBHEAP_SLAB_SLOTS - 1;
       control->capacity -= RBHEAP_SLAB_SLOTS - 1;
     }
@@ -1392,16 +1415,16 @@ static bool _RBHeap_Do_add_descriptors(
     _RBHeap_Clear( control );
   }
 
-  if ( control->added_begin == control->added_end ) {
-    control->added_begin = slab_begin;
-    control->added_end = end;
+  if ( control->resident_begin == control->resident_end ) {
+    control->resident_begin = slab_begin;
+    control->resident_end = end;
   } else {
-    if ( slab_begin < control->added_begin ) {
-      control->added_begin = slab_begin;
+    if ( slab_begin < control->resident_begin ) {
+      control->resident_begin = slab_begin;
     }
 
-    if ( end > control->added_end ) {
-      control->added_end = end;
+    if ( end > control->resident_end ) {
+      control->resident_end = end;
     }
   }
 
@@ -1540,7 +1563,7 @@ static bool _RBHeap_Do_extend(
     return false;
   }
 
-  if ( begin < control->added_end && end > control->added_begin ) {
+  if ( begin < control->resident_end && end > control->resident_begin ) {
     return false;
   }
 
@@ -1754,7 +1777,6 @@ bool _RBHeap_Initialize(
   control->free_size = end - begin;
 
   slab = (RBHeap_Slab *) slab_begin;
-  control->home = slab;
   _RBHeap_Slab_initialize( control, slab );
   desc = _RBHeap_Get_descriptor( control );
   desc->begin = begin;
@@ -2533,7 +2555,11 @@ static void _RBHeap_Processor_Clear_bit( Atomic_Ulong *bits, uintptr_t index )
   );
 }
 
-/* Moves one block of the kept list into its bin, also into a full bin. */
+/**
+ * @brief Moves one block of the kept list into its bin, also into a full bin.
+ *
+ * @param[in, out] cpu is the processor blocks of the current processor.
+ */
 static RTEMS_NO_INLINE void _RBHeap_Processor_Drain_kept(
   RBHeap_Processor *cpu
 )
@@ -2650,9 +2676,22 @@ void *_RBHeap_Allocate_from_processor(
   return block;
 }
 
-/*
- * Returns a bound descriptor of the processor for the used block, else NULL.
- * The heap lock is held.
+/**
+ * @brief Binds the used block to the processor.
+ *
+ * The heap ISR lock is held.
+ *
+ * @param control is the control of the heap.
+ *
+ * @param[in, out] cpu is the processor blocks of the current processor.
+ *
+ * @param begin is the begin of the used block.
+ *
+ * @param size is the size of the used block.
+ *
+ * @return Returns the bound descriptor of the block.  It returns NULL if the
+ *   block is too large, the processor has no spare pair or the bin of the
+ *   block is full.
  */
 static RBHeap_Descriptor *_RBHeap_Processor_Bind(
   const RBHeap_Control *control,
@@ -2684,9 +2723,22 @@ static RBHeap_Descriptor *_RBHeap_Processor_Bind(
   return &cpu->bound[ desc - cpu->descs ];
 }
 
-/*
- * Puts the block of the bound descriptor into the kept list of its processor.
- * Returns false for an invalid free.  The heap lock is held.
+/**
+ * @brief Puts the block of the bound descriptor into the kept list of its
+ *   processor.
+ *
+ * The heap ISR lock is held.
+ *
+ * @param control is the control of the heap.
+ *
+ * @param cpu is the processor blocks of the current processor.
+ *
+ * @param[in, out] bound is the bound descriptor of the block.
+ *
+ * @retval true The block is in the kept list of its processor.
+ *
+ * @retval false The block belongs to the current processor, or its kept bit
+ *   is set already.  The free is invalid.
  */
 static bool _RBHeap_Processor_Release(
   const RBHeap_Control   *control,
@@ -3159,8 +3211,9 @@ uintptr_t _RBHeap_Get_releasable_size(
   }
 
   /*
-   * Each release takes the slots of one slab from the capacity and one entry
-   * from the tree.  The capacity keeps the slots of one more slab, see
+   * Each release takes the descriptors of one slab from the capacity and one
+   * entry from the tree.  The capacity keeps the descriptors of one more slab,
+   * see
    * _RBHeap_Release_slab().
    */
   need = 2 * remaining + 3 + RBHEAP_SLAB_SLOTS - 1;

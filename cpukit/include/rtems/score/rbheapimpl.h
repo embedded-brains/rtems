@@ -175,6 +175,16 @@ static inline const RBHeap_Descriptor *_RBHeap_Const_slot(
   return (const RBHeap_Descriptor *) slab + 1 + index;
 }
 
+/**
+ * @brief Gets the slab of the descriptor.
+ *
+ * A slab begins at a multiple of #RBHEAP_SLAB_SIZE.  The address of the
+ * descriptor with the lower bits cleared is therefore the address of its slab.
+ *
+ * @param desc is the descriptor.
+ *
+ * @return Returns the slab which holds the descriptor.
+ */
 static inline RBHeap_Slab *_RBHeap_Slab_of( const RBHeap_Descriptor *desc )
 {
   return (RBHeap_Slab *) ( (uintptr_t) desc & ~( RBHEAP_SLAB_SIZE - 1 ) );
@@ -191,7 +201,7 @@ static inline bool _RBHeap_Is_own( const RBHeap_Descriptor *desc )
 }
 
 /* Returns true if the slab lies outside of the blocks of the heap. */
-static inline bool _RBHeap_Is_added( const RBHeap_Slab *slab )
+static inline bool _RBHeap_Is_resident( const RBHeap_Slab *slab )
 {
   return _RBHeap_Const_slot( slab, 0 )->begin != (uintptr_t) slab;
 }
@@ -206,7 +216,20 @@ static inline bool _RBHeap_Is_hole( const RBHeap_Descriptor *desc )
 }
 
 #if defined( RTEMS_SMP )
-/* Returns true if the descriptor lies in the range of the bound descriptors. */
+/**
+ * @brief Checks if the descriptor is a bound descriptor.
+ *
+ * One unsigned comparison checks that the address of the descriptor lies in
+ * the range of the bound descriptors.
+ *
+ * @param control is the control of the heap.
+ *
+ * @param desc is the descriptor.
+ *
+ * @retval true The descriptor is a bound descriptor.
+ *
+ * @retval false The descriptor is no bound descriptor.
+ */
 static inline bool _RBHeap_Is_bound(
   const RBHeap_Control    *control,
   const RBHeap_Descriptor *desc
@@ -244,7 +267,7 @@ static inline uint32_t _RBHeap_Msb( uint32_t value )
  */
 #define RBHEAP_CLASS_EMPTY RBHEAP_SLAB_CLASSES
 
-#define RBHEAP_CLASS_PARTIAL ( RBHEAP_SLAB_CLASSES + 1 )
+#define RBHEAP_CLASS_RESIDENT ( RBHEAP_SLAB_CLASSES + 1 )
 
 #define RBHEAP_CLASS_FULL ( RBHEAP_SLAB_CLASSES + 2 )
 
@@ -253,17 +276,16 @@ static inline uint32_t _RBHeap_Msb( uint32_t value )
  * besides its own.
  */
 static inline uint32_t _RBHeap_Slab_class(
-  const RBHeap_Control *control,
-  const RBHeap_Slab    *slab,
-  uint32_t              live
+  const RBHeap_Slab *slab,
+  uint32_t           live
 )
 {
   if ( live == RBHEAP_SLAB_SLOTS - 1 ) {
     return RBHEAP_CLASS_FULL;
   }
 
-  if ( _RBHeap_Is_added( slab ) || slab == control->home ) {
-    return RBHEAP_CLASS_PARTIAL;
+  if ( _RBHeap_Is_resident( slab ) ) {
+    return RBHEAP_CLASS_RESIDENT;
   }
 
   if ( live == 0 ) {
