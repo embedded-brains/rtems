@@ -1,0 +1,202 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/create
+- role: function-implementation
+  uid: create-task
+post-conditions:
+- name: Status
+  states:
+  - name: TaskRejected
+    test-code: |
+      ${create-task:/test-run}( &ctx->tc_ctx );
+    text: |
+      The ${../if/create:/name} call shall create a task as specified by
+      ${create-task:/spec} where the task stack preparation rejects the task stack
+      with the status ${../../status/if/unsatisfied:/name}.
+  - name: TaskAccepted
+    test-code: |
+      ${create-task:/test-run}( &ctx->tc_ctx );
+    text: |
+      The ${../if/create:/name} call shall create a task as specified by
+      ${create-task:/spec} where the task stack preparation accepts the task stack,
+      where the ${../if/create:/params[0]/name} parameter specifies the name of the
+      task configuration, where the ${../if/create:/params[1]/name} parameter
+      specifies the initial priority of the task configuration, where the
+      ${../if/create:/params[3]/name} parameter specifies the initial modes of the
+      task configuration, where the ${../if/create:/params[4]/name} parameter
+      specifies the attributes of the task configuration, and where the
+      ${../if/create:/params[5]/name} parameter specifies the identifier parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: Stack
+  states:
+  - name: Minimum
+    test-code: |
+      T_ge_sz( ctx->actual_stack_size, TEST_MINIMUM_STACK_SIZE );
+    text: |
+      The task stack of the created task shall have at least the configured minimum
+      size.
+  - name: Requested
+    test-code: |
+      T_ge_sz( ctx->actual_stack_size, ctx->stack_size );
+    text: |
+      The task stack of the created task shall have at least the size specified by
+      the ${../if/create:/params[2]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Stack
+  states:
+  - name: TooSmall
+    representatives:
+    - name: Zero
+      test-code: |
+        ctx->stack_size = 0;
+    - name: MinMinusOne
+      test-code: |
+        ctx->stack_size = TEST_MINIMUM_STACK_SIZE - 1;
+    test-code: null
+    text: |
+      While the ${../if/create:/params[2]/name} parameter is less than the configured
+      minimum size.
+  - name: Enough
+    test-code: |
+      ctx->stack_size = TEST_MINIMUM_STACK_SIZE;
+    text: |
+      While the ${../if/create:/params[2]/name} parameter is greater than or equal to
+      the configured minimum size, while the task stack allocator can allocate a task
+      stack of this size.
+  - name: Huge
+    test-code: |
+      ctx->stack_size = SIZE_MAX;
+      ctx->tc_ctx.stack_rejected = true;
+    text: |
+      While the task stack allocator cannot allocate a task stack of the size
+      specified by the ${../if/create:/params[2]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+rationale: null
+references: []
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  rtems_id id;
+
+  ctx->actual_stack_size = 0;
+  ctx->status = rtems_task_create(
+    NAME,
+    PRIO_HIGH,
+    ctx->stack_size,
+    RTEMS_DEFAULT_MODES,
+    RTEMS_DEFAULT_ATTRIBUTES,
+    &id
+  );
+
+  if ( ctx->status == RTEMS_SUCCESSFUL ) {
+    ctx->actual_stack_size = GetThread( id )->Start.Initial_stack.size;
+    DeleteTask( id );
+  }
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member contains the Classic API task creation test context.
+  description: null
+  member: |
+    TaskCreateContext tc_ctx
+- brief: |
+    This member contains the status of the directive call.
+  description: null
+  member: |
+    rtems_status_code status
+- brief: |
+    This member specifies the ${../if/create:/params[2]/name} parameter.
+  description: null
+  member: |
+    size_t stack_size
+- brief: |
+    This member contains the size of the task stack of the created task.
+  description: null
+  member: |
+    size_t actual_stack_size
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/score/threadimpl.h
+test-local-includes:
+- ts-config.h
+- tx-support.h
+- tx-thread-create.h
+- tr-task-create.h
+test-prepare: |
+  ctx->tc_ctx.stack_rejected = false;
+  ctx->tc_ctx.stack_status = RTEMS_UNSATISFIED;
+test-setup:
+  brief: null
+  code: |
+    ctx->tc_ctx.create = Create;
+    TaskCreateInitialize( &ctx->tc_ctx );
+    SetSelfPriority( PRIO_NORMAL );
+  description: null
+test-stop: null
+test-support: |
+  #define NAME rtems_build_name( 'T', 'E', 'S', 'T' )
+
+  typedef ${.:/test-context-type} Context;
+
+  static rtems_status_code Create(
+    TaskCreateContext       *tc_ctx,
+    const rtems_task_config *config,
+    rtems_id                *id
+  )
+  {
+    Context *ctx;
+
+    ctx = RTEMS_CONTAINER_OF( tc_ctx, Context, tc_ctx );
+
+    return rtems_task_create(
+      config->name,
+      config->initial_priority,
+      ctx->stack_size,
+      config->initial_modes,
+      config->attributes,
+      id
+    );
+  }
+test-target: testsuites/validation/tc-task-create.c
+test-teardown:
+  brief: null
+  code: |
+    RestoreRunnerPriority();
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status:
+    - if:
+        pre-conditions:
+          Stack: Huge
+      then: TaskRejected
+    - else: TaskAccepted
+    Stack:
+    - if:
+        pre-conditions:
+          Stack: TooSmall
+      then: Minimum
+    - if:
+        pre-conditions:
+          Stack: Enough
+      then: Requested
+    - else: N/A
+  pre-conditions:
+    Stack: all
+type: requirement
