@@ -527,6 +527,7 @@ source:
 - cpukit/rtems/src/rtemsmaxprio.c
 - cpukit/rtems/src/rtemsnametoid.c
 - cpukit/rtems/src/rtemsobjectgetclassicname.c
+- cpukit/rtems/src/rtemsobjectgetclassinfo.c
 - cpukit/rtems/src/rtemsobjectgetname.c
 - cpukit/rtems/src/rtemstimer.c
 - cpukit/rtems/src/scheduleraddprocessor.c
@@ -631,15 +632,21 @@ source:
 - cpukit/score/src/objectallocate.c
 - cpukit/score/src/objectallocatenone.c
 - cpukit/score/src/objectallocatestatic.c
+- cpukit/score/src/objectallocateunlimited.c
+- cpukit/score/src/objectapimaximumclass.c
 - cpukit/score/src/objectclose.c
+- cpukit/score/src/objectextendinformation.c
+- cpukit/score/src/objectfree.c
 - cpukit/score/src/objectfreenothing.c
 - cpukit/score/src/objectfreestatic.c
+- cpukit/score/src/objectgetinfo.c
 - cpukit/score/src/objectgetlocal.c
 - cpukit/score/src/objectgetnameasstring.c
 - cpukit/score/src/objectgetnoprotection.c
 - cpukit/score/src/objectidtoname.c
 - cpukit/score/src/objectinitializeinformation.c
 - cpukit/score/src/objectnametoid.c
+- cpukit/score/src/objectshrinkinformation.c
 - cpukit/score/src/once.c
 - cpukit/score/src/percpu.c
 - cpukit/score/src/percpuasm.c
@@ -670,6 +677,7 @@ source:
 - cpukit/score/src/semaphore.c
 - cpukit/score/src/stackallocatorforidle.c
 - cpukit/score/src/thread.c
+- cpukit/score/src/threadallocateunlimited.c
 - cpukit/score/src/threadchangepriority.c
 - cpukit/score/src/threadclearstate.c
 - cpukit/score/src/threadcreateidle.c

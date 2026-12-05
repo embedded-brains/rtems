@@ -237,9 +237,9 @@ struct Objects_Information {
   /**
    * @brief This is the number of object control blocks on the inactive chain.
    *
-   * This member is only used if unlimited objects are configured for this API
-   * class.  It is used to trigger calls to _Objects_Shrink_information() in
-   * _Objects_Free().
+   * It counts the inactive objects of all blocks, including the initial block.
+   * In unlimited mode, it is used to trigger calls to
+   * _Objects_Shrink_information() in _Objects_Free().
    */
   Objects_Maximum inactive;
 
@@ -458,7 +458,7 @@ void _Objects_Free_unlimited(
                                  : _Objects_Allocate_static,                  \
     _Objects_Is_unlimited( max ) ? _Objects_Free_unlimited                    \
                                  : _Objects_Free_static,                      \
-    0,                                                                        \
+    _Objects_Maximum_per_allocation( max ),                                   \
     _Objects_Is_unlimited( max ) ? _Objects_Maximum_per_allocation( max )     \
                                  : 0,                                         \
     sizeof( type ),                                                           \

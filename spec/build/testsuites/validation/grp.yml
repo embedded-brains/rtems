@@ -19,6 +19,7 @@ extra-files:
 - testsuites/validation/tx-assert.h
 - testsuites/validation/tx-heap.h
 - testsuites/validation/tx-isr-lock.h
+- testsuites/validation/tx-objects.h
 - testsuites/validation/tx-register-check.h
 - testsuites/validation/tx-support.h
 - testsuites/validation/tx-thread-queue.h
@@ -155,6 +156,10 @@ links:
   uid: validation-tls-0
 - role: build-dependency
   uid: validation-tls-1
+- role: build-dependency
+  uid: validation-unlimited-0
+- role: build-dependency
+  uid: validation-unlimited-1
 - role: build-dependency
   uid: bsps/fatal-clock-xil-ttc-irq-install
 - role: build-dependency
