@@ -18,6 +18,7 @@ source:
 - testsuites/validation/tc-acfg-init-task-stack-size.c
 - testsuites/validation/tc-acfg-max-thread-name-size.c
 - testsuites/validation/tc-cpuuse-reset-point-init.c
+- testsuites/validation/tc-environ.c
 - testsuites/validation/tc-futex-wait.c
 - testsuites/validation/tc-futex-wake.c
 - testsuites/validation/tc-posix-sem-destroy.c
@@ -68,6 +69,7 @@ source:
 - testsuites/validation/tc-status-is-successful.c
 - testsuites/validation/tc-status-text.c
 - testsuites/validation/tc-status.c
+- testsuites/validation/tc-stdlib-getenv.c
 - testsuites/validation/tc-stdlib-strtol.c
 - testsuites/validation/tc-stdlib-strtoul.c
 - testsuites/validation/tc-stdlib-strtoull.c
@@ -84,6 +86,7 @@ source:
 - testsuites/validation/tc-sys-lock-condition.c
 - testsuites/validation/tc-sys-lock-mutex-acquire-timed-timeout.c
 - testsuites/validation/tc-sys-lock-mutex-recursive-acquire-timed-timeout.c
+- testsuites/validation/tc-sysconf.c
 - testsuites/validation/tc-time-nanosleep.c
 - testsuites/validation/tc-timer-cancel.c
 - testsuites/validation/tc-timer-create.c
