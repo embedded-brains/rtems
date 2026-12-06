@@ -23,7 +23,7 @@ RTEMS_BSP := $(subst $(SPACE),-,$(wordlist 3,$(words $(subst -, ,$(RTEMS_BSPS)))
 endif
 
 RTEMS_API ?= $(patsubst $(RTEMS_CPU)-rtems%-$(RTEMS_BSP).pc,%,$(notdir $(wildcard $(RTEMS_PKG_CONFIG_DIR)/$(RTEMS_CPU)-rtems*-$(RTEMS_BSP).pc)))
-RTEMS_RUN ?= $(firstword $(filter-out $(RTEMS_ROOT)/bin/$(RTEMS_CPU)-rtems%,$(wildcard $(RTEMS_ROOT)/bin/*-run)))
+RTEMS_RUN ?= $(firstword $(filter-out $(RTEMS_ROOT)/bin/$(RTEMS_CPU)-rtems% $(RTEMS_ROOT)/bin/rtems-run,$(wildcard $(RTEMS_ROOT)/bin/*-run)))
 
 PKG_CONFIG = $(RTEMS_PKG_CONFIG_DIR)/$(RTEMS_CPU)-rtems$(RTEMS_API)-$(RTEMS_BSP).pc
 BUILDDIR = b-$(RTEMS_CPU)-$(RTEMS_BSP)
