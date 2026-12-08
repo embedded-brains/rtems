@@ -69,7 +69,7 @@ rtems_task Init( rtems_task_argument ignored )
 
 #define CONFIGURE_MAXIMUM_FILE_DESCRIPTORS 5
 
-#define CONFIGURE_MEMORY_OVERHEAD ( 2024 )
+#define CONFIGURE_MEMORY_OVERHEAD 128
 
 #define CONFIGURE_MAXIMUM_TASKS         1
 #define CONFIGURE_MAXIMUM_POSIX_THREADS 5
