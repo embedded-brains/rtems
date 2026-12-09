@@ -1,0 +1,187 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- action: directory-state-discard-and-clear
+  enabled-by: true
+  output-name: deployment
+- action: subprocess
+  command:
+  - sh
+  - -c
+  - |
+    set -e
+    cc=$0 expected=$1 target=$2 gccversion=$3 cpath=$4 cxxpath=$5
+    scan=$(command -v scan-build) || {
+      echo "scan-build is not in PATH" >&2
+      exit 1
+    }
+    clang=$(dirname "$(realpath "$scan")")/clang
+    if test ! -x "$clang"; then
+      echo "$scan has no clang in its directory" >&2
+      exit 1
+    fi
+    version=$("$clang" --version | sed -n 1p)
+    case "$version" in
+    "$expected" | "$expected "*) ;;
+    *)
+      echo "$clang gives the version '$version', expected $expected" >&2
+      exit 1
+      ;;
+    esac
+    "$clang" --target="$target" -E -x c /dev/null > /dev/null
+    version=$("$cc" -dumpversion)
+    if test "$version" != "$gccversion"; then
+      echo "$cc gives the version $version, expected $gccversion" >&2
+      exit 1
+    fi
+    IFS=:
+    for dir in $cpath $cxxpath; do
+      if test ! -d "$dir"; then
+        echo "the include directory $dir does not exist" >&2
+        exit 1
+      fi
+    done
+  - ${.:/input/tools/directory}/bin/${.:/component/arch}-rtems${.:/component/rtems-version}-gcc
+  - ${.:/params/tool-version}
+  - ${.:/component/clang-target}-rtems-unknown
+  - ${.:/component/gcc-version}
+  - ${.:/params/env-c-include-path}
+  - ${.:/params/env-cplus-include-path}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/input/source/directory}
+- action: remove-tree
+  enabled-by: true
+  missing-ok: true
+  path: ${.:/params/build-directory}
+- action: remove-glob
+  enabled-by: true
+  path: ${.:/params/working-directory}
+  patterns:
+  - .lock-waf*
+  - .waf*
+  remove-tree: true
+- action: subprocess
+  command:
+  - scan-build
+  - -sarif
+  - -o
+  - ${.:/params/deployment-directory}
+  - --use-cc=${.:/input/tools/directory}/bin/${.:/component/arch}-rtems${.:/component/rtems-version}-gcc
+  - --use-c++=${.:/input/tools/directory}/bin/${.:/component/arch}-rtems${.:/component/rtems-version}-g++
+  - --analyzer-target=${.:/component/clang-target}-rtems-unknown
+  - ./waf
+  - configure
+  - --out=${.:/params/build-directory}
+  - --prefix=${.:/component/build-directory}
+  - --rtems-tools=${.:/input/tools/directory}
+  - --rtems-config=${.:/input/config/file}
+  - --rtems-specs=${.:/input/build-spec/directory}/spec/build
+  enabled-by: true
+  env:
+  - action: path-prepend
+    name: PATH
+    value: ${.:/params/env-path}
+  - action: set
+    name: C_INCLUDE_PATH
+    value: ${.:/params/env-c-include-path}
+  - action: set
+    name: CPLUS_INCLUDE_PATH
+    value: ${.:/params/env-cplus-include-path}
+  expected-return-code: 0
+  working-directory: ${.:/params/working-directory}
+- action: subprocess
+  command:
+  - scan-build
+  - -sarif
+  - -o
+  - ${.:/params/deployment-directory}
+  - --use-cc=${.:/input/tools/directory}/bin/${.:/component/arch}-rtems${.:/component/rtems-version}-gcc
+  - --use-c++=${.:/input/tools/directory}/bin/${.:/component/arch}-rtems${.:/component/rtems-version}-g++
+  - --analyzer-target=${.:/component/clang-target}-rtems-unknown
+  - ./waf
+  - build
+  enabled-by: true
+  env:
+  - action: path-prepend
+    name: PATH
+    value: ${.:/params/env-path}
+  - action: set
+    name: C_INCLUDE_PATH
+    value: ${.:/params/env-c-include-path}
+  - action: set
+    name: CPLUS_INCLUDE_PATH
+    value: ${.:/params/env-cplus-include-path}
+  expected-return-code: 0
+  working-directory: ${.:/params/working-directory}
+- action: subprocess
+  command:
+  - python3
+  - -c
+  - |
+    import json, pathlib, sys
+    directory, expected, source = sys.argv[1:]
+    prefix = pathlib.Path(source).resolve().as_uri() + "/"
+    failures = sorted(pathlib.Path(directory).rglob("failures"))
+    for failure in failures:
+        for path in sorted(failure.glob("*.stderr.txt")):
+            sys.stderr.write(path.read_text(encoding="utf-8", errors="replace"))
+    if failures:
+        sys.exit("the analyser failed on the units of "
+                 f"{', '.join(map(str, failures))}")
+    def relative(value):
+        if isinstance(value, dict):
+            return {
+                key: item[len(prefix):] if key == "uri" and isinstance(
+                    item, str) and item.startswith(prefix) else relative(item)
+                for key, item in value.items()
+            }
+        if isinstance(value, list):
+            return [relative(item) for item in value]
+        return value
+    for path in sorted(pathlib.Path(directory).rglob("*.sarif")):
+        try:
+            log = relative(json.loads(path.read_text(encoding="utf-8")))
+            runs = log["runs"]
+        except (json.JSONDecodeError, KeyError) as err:
+            sys.exit(f"{path}: the file is no SARIF log: {err!r}")
+        path.write_text(json.dumps(log, indent=2), encoding="utf-8")
+        for run in runs:
+            driver = run["tool"]["driver"]
+            version = driver.get("version", driver.get("semanticVersion", ""))
+            if version != expected and not version.startswith(f"{expected} "):
+                sys.exit(f"{path}: the tool version is {version!r}, "
+                         f"expected {expected!r}")
+  - ${.:/params/deployment-directory}
+  - ${.:/params/tool-version}
+  - ${.:/params/working-directory}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/deployment-directory}
+- action: remove-tree
+  enabled-by: true
+  missing-ok: false
+  path: ${.:/params/build-directory}
+- action: remove-glob
+  enabled-by: true
+  path: ${.:/params/working-directory}
+  patterns:
+  - .lock-waf*
+  - .waf*
+  remove-tree: true
+copyrights:
+- Copyright (C) 2020 EDISOFT
+- Copyright (C) 2023, 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+params:
+  build-directory: ${.:/component/build-directory}/clang-analyzer
+  deployment-directory: ${.:/output/deployment/directory}
+  env-c-include-path: ${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}/include:${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}/include-fixed:${.:/input/tools/directory}/${.:/component/arch}-rtems${.:/component/rtems-version}/include
+  env-cplus-include-path: ${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}/include/c++:${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}/include/c++/${.:/component/arch}-rtems${.:/component/rtems-version}:${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}/include/c++/backward:${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}/include:${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}/include-fixed:${.:/input/tools/directory}/${.:/component/arch}-rtems${.:/component/rtems-version}/include
+  env-path: ${.:/input/tools/directory}/bin
+  tool-version: EB clang version 23.1.7
+  working-directory: ${.:/input/source/directory}
+pkg-type: run-actions
+type: pkg

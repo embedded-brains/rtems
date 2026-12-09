@@ -1,0 +1,56 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- action: directory-state-discard-and-clear
+  enabled-by: true
+  output-name: .
+- action: mkdir
+  enabled-by: true
+  exist-ok: true
+  parents: true
+  path: ${.:/directory}/bin
+- action: subprocess
+  command:
+  - sh
+  - -c
+  - |
+    set -e
+    tool=$(command -v nopinion) || {
+      echo "nopinion is not in PATH" >&2
+      exit 1
+    }
+    version=$("$tool" -V 2> /dev/null) || version=
+    if test "$version" != "nopinion $1"; then
+      echo "$tool gives the version '$version', expected $1" >&2
+      exit 1
+    fi
+    install -m 755 "$tool" "$0"
+  - ${.:/directory}/bin/nopinion
+  - ${.:/params/tool-version}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/directory}
+- action: directory-state-add-files
+  enabled-by: true
+  output-name: .
+  path: ${.:/directory}
+  pattern: bin/nopinion
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+directory: ${.:/component/build-directory}/nopinion-runner
+directory-state-type: explicit
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+- pkg.bsp.sparc.gr740
+files: []
+hash: null
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+params:
+  tool-version: 0.5.0
+pkg-type: directory-state
+type: pkg

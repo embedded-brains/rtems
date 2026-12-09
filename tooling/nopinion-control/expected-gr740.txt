@@ -1,0 +1,2 @@
+.text+0x50 <control_tn_0016+0x0>: TN-0016 stfsr-after-fpop1
+.text+0x6c <control_asi_0x1c+0x0>: GR712RC-19/GR740-20-1 store-asi-0x1c

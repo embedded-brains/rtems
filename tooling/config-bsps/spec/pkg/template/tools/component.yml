@@ -1,5 +1,13 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
-attribute-actions: []
+attribute-actions:
+- action: set-default
+  enabled-by: true
+  path: /clang-target
+  value: ${.:/arch}
+- action: set-default
+  enabled-by: true
+  path: /gcc-version
+  value: 16.2.1
 copyrights:
 - Copyright (C) 2024, 2026 embedded brains GmbH & Co. KG
 enabled-by: true

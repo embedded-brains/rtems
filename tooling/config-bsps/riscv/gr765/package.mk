@@ -7,7 +7,7 @@
 LINKHUB_SPEC = $(if $(wildcard specitems.yml),tooling/config-bsps/linkhub)
 
 pkg:
-	. $(VENV)/bin/activate && specbuild $(GIT_OPTIONS) spec tooling/config-bsps/spec \
+	. $(VENV)/bin/activate && specbuild $(GIT_OPTIONS) spec tooling/config-bsps/spec spec-pkg-analysis \
 	  $(LINKHUB_SPEC) tooling/config-bsps/$(PKG_ARCH)/$(PKG_BSP)
 
 pkg-update:
@@ -37,4 +37,4 @@ action-maps:
 linkhub:
 	. $(VENV)/bin/activate && specbuild $(GIT_OPTIONS) \
 	  --only '/pkg/riscv/gr765/*/link-hub' \
-	  spec tooling/config-bsps/spec tooling/config-bsps/linkhub tooling/config-bsps/$(PKG_ARCH)/$(PKG_BSP)
+	  spec tooling/config-bsps/spec spec-pkg-analysis tooling/config-bsps/linkhub tooling/config-bsps/$(PKG_ARCH)/$(PKG_BSP)

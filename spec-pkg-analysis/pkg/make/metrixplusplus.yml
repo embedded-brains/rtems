@@ -1,0 +1,83 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- action: directory-state-discard-and-clear
+  enabled-by: true
+  output-name: deployment
+- action: mkdir
+  enabled-by: true
+  exist-ok: true
+  parents: true
+  path: ${.:/params/deployment-directory}
+- action: mkdir
+  enabled-by: true
+  exist-ok: true
+  parents: true
+  path: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - sh
+  - -c
+  - |
+    set -e
+    tool=$(command -v metrix++) || {
+      echo "metrix++ is not in PATH" >&2
+      exit 1
+    }
+    python=$(sed -n "1s/^#!//p" "$tool")
+    version=$($python -c \
+      'import importlib.metadata as m; print(m.version("metrixpp"))')
+    if test "$version" != "$0"; then
+      echo "$tool gives the version $version, expected $0" >&2
+      exit 1
+    fi
+  - ${.:/params/tool-version}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - metrix++
+  - collect
+  - --db-file=${.:/params/build-directory}/metrixpp.db
+  - --log-level=WARNING
+  - --std.code.lines.code
+  - --std.code.lines.preprocessor
+  - --std.code.lines.comments
+  - --std.code.complexity.cyclomatic
+  - --std.code.complexity.maxindent
+  - --std.code.filelines.code
+  - --std.code.filelines.preprocessor
+  - ${.:/input/source/directory}/bsps
+  - ${.:/input/source/directory}/cpukit
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  stdout: ${.:/params/deployment-directory}/metrixplusplus-parser-warnings.txt
+  working-directory: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - metrix++
+  - export
+  - --db-file=${.:/params/build-directory}/metrixpp.db
+  - --log-level=WARNING
+  - ${.:/input/source/directory}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  stdout: ${.:/params/deployment-directory}/metrixplusplus.csv
+  working-directory: ${.:/params/build-directory}
+- action: remove-tree
+  enabled-by: true
+  missing-ok: false
+  path: ${.:/params/build-directory}
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+params:
+  build-directory: ${.:/make-params/build-directory}
+  deployment-directory: ${.:/output/deployment/directory}
+  tool-version: 1.8.1
+pkg-type: run-actions
+type: pkg

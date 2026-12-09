@@ -1,0 +1,51 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+attribute-actions: []
+attributes:
+  directory: $${.:/component/documentation-directory}/paf/cppcheck-qual-only
+  directory-state-type: patterns
+  enabled-by: RTEMS_QUAL
+  files: []
+  hash: null
+  license-info: []
+  links:
+  - role: proxy-member
+    uid: /pkg/variant/analysis-cppcheck-qual-only
+  - hash: null
+    name: component
+    role: input
+    uid: component
+  - hash: null
+    name: source
+    role: input
+    uid: rtems-qual-only
+  - hash: null
+    name: tools
+    role: input
+    uid: ../../tools
+  - hash: null
+    name: dependency
+    role: input
+    uid: deployment-qual-only
+  - hash: null
+    output-name: deployment
+    params:
+      bsp-name: $${.:/component/bsp}$${.:/component/config:dash}-qual-only
+      build-directory: $${.:/component/build-directory}/cppcheck-qual-only
+    role: make
+    uid: /pkg/make/cppcheck
+  - hash: null
+    name: member
+    role: input-to
+    uid: /pkg/deployment/archive
+  patterns: '**/*'
+  pkg-type: directory-state
+  type: pkg
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: add-package-template
+  uid: component
+pkg-type: template
+template-type: inline-item
+type: pkg
