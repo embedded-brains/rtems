@@ -36,6 +36,7 @@
 #endif
 
 #include <rtems.h>
+#include <rtems/test-scheduler.h>
 
 #include "tx-support.h"
 
@@ -178,6 +179,11 @@ typedef struct {
    */
   rtems_rate_monotonic_period_states previous_state;
 
+  /**
+   * @brief This member contains the scheduler log of the action.
+   */
+  T_scheduler_log_10 scheduler_log;
+
   struct {
     /**
      * @brief This member defines the pre-condition indices for the next
@@ -252,7 +258,19 @@ static void TickTheClock( uint32_t ticks )
 static void Action( void *ctx_in )
 {
   RtemsRatemonReqCancel_Context *ctx = ctx_in;
+  T_scheduler_log               *log;
+
+  log = T_scheduler_record_10( &ctx->scheduler_log );
+  T_null( log );
+
   ctx->status = rtems_rate_monotonic_cancel( ctx->id_param );
+
+  log = T_scheduler_record( NULL );
+  T_eq_ptr( &log->header, &ctx->scheduler_log.header );
+  T_le_sz(
+    ctx->scheduler_log.header.operations,
+    ctx->scheduler_log.header.capacity
+  );
 }
 
 static void WorkerTask( rtems_task_argument argument )
@@ -537,25 +555,41 @@ static void RtemsRatemonReqCancel_Post_Postponed_Check(
 }
 
 static void RtemsRatemonReqCancel_Post_Scheduler_Check(
+  RtemsRatemonReqCancel_Context       *ctx,
   RtemsRatemonReqCancel_Post_Scheduler state
 )
 {
   switch ( state ) {
     case RtemsRatemonReqCancel_Post_Scheduler_Called: {
       /*
-       * The last call of the rtems_rate_monotonic_cancel() function shall
-       * execute the `cancel_job` scheduler operation of the home scheduler.
+       * The rtems_rate_monotonic_cancel() call shall execute the cancel job
+       * operation for the owner task.
        */
-      /* Cannot be tested as the effect is unknown. */
+      const T_scheduler_event *event;
+      size_t                   index;
+
+      index = 0;
+      event = T_scheduler_next(
+        &ctx->scheduler_log.header,
+        T_SCHEDULER_CANCEL_JOB,
+        &index
+      );
+      T_eq_ptr( event->thread, GetThread( ctx->task_id ) );
       break;
     }
 
     case RtemsRatemonReqCancel_Post_Scheduler_Nop: {
       /*
-       * The last call of the rtems_rate_monotonic_cancel() function shall not
-       * execute any scheduler operation.
+       * The rtems_rate_monotonic_cancel() call shall not execute a scheduler
+       * operation.
        */
-      /* Cannot be tested as the effect is unknown. */
+      size_t index;
+
+      index = 0;
+      T_eq_ptr(
+        T_scheduler_next_any( &ctx->scheduler_log.header, &index ),
+        &T_scheduler_event_null
+      );
       break;
     }
 
@@ -792,7 +826,10 @@ static void RtemsRatemonReqCancel_TestVariant(
     ctx,
     ctx->Map.entry.Post_Postponed
   );
-  RtemsRatemonReqCancel_Post_Scheduler_Check( ctx->Map.entry.Post_Scheduler );
+  RtemsRatemonReqCancel_Post_Scheduler_Check(
+    ctx,
+    ctx->Map.entry.Post_Scheduler
+  );
 }
 
 /**
