@@ -81,6 +81,16 @@ rtems_vector_number imx_get_irq_of_node(
 void imx_uart_console_drain(void);
 
 /**
+ * @brief Gets the begin and the end of the workspace area of the MMU
+ *   configuration.
+ *
+ * @param[out] begin is the begin of the area.
+ *
+ * @param[out] end is the end of the area.
+ */
+void imx_get_workspace_area(uintptr_t *begin, uintptr_t *end);
+
+/**
  * @brief Registers an IMX I2C bus driver.
  *
  * @param[in] bus_path The I2C bus driver device path, e.g. "/dev/i2c-0".

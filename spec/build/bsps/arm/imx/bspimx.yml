@@ -88,6 +88,7 @@ source:
 - bsps/arm/imx/console/console-config.c
 - bsps/arm/imx/i2c/imx-i2c.c
 - bsps/arm/imx/spi/imx-ecspi.c
+- bsps/arm/imx/start/bspgetworkarea.c
 - bsps/arm/imx/start/bspreset.c
 - bsps/arm/imx/start/bspstart.c
 - bsps/arm/imx/start/bspstarthooks.c
