@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -314,7 +314,7 @@ static void RtemsRatemonReqCancel_Pre_Id_Prepare(
   switch ( state ) {
     case RtemsRatemonReqCancel_Pre_Id_Valid: {
       /*
-       * While the `id` parameter is valid.
+       * While the `id` parameter is associated with the period.
        */
       ctx->id_param = ctx->period_id;
       break;
@@ -322,7 +322,7 @@ static void RtemsRatemonReqCancel_Pre_Id_Prepare(
 
     case RtemsRatemonReqCancel_Pre_Id_Invalid: {
       /*
-       * While the `id` parameter is invalid.
+       * While the `id` parameter is not associated with a period.
        */
       ctx->id_param = RTEMS_ID_NONE;
       break;
@@ -341,8 +341,7 @@ static void RtemsRatemonReqCancel_Pre_Caller_Prepare(
   switch ( state ) {
     case RtemsRatemonReqCancel_Pre_Caller_OwnerTask: {
       /*
-       * While the task invoking rtems_rate_monotonic_cancel() is the task
-       * which created the period - the owner task.
+       * While the calling task is the owner task of the period.
        */
       ctx->do_action = Action;
       break;
@@ -350,8 +349,7 @@ static void RtemsRatemonReqCancel_Pre_Caller_Prepare(
 
     case RtemsRatemonReqCancel_Pre_Caller_OtherTask: {
       /*
-       * While the task invoking rtems_rate_monotonic_cancel() is not the owner
-       * task.
+       * While the calling task is not the owner task of the period.
        */
       ctx->do_action = WorkerTaskAction;
       break;
@@ -370,8 +368,7 @@ static void RtemsRatemonReqCancel_Pre_State_Prepare(
   switch ( state ) {
     case RtemsRatemonReqCancel_Pre_State_Inactive: {
       /*
-       * While the `id` parameter references an period object in inactive
-       * state.
+       * While the state of the period is inactive.
        */
       /* Nothing to do here as the period is newly created. */
       ctx->previous_state = RATE_MONOTONIC_INACTIVE;
@@ -380,7 +377,7 @@ static void RtemsRatemonReqCancel_Pre_State_Prepare(
 
     case RtemsRatemonReqCancel_Pre_State_Active: {
       /*
-       * While the `id` parameter references an period object in active state.
+       * While the state of the period is active.
        */
       rtems_status_code status;
       status = rtems_rate_monotonic_period( ctx->period_id, period_length );
@@ -391,7 +388,7 @@ static void RtemsRatemonReqCancel_Pre_State_Prepare(
 
     case RtemsRatemonReqCancel_Pre_State_Expired: {
       /*
-       * While the `id` parameter references an period object in expired state.
+       * While the state of the period is expired.
        */
       rtems_status_code status;
       status = rtems_rate_monotonic_period( ctx->period_id, period_length );
@@ -413,7 +410,7 @@ static void RtemsRatemonReqCancel_Pre_Postponed_Prepare(
   switch ( state ) {
     case RtemsRatemonReqCancel_Pre_Postponed_Zero: {
       /*
-       * While the period is not in expired state.
+       * While the count of postponed jobs of the period is zero.
        */
       ctx->postponed_jobs_count = 0;
       break;
@@ -421,7 +418,7 @@ static void RtemsRatemonReqCancel_Pre_Postponed_Prepare(
 
     case RtemsRatemonReqCancel_Pre_Postponed_One: {
       /*
-       * While there is one postponed job.
+       * While the count of postponed jobs of the period is one.
        */
       CreatePostponedJobs( ctx, 1 );
       break;
@@ -429,7 +426,7 @@ static void RtemsRatemonReqCancel_Pre_Postponed_Prepare(
 
     case RtemsRatemonReqCancel_Pre_Postponed_Several: {
       /*
-       * While there are two or more postponed jobs.
+       * While the count of postponed jobs of the period is greater than one.
        */
       CreatePostponedJobs( ctx, 5 );
       break;
@@ -449,7 +446,7 @@ static void RtemsRatemonReqCancel_Post_Status_Check(
     case RtemsRatemonReqCancel_Post_Status_Ok: {
       /*
        * The return status of rtems_rate_monotonic_cancel() shall be
-       * RTEMS_SUCCESSFUL
+       * RTEMS_SUCCESSFUL.
        */
       T_rsc_success( ctx->status );
       break;
@@ -495,9 +492,8 @@ static void RtemsRatemonReqCancel_Post_State_Check(
 
     case RtemsRatemonReqCancel_Post_State_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_rate_monotonic_cancel() shall not be accessed by the
-       * rtems_rate_monotonic_cancel() call (see also Nop).
+       * The state of the period shall not be modified by the
+       * rtems_rate_monotonic_cancel() call.
        */
       T_eq_u32( ctx->period_status.state, ctx->previous_state );
       break;
@@ -525,9 +521,8 @@ static void RtemsRatemonReqCancel_Post_Postponed_Check(
 
     case RtemsRatemonReqCancel_Post_Postponed_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_rate_monotonic_cancel() shall not be accessed by the
-       * rtems_rate_monotonic_cancel() call (see also Nop).
+       * The count of postponed jobs of the period shall not be modified by the
+       * rtems_rate_monotonic_cancel() call.
        */
       T_eq_u32(
         ctx->period_status.postponed_jobs_count,

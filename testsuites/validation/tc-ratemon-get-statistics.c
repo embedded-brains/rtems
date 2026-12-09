@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2025 embedded brains GmbH & Co. KG
+ * Copyright (C) 2025, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -600,7 +600,7 @@ static void RtemsRatemonReqGetStatistics_Post_TotalMonotonicTime_Check(
       /*
        * The value of the member total_wall_time of the object referenced by
        * the `statistics` parameter shall be set to the total amount of
-       * CLOCK_MONOTONIC time used in a period since the last reset recorded
+       * CLOCK_MONOTONIC time used in all periods since the last reset recorded
        * for the period associated with the object identifier specified by the
        * `id` parameter.
        */

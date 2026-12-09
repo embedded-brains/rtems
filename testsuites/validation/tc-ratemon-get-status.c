@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021, 2025 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -414,6 +414,13 @@ static void RtemsRatemonReqGetStatus_Pre_State_Prepare(
         T_rsc( sc, RTEMS_TIMEOUT );
       } else {
         T_rsc_success( sc );
+
+        /*
+         * The call blocks until the release of the next job, so the time
+         * since the call differs from the time since the release.
+         */
+        sc = rtems_rate_monotonic_period( ctx->id, 3 );
+        T_rsc_success( sc );
       }
 
       sc = rtems_task_wake_after( 1 );
@@ -595,9 +602,8 @@ static void RtemsRatemonReqGetStatus_Post_SinceLastPeriod_Check(
       /*
        * The value of the member since_last_period of the object referenced by
        * the `status` parameter shall be set to the CLOCK_MONOTONIC time
-       * elapsed since the last invocation of rtems_rate_monotonic_period() for
-       * the period associated with the object identifier specified by the `id`
-       * parameter.
+       * elapsed since the current job was released for the period associated
+       * with the object identifier specified by the `id` parameter.
        */
       TimespecEq(
         &ctx->status_obj.since_last_period,
@@ -639,9 +645,9 @@ static void RtemsRatemonReqGetStatus_Post_ExecutedSinceLastPeriod_Check(
       /*
        * The value of the member executed_since_last_period of the object
        * referenced by the `status` parameter shall be set to the processor
-       * time consumed by the owner task since the last invocation of
-       * rtems_rate_monotonic_period() for the period associated with the
-       * object identifier specified by the `id` parameter.
+       * time consumed by the owner task since the current job was released for
+       * the period associated with the object identifier specified by the `id`
+       * parameter.
        */
       TimespecEq(
         &ctx->status_obj.executed_since_last_period,
