@@ -69,17 +69,32 @@ post-conditions:
   states:
   - name: Called
     test-code: |
-      /* Cannot be tested as the effect is unknown. */
+      const T_scheduler_event *event;
+      size_t                   index;
+
+      index = 0;
+      event = T_scheduler_next(
+        &ctx->scheduler_log.header,
+        T_SCHEDULER_CANCEL_JOB,
+        &index
+      );
+      T_eq_ptr( event->thread, GetThread( ctx->task_id ) );
     text: |
-      The last call of the ${../if/cancel:/name} function shall execute the
-      `cancel_job` ${../glossary/scheduleroperation:/term} of the
-      ${/glossary/scheduler-home:/term}.
+      The ${../if/cancel:/name} call shall execute the
+      ${/glossary/scheduleroperation-canceljob:/term} for the
+      ${../glossary/ownertask:/term}.
   - name: Nop
     test-code: |
-      /* Cannot be tested as the effect is unknown. */
+      size_t index;
+
+      index = 0;
+      T_eq_ptr(
+        T_scheduler_next_any( &ctx->scheduler_log.header, &index ),
+        &T_scheduler_event_null
+      );
     text: |
-      The last call of the ${../if/cancel:/name} function shall not execute any
-      ${../glossary/scheduleroperation:/term}.
+      The ${../if/cancel:/name} call shall not execute a
+      ${/glossary/scheduleroperation:/term}.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -246,11 +261,17 @@ test-context:
   description: null
   member: |
     rtems_rate_monotonic_period_states previous_state
+- brief: |
+    This member contains the scheduler log of the action.
+  description: null
+  member: |
+    T_scheduler_log_10 scheduler_log
 test-context-support: null
 test-description: null
 test-header: null
 test-includes:
 - rtems.h
+- rtems/test-scheduler.h
 test-local-includes:
 - tx-support.h
 test-prepare: |
@@ -336,7 +357,19 @@ test-support: |
   static void Action( void *ctx_in )
   {
     RtemsRatemonReqCancel_Context *ctx = ctx_in;
+    T_scheduler_log               *log;
+
+    log = T_scheduler_record_10( &ctx->scheduler_log );
+    T_null( log );
+
     ctx->status = rtems_rate_monotonic_cancel( ctx->id_param );
+
+    log = T_scheduler_record( NULL );
+    T_eq_ptr( &log->header, &ctx->scheduler_log.header );
+    T_le_sz(
+      ctx->scheduler_log.header.operations,
+      ctx->scheduler_log.header.capacity
+    );
   }
 
   static void WorkerTask( rtems_task_argument argument )
