@@ -96,6 +96,18 @@ int qoriq_mmu_find_free_tlb1_entry(void);
 
 void qoriq_mmu_config(bool boot_processor, int first_tlb, int scratch_tlb);
 
+#ifndef QORIQ_USE_FIXED_MMU_CONFIG
+/**
+ * @brief Gets the begin and the size of the workspace area of the MMU
+ *   configuration.
+ *
+ * @param[out] begin is the begin of the area.
+ *
+ * @param[out] size is the size of the area.
+ */
+void qoriq_mmu_get_workspace(uintptr_t *begin, uintptr_t *size);
+#endif
+
 typedef struct {
 	uintptr_t begin;
 	int tsize;
