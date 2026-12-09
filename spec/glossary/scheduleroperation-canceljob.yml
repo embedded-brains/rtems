@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: cancel job operation
+text: |
+  The cancel job operation is the ${scheduleroperation:/term} which informs the
+  ${scheduler-home:/term} of a ${task:/term} that the task has no ${job:/term}. A
+  scheduler such as ${edf:/term} removes the ${deadline:/term} of the job from
+  the ${priority-current:/term} of the task.
+type: glossary

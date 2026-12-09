@@ -1,0 +1,16 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: release job operation
+text: |
+  The release job operation is the ${scheduleroperation:/term} which informs the
+  ${scheduler-home:/term} of a ${task:/term} that a ${job:/term} of the task is
+  released. A scheduler such as ${edf:/term} adds the ${deadline:/term} of the
+  job to the ${priority-current:/term} of the task. An earlier deadline which the
+  task inherits takes precedence. Other schedulers ignore the deadline.
+type: glossary
