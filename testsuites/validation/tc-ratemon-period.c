@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -457,7 +457,7 @@ static void RtemsRatemonReqPeriod_Pre_Id_Prepare(
   switch ( state ) {
     case RtemsRatemonReqPeriod_Pre_Id_Valid: {
       /*
-       * While the `id` parameter is valid.
+       * While the `id` parameter is associated with the period.
        */
       ctx->id_param = ctx->period_id;
       break;
@@ -465,7 +465,7 @@ static void RtemsRatemonReqPeriod_Pre_Id_Prepare(
 
     case RtemsRatemonReqPeriod_Pre_Id_Invalid: {
       /*
-       * While the `id` parameter is invalid.
+       * While the `id` parameter is not associated with a period.
        */
       ctx->id_param = RTEMS_ID_NONE;
       break;
@@ -484,8 +484,7 @@ static void RtemsRatemonReqPeriod_Pre_Caller_Prepare(
   switch ( state ) {
     case RtemsRatemonReqPeriod_Pre_Caller_OwnerTask: {
       /*
-       * While the task invoking rtems_rate_monotonic_period() is the task
-       * which created the period, the owner task.
+       * While the calling task is the owner task of the period.
        */
       ctx->do_action = OwnerDoWork;
       break;
@@ -493,8 +492,7 @@ static void RtemsRatemonReqPeriod_Pre_Caller_Prepare(
 
     case RtemsRatemonReqPeriod_Pre_Caller_OtherTask: {
       /*
-       * While the task invoking rtems_rate_monotonic_period() is not the owner
-       * task.
+       * While the calling task is not the owner task of the period.
        */
       ctx->do_action = OtherDoWork;
       break;
@@ -513,7 +511,7 @@ static void RtemsRatemonReqPeriod_Pre_Length_Prepare(
   switch ( state ) {
     case RtemsRatemonReqPeriod_Pre_Length_Ticks: {
       /*
-       * While the `length` parameter is a number larger than 0.
+       * While the `length` parameter is not equal to RTEMS_PERIOD_STATUS.
        *
        * Note:
        *
@@ -547,8 +545,7 @@ static void RtemsRatemonReqPeriod_Pre_State_Prepare(
   switch ( state ) {
     case RtemsRatemonReqPeriod_Pre_State_Inactive: {
       /*
-       * While the `id` parameter references an period object in inactive
-       * state.
+       * While the state of the period is inactive.
        */
       /* Nothing to do here as the period is newly created. */
       ctx->previous_state = RATE_MONOTONIC_INACTIVE;
@@ -557,7 +554,7 @@ static void RtemsRatemonReqPeriod_Pre_State_Prepare(
 
     case RtemsRatemonReqPeriod_Pre_State_Active: {
       /*
-       * While the `id` parameter references an period object in active state.
+       * While the state of the period is active.
        */
       OwnerDoWork( ctx, CallPeriod );
       ctx->previous_state = RATE_MONOTONIC_ACTIVE;
@@ -566,7 +563,7 @@ static void RtemsRatemonReqPeriod_Pre_State_Prepare(
 
     case RtemsRatemonReqPeriod_Pre_State_Expired: {
       /*
-       * While the `id` parameter references an period object in expired state.
+       * While the state of the period is expired.
        */
       OwnerDoWork( ctx, CallPeriod );
       ctx->previous_state = RATE_MONOTONIC_EXPIRED;
@@ -586,7 +583,7 @@ static void RtemsRatemonReqPeriod_Pre_Postponed_Prepare(
   switch ( state ) {
     case RtemsRatemonReqPeriod_Pre_Postponed_Zero: {
       /*
-       * While there is no postponed job.
+       * While the count of postponed jobs of the period is zero.
        */
       ctx->postponed_jobs_count = 0;
       break;
@@ -594,7 +591,7 @@ static void RtemsRatemonReqPeriod_Pre_Postponed_Prepare(
 
     case RtemsRatemonReqPeriod_Pre_Postponed_One: {
       /*
-       * While there is one postponed job.
+       * While the count of postponed jobs of the period is one.
        */
       CreatePostponedJobs( ctx, 1 );
       break;
@@ -602,7 +599,7 @@ static void RtemsRatemonReqPeriod_Pre_Postponed_Prepare(
 
     case RtemsRatemonReqPeriod_Pre_Postponed_Several: {
       /*
-       * While there are two or more postponed jobs.
+       * While the count of postponed jobs of the period is greater than one.
        */
       CreatePostponedJobs( ctx, 5 );
       break;
@@ -621,9 +618,7 @@ static void RtemsRatemonReqPeriod_Pre_InactiveCause_Prepare(
   switch ( state ) {
     case RtemsRatemonReqPeriod_Pre_InactiveCause_New: {
       /*
-       * While rtems_rate_monotonic_period() has never been invoked with result
-       * RTEMS_SUCCESSFUL on the period object referenced by the `id` parameter
-       * since that period object has been created.
+       * While the period was not active since its creation.
        */
       /* Nothing to do here as the period is newly created. */
       ctx->postponed_jobs_count = 0;
@@ -632,17 +627,13 @@ static void RtemsRatemonReqPeriod_Pre_InactiveCause_Prepare(
 
     case RtemsRatemonReqPeriod_Pre_InactiveCause_Canceled: {
       /*
-       * While rtems_rate_monotonic_period() has never been invoked with result
-       * RTEMS_SUCCESSFUL on the period object referenced by the `id` parameter
-       * since that period object has been canceled using
-       * rtems_rate_monotonic_cancel().
+       * While the period was active and a call of
+       * rtems_rate_monotonic_cancel() made it inactive.
        */
-      if ( ctx->period_calls == 0 ) {
-        OwnerDoWork( ctx, CallPeriod );
-        TickTheClock( ctx, ctx->postponed_jobs_count * period_length );
-      }
-      OwnerDoWork( ctx, CancelPeriod );
       ctx->postponed_jobs_count = 0;
+
+      OwnerDoWork( ctx, CallPeriod );
+      OwnerDoWork( ctx, CancelPeriod );
       break;
     }
 
@@ -660,7 +651,7 @@ static void RtemsRatemonReqPeriod_Post_Status_Check(
     case RtemsRatemonReqPeriod_Post_Status_Ok: {
       /*
        * The return status of rtems_rate_monotonic_period() shall be
-       * RTEMS_SUCCESSFUL
+       * RTEMS_SUCCESSFUL.
        */
       T_rsc_success( ctx->status );
       break;
@@ -742,9 +733,8 @@ static void RtemsRatemonReqPeriod_Post_State_Check(
 
     case RtemsRatemonReqPeriod_Post_State_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_rate_monotonic_period() shall not be accessed by the
-       * rtems_rate_monotonic_period() call (see also Nop).
+       * The state of the period shall not be modified by the
+       * rtems_rate_monotonic_period() call.
        */
       T_eq_u32( ctx->period_status.state, ctx->previous_state );
       break;
@@ -775,10 +765,10 @@ static void RtemsRatemonReqPeriod_Post_Postponed_Check(
        * The number of postponed jobs shall be the number of deadlines passed
        * minus the number of returned calls to rtems_rate_monotonic_period().
        *
-       * The last call to rtems_rate_monotonic_period() where the state changes
-       * from inactive to RATE_MONOTONIC_ACTIVE is counted as the first
-       * returned call. The first deadline occurred at a point in time during
-       * that call to rtems_rate_monotonic_period().
+       * The call to rtems_rate_monotonic_period() which changes the state from
+       * inactive to RATE_MONOTONIC_ACTIVE is counted as the first returned
+       * call. The first deadline occurred at a point in time during that call
+       * to rtems_rate_monotonic_period().
        */
       T_eq_u32(
         ctx->period_status.postponed_jobs_count,
@@ -789,9 +779,8 @@ static void RtemsRatemonReqPeriod_Post_Postponed_Check(
 
     case RtemsRatemonReqPeriod_Post_Postponed_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_rate_monotonic_period() shall not be accessed by the
-       * rtems_rate_monotonic_period() call (see also Nop).
+       * The count of postponed jobs of the period shall not be modified by the
+       * rtems_rate_monotonic_period() call.
        */
       T_eq_u32(
         ctx->period_status.postponed_jobs_count,
@@ -813,8 +802,7 @@ static void RtemsRatemonReqPeriod_Post_Delay_Check(
   switch ( state ) {
     case RtemsRatemonReqPeriod_Post_Delay_None: {
       /*
-       * The last call to rtems_rate_monotonic_period() shall return without
-       * delay.
+       * The rtems_rate_monotonic_period() call shall return without delay.
        */
       T_eq_u32( ctx->action_duration, 0 );
       break;
@@ -822,8 +810,8 @@ static void RtemsRatemonReqPeriod_Post_Delay_Check(
 
     case RtemsRatemonReqPeriod_Post_Delay_TillDeadline: {
       /*
-       * The last call to rtems_rate_monotonic_period() shall block the owner
-       * task till the next deadline and return afterwards.
+       * The rtems_rate_monotonic_period() call shall block the owner task
+       * until the next deadline and return afterwards.
        */
       T_eq_u32(
         ctx->action_duration,
@@ -1012,17 +1000,7 @@ RtemsRatemonReqPeriod_Entries[] = {
     RtemsRatemonReqPeriod_Post_Postponed_NA,
     RtemsRatemonReqPeriod_Post_Delay_NA,
     RtemsRatemonReqPeriod_Post_Scheduler_NA },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsRatemonReqPeriod_Post_Status_InvId,
-    RtemsRatemonReqPeriod_Post_State_Nop,
-    RtemsRatemonReqPeriod_Post_Postponed_Nop,
-    RtemsRatemonReqPeriod_Post_Delay_None,
-    RtemsRatemonReqPeriod_Post_Scheduler_Nop },
   { 0, 0, 0, 0, 0, 0, 1, RtemsRatemonReqPeriod_Post_Status_NotOwn,
-    RtemsRatemonReqPeriod_Post_State_Nop,
-    RtemsRatemonReqPeriod_Post_Postponed_Nop,
-    RtemsRatemonReqPeriod_Post_Delay_None,
-    RtemsRatemonReqPeriod_Post_Scheduler_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsRatemonReqPeriod_Post_Status_NotOwn,
     RtemsRatemonReqPeriod_Post_State_Nop,
     RtemsRatemonReqPeriod_Post_Postponed_Nop,
     RtemsRatemonReqPeriod_Post_Delay_None,
@@ -1032,12 +1010,7 @@ RtemsRatemonReqPeriod_Entries[] = {
     RtemsRatemonReqPeriod_Post_Postponed_Nop,
     RtemsRatemonReqPeriod_Post_Delay_None,
     RtemsRatemonReqPeriod_Post_Scheduler_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsRatemonReqPeriod_Post_Status_Ok,
-    RtemsRatemonReqPeriod_Post_State_Active,
-    RtemsRatemonReqPeriod_Post_Postponed_Zero,
-    RtemsRatemonReqPeriod_Post_Delay_None,
-    RtemsRatemonReqPeriod_Post_Scheduler_Called },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsRatemonReqPeriod_Post_Status_NotDef,
+  { 0, 0, 0, 0, 0, 1, 0, RtemsRatemonReqPeriod_Post_Status_NotOwn,
     RtemsRatemonReqPeriod_Post_State_Nop,
     RtemsRatemonReqPeriod_Post_Postponed_Nop,
     RtemsRatemonReqPeriod_Post_Delay_None,
@@ -1047,6 +1020,11 @@ RtemsRatemonReqPeriod_Entries[] = {
     RtemsRatemonReqPeriod_Post_Postponed_Nop,
     RtemsRatemonReqPeriod_Post_Delay_None,
     RtemsRatemonReqPeriod_Post_Scheduler_Nop },
+  { 0, 0, 0, 0, 0, 1, 0, RtemsRatemonReqPeriod_Post_Status_Ok,
+    RtemsRatemonReqPeriod_Post_State_Active,
+    RtemsRatemonReqPeriod_Post_Postponed_Zero,
+    RtemsRatemonReqPeriod_Post_Delay_None,
+    RtemsRatemonReqPeriod_Post_Scheduler_Called },
   { 0, 0, 0, 0, 0, 0, 1, RtemsRatemonReqPeriod_Post_Status_TimeOut,
     RtemsRatemonReqPeriod_Post_State_Active,
     RtemsRatemonReqPeriod_Post_Postponed_Zero,
@@ -1057,41 +1035,31 @@ RtemsRatemonReqPeriod_Entries[] = {
     RtemsRatemonReqPeriod_Post_Postponed_OneOrMore,
     RtemsRatemonReqPeriod_Post_Delay_None,
     RtemsRatemonReqPeriod_Post_Scheduler_Called },
+  { 0, 0, 0, 0, 0, 1, 0, RtemsRatemonReqPeriod_Post_Status_NotDef,
+    RtemsRatemonReqPeriod_Post_State_Nop,
+    RtemsRatemonReqPeriod_Post_Postponed_Nop,
+    RtemsRatemonReqPeriod_Post_Delay_None,
+    RtemsRatemonReqPeriod_Post_Scheduler_Nop },
   { 0, 0, 0, 0, 0, 0, 1, RtemsRatemonReqPeriod_Post_Status_TimeOut,
     RtemsRatemonReqPeriod_Post_State_Nop,
     RtemsRatemonReqPeriod_Post_Postponed_Nop,
     RtemsRatemonReqPeriod_Post_Delay_None,
     RtemsRatemonReqPeriod_Post_Scheduler_Nop },
-  { 0, 0, 0, 0, 0, 1, 0, RtemsRatemonReqPeriod_Post_Status_NotOwn,
-    RtemsRatemonReqPeriod_Post_State_Nop,
-    RtemsRatemonReqPeriod_Post_Postponed_Nop,
-    RtemsRatemonReqPeriod_Post_Delay_None,
-    RtemsRatemonReqPeriod_Post_Scheduler_Nop },
-  { 0, 0, 0, 0, 0, 1, 0, RtemsRatemonReqPeriod_Post_Status_Ok,
-    RtemsRatemonReqPeriod_Post_State_Active,
-    RtemsRatemonReqPeriod_Post_Postponed_Zero,
-    RtemsRatemonReqPeriod_Post_Delay_None,
-    RtemsRatemonReqPeriod_Post_Scheduler_Called },
   { 0, 0, 0, 0, 0, 0, 1, RtemsRatemonReqPeriod_Post_Status_Ok,
     RtemsRatemonReqPeriod_Post_State_Active,
     RtemsRatemonReqPeriod_Post_Postponed_Zero,
     RtemsRatemonReqPeriod_Post_Delay_TillDeadline,
-    RtemsRatemonReqPeriod_Post_Scheduler_Called },
-  { 0, 0, 0, 0, 0, 1, 0, RtemsRatemonReqPeriod_Post_Status_NotDef,
-    RtemsRatemonReqPeriod_Post_State_Nop,
-    RtemsRatemonReqPeriod_Post_Postponed_Nop,
-    RtemsRatemonReqPeriod_Post_Delay_None,
-    RtemsRatemonReqPeriod_Post_Scheduler_Nop }
+    RtemsRatemonReqPeriod_Post_Scheduler_Called }
 };
 
 static const uint8_t
 RtemsRatemonReqPeriod_Map[] = {
-  14, 7, 0, 7, 0, 7, 15, 0, 10, 0, 11, 0, 2, 2, 10, 0, 11, 0, 16, 8, 0, 8, 0,
-  8, 9, 0, 9, 0, 9, 0, 2, 2, 12, 0, 12, 0, 13, 5, 0, 5, 0, 5, 4, 0, 4, 0, 4, 0,
-  2, 2, 4, 0, 4, 0, 13, 5, 0, 5, 0, 5, 4, 0, 4, 0, 4, 0, 2, 2, 4, 0, 4, 0, 6,
-  3, 0, 3, 0, 3, 1, 0, 1, 0, 1, 0, 2, 2, 1, 0, 1, 0, 6, 3, 0, 3, 0, 3, 1, 0, 1,
-  0, 1, 0, 2, 2, 1, 0, 1, 0, 6, 3, 0, 3, 0, 3, 1, 0, 1, 0, 1, 0, 2, 2, 1, 0, 1,
-  0, 6, 3, 0, 3, 0, 3, 1, 0, 1, 0, 1, 0, 2, 2, 1, 0, 1, 0
+  7, 7, 0, 0, 0, 0, 12, 0, 8, 0, 9, 0, 2, 2, 8, 0, 9, 0, 10, 10, 0, 0, 0, 0, 6,
+  0, 6, 0, 6, 0, 2, 2, 11, 0, 11, 0, 5, 5, 0, 0, 0, 0, 3, 0, 3, 0, 3, 0, 2, 2,
+  3, 0, 3, 0, 5, 5, 0, 0, 0, 0, 3, 0, 3, 0, 3, 0, 2, 2, 3, 0, 3, 0, 4, 4, 0, 0,
+  0, 0, 1, 0, 1, 0, 1, 0, 2, 2, 1, 0, 1, 0, 4, 4, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0,
+  2, 2, 1, 0, 1, 0, 4, 4, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 2, 2, 1, 0, 1, 0, 4, 4,
+  0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 2, 2, 1, 0, 1, 0
 };
 
 /* clang-format on */

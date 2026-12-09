@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -37,6 +37,7 @@
 
 #include <rtems/test-scheduler.h>
 #include <rtems/rtems/ratemonimpl.h>
+#include <rtems/score/todimpl.h>
 
 #include "tx-support.h"
 
@@ -175,6 +176,12 @@ typedef struct {
   bool intend_to_block;
 
   /**
+   * @brief This member contains the length of the most recent call to
+   *   rtems_rate_monotonic_period() for the period.
+   */
+  rtems_interval next_length;
+
+  /**
    * @brief This member contains the postponed jobs count before the timeout.
    */
   uint32_t postponed_jobs;
@@ -189,6 +196,30 @@ typedef struct {
    *   timeout.
    */
   Timestamp_Control cpu_usage_before;
+
+  /**
+   * @brief This member contains the CLOCK_MONOTONIC value before the clock
+   *   tick.
+   */
+  Timestamp_Control uptime_lower;
+
+  /**
+   * @brief This member contains the CLOCK_MONOTONIC value after the clock
+   *   tick.
+   */
+  Timestamp_Control uptime_upper;
+
+  /**
+   * @brief This member contains the CPU usage of the owner task before the
+   *   clock tick.
+   */
+  Timestamp_Control cpu_usage_lower;
+
+  /**
+   * @brief This member contains the CPU usage of the owner task after the
+   *   clock tick.
+   */
+  Timestamp_Control cpu_usage_upper;
 
   /**
    * @brief This member contains the release job counter.
@@ -211,6 +242,22 @@ typedef struct {
      * @brief This member defines the pre-condition states for the next action.
      */
     size_t pcs[ 3 ];
+
+    /**
+     * @brief This member defines the representative index for the next action.
+     */
+    size_t rep;
+
+    /**
+     * @brief If this member is true, then the current run of the
+     *   representatives should be skipped.
+     */
+    bool skip_rep;
+
+    /**
+     * @brief This member records the representatives which ran.
+     */
+    bool rep_ran[ 13 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -237,8 +284,14 @@ typedef struct {
 
 static RtemsRatemonReqTimeout_Context RtemsRatemonReqTimeout_Instance;
 
-static const char *const RtemsRatemonReqTimeout_PreDesc_WaitFor[] =
-  { "PeriodSelf", "PeriodOther", "Other", "NA" };
+static const char *const RtemsRatemonReqTimeout_PreDesc_WaitFor[] = {
+  "PeriodSelfMin",
+  "PeriodSelfTwo",
+  "PeriodSelfMax",
+  "PeriodOther",
+  "Other",
+  "NA"
+};
 
 static const char *const RtemsRatemonReqTimeout_PreDesc_WaitState[] =
   { "Blocked", "IntendToBlock", "NA" };
@@ -252,6 +305,166 @@ static const char *const *const RtemsRatemonReqTimeout_PreDesc[] = {
   RtemsRatemonReqTimeout_PreDesc_PostponedJobs,
   NULL
 };
+
+typedef enum {
+  RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Min,
+  RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Two,
+  RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Max
+} RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Rep;
+
+static const uint8_t RtemsRatemonReqTimeout_PreRepOffset_WaitFor[] =
+  { 0, 3, 4, 5, 6 };
+
+static const uint8_t RtemsRatemonReqTimeout_PreRepOffset_WaitState[] =
+  { 0, 1, 2, 3 };
+
+static const uint8_t RtemsRatemonReqTimeout_PreRepOffset_PostponedJobs[] =
+  { 0, 1, 2, 3, 4 };
+
+static const uint8_t *const RtemsRatemonReqTimeout_PreRepOffset[] = {
+  RtemsRatemonReqTimeout_PreRepOffset_WaitFor,
+  RtemsRatemonReqTimeout_PreRepOffset_WaitState,
+  RtemsRatemonReqTimeout_PreRepOffset_PostponedJobs
+};
+
+static size_t RtemsRatemonReqTimeout_GetRepresentativeCountOf(
+  const RtemsRatemonReqTimeout_Context *ctx,
+  size_t                                index
+)
+{
+  const uint8_t *offsets;
+  size_t         state;
+
+  offsets = RtemsRatemonReqTimeout_PreRepOffset[ index ];
+  state = ctx->Map.pcs[ index ];
+
+  return offsets[ state + 1 ] - offsets[ state ];
+}
+
+static size_t RtemsRatemonReqTimeout_GetRepresentative(
+  const RtemsRatemonReqTimeout_Context *ctx,
+  size_t                                index
+)
+{
+  size_t count;
+
+  count = RtemsRatemonReqTimeout_GetRepresentativeCountOf( ctx, index );
+
+  if ( ctx->Map.rep < count ) {
+    return ctx->Map.rep;
+  }
+
+  return count - 1;
+}
+
+static size_t RtemsRatemonReqTimeout_GetRepresentativeCount(
+  const RtemsRatemonReqTimeout_Context *ctx
+)
+{
+  size_t count;
+  size_t i;
+
+  count = 1;
+
+  for ( i = 0; i < 3; ++i ) {
+    size_t count_of_condition;
+
+    count_of_condition = RtemsRatemonReqTimeout_GetRepresentativeCountOf(
+      ctx,
+      i
+    );
+
+    if ( count_of_condition > count ) {
+      count = count_of_condition;
+    }
+  }
+
+  return count;
+}
+
+static RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Rep
+RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_GetRepresentative(
+  const RtemsRatemonReqTimeout_Context *ctx
+)
+{
+  return (
+    RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Rep
+  ) RtemsRatemonReqTimeout_GetRepresentative( ctx, 0 );
+}
+
+static const uint8_t RtemsRatemonReqTimeout_PreRepBase[] = { 0, 6, 9 };
+
+static const uint8_t RtemsRatemonReqTimeout_PreRepStates[] = { 3, 2, 3 };
+
+static void RtemsRatemonReqTimeout_ResetRepresentatives(
+  RtemsRatemonReqTimeout_Context *ctx
+)
+{
+  size_t i;
+
+  for ( i = 0; i < 13; ++i ) {
+    ctx->Map.rep_ran[ i ] = false;
+  }
+}
+
+static void RtemsRatemonReqTimeout_MarkRepresentatives(
+  RtemsRatemonReqTimeout_Context *ctx
+)
+{
+  size_t i;
+
+  if ( ctx->Map.skip_rep ) {
+    return;
+  }
+
+  for ( i = 0; i < 3; ++i ) {
+    size_t rep;
+
+    rep = RtemsRatemonReqTimeout_PreRepBase[ i ] +
+          RtemsRatemonReqTimeout_PreRepOffset[ i ][ ctx->Map.pcs[ i ] ] +
+          RtemsRatemonReqTimeout_GetRepresentative( ctx, i );
+    ctx->Map.rep_ran[ rep ] = true;
+  }
+}
+
+static void RtemsRatemonReqTimeout_CheckRepresentatives(
+  const RtemsRatemonReqTimeout_Context *ctx
+)
+{
+  size_t i;
+
+  for ( i = 0; i < 3; ++i ) {
+    const uint8_t *offsets;
+    const bool    *ran;
+    size_t         state;
+
+    offsets = RtemsRatemonReqTimeout_PreRepOffset[ i ];
+    ran = &ctx->Map.rep_ran[ RtemsRatemonReqTimeout_PreRepBase[ i ] ];
+
+    for (
+      state = 0; state < RtemsRatemonReqTimeout_PreRepStates[ i ]; ++state
+    ) {
+      size_t k;
+      bool   any;
+
+      any = false;
+
+      for ( k = offsets[ state ]; k < offsets[ state + 1 ]; ++k ) {
+        any = any || ran[ k ];
+      }
+
+      if ( any ) {
+        for ( k = offsets[ state ]; k < offsets[ state + 1 ]; ++k ) {
+          T_quiet_true(
+            ran[ k ],
+            "representative %s did not run",
+            RtemsRatemonReqTimeout_PreDesc[ i ][ k ]
+          );
+        }
+      }
+    }
+  }
+}
 
 #define EVENT_RESET RTEMS_EVENT_0
 
@@ -275,7 +488,11 @@ static void Tick( void *arg )
   ctx->cpu_usage_before = ctx->period->cpu_usage_period_initiated;
   scheduler_log = T_scheduler_record_10( &scheduler_log_10 );
   T_null( scheduler_log );
+  _TOD_Get_uptime( &ctx->uptime_lower );
+  ctx->cpu_usage_lower = _Thread_Get_CPU_time_used( ctx->period->owner );
   ClockTick();
+  _TOD_Get_uptime( &ctx->uptime_upper );
+  ctx->cpu_usage_upper = _Thread_Get_CPU_time_used( ctx->period->owner );
   scheduler_log = T_scheduler_record( NULL );
   T_eq_ptr( &scheduler_log->header, &scheduler_log_10.header );
 
@@ -297,7 +514,7 @@ static void Tick( void *arg )
         ++ctx->release_job_counter;
         T_eq_u64(
           event->release_job.deadline,
-          rtems_clock_get_ticks_since_boot() + 1
+          (uint64_t) rtems_clock_get_ticks_since_boot() + ctx->next_length
         );
         break;
       case T_SCHEDULER_UNBLOCK:
@@ -374,7 +591,7 @@ static void Worker( rtems_task_argument arg )
         T_scheduler_set_event_handler( SchedulerBlock, ctx );
       }
 
-      sc = rtems_rate_monotonic_period( ctx->period_id, 1 );
+      sc = rtems_rate_monotonic_period( ctx->period_id, ctx->next_length );
       T_rsc_success( sc );
     }
 
@@ -398,6 +615,25 @@ static void RtemsRatemonReqTimeout_Pre_WaitFor_Prepare(
       /*
        * While the owner task of the period waits for the period.
        */
+      switch (
+        RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_GetRepresentative( ctx )
+      ) {
+        case RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Min: {
+          ctx->next_length = 1;
+          break;
+        }
+
+        case RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Two: {
+          ctx->next_length = 2;
+          break;
+        }
+
+        case RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf_Max: {
+          ctx->next_length = UINT32_MAX;
+          break;
+        }
+      }
+
       ctx->wait_for_period = true;
       ctx->period_is_other = false;
       break;
@@ -409,6 +645,7 @@ static void RtemsRatemonReqTimeout_Pre_WaitFor_Prepare(
        */
       ctx->wait_for_period = true;
       ctx->period_is_other = true;
+      ctx->next_length = 1;
       break;
     }
 
@@ -417,6 +654,7 @@ static void RtemsRatemonReqTimeout_Pre_WaitFor_Prepare(
        * While the owner task of the period does not wait for a period.
        */
       ctx->wait_for_period = false;
+      ctx->next_length = 1;
       break;
     }
 
@@ -522,9 +760,10 @@ static void RtemsRatemonReqTimeout_Post_ReleaseJob_Check(
   switch ( state ) {
     case RtemsRatemonReqTimeout_Post_ReleaseJob_Yes: {
       /*
-       * The owner task of the period shall release a job with a deadline equal
-       * to the clock tick plus the next period length by the timeout
-       * operation.
+       * The timeout operation shall execute the release job operation for the
+       * owner task of the period with a deadline equal to the current clock
+       * tick plus the length of the most recent call to
+       * rtems_rate_monotonic_period() for the period.
        */
       T_eq_u32( ctx->release_job_counter, 1 );
       break;
@@ -532,8 +771,8 @@ static void RtemsRatemonReqTimeout_Post_ReleaseJob_Check(
 
     case RtemsRatemonReqTimeout_Post_ReleaseJob_No: {
       /*
-       * The owner task of the period shall not release a job by the timeout
-       * operation.
+       * The timeout operation shall not execute the release job operation for
+       * the owner task of the period.
        */
       T_eq_u32( ctx->release_job_counter, 0 );
       break;
@@ -608,13 +847,14 @@ static void RtemsRatemonReqTimeout_Post_Timer_Check(
   switch ( state ) {
     case RtemsRatemonReqTimeout_Post_Timer_Active: {
       /*
-       * The timeout timer of the period shall expired at the current clock
-       * tick plus the next period length.
+       * The timeout timer of the period shall expire at the current clock tick
+       * plus the length of the most recent call to
+       * rtems_rate_monotonic_period() for the period.
        */
       T_true( _Watchdog_Is_scheduled( &ctx->period->Timer ) );
       T_eq_u64(
         ctx->period->Timer.expire,
-        rtems_clock_get_ticks_since_boot() + 1
+        (uint64_t) rtems_clock_get_ticks_since_boot() + ctx->next_length
       );
       break;
     }
@@ -644,6 +884,8 @@ static void RtemsRatemonReqTimeout_Post_Uptime_Check(
        * CLOCK_MONOTONIC at some time point during the timeout operation.
        */
       T_ne_i64( ctx->uptime_before, ctx->period->time_period_initiated );
+      T_ge_i64( ctx->period->time_period_initiated, ctx->uptime_lower );
+      T_le_i64( ctx->period->time_period_initiated, ctx->uptime_upper );
       break;
     }
 
@@ -679,6 +921,14 @@ static void RtemsRatemonReqTimeout_Post_CPUUsage_Check(
       T_ne_i64(
         ctx->cpu_usage_before,
         ctx->period->cpu_usage_period_initiated
+      );
+      T_ge_i64(
+        ctx->period->cpu_usage_period_initiated,
+        ctx->cpu_usage_lower
+      );
+      T_le_i64(
+        ctx->period->cpu_usage_period_initiated,
+        ctx->cpu_usage_upper
       );
       break;
     }
@@ -816,7 +1066,16 @@ static size_t RtemsRatemonReqTimeout_Scope( void *arg, char *buf, size_t n )
   ctx = arg;
 
   if ( ctx->Map.in_action_loop ) {
-    return T_get_scope( RtemsRatemonReqTimeout_PreDesc, buf, n, ctx->Map.pcs );
+    size_t pcd[ 3 ];
+    size_t i;
+
+    for ( i = 0; i < 3; ++i ) {
+      pcd[ i ] = RtemsRatemonReqTimeout_PreRepOffset[ i ]
+                                                    [ ctx->Map.pcs[ i ] ] +
+                 RtemsRatemonReqTimeout_GetRepresentative( ctx, i );
+    }
+
+    return T_get_scope( RtemsRatemonReqTimeout_PreDesc, buf, n, pcd );
   }
 
   return 0;
@@ -863,6 +1122,11 @@ static void RtemsRatemonReqTimeout_TestVariant(
   RtemsRatemonReqTimeout_Pre_WaitFor_Prepare( ctx, ctx->Map.pcs[ 0 ] );
   RtemsRatemonReqTimeout_Pre_WaitState_Prepare( ctx, ctx->Map.pcs[ 1 ] );
   RtemsRatemonReqTimeout_Pre_PostponedJobs_Prepare( ctx, ctx->Map.pcs[ 2 ] );
+
+  if ( ctx->Map.skip_rep ) {
+    return;
+  }
+
   RtemsRatemonReqTimeout_Action( ctx );
   RtemsRatemonReqTimeout_Post_PostponedJobs_Check(
     ctx,
@@ -898,6 +1162,7 @@ T_TEST_CASE_FIXTURE( RtemsRatemonReqTimeout, &RtemsRatemonReqTimeout_Fixture )
   ctx = T_fixture_context();
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
+  RtemsRatemonReqTimeout_ResetRepresentatives( ctx );
 
   for (
     ctx->Map.pci[ 0 ] = RtemsRatemonReqTimeout_Pre_WaitFor_PeriodSelf;
@@ -921,11 +1186,23 @@ T_TEST_CASE_FIXTURE( RtemsRatemonReqTimeout, &RtemsRatemonReqTimeout_Fixture )
         }
 
         RtemsRatemonReqTimeout_SetPreConditionStates( ctx );
-        RtemsRatemonReqTimeout_TestVariant( ctx );
-        RtemsRatemonReqTimeout_Cleanup();
+
+        for (
+          ctx->Map.rep = 0;
+          ctx->Map.rep < RtemsRatemonReqTimeout_GetRepresentativeCount( ctx );
+          ++ctx->Map.rep
+        ) {
+          ctx->Map.skip_rep = false;
+          RtemsRatemonReqTimeout_TestVariant( ctx );
+          RtemsRatemonReqTimeout_Cleanup();
+
+          RtemsRatemonReqTimeout_MarkRepresentatives( ctx );
+        }
       }
     }
   }
+
+  RtemsRatemonReqTimeout_CheckRepresentatives( ctx );
 }
 
 /** @} */
