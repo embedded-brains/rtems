@@ -34,6 +34,7 @@ source:
 - bsps/arm/raspberrypi/i2c/i2c.c
 - bsps/arm/raspberrypi/irq/irq.c
 - bsps/arm/raspberrypi/spi/spi.c
+- bsps/arm/raspberrypi/start/bspgetworkarea.c
 - bsps/arm/raspberrypi/start/bspreset.c
 - bsps/arm/raspberrypi/start/bspstart.c
 - bsps/arm/raspberrypi/start/bspstarthooks.c
