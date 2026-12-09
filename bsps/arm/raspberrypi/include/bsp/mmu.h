@@ -68,6 +68,16 @@ extern "C" {
 #define RASPBERRYPI_MMU_READ_WRITE_CACHED \
   (RASPBERRYPI_MMU_READ_WRITE | ARM_MMU_SECT_C | ARM_MMU_SECT_B)
 
+/**
+ * @brief Gets the begin and the end of the workspace area of the MMU
+ *   configuration.
+ *
+ * @param[out] begin is the begin of the area.
+ *
+ * @param[out] end is the end of the area.
+ */
+void raspberrypi_get_workspace_area(uintptr_t *begin, uintptr_t *end);
+
 /** @} */
 
 #ifdef __cplusplus
