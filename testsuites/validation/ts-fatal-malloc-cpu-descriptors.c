@@ -35,6 +35,8 @@
 #include "config.h"
 #endif
 
+#include <rtems/score/memory.h>
+
 #include "tr-fatal-malloc-cpu-descriptors.h"
 
 #include <rtems/test.h>
@@ -46,7 +48,8 @@
  * @ingroup RTEMSTestSuitesValidation
  *
  * @brief This validation test suite contains a test case which triggers a
- *   fatal error during system initialization.
+ *   fatal error during system initialization. The application provides one
+ *   memory area of a fixed size.
  *
  * @{
  */
@@ -59,7 +62,24 @@ const char rtems_test_name[] = "TestsuitesFatalMallocCpuDescriptors";
 
 #define CONFIGURE_MAXIMUM_TASKS 1
 
-#define CONFIGURE_MALLOC_CPU_DESCRIPTORS 16000000
+#define AREA_SIZE ( 1024 * 1024 )
+
+static char area_storage[ AREA_SIZE ] RTEMS_ALIGNED( CPU_HEAP_ALIGNMENT );
+
+static Memory_Area areas[] = {
+  MEMORY_INITIALIZER( area_storage, &area_storage[ AREA_SIZE ] )
+};
+
+static const Memory_Information
+  memory_information = MEMORY_INFORMATION_INITIALIZER( areas );
+
+const Memory_Information *_Memory_Get( void )
+{
+  return &memory_information;
+}
+
+/* The processor blocks of this count exceed the memory area. */
+#define CONFIGURE_MALLOC_CPU_DESCRIPTORS 1000000
 
 #include "ts-fatal-sysinit.h"
 
