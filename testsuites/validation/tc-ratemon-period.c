@@ -36,6 +36,7 @@
 #endif
 
 #include <rtems.h>
+#include <rtems/test-scheduler.h>
 
 #include "tx-support.h"
 
@@ -242,6 +243,11 @@ typedef struct {
    */
   uint32_t action_duration;
 
+  /**
+   * @brief This member contains the scheduler log of the action.
+   */
+  T_scheduler_log_10 scheduler_log;
+
   struct {
     /**
      * @brief This member defines the pre-condition indices for the next
@@ -373,7 +379,19 @@ static void CallPeriodTimeout( void *ctx_in )
 static void DoAction( void *ctx_in )
 {
   RtemsRatemonReqPeriod_Context *ctx = ctx_in;
+  T_scheduler_log               *log;
+
+  log = T_scheduler_record_10( &ctx->scheduler_log );
+  T_null( log );
+
   ctx->status = CallPeriodFunction( ctx, ctx->id_param, ctx->length_param );
+
+  log = T_scheduler_record( NULL );
+  T_eq_ptr( &log->header, &ctx->scheduler_log.header );
+  T_le_sz(
+    ctx->scheduler_log.header.operations,
+    ctx->scheduler_log.header.capacity
+  );
 }
 
 static void WorkerTask( rtems_task_argument argument )
@@ -828,25 +846,41 @@ static void RtemsRatemonReqPeriod_Post_Delay_Check(
 }
 
 static void RtemsRatemonReqPeriod_Post_Scheduler_Check(
+  RtemsRatemonReqPeriod_Context       *ctx,
   RtemsRatemonReqPeriod_Post_Scheduler state
 )
 {
   switch ( state ) {
     case RtemsRatemonReqPeriod_Post_Scheduler_Called: {
       /*
-       * The last call of the rtems_rate_monotonic_period() function shall
-       * execute the `release_job` scheduler operation of the home scheduler.
+       * The release job operation shall be executed for the owner task before
+       * the rtems_rate_monotonic_period() call returns.
        */
-      /* Cannot be tested as the effect is unknown. */
+      const T_scheduler_event *event;
+      size_t                   index;
+
+      index = 0;
+      event = T_scheduler_next(
+        &ctx->scheduler_log.header,
+        T_SCHEDULER_RELEASE_JOB,
+        &index
+      );
+      T_eq_ptr( event->thread, GetThread( ctx->worker_id ) );
       break;
     }
 
     case RtemsRatemonReqPeriod_Post_Scheduler_Nop: {
       /*
-       * The last call of the rtems_rate_monotonic_period() function shall not
-       * execute any scheduler operation.
+       * The rtems_rate_monotonic_period() call shall not execute a scheduler
+       * operation.
        */
-      /* Cannot be tested as the effect is unknown. */
+      size_t index;
+
+      index = 0;
+      T_eq_ptr(
+        T_scheduler_next_any( &ctx->scheduler_log.header, &index ),
+        &T_scheduler_event_null
+      );
       break;
     }
 
@@ -1136,7 +1170,10 @@ static void RtemsRatemonReqPeriod_TestVariant(
     ctx->Map.entry.Post_Postponed
   );
   RtemsRatemonReqPeriod_Post_Delay_Check( ctx, ctx->Map.entry.Post_Delay );
-  RtemsRatemonReqPeriod_Post_Scheduler_Check( ctx->Map.entry.Post_Scheduler );
+  RtemsRatemonReqPeriod_Post_Scheduler_Check(
+    ctx,
+    ctx->Map.entry.Post_Scheduler
+  );
 }
 
 /**
