@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021, 2025 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -100,8 +100,8 @@ post-conditions:
       The value of the member ${../if/period-status:/definition[2]/default/name} of
       the object referenced by the ${../if/get-status:/params[1]/name} parameter
       shall be set to the ${/glossary/clock-monotonic:/term} time elapsed since the
-      last invocation of ${../if/period:/name} for the period associated with the
-      object identifier specified by the ${../if/get-status:/params[0]/name}
+      current ${../glossary/job:/term} was released for the period associated with
+      the object identifier specified by the ${../if/get-status:/params[0]/name}
       parameter.
   - name: Nop
     test-code: |
@@ -131,9 +131,9 @@ post-conditions:
       The value of the member ${../if/period-status:/definition[3]/default/name} of
       the object referenced by the ${../if/get-status:/params[1]/name} parameter
       shall be set to the processor time consumed by the
-      ${../glossary/ownertask:/term} since the last invocation of
-      ${../if/period:/name} for the period associated with the object identifier
-      specified by the ${../if/get-status:/params[0]/name} parameter.
+      ${../glossary/ownertask:/term} since the current ${../glossary/job:/term} was
+      released for the period associated with the object identifier specified by the
+      ${../if/get-status:/params[0]/name} parameter.
   - name: Nop
     test-code: |
       TimespecNop( &ctx->status_obj.executed_since_last_period );
@@ -254,6 +254,13 @@ pre-conditions:
       if ( ctx->expected_postponed_jobs_count > 0 ) {
         T_rsc( sc, RTEMS_TIMEOUT );
       } else {
+        T_rsc_success( sc );
+
+        /*
+         * The call blocks until the release of the next job, so the time
+         * since the call differs from the time since the release.
+         */
+        sc = rtems_rate_monotonic_period( ctx->id, 3 );
         T_rsc_success( sc );
       }
 
