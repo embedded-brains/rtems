@@ -1,0 +1,166 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+actions:
+- action: directory-state-discard-and-clear
+  enabled-by: true
+  output-name: deployment
+- action: mkdir
+  enabled-by: true
+  exist-ok: true
+  parents: true
+  path: ${.:/params/deployment-directory}
+- action: remove-tree
+  enabled-by: true
+  missing-ok: true
+  path: ${.:/params/build-directory}
+- action: mkdir
+  enabled-by: true
+  exist-ok: false
+  parents: true
+  path: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - sh
+  - -c
+  - |
+    version=$("$0" -V 2> /dev/null)
+    if test "$version" != "nopinion $1"; then
+      echo "$0 gives the version '$version', expected $1" >&2
+      exit 1
+    fi
+  - ${/pkg/deployment/nopinion:/directory}/bin/nopinion
+  - ${.:/params/tool-version}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - sh
+  - -c
+  - |
+    set -e
+    flags=$(sed -n "s/^ABI_FLAGS=//p" "$1")
+    if test -z "$flags"; then
+      echo "$1 gives no ABI_FLAGS" >&2
+      exit 1
+    fi
+    "$0" $flags -c "$2" -o "$3"
+  - ${.:/params/triple-prefix}-gcc
+  - ${.:/params/pkg-config-file}
+  - ${.:/input/source/directory}/control.S
+  - ${.:/params/build-directory}/control.o
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - sh
+  - -c
+  - '"$0" -p "$1" "$2" | sed "s/^[^:]*: //" | diff -u "$3" -'
+  - ${/pkg/deployment/nopinion:/directory}/bin/nopinion
+  - ${.:/component/bsp}
+  - ${.:/params/build-directory}/control.o
+  - ${.:/input/source/directory}/expected-${.:/component/bsp}.txt
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - sh
+  - -c
+  - |
+    set -e
+    nopinion=$0 part=$1 lib=$2 bsp=$3 gcclib=$4 newlib=$5 build=$6
+    cc=$7-gcc pc=$8 gccversion=$9
+    version=$("$cc" -dumpversion)
+    if test "$version" != "$gccversion"; then
+      echo "$cc gives the version $version, expected $gccversion" >&2
+      exit 1
+    fi
+    flags=$(sed -n "s/^ABI_FLAGS=//p" "$pc")
+    if test -z "$flags"; then
+      echo "$pc gives no ABI_FLAGS" >&2
+      exit 1
+    fi
+    multi=$("$cc" $flags -print-multi-directory)
+    configs=
+    for config in qual-only extra qual-only-coverage; do
+      if test -d "$lib/$bsp-$config/lib"; then
+        configs="$configs $config"
+      elif test "$config" != qual-only-coverage; then
+        echo "the library directory $lib/$bsp-$config/lib does not exist" >&2
+        exit 1
+      fi
+    done
+    set -- -p "$part" -f sarif -b "CONTROL=$build" -b "GCCLIB=$gcclib" \
+      -b "NEWLIB=$newlib"
+    for config in $configs; do
+      set -- "$@" -b "$(echo "$config" | tr a-z A-Z)=$lib/$bsp-$config/lib"
+    done
+    set -- "$@" "$build/control.o"
+    for config in $configs; do
+      set -- "$@" "$lib/$bsp-$config/lib"/*.a
+    done
+    set -- "$@" "$gcclib/$multi"/*.a "$newlib/$multi"/*.a
+    set +e
+    "$nopinion" "$@"
+    test $? -le 1
+  - ${/pkg/deployment/nopinion:/directory}/bin/nopinion
+  - ${.:/component/bsp}
+  - ${.:/component/deployment-directory}/${.:/component/arch}-rtems${.:/component/rtems-version}
+  - ${.:/params/bsp-name}
+  - ${.:/input/tools/directory}/lib/gcc/${.:/component/arch}-rtems${.:/component/rtems-version}/${.:/component/gcc-version}
+  - ${.:/input/tools/directory}/${.:/component/arch}-rtems${.:/component/rtems-version}/lib
+  - ${.:/params/build-directory}
+  - ${.:/params/triple-prefix}
+  - ${.:/params/pkg-config-file}
+  - ${.:/component/gcc-version}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  stdout: ${.:/params/deployment-directory}/nopinion.sarif
+  working-directory: ${.:/params/build-directory}
+- action: subprocess
+  command:
+  - python3
+  - -c
+  - |
+    import json, sys
+    path, expected = sys.argv[1:]
+    try:
+        with open(path, encoding="utf-8") as src:
+            runs = json.load(src)["runs"]
+    except (OSError, json.JSONDecodeError, KeyError) as err:
+        sys.exit(f"{path}: the file is no SARIF log: {err!r}")
+    for run in runs:
+        version = run["tool"]["driver"].get("version", "")
+        if version != expected:
+            sys.exit(f"{path}: the tool version is {version!r}, "
+                     f"expected {expected!r}")
+  - ${.:/params/deployment-directory}/nopinion.sarif
+  - ${.:/params/tool-version}
+  enabled-by: true
+  env: []
+  expected-return-code: 0
+  working-directory: ${.:/params/build-directory}
+- action: remove-tree
+  enabled-by: true
+  missing-ok: false
+  path: ${.:/params/build-directory}
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+- pkg.bsp.sparc.gr740
+links: []
+params:
+  bsp-name: ${.:/make-params/bsp-name}
+  build-directory: ${.:/make-params/build-directory}
+  deployment-directory: ${.:/output/deployment/directory}
+  pkg-config-file: ${.:/component/deployment-directory}/lib/pkgconfig/${.:/component/arch}-rtems${.:/component/rtems-version}-${.:/make-params/bsp-name}-extra.pc
+  tool-version: 0.5.0
+  triple-prefix: ${.:/input/tools/directory}/bin/${.:/component/arch}-rtems${.:/component/rtems-version}
+pkg-type: run-actions
+type: pkg

@@ -1,0 +1,26 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copy-to-buildspace-actions:
+- action: copy-and-substitute
+  enabled-by: true
+  input-name: .
+  output-name: .
+  source: null
+  target: null
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+destination-directory: ${.:/component/build-directory}/src/nopinion-control
+directory: ${.:/component/workspace-directory}/modules/rtems/tooling/nopinion-control
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+- pkg.bsp.sparc.gr740
+files: []
+license-info: []
+links:
+- hash: null
+  name: component
+  role: input
+  uid: ../component
+patterns: '**/*'
+pkg-type: workspace
+type: pkg
+workspace-type: directory
