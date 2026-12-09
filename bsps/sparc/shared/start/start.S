@@ -518,8 +518,8 @@ SYM(hard_reset):
         bleu,a .Lzerobss
         nop
 
-        call    SYM(_SPARC_Memory_initialize)
-         nop ! o0 = end of usable RAM provided by the boot loader
+        set     SYM(_SPARC_End_of_usable_RAM), %g2
+        st      %o0, [%g2] ! o0 = end of usable RAM provided by the boot loader
 
         call    SYM(boot_card)          ! does not return
          mov    %g0, %o0                ! command line
@@ -540,6 +540,15 @@ SYM(hard_reset):
 .Lbootcpuindex:
         .long   -1
 #endif
+
+        /* The start sequence stores the end of usable RAM in this object. */
+        .section .data, "aw"
+        .align  4
+        .global SYM(_SPARC_End_of_usable_RAM)
+        .type   SYM(_SPARC_End_of_usable_RAM), #object
+        .size   SYM(_SPARC_End_of_usable_RAM), 4
+SYM(_SPARC_End_of_usable_RAM):
+        .long   0
 
 /* end of file */
 

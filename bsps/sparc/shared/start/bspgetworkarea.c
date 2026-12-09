@@ -35,20 +35,31 @@
 
 #include <bsp.h>
 
+#include <rtems/sysinit.h>
 #include <rtems/score/memory.h>
 
-/* This function is called only by the start sequence defined in start.S */
-void _SPARC_Memory_initialize( void *end_of_usable_ram );
+/* The start sequence defined in start.S sets this object. */
+extern void *_SPARC_End_of_usable_RAM;
 
 static Memory_Area _Memory_Areas[ 1 ];
 
 static const Memory_Information
   _Memory_Information = MEMORY_INFORMATION_INITIALIZER( _Memory_Areas );
 
-void _SPARC_Memory_initialize( void *end_of_usable_ram )
+/*
+ * The AMBA initialization allocates memory in the RTEMS_SYSINIT_BSP_EARLY
+ * step, so the area is initialized first in this step.
+ */
+static void _SPARC_Memory_initialize( void )
 {
-  _Memory_Initialize( &_Memory_Areas[ 0 ], &end, end_of_usable_ram );
+  _Memory_Initialize( &_Memory_Areas[ 0 ], &end, _SPARC_End_of_usable_RAM );
 }
+
+RTEMS_SYSINIT_ITEM(
+  _SPARC_Memory_initialize,
+  RTEMS_SYSINIT_BSP_EARLY,
+  RTEMS_SYSINIT_ORDER_FIRST
+);
 
 const Memory_Information *_Memory_Get( void )
 {
