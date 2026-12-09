@@ -330,6 +330,16 @@
  * which must be preserved.
  * </dd>
  *
+ * <dt>@anchor RTEMSGlossaryCancelJobOperation cancel job operation</dt>
+ * <dd>
+ * The cancel job operation is the @ref RTEMSGlossarySchedulerOperation
+ * "scheduler operation" which informs the @ref RTEMSGlossaryHomeScheduler
+ * "home scheduler" of a @ref RTEMSGlossaryTask "task" that the task has no
+ * @ref RTEMSGlossaryJob "job". A scheduler such as @ref RTEMSGlossaryEDF "EDF"
+ * removes the @ref RTEMSGlossaryDeadline "deadline" of the job from the @ref
+ * RTEMSGlossaryCurrentPriority "current priority" of the task.
+ * </dd>
+ *
  * <dt>@anchor RTEMSGlossaryCCB CCB</dt>
  * <dd>
  * This term is an acronym for Change Control Board.
@@ -1264,6 +1274,13 @@
  * Validation.
  * </dd>
  *
+ * <dt>@anchor RTEMSGlossaryJob job</dt>
+ * <dd>
+ * A job is one execution of a recurring activity of a @ref RTEMSGlossaryTask
+ * "task". A job has a release time and a @ref RTEMSGlossaryDeadline
+ * "deadline".
+ * </dd>
+ *
  * <dt>@anchor RTEMSGlossaryKernel kernel</dt>
  * <dd>
  * In this document, this term is used as a synonym for executive.
@@ -1912,6 +1929,18 @@
  * Another term used to denote @ref RTEMSGlossaryRefinement "refinement".
  * </dd>
  *
+ * <dt>@anchor RTEMSGlossaryReleaseJobOperation release job operation</dt>
+ * <dd>
+ * The release job operation is the @ref RTEMSGlossarySchedulerOperation
+ * "scheduler operation" which informs the @ref RTEMSGlossaryHomeScheduler
+ * "home scheduler" of a @ref RTEMSGlossaryTask "task" that a @ref
+ * RTEMSGlossaryJob "job" of the task is released. A scheduler such as @ref
+ * RTEMSGlossaryEDF "EDF" adds the @ref RTEMSGlossaryDeadline "deadline" of the
+ * job to the @ref RTEMSGlossaryCurrentPriority "current priority" of the task.
+ * An earlier deadline which the task inherits takes precedence. Other
+ * schedulers ignore the deadline.
+ * </dd>
+ *
  * <dt>@anchor RTEMSGlossaryReleaseLabel release label</dt>
  * <dd>
  * This term refers to a string which identifies a build of the RTEMS sources
@@ -2081,6 +2110,12 @@
  * zero and converted to an unsigned 8-bit value, is the byte i of the name.
  * The byte zero is the most significant byte of the name. A byte of the name
  * without a character in the sequence is zero.
+ * </dd>
+ *
+ * <dt>@anchor RTEMSGlossarySchedulerOperation scheduler operation</dt>
+ * <dd>
+ * A scheduler operation is a request to a @ref RTEMSGlossaryScheduler
+ * "scheduler". Each scheduler implements a fixed set of scheduler operations.
  * </dd>
  *
  * <dt>@anchor RTEMSGlossarySearchArea search area</dt>
