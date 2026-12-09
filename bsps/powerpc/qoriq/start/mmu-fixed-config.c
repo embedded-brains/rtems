@@ -234,16 +234,4 @@ void TEXT qoriq_mmu_fixed_config(void)
 	);
 }
 
-static Memory_Area _Memory_Areas[] = {
-	MEMORY_INITIALIZER(bsp_section_work_begin, bsp_section_work_end)
-};
-
-static const Memory_Information _Memory_Information =
-	MEMORY_INFORMATION_INITIALIZER(_Memory_Areas);
-
-const Memory_Information *_Memory_Get(void)
-{
-	return &_Memory_Information;
-}
-
 #endif /* QORIQ_USE_FIXED_MMU_CONFIG */

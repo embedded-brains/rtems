@@ -46,7 +46,6 @@
 #include <libfdt.h>
 
 #include <rtems/config.h>
-#include <rtems/sysinit.h>
 
 LINKER_SYMBOL(bsp_section_exceptions_begin);
 LINKER_SYMBOL(bsp_section_exceptions_size);
@@ -450,31 +449,12 @@ void TEXT qoriq_mmu_config(bool boot_processor, int first_tlb, int scratch_tlb)
 	qoriq_mmu_write_to_tlb1(&context, first_tlb);
 }
 
-static Memory_Area _Memory_Areas[1];
-
-static const Memory_Information _Memory_Information =
-	MEMORY_INFORMATION_INITIALIZER(_Memory_Areas);
-
-static void bsp_memory_initialize(void)
+void qoriq_mmu_get_workspace(uintptr_t *begin, uintptr_t *size)
 {
 	const entry *we = &config[WORKSPACE_ENTRY_INDEX];
 
-	_Memory_Initialize_by_size(
-		&_Memory_Areas[0],
-		(void *) we->begin,
-		we->size
-	);
-}
-
-RTEMS_SYSINIT_ITEM(
-	bsp_memory_initialize,
-	RTEMS_SYSINIT_MEMORY,
-	RTEMS_SYSINIT_ORDER_MIDDLE
-);
-
-const Memory_Information *_Memory_Get(void)
-{
-	return &_Memory_Information;
+	*begin = we->begin;
+	*size = we->size;
 }
 
 #endif /* QORIQ_USE_FIXED_MMU_CONFIG */
