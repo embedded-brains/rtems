@@ -7,7 +7,8 @@ links:
   uid: validation
 test-brief: |
   This validation test suite contains a test case which triggers a fatal error
-  during system initialization.
+  during system initialization. The application provides one memory area of a
+  fixed size.
 test-code: |
   const char rtems_test_name[] = "${.:/test-suite-name}";
 
@@ -17,11 +18,29 @@ test-code: |
 
   #define CONFIGURE_MAXIMUM_TASKS 1
 
-  #define CONFIGURE_MALLOC_CPU_DESCRIPTORS 16000000
+  #define AREA_SIZE ( 1024 * 1024 )
+
+  static char area_storage[ AREA_SIZE ] RTEMS_ALIGNED( CPU_HEAP_ALIGNMENT );
+
+  static Memory_Area areas[] = {
+    MEMORY_INITIALIZER( area_storage, &area_storage[ AREA_SIZE ] )
+  };
+
+  static const Memory_Information
+    memory_information = MEMORY_INFORMATION_INITIALIZER( areas );
+
+  const Memory_Information *_Memory_Get( void )
+  {
+    return &memory_information;
+  }
+
+  /* The processor blocks of this count exceed the memory area. */
+  #define CONFIGURE_MALLOC_CPU_DESCRIPTORS 1000000
 
   #include "ts-fatal-sysinit.h"
 test-description: null
-test-includes: []
+test-includes:
+- rtems/score/memory.h
 test-local-includes:
 - tr-fatal-malloc-cpu-descriptors.h
 test-target: testsuites/validation/ts-fatal-malloc-cpu-descriptors.c
