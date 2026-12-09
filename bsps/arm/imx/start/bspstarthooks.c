@@ -35,8 +35,6 @@
 #include <bsp/arm-cp15-start.h>
 #include <bsp/arm-a9mpcore-start.h>
 
-#include <rtems/sysinit.h>
-
 #include <libfdt.h>
 
 BSP_START_DATA_SECTION static arm_cp15_start_section_config
@@ -120,30 +118,11 @@ BSP_START_TEXT_SECTION void bsp_start_hook_1(void)
   bsp_start_clear_bss();
 }
 
-static Memory_Area _Memory_Areas[1];
-
-static void bsp_memory_initialize(void)
+void imx_get_workspace_area(uintptr_t *begin, uintptr_t *end)
 {
   const arm_cp15_start_section_config *section;
 
   section = &imx_mmu_config_table[ARMV7_CP15_START_WORKSPACE_ENTRY_INDEX];
-  _Memory_Initialize(
-    &_Memory_Areas[0],
-    (void *) section->begin,
-    (void *) section->end
-  );
-}
-
-RTEMS_SYSINIT_ITEM(
-  bsp_memory_initialize,
-  RTEMS_SYSINIT_MEMORY,
-  RTEMS_SYSINIT_ORDER_MIDDLE
-);
-
-static const Memory_Information _Memory_Information =
-  MEMORY_INFORMATION_INITIALIZER(_Memory_Areas);
-
-const Memory_Information *_Memory_Get(void)
-{
-  return &_Memory_Information;
+  *begin = section->begin;
+  *end = section->end;
 }
