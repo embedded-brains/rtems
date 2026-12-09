@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -78,20 +78,30 @@ typedef enum {
   RtemsSemReqMrspObtain_Pre_PriorityHome_None,
   RtemsSemReqMrspObtain_Pre_PriorityHome_NewHigh,
   RtemsSemReqMrspObtain_Pre_PriorityHome_NewEqual,
-  RtemsSemReqMrspObtain_Pre_PriorityHome_SecondHigh,
-  RtemsSemReqMrspObtain_Pre_PriorityHome_SecondEqual,
-  RtemsSemReqMrspObtain_Pre_PriorityHome_SecondLow,
   RtemsSemReqMrspObtain_Pre_PriorityHome_NA
 } RtemsSemReqMrspObtain_Pre_PriorityHome;
 
 typedef enum {
+  RtemsSemReqMrspObtain_Pre_PrioritySecond_Absent,
+  RtemsSemReqMrspObtain_Pre_PrioritySecond_High,
+  RtemsSemReqMrspObtain_Pre_PrioritySecond_Equal,
+  RtemsSemReqMrspObtain_Pre_PrioritySecond_Low,
+  RtemsSemReqMrspObtain_Pre_PrioritySecond_NA
+} RtemsSemReqMrspObtain_Pre_PrioritySecond;
+
+typedef enum {
   RtemsSemReqMrspObtain_Pre_PriorityHelping_None,
   RtemsSemReqMrspObtain_Pre_PriorityHelping_Helping,
-  RtemsSemReqMrspObtain_Pre_PriorityHelping_ThirdHigh,
-  RtemsSemReqMrspObtain_Pre_PriorityHelping_ThirdEqual,
-  RtemsSemReqMrspObtain_Pre_PriorityHelping_ThirdLow,
   RtemsSemReqMrspObtain_Pre_PriorityHelping_NA
 } RtemsSemReqMrspObtain_Pre_PriorityHelping;
+
+typedef enum {
+  RtemsSemReqMrspObtain_Pre_PriorityThird_Absent,
+  RtemsSemReqMrspObtain_Pre_PriorityThird_High,
+  RtemsSemReqMrspObtain_Pre_PriorityThird_Equal,
+  RtemsSemReqMrspObtain_Pre_PriorityThird_Low,
+  RtemsSemReqMrspObtain_Pre_PriorityThird_NA
+} RtemsSemReqMrspObtain_Pre_PriorityThird;
 
 typedef enum {
   RtemsSemReqMrspObtain_Post_Home_Task,
@@ -117,7 +127,9 @@ typedef struct {
   uint16_t Pre_Home_NA : 1;
   uint16_t Pre_Helping_NA : 1;
   uint16_t Pre_PriorityHome_NA : 1;
+  uint16_t Pre_PrioritySecond_NA : 1;
   uint16_t Pre_PriorityHelping_NA : 1;
+  uint16_t Pre_PriorityThird_NA : 1;
   uint16_t Post_Home : 3;
   uint16_t Post_Helping : 3;
 } RtemsSemReqMrspObtain_Entry;
@@ -148,6 +160,13 @@ typedef struct {
   bool task_owns_mrsp_semaphore;
 
   /**
+   * @brief If this member is true, then the task shall own a MrsP semaphore
+   *   with the ceiling priority of the semaphore to obtain. The task obtains
+   *   it after the second task starts.
+   */
+  bool task_owns_ceiling_semaphore;
+
+  /**
    * @brief If this member is true, then an idle task shall execute on
    *   scheduler A.
    */
@@ -170,6 +189,12 @@ typedef struct {
   rtems_task_priority second_priority;
 
   /**
+   * @brief This member specifies the priority of the second task relative to
+   *   the ceiling priority of the semaphore with respect to scheduler A.
+   */
+  int second_priority_offset;
+
+  /**
    * @brief If this member is true, then the third task shall be active.
    */
   bool third_active;
@@ -178,6 +203,12 @@ typedef struct {
    * @brief This member specifies the priority of the third task.
    */
   rtems_task_priority third_priority;
+
+  /**
+   * @brief This member specifies the priority of the third task relative to
+   *   the ceiling priority of the semaphore with respect to scheduler B.
+   */
+  int third_priority_offset;
 
   /**
    * @brief If this member is true, then the helping task shall be active.
@@ -200,7 +231,7 @@ typedef struct {
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 4 ];
+    size_t pcs[ 6 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -233,24 +264,25 @@ static const char *const RtemsSemReqMrspObtain_PreDesc_Home[] =
 static const char *const RtemsSemReqMrspObtain_PreDesc_Helping[] =
   { "Idle", "Task", "Helping", "HelpingIdle", "Third", "ThirdIdle", "NA" };
 
-static const char *const RtemsSemReqMrspObtain_PreDesc_PriorityHome[] = {
-  "None",
-  "NewHigh",
-  "NewEqual",
-  "SecondHigh",
-  "SecondEqual",
-  "SecondLow",
-  "NA"
-};
+static const char *const RtemsSemReqMrspObtain_PreDesc_PriorityHome[] =
+  { "None", "NewHigh", "NewEqual", "NA" };
+
+static const char *const RtemsSemReqMrspObtain_PreDesc_PrioritySecond[] =
+  { "Absent", "High", "Equal", "Low", "NA" };
 
 static const char *const RtemsSemReqMrspObtain_PreDesc_PriorityHelping[] =
-  { "None", "Helping", "ThirdHigh", "ThirdEqual", "ThirdLow", "NA" };
+  { "None", "Helping", "NA" };
+
+static const char *const RtemsSemReqMrspObtain_PreDesc_PriorityThird[] =
+  { "Absent", "High", "Equal", "Low", "NA" };
 
 static const char *const *const RtemsSemReqMrspObtain_PreDesc[] = {
   RtemsSemReqMrspObtain_PreDesc_Home,
   RtemsSemReqMrspObtain_PreDesc_Helping,
   RtemsSemReqMrspObtain_PreDesc_PriorityHome,
+  RtemsSemReqMrspObtain_PreDesc_PrioritySecond,
   RtemsSemReqMrspObtain_PreDesc_PriorityHelping,
+  RtemsSemReqMrspObtain_PreDesc_PriorityThird,
   NULL
 };
 
@@ -305,7 +337,12 @@ static void MoveToScheduler( Context *ctx, rtems_id scheduler_id )
     cpu = 1;
   }
 
-  TQSetScheduler( &ctx->tq_ctx, MOVER, other_scheduler_id, PRIO_VERY_HIGH );
+  TQSetScheduler(
+    &ctx->tq_ctx,
+    MOVER,
+    other_scheduler_id,
+    PRIO_VERY_ULTRA_HIGH
+  );
   ctx->tq_ctx.busy_wait[ MOVER ] = true;
   TQSend( &ctx->tq_ctx, MOVER, TQ_EVENT_BUSY_WAIT );
   TQWaitForEventsReceived( &ctx->tq_ctx, MOVER );
@@ -452,8 +489,7 @@ static void RtemsSemReqMrspObtain_Pre_PriorityHome_Prepare(
        * While no ceiling priority with respect to the home scheduler of the
        * obtaining task is already available to the task.
        */
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_NORMAL;
+      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
       break;
     }
 
@@ -464,55 +500,73 @@ static void RtemsSemReqMrspObtain_Pre_PriorityHome_Prepare(
        * already available to the task.
        */
       ctx->task_owns_mrsp_semaphore = true;
-      ctx->sema_priority_scheduler_a = PRIO_HIGH;
+      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
       break;
     }
 
     case RtemsSemReqMrspObtain_Pre_PriorityHome_NewEqual: {
       /*
        * While the ceiling priority of the semaphore with respect to the home
-       * scheduler of the obtaining task is equal to the ceiling priorities
-       * already available to the task.
+       * scheduler of the obtaining task is equal to the highest ceiling
+       * priority already available to the task.
        */
       ctx->task_owns_mrsp_semaphore = true;
-      ctx->sema_priority_scheduler_a = PRIO_NORMAL;
+      ctx->task_owns_ceiling_semaphore = true;
+      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHome_SecondHigh: {
+    case RtemsSemReqMrspObtain_Pre_PriorityHome_NA:
+      break;
+  }
+}
+
+static void RtemsSemReqMrspObtain_Pre_PrioritySecond_Prepare(
+  RtemsSemReqMrspObtain_Context           *ctx,
+  RtemsSemReqMrspObtain_Pre_PrioritySecond state
+)
+{
+  switch ( state ) {
+    case RtemsSemReqMrspObtain_Pre_PrioritySecond_Absent: {
+      /*
+       * While the second task does not use the processor owned by the home
+       * scheduler of the obtaining task.
+       */
+      /* The second task is already inactive. */
+      break;
+    }
+
+    case RtemsSemReqMrspObtain_Pre_PrioritySecond_High: {
       /*
        * While the ceiling priority of the semaphore with respect to the home
        * scheduler of the obtaining task is higher than the priority of the
        * second task.
        */
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
+      ctx->second_priority_offset = 1;
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHome_SecondEqual: {
+    case RtemsSemReqMrspObtain_Pre_PrioritySecond_Equal: {
       /*
        * While the ceiling priority of the semaphore with respect to the home
        * scheduler of the obtaining task is equal to the priority of the second
        * task.
        */
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_HIGH;
+      ctx->second_priority_offset = 0;
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHome_SecondLow: {
+    case RtemsSemReqMrspObtain_Pre_PrioritySecond_Low: {
       /*
        * While the ceiling priority of the semaphore with respect to the home
        * scheduler of the obtaining task is lower than the priority of the
        * second task.
        */
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_NORMAL;
+      ctx->second_priority_offset = -1;
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHome_NA:
+    case RtemsSemReqMrspObtain_Pre_PrioritySecond_NA:
       break;
   }
 }
@@ -543,40 +597,57 @@ static void RtemsSemReqMrspObtain_Pre_PriorityHelping_Prepare(
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHelping_ThirdHigh: {
+    case RtemsSemReqMrspObtain_Pre_PriorityHelping_NA:
+      break;
+  }
+}
+
+static void RtemsSemReqMrspObtain_Pre_PriorityThird_Prepare(
+  RtemsSemReqMrspObtain_Context          *ctx,
+  RtemsSemReqMrspObtain_Pre_PriorityThird state
+)
+{
+  switch ( state ) {
+    case RtemsSemReqMrspObtain_Pre_PriorityThird_Absent: {
+      /*
+       * While the third task does not use the processor owned by the helping
+       * scheduler of the obtaining task.
+       */
+      /* The third task is already inactive. */
+      break;
+    }
+
+    case RtemsSemReqMrspObtain_Pre_PriorityThird_High: {
       /*
        * While the ceiling priority of the semaphore with respect to the
        * helping scheduler of the obtaining task is higher than the priority of
        * the third task.
        */
-      ctx->third_priority = PRIO_LOW;
-      ctx->sema_priority_scheduler_b = PRIO_NORMAL;
+      ctx->third_priority_offset = 1;
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHelping_ThirdEqual: {
+    case RtemsSemReqMrspObtain_Pre_PriorityThird_Equal: {
       /*
        * While the ceiling priority of the semaphore with respect to the
        * helping scheduler of the obtaining task is equal to the priority of
        * the third task.
        */
-      ctx->third_priority = PRIO_NORMAL;
-      ctx->sema_priority_scheduler_b = PRIO_NORMAL;
+      ctx->third_priority_offset = 0;
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHelping_ThirdLow: {
+    case RtemsSemReqMrspObtain_Pre_PriorityThird_Low: {
       /*
        * While the ceiling priority of the semaphore with respect to the
        * helping scheduler of the obtaining task is lower than the priority of
        * the third task.
        */
-      ctx->third_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_b = PRIO_NORMAL;
+      ctx->third_priority_offset = -1;
       break;
     }
 
-    case RtemsSemReqMrspObtain_Pre_PriorityHelping_NA:
+    case RtemsSemReqMrspObtain_Pre_PriorityThird_NA:
       break;
   }
 }
@@ -760,6 +831,7 @@ static void RtemsSemReqMrspObtain_Setup( RtemsSemReqMrspObtain_Context *ctx )
   rtems_status_code sc;
   rtems_id          mutex_b;
   rtems_id          mutex_c;
+  rtems_id          mutex_d;
 
   memset( ctx, 0, sizeof( *ctx ) );
 
@@ -784,6 +856,7 @@ static void RtemsSemReqMrspObtain_Setup( RtemsSemReqMrspObtain_Context *ctx )
 
   DeleteMutex( ctx->tq_ctx.mutex_id[ TQ_MUTEX_B ] );
   DeleteMutex( ctx->tq_ctx.mutex_id[ TQ_MUTEX_C ] );
+  DeleteMutex( ctx->tq_ctx.mutex_id[ TQ_MUTEX_D ] );
 
   mutex_b = 0;
   sc = rtems_semaphore_create(
@@ -807,8 +880,20 @@ static void RtemsSemReqMrspObtain_Setup( RtemsSemReqMrspObtain_Context *ctx )
   );
   T_rsc_success( sc );
 
+  mutex_d = 0;
+  sc = rtems_semaphore_create(
+    rtems_build_name( 'M', 'T', 'X', 'D' ),
+    1,
+    RTEMS_BINARY_SEMAPHORE | RTEMS_PRIORITY |
+      RTEMS_MULTIPROCESSOR_RESOURCE_SHARING,
+    PRIO_NORMAL,
+    &mutex_d
+  );
+  T_rsc_success( sc );
+
   ctx->tq_ctx.mutex_id[ TQ_MUTEX_B ] = mutex_b;
   ctx->tq_ctx.mutex_id[ TQ_MUTEX_C ] = mutex_c;
+  ctx->tq_ctx.mutex_id[ TQ_MUTEX_D ] = mutex_d;
 
   TQSetScheduler( &ctx->tq_ctx, HELPING, SCHEDULER_B_ID, PRIO_VERY_LOW );
   TQSetScheduler( &ctx->tq_ctx, THIRD, SCHEDULER_B_ID, PRIO_NORMAL );
@@ -864,6 +949,7 @@ static void RtemsSemReqMrspObtain_Prepare( RtemsSemReqMrspObtain_Context *ctx )
 {
   ctx->task_scheduler = INVALID_ID;
   ctx->task_owns_mrsp_semaphore = false;
+  ctx->task_owns_ceiling_semaphore = false;
   ctx->scheduler_a_idle = false;
   ctx->scheduler_b_idle = false;
   ctx->helping_active = false;
@@ -898,6 +984,14 @@ static void RtemsSemReqMrspObtain_Action( RtemsSemReqMrspObtain_Context *ctx )
   if ( ctx->second_active ) {
     T_false( ctx->third_active );
 
+    /*
+     * The ceiling priority PRIO_VERY_HIGH lies between its neighbours
+     * PRIO_ULTRA_HIGH and PRIO_HIGH of the priority enumeration.  The mover task
+     * has the higher priority PRIO_VERY_ULTRA_HIGH.
+     */
+    ctx->second_priority =
+      (rtems_task_priority) ( (int) ctx->sema_priority_scheduler_a +
+                              ctx->second_priority_offset );
     TQSetPriority( &ctx->tq_ctx, SECOND, ctx->second_priority );
 
     if ( ctx->scheduler_a_idle ) {
@@ -918,9 +1012,29 @@ static void RtemsSemReqMrspObtain_Action( RtemsSemReqMrspObtain_Context *ctx )
     }
   }
 
+  /*
+   * A raised priority goes behind the scheduled nodes of equal priority, so a
+   * second task of the ceiling priority keeps the processor.
+   */
+  if ( ctx->task_owns_ceiling_semaphore ) {
+    SetSemaphorePriority(
+      ctx->tq_ctx.mutex_id[ TQ_MUTEX_D ],
+      ctx->sema_priority_scheduler_a,
+      PRIO_VERY_LOW
+    );
+    TQMutexObtain( &ctx->tq_ctx, TQ_MUTEX_D );
+  }
+
   if ( ctx->third_active ) {
     T_false( ctx->second_active );
 
+    /*
+     * The ceiling priority PRIO_NORMAL lies between its neighbours PRIO_HIGH and
+     * PRIO_LOW of the priority enumeration.
+     */
+    ctx->third_priority =
+      (rtems_task_priority) ( (int) ctx->sema_priority_scheduler_b +
+                              ctx->third_priority_offset );
     TQSetPriority( &ctx->tq_ctx, THIRD, ctx->third_priority );
 
     if ( ctx->scheduler_b_idle ) {
@@ -952,6 +1066,10 @@ static void RtemsSemReqMrspObtain_Action( RtemsSemReqMrspObtain_Context *ctx )
 static void RtemsSemReqMrspObtain_Cleanup( RtemsSemReqMrspObtain_Context *ctx )
 {
   ReleaseMutex( ctx->sema_id );
+
+  if ( ctx->task_owns_ceiling_semaphore ) {
+    TQMutexRelease( &ctx->tq_ctx, TQ_MUTEX_D );
+  }
 
   if ( ctx->task_owns_mrsp_semaphore ) {
     TQMutexRelease( &ctx->tq_ctx, TQ_MUTEX_B );
@@ -1008,69 +1126,152 @@ static void RtemsSemReqMrspObtain_Cleanup( RtemsSemReqMrspObtain_Context *ctx )
 
 static const RtemsSemReqMrspObtain_Entry
 RtemsSemReqMrspObtain_Entries[] = {
-  { 1, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
+  { 1, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
     RtemsSemReqMrspObtain_Post_Helping_NA },
-  { 1, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
+  { 1, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
     RtemsSemReqMrspObtain_Post_Helping_NA },
-  { 1, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
+  { 1, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
     RtemsSemReqMrspObtain_Post_Helping_NA },
-  { 1, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
+  { 1, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
     RtemsSemReqMrspObtain_Post_Helping_NA },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
+  { 1, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
+    RtemsSemReqMrspObtain_Post_Helping_NA },
+  { 1, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
+    RtemsSemReqMrspObtain_Post_Helping_NA },
+  { 1, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_NA,
+    RtemsSemReqMrspObtain_Post_Helping_NA },
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
     RtemsSemReqMrspObtain_Post_Helping_Third },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
     RtemsSemReqMrspObtain_Post_Helping_ThirdIdle },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_TaskIdle,
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_TaskIdle,
     RtemsSemReqMrspObtain_Post_Helping_Task },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Second,
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Second,
     RtemsSemReqMrspObtain_Post_Helping_Task },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_SecondIdle,
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_SecondIdle,
     RtemsSemReqMrspObtain_Post_Helping_Task },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
     RtemsSemReqMrspObtain_Post_Helping_Helping },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
     RtemsSemReqMrspObtain_Post_Helping_HelpingIdle },
-  { 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
+  { 0, 0, 0, 0, 0, 0, 0, RtemsSemReqMrspObtain_Post_Home_Task,
     RtemsSemReqMrspObtain_Post_Helping_Idle }
 };
 
 static const uint8_t
 RtemsSemReqMrspObtain_Map[] = {
-  2, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 1, 1, 3, 0, 1, 1, 1, 3,
-  0, 1, 1, 1, 6, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 1, 1, 3, 3,
-  1, 1, 1, 3, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1,
-  1, 1, 3, 3, 1, 1, 1, 3, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 3, 1, 1, 1, 0, 3, 1, 1, 1, 0, 3, 1, 1, 1, 2, 0, 2, 2, 2, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 2, 2, 2, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 11,
-  0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 1, 1, 3, 0, 1, 1, 1, 3, 0,
-  1, 1, 1, 2, 0, 1, 1, 1, 0, 2, 1, 1, 1, 0, 2, 1, 1, 1, 3, 3, 1, 1, 1, 3, 3, 1,
-  1, 1, 3, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 9, 1, 1, 1, 0, 9, 1, 1, 1, 3, 3, 1, 1,
-  1, 3, 3, 1, 1, 1, 3, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 10, 1, 1, 1, 0, 10, 1, 1,
-  1, 0, 3, 1, 1, 1, 0, 3, 1, 1, 1, 0, 3, 1, 1, 1, 4, 0, 4, 4, 4, 0, 4, 4, 4, 4,
-  0, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0, 5, 5, 5, 0,
-  5, 5, 5, 5, 0, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1,
-  1, 1, 0, 0, 0, 0, 0, 0, 6, 1, 1, 1, 0, 6, 1, 1, 1, 0, 3, 1, 1, 1, 0, 3, 1, 1,
-  1, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 1, 1, 1, 0, 2, 1, 1, 1, 0, 3, 1, 1, 1,
-  0, 3, 1, 1, 1, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 1, 1, 1, 0, 2, 1, 1, 1, 0,
-  3, 1, 1, 1, 0, 3, 1, 1, 1, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 2,
-  2, 2, 2, 0, 3, 3, 3, 3, 0, 3, 3, 3, 3, 0, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 2, 2,
-  2, 2, 0, 2, 2, 2, 2, 0, 3, 3, 3, 3, 0, 3, 3, 3, 3, 0, 3, 3, 3, 3, 2, 0, 1, 1,
-  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 1, 1, 2, 0, 1, 1, 1, 2, 0, 1, 1, 1,
-  7, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 1, 1, 1, 7, 7, 1, 1, 1, 7,
-  7, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1, 1, 1, 2, 2,
-  1, 1, 1, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1,
-  1, 1, 0, 2, 1, 1, 1, 0, 2, 1, 1, 1, 2, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 2, 2, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 1, 1, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 1, 1, 2, 0, 1, 1, 1, 2, 0, 1, 1, 1, 8, 0,
-  1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 1, 1, 1, 8, 8, 1, 1, 1, 8, 8, 1,
-  1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1, 1, 1, 2, 2, 1, 1,
-  1, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 1, 1,
-  0, 2, 1, 1, 1, 0, 2, 1, 1, 1, 2, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2,
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+  4, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1,
+  1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 1, 1, 0, 0, 0, 0,
+  5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 4, 4, 3, 0,
+  0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0,
+  3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
+  0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
+  3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0,
+  0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
+  3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
+  0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
+  3, 0, 0, 0, 14, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0,
+  0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1,
+  1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0,
+  0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1,
+  1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0,
+  0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  12, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5,
+  1, 1, 1, 0, 0, 0, 0, 12, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1,
+  1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 1, 1, 1, 0,
+  0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0,
+  0, 13, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0,
+  5, 1, 1, 1, 3, 7, 7, 7, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0,
+  0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 7, 7, 7, 3, 7, 7, 7, 3, 5, 5, 5, 3, 5, 5, 5,
+  3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 7, 7, 7, 3, 7, 7, 7, 3, 5,
+  5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 8, 8, 8,
+  3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0,
+  0, 0, 3, 8, 8, 8, 3, 8, 8, 8, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5,
+  3, 5, 5, 5, 3, 5, 5, 5, 3, 8, 8, 8, 3, 8, 8, 8, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5,
+  5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 3, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 1, 1, 0, 0, 0, 0, 5, 1,
+  1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 9, 1, 1, 1,
+  0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1,
+  1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1,
+  0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  4, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1,
+  1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1, 0, 0, 0, 0, 5, 1, 1, 1,
+  0, 0, 0, 0, 5, 1, 1, 1, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
+  0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0,
+  3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 4,
+  4, 4, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5,
+  3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0,
+  0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0,
+  3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 5,
+  5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 3, 0, 0, 0, 3, 5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2,
+  4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 2, 2,
+  2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 9, 1, 1, 1, 0, 0, 0, 0,
+  10, 1, 1, 1, 0, 0, 0, 0, 10, 1, 1, 1, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0,
+  0, 0, 0, 9, 1, 1, 1, 0, 0, 0, 0, 10, 1, 1, 1, 0, 0, 0, 0, 10, 1, 1, 1, 2, 2,
+  2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 10, 1, 1, 1, 0, 0, 0,
+  0, 10, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 4, 1,
+  1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+  6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 2, 2,
+  2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1,
+  1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6,
+  0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 3, 2, 2, 2, 3, 2, 2, 2, 3, 4,
+  4, 4, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 2, 2, 2,
+  3, 2, 2, 2, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4,
+  4, 4, 3, 2, 2, 2, 3, 2, 2, 2, 3, 6, 6, 6, 3, 6, 6, 6, 3, 4, 4, 4, 3, 4, 4, 4,
+  3, 4, 4, 4, 3, 4, 4, 4, 3, 2, 2, 2, 3, 2, 2, 2, 3, 4, 4, 4, 3, 0, 0, 0, 3, 4,
+  4, 4, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 2, 2, 2, 3, 2, 2, 2, 3, 4, 4, 4,
+  3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 2, 2, 2, 3, 2,
+  2, 2, 3, 6, 6, 6, 3, 6, 6, 6, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4,
+  2, 2, 2, 2, 2, 2, 2, 2, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1,
+  1, 1, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6,
+  6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2,
+  9, 1, 1, 1, 0, 0, 0, 0, 11, 1, 1, 1, 0, 0, 0, 0, 11, 1, 1, 1, 0, 0, 0, 0, 2,
+  2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 9, 1, 1, 1, 0, 0, 0, 0, 11, 1, 1, 1, 0, 0,
+  0, 0, 11, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0,
+  0, 11, 1, 1, 1, 0, 0, 0, 0, 11, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2,
+  2, 2, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1,
+  2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0,
+  0, 0, 4, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 4, 1,
+  1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+  6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, 0, 0, 4, 1, 1, 1, 3, 2,
+  2, 2, 3, 2, 2, 2, 3, 4, 4, 4, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 4, 4, 4,
+  3, 0, 0, 0, 3, 2, 2, 2, 3, 2, 2, 2, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4,
+  4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 2, 2, 2, 3, 2, 2, 2, 3, 6, 6, 6, 3, 6, 6, 6,
+  3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 2, 2, 2, 3, 2, 2, 2, 3, 4,
+  4, 4, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 4, 4, 4, 3, 0, 0, 0, 3, 2, 2, 2,
+  3, 2, 2, 2, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4, 4, 4, 3, 4,
+  4, 4, 3, 2, 2, 2, 3, 2, 2, 2, 3, 6, 6, 6, 3, 6, 6, 6, 3, 4, 4, 4, 3, 4, 4, 4,
+  3, 4, 4, 4, 3, 4, 4, 4
 };
 
 /* clang-format on */
@@ -1114,7 +1315,9 @@ static void RtemsSemReqMrspObtain_TestVariant(
   RtemsSemReqMrspObtain_Pre_Home_Prepare( ctx, ctx->Map.pcs[ 0 ] );
   RtemsSemReqMrspObtain_Pre_Helping_Prepare( ctx, ctx->Map.pcs[ 1 ] );
   RtemsSemReqMrspObtain_Pre_PriorityHome_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  RtemsSemReqMrspObtain_Pre_PriorityHelping_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  RtemsSemReqMrspObtain_Pre_PrioritySecond_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  RtemsSemReqMrspObtain_Pre_PriorityHelping_Prepare( ctx, ctx->Map.pcs[ 4 ] );
+  RtemsSemReqMrspObtain_Pre_PriorityThird_Prepare( ctx, ctx->Map.pcs[ 5 ] );
   RtemsSemReqMrspObtain_Action( ctx );
   RtemsSemReqMrspObtain_Post_Home_Check( ctx, ctx->Map.entry.Post_Home );
   RtemsSemReqMrspObtain_Post_Helping_Check( ctx, ctx->Map.entry.Post_Helping );
@@ -1147,19 +1350,32 @@ T_TEST_CASE_FIXTURE( RtemsSemReqMrspObtain, &RtemsSemReqMrspObtain_Fixture )
         ++ctx->Map.pcs[ 2 ]
       ) {
         for (
-          ctx->Map.pcs[ 3 ] = RtemsSemReqMrspObtain_Pre_PriorityHelping_None;
-          ctx->Map.pcs[ 3 ] < RtemsSemReqMrspObtain_Pre_PriorityHelping_NA;
+          ctx->Map.pcs[ 3 ] = RtemsSemReqMrspObtain_Pre_PrioritySecond_Absent;
+          ctx->Map.pcs[ 3 ] < RtemsSemReqMrspObtain_Pre_PrioritySecond_NA;
           ++ctx->Map.pcs[ 3 ]
         ) {
-          ctx->Map.entry = RtemsSemReqMrspObtain_PopEntry( ctx );
+          for (
+            ctx->Map.pcs[ 4 ] = RtemsSemReqMrspObtain_Pre_PriorityHelping_None;
+            ctx->Map.pcs[ 4 ] < RtemsSemReqMrspObtain_Pre_PriorityHelping_NA;
+            ++ctx->Map.pcs[ 4 ]
+          ) {
+            for (
+              ctx->Map.pcs[ 5 ] =
+                RtemsSemReqMrspObtain_Pre_PriorityThird_Absent;
+              ctx->Map.pcs[ 5 ] < RtemsSemReqMrspObtain_Pre_PriorityThird_NA;
+              ++ctx->Map.pcs[ 5 ]
+            ) {
+              ctx->Map.entry = RtemsSemReqMrspObtain_PopEntry( ctx );
 
-          if ( ctx->Map.entry.Skip ) {
-            continue;
+              if ( ctx->Map.entry.Skip ) {
+                continue;
+              }
+
+              RtemsSemReqMrspObtain_Prepare( ctx );
+              RtemsSemReqMrspObtain_TestVariant( ctx );
+              RtemsSemReqMrspObtain_Cleanup( ctx );
+            }
           }
-
-          RtemsSemReqMrspObtain_Prepare( ctx );
-          RtemsSemReqMrspObtain_TestVariant( ctx );
-          RtemsSemReqMrspObtain_Cleanup( ctx );
         }
       }
     }
