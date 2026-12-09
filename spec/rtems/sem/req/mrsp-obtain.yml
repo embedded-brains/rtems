@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: RTEMS_SMP
 functional-type: action
 links:
@@ -217,15 +217,14 @@ pre-conditions:
   states:
   - name: None
     test-code: |
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_NORMAL;
+      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
     text: |
       While no ceiling priority with respect to the ${/glossary/scheduler-home:/term}
       of the obtaining task is already available to the task.
   - name: NewHigh
     test-code: |
       ctx->task_owns_mrsp_semaphore = true;
-      ctx->sema_priority_scheduler_a = PRIO_HIGH;
+      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
     text: |
       While the ceiling priority of the semaphore with respect to the
       ${/glossary/scheduler-home:/term} of the obtaining task is higher than the
@@ -233,31 +232,39 @@ pre-conditions:
   - name: NewEqual
     test-code: |
       ctx->task_owns_mrsp_semaphore = true;
-      ctx->sema_priority_scheduler_a = PRIO_NORMAL;
+      ctx->task_owns_ceiling_semaphore = true;
+      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
     text: |
       While the ceiling priority of the semaphore with respect to the
-      ${/glossary/scheduler-home:/term} of the obtaining task is equal to the ceiling
-      priorities already available to the task.
-  - name: SecondHigh
+      ${/glossary/scheduler-home:/term} of the obtaining task is equal to the highest
+      ceiling priority already available to the task.
+  test-epilogue: null
+  test-prologue: null
+- name: PrioritySecond
+  states:
+  - name: Absent
     test-code: |
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_VERY_HIGH;
+      /* The second task is already inactive. */
+    text: |
+      While the second task does not use the processor owned by the
+      ${/glossary/scheduler-home:/term} of the obtaining task.
+  - name: High
+    test-code: |
+      ctx->second_priority_offset = 1;
     text: |
       While the ceiling priority of the semaphore with respect to the
       ${/glossary/scheduler-home:/term} of the obtaining task is higher than the
       priority of the second task.
-  - name: SecondEqual
+  - name: Equal
     test-code: |
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_HIGH;
+      ctx->second_priority_offset = 0;
     text: |
       While the ceiling priority of the semaphore with respect to the
       ${/glossary/scheduler-home:/term} of the obtaining task is equal to the
       priority of the second task.
-  - name: SecondLow
+  - name: Low
     test-code: |
-      ctx->second_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_a = PRIO_NORMAL;
+      ctx->second_priority_offset = -1;
     text: |
       While the ceiling priority of the semaphore with respect to the
       ${/glossary/scheduler-home:/term} of the obtaining task is lower than the
@@ -282,26 +289,33 @@ pre-conditions:
       While ceiling priorities with respect to the
       ${/glossary/scheduler-helping:/term} of the obtaining task are already
       available to the task.
-  - name: ThirdHigh
+  test-epilogue: null
+  test-prologue: null
+- name: PriorityThird
+  states:
+  - name: Absent
     test-code: |
-      ctx->third_priority = PRIO_LOW;
-      ctx->sema_priority_scheduler_b = PRIO_NORMAL;
+      /* The third task is already inactive. */
+    text: |
+      While the third task does not use the processor owned by the
+      ${/glossary/scheduler-helping:/term} of the obtaining task.
+  - name: High
+    test-code: |
+      ctx->third_priority_offset = 1;
     text: |
       While the ceiling priority of the semaphore with respect to the
       ${/glossary/scheduler-helping:/term} of the obtaining task is higher than the
       priority of the third task.
-  - name: ThirdEqual
+  - name: Equal
     test-code: |
-      ctx->third_priority = PRIO_NORMAL;
-      ctx->sema_priority_scheduler_b = PRIO_NORMAL;
+      ctx->third_priority_offset = 0;
     text: |
       While the ceiling priority of the semaphore with respect to the
       ${/glossary/scheduler-helping:/term} of the obtaining task is equal to the
       priority of the third task.
-  - name: ThirdLow
+  - name: Low
     test-code: |
-      ctx->third_priority = PRIO_HIGH;
-      ctx->sema_priority_scheduler_b = PRIO_NORMAL;
+      ctx->third_priority_offset = -1;
     text: |
       While the ceiling priority of the semaphore with respect to the
       ${/glossary/scheduler-helping:/term} of the obtaining task is lower than the
@@ -314,12 +328,24 @@ skip-reasons:
   MrsPCeilingRequired: |
     The availability of MrsP ceiling priorities depends on the ownership of a MrsP
     semaphore and helping tasks associated with such a semaphore.
-  SecondProrityNeedsSecondTask: |
-    The second task is required to have a priority relative to the second task.
+  SecondPriorityNeedsSecondTask: |
+    Only an active second task has a priority relative to the ceiling priority of
+    the semaphore.
+  SecondTaskNotBelowCeiling: |
+    The second task uses the processor owned by the home scheduler of the obtaining
+    task only while its priority is higher than or equal to the ceiling priorities
+    already available to the obtaining task.
+  SecondTaskUsesProcessor: |
+    The second task uses the processor owned by the home scheduler of the obtaining
+    task.
   TaskExecutesExactlyOnce: |
     The task executes on either the home or the helping scheduler.
-  ThirdProrityNeedsThirdTask: |
-    The third task is required to have a priority relative to the third task.
+  ThirdPriorityNeedsThirdTask: |
+    Only an active third task has a priority relative to the ceiling priority of
+    the semaphore.
+  ThirdTaskUsesProcessor: |
+    The third task uses the processor owned by the helping scheduler of the
+    obtaining task.
 test-action: |
   if ( ctx->task_owns_mrsp_semaphore ) {
     TQMutexObtain( &ctx->tq_ctx, TQ_MUTEX_B );
@@ -346,6 +372,14 @@ test-action: |
   if ( ctx->second_active ) {
     T_false( ctx->third_active );
 
+    /*
+     * The ceiling priority PRIO_VERY_HIGH lies between its neighbours
+     * PRIO_ULTRA_HIGH and PRIO_HIGH of the priority enumeration.  The mover task
+     * has the higher priority PRIO_VERY_ULTRA_HIGH.
+     */
+    ctx->second_priority =
+      (rtems_task_priority) ( (int) ctx->sema_priority_scheduler_a +
+                              ctx->second_priority_offset );
     TQSetPriority( &ctx->tq_ctx, SECOND, ctx->second_priority );
 
     if ( ctx->scheduler_a_idle ) {
@@ -366,9 +400,29 @@ test-action: |
     }
   }
 
+  /*
+   * A raised priority goes behind the scheduled nodes of equal priority, so a
+   * second task of the ceiling priority keeps the processor.
+   */
+  if ( ctx->task_owns_ceiling_semaphore ) {
+    SetSemaphorePriority(
+      ctx->tq_ctx.mutex_id[ TQ_MUTEX_D ],
+      ctx->sema_priority_scheduler_a,
+      PRIO_VERY_LOW
+    );
+    TQMutexObtain( &ctx->tq_ctx, TQ_MUTEX_D );
+  }
+
   if ( ctx->third_active ) {
     T_false( ctx->second_active );
 
+    /*
+     * The ceiling priority PRIO_NORMAL lies between its neighbours PRIO_HIGH and
+     * PRIO_LOW of the priority enumeration.
+     */
+    ctx->third_priority =
+      (rtems_task_priority) ( (int) ctx->sema_priority_scheduler_b +
+                              ctx->third_priority_offset );
     TQSetPriority( &ctx->tq_ctx, THIRD, ctx->third_priority );
 
     if ( ctx->scheduler_b_idle ) {
@@ -398,6 +452,10 @@ test-action: |
 test-brief: null
 test-cleanup: |
   ReleaseMutex( ctx->sema_id );
+
+  if ( ctx->task_owns_ceiling_semaphore ) {
+    TQMutexRelease( &ctx->tq_ctx, TQ_MUTEX_D );
+  }
 
   if ( ctx->task_owns_mrsp_semaphore ) {
     TQMutexRelease( &ctx->tq_ctx, TQ_MUTEX_B );
@@ -470,6 +528,13 @@ test-context:
   member: |
     bool task_owns_mrsp_semaphore
 - brief: |
+    If this member is true, then the task shall own a MrsP semaphore with the
+    ceiling priority of the semaphore to obtain. The task obtains it after the
+    second task starts.
+  description: null
+  member: |
+    bool task_owns_ceiling_semaphore
+- brief: |
     If this member is true, then an idle task shall execute on scheduler A.
   description: null
   member: |
@@ -490,6 +555,12 @@ test-context:
   member: |
     rtems_task_priority second_priority
 - brief: |
+    This member specifies the priority of the second task relative to the ceiling
+    priority of the semaphore with respect to scheduler A.
+  description: null
+  member: |
+    int second_priority_offset
+- brief: |
     If this member is true, then the third task shall be active.
   description: null
   member: |
@@ -499,6 +570,12 @@ test-context:
   description: null
   member: |
     rtems_task_priority third_priority
+- brief: |
+    This member specifies the priority of the third task relative to the ceiling
+    priority of the semaphore with respect to scheduler B.
+  description: null
+  member: |
+    int third_priority_offset
 - brief: |
     If this member is true, then the helping task shall be active.
   description: null
@@ -530,6 +607,7 @@ test-local-includes:
 test-prepare: |
   ctx->task_scheduler = INVALID_ID;
   ctx->task_owns_mrsp_semaphore = false;
+  ctx->task_owns_ceiling_semaphore = false;
   ctx->scheduler_a_idle = false;
   ctx->scheduler_b_idle = false;
   ctx->helping_active = false;
@@ -541,6 +619,7 @@ test-setup:
     rtems_status_code sc;
     rtems_id          mutex_b;
     rtems_id          mutex_c;
+    rtems_id          mutex_d;
 
     memset( ctx, 0, sizeof( *ctx ) );
 
@@ -565,6 +644,7 @@ test-setup:
 
     DeleteMutex( ctx->tq_ctx.mutex_id[ TQ_MUTEX_B ] );
     DeleteMutex( ctx->tq_ctx.mutex_id[ TQ_MUTEX_C ] );
+    DeleteMutex( ctx->tq_ctx.mutex_id[ TQ_MUTEX_D ] );
 
     mutex_b = 0;
     sc = rtems_semaphore_create(
@@ -588,8 +668,20 @@ test-setup:
     );
     T_rsc_success( sc );
 
+    mutex_d = 0;
+    sc = rtems_semaphore_create(
+      rtems_build_name( 'M', 'T', 'X', 'D' ),
+      1,
+      RTEMS_BINARY_SEMAPHORE | RTEMS_PRIORITY |
+        RTEMS_MULTIPROCESSOR_RESOURCE_SHARING,
+      PRIO_NORMAL,
+      &mutex_d
+    );
+    T_rsc_success( sc );
+
     ctx->tq_ctx.mutex_id[ TQ_MUTEX_B ] = mutex_b;
     ctx->tq_ctx.mutex_id[ TQ_MUTEX_C ] = mutex_c;
+    ctx->tq_ctx.mutex_id[ TQ_MUTEX_D ] = mutex_d;
 
     TQSetScheduler( &ctx->tq_ctx, HELPING, SCHEDULER_B_ID, PRIO_VERY_LOW );
     TQSetScheduler( &ctx->tq_ctx, THIRD, SCHEDULER_B_ID, PRIO_NORMAL );
@@ -661,7 +753,12 @@ test-support: |
       cpu = 1;
     }
 
-    TQSetScheduler( &ctx->tq_ctx, MOVER, other_scheduler_id, PRIO_VERY_HIGH );
+    TQSetScheduler(
+      &ctx->tq_ctx,
+      MOVER,
+      other_scheduler_id,
+      PRIO_VERY_ULTRA_HIGH
+    );
     ctx->tq_ctx.busy_wait[ MOVER ] = true;
     TQSend( &ctx->tq_ctx, MOVER, TQ_EVENT_BUSY_WAIT );
     TQWaitForEventsReceived( &ctx->tq_ctx, MOVER );
@@ -701,8 +798,8 @@ transition-map:
           Home:
           - Second
           - SecondIdle
-          PriorityHome:
-          - SecondHigh
+          PrioritySecond:
+          - High
       then: TaskIdle
     - specified-by: Home
     Helping:
@@ -711,7 +808,9 @@ transition-map:
     Home: all
     Helping: all
     PriorityHome: all
+    PrioritySecond: all
     PriorityHelping: all
+    PriorityThird: all
 - enabled-by: true
   post-conditions: TaskExecutesExactlyOnce
   pre-conditions:
@@ -720,7 +819,9 @@ transition-map:
     Helping:
     - Task
     PriorityHome: all
+    PrioritySecond: all
     PriorityHelping: all
+    PriorityThird: all
 - enabled-by: true
   post-conditions: TaskExecutesExactlyOnce
   pre-conditions:
@@ -736,22 +837,26 @@ transition-map:
     - Third
     - ThirdIdle
     PriorityHome: all
+    PrioritySecond: all
     PriorityHelping: all
+    PriorityThird: all
 - enabled-by: true
-  post-conditions: SecondProrityNeedsSecondTask
+  post-conditions: SecondPriorityNeedsSecondTask
   pre-conditions:
     Home:
     - Idle
     - Task
     - TaskIdle
     Helping: all
-    PriorityHome:
-    - SecondHigh
-    - SecondEqual
-    - SecondLow
+    PriorityHome: all
+    PrioritySecond:
+    - High
+    - Equal
+    - Low
     PriorityHelping: all
+    PriorityThird: all
 - enabled-by: true
-  post-conditions: ThirdProrityNeedsThirdTask
+  post-conditions: ThirdPriorityNeedsThirdTask
   pre-conditions:
     Home: all
     Helping:
@@ -760,95 +865,154 @@ transition-map:
     - Helping
     - HelpingIdle
     PriorityHome: all
-    PriorityHelping:
-    - ThirdHigh
-    - ThirdEqual
-    - ThirdLow
+    PrioritySecond: all
+    PriorityHelping: all
+    PriorityThird:
+    - High
+    - Equal
+    - Low
 - enabled-by: true
   post-conditions: MrsPCeilingRequired
   pre-conditions:
     Home:
     - Idle
+    Helping: all
+    PriorityHome:
+    - NewHigh
+    - NewEqual
+    PrioritySecond: all
+    PriorityHelping: all
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home: all
+    Helping:
+    - Idle
+    PriorityHome:
+    - NewHigh
+    - NewEqual
+    PrioritySecond: all
+    PriorityHelping: all
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home:
+    - TaskIdle
+    Helping: all
+    PriorityHome:
+    - None
+    PrioritySecond: all
+    PriorityHelping: all
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home:
+    - TaskIdle
+    Helping: all
+    PriorityHome: all
+    PrioritySecond: all
+    PriorityHelping:
+    - None
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home: all
+    Helping:
+    - Helping
+    - HelpingIdle
+    PriorityHome:
+    - None
+    PrioritySecond: all
+    PriorityHelping: all
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home: all
+    Helping:
+    - HelpingIdle
+    PriorityHome: all
+    PrioritySecond: all
+    PriorityHelping:
+    - None
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home: all
+    Helping:
+    - Idle
+    - Task
+    - Helping
+    - HelpingIdle
+    PriorityHome:
+    - NewHigh
+    - NewEqual
+    PrioritySecond: all
+    PriorityHelping:
+    - None
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home: all
+    Helping:
+    - Idle
+    PriorityHome: all
+    PrioritySecond: all
+    PriorityHelping:
+    - Helping
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: MrsPCeilingRequired
+  pre-conditions:
+    Home: all
+    Helping: all
+    PriorityHome:
+    - None
+    PrioritySecond: all
+    PriorityHelping:
+    - Helping
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: SecondTaskUsesProcessor
+  pre-conditions:
+    Home:
+    - Second
+    - SecondIdle
+    Helping: all
+    PriorityHome: all
+    PrioritySecond:
+    - Absent
+    PriorityHelping: all
+    PriorityThird: all
+- enabled-by: true
+  post-conditions: SecondTaskNotBelowCeiling
+  pre-conditions:
+    Home:
     - Second
     - SecondIdle
     Helping: all
     PriorityHome:
-    - NewHigh
     - NewEqual
+    PrioritySecond:
+    - High
     PriorityHelping: all
+    PriorityThird: all
 - enabled-by: true
-  post-conditions: MrsPCeilingRequired
+  post-conditions: ThirdTaskUsesProcessor
   pre-conditions:
     Home: all
     Helping:
-    - Idle
-    PriorityHome:
-    - NewHigh
-    - NewEqual
-    PriorityHelping: all
-- enabled-by: true
-  post-conditions: MrsPCeilingRequired
-  pre-conditions:
-    Home:
-    - TaskIdle
-    Helping: all
-    PriorityHome:
-    - None
-    PriorityHelping: all
-- enabled-by: true
-  post-conditions: MrsPCeilingRequired
-  pre-conditions:
-    Home:
-    - TaskIdle
-    Helping: all
+    - Third
+    - ThirdIdle
     PriorityHome: all
-    PriorityHelping:
-    - None
-- enabled-by: true
-  post-conditions: MrsPCeilingRequired
-  pre-conditions:
-    Home: all
-    Helping:
-    - Helping
-    - HelpingIdle
-    PriorityHome:
-    - None
+    PrioritySecond: all
     PriorityHelping: all
-- enabled-by: true
-  post-conditions: MrsPCeilingRequired
-  pre-conditions:
-    Home: all
-    Helping:
-    - HelpingIdle
-    PriorityHome: all
-    PriorityHelping:
-    - None
-- enabled-by: true
-  post-conditions: MrsPCeilingRequired
-  pre-conditions:
-    Home: all
-    Helping: all
-    PriorityHome:
-    - NewHigh
-    - NewEqual
-    PriorityHelping:
-    - None
-- enabled-by: true
-  post-conditions: MrsPCeilingRequired
-  pre-conditions:
-    Home: all
-    Helping:
-    - Idle
-    PriorityHome: all
-    PriorityHelping:
-    - Helping
-- enabled-by: true
-  post-conditions: MrsPCeilingRequired
-  pre-conditions:
-    Home: all
-    Helping: all
-    PriorityHome:
-    - None
-    PriorityHelping:
-    - Helping
+    PriorityThird:
+    - Absent
 type: requirement
