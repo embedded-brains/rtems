@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 glossary-type: term
 links:
@@ -8,10 +8,10 @@ links:
   uid: group
 term: job
 text: |
-  A job denotes the code which the ${../glossary/ownertask:/term} executes
-  between two successive calls to ${../if/period:/name} (excluding those using
-  ${../if/period-status-define:/name}). A job starts when the first of these two
-  ${../if/period:/name} calls returns. A job ends with the next call to
-  ${../if/period:/name} or a call to ${../if/cancel:/name} or
-  ${../if/delete:/name}.
+  A job of a period is a ${/glossary/job:/term} of the
+  ${../glossary/ownertask:/term} of the period. A call to ${../if/period:/name}
+  or the timeout of the period releases the job. A job ends with the next call to
+  ${../if/period:/name}, ${../if/cancel:/name} or ${../if/delete:/name} for the
+  period. These calls exclude a call to ${../if/period:/name} with the length
+  ${../if/period-status-define:/name}.
 type: glossary

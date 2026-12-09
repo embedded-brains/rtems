@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -29,16 +29,19 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->release_job_counter, 1 );
     text: |
-      The ${../glossary/ownertask:/term} of the period shall release a
-      ${../glossary/job:/term} with a ${../glossary/deadline:/term} equal to the
-      ${/glossary/clock-tick:/term} plus the next period length by the timeout
-      operation.
+      The timeout operation shall execute the
+      ${/glossary/scheduleroperation-releasejob:/term} for the
+      ${../glossary/ownertask:/term} of the period with a
+      ${../glossary/deadline:/term} equal to the current
+      ${/glossary/clock-tick:/term} plus the length of the most recent call to
+      ${../if/period:/name} for the period.
   - name: 'No'
     test-code: |
       T_eq_u32( ctx->release_job_counter, 0 );
     text: |
-      The ${../glossary/ownertask:/term} of the period shall not release a
-      ${../glossary/job:/term} by the timeout operation.
+      The timeout operation shall not execute the
+      ${/glossary/scheduleroperation-releasejob:/term} for the
+      ${../glossary/ownertask:/term} of the period.
   test-epilogue: null
   test-prologue: null
 - name: Unblock
@@ -78,11 +81,12 @@ post-conditions:
       T_true( _Watchdog_Is_scheduled( &ctx->period->Timer ) );
       T_eq_u64(
         ctx->period->Timer.expire,
-        rtems_clock_get_ticks_since_boot() + 1
+        (uint64_t) rtems_clock_get_ticks_since_boot() + ctx->next_length
       );
     text: |
-      The timeout timer of the period shall expired at the current
-      ${/glossary/clock-tick:/term} plus the next period length.
+      The timeout timer of the period shall expire at the current
+      ${/glossary/clock-tick:/term} plus the length of the most recent call to
+      ${../if/period:/name} for the period.
   test-epilogue: null
   test-prologue: null
 - name: Uptime
@@ -96,6 +100,8 @@ post-conditions:
   - name: Set
     test-code: |
       T_ne_i64( ctx->uptime_before, ctx->period->time_period_initiated );
+      T_ge_i64( ctx->period->time_period_initiated, ctx->uptime_lower );
+      T_le_i64( ctx->period->time_period_initiated, ctx->uptime_upper );
     text: |
       The period initiated ${/glossary/clock-monotonic:/term} value shall be set to
       the ${/glossary/clock-monotonic:/term} at some time point during the timeout
@@ -113,6 +119,8 @@ post-conditions:
   - name: Set
     test-code: |
       T_ne_i64( ctx->cpu_usage_before, ctx->period->cpu_usage_period_initiated );
+      T_ge_i64( ctx->period->cpu_usage_period_initiated, ctx->cpu_usage_lower );
+      T_le_i64( ctx->period->cpu_usage_period_initiated, ctx->cpu_usage_upper );
     text: |
       The period initiated CPU usage of the ${../glossary/ownertask:/term} value
       shall be set to the CPU usage of the ${../glossary/ownertask:/term} at some
@@ -123,6 +131,16 @@ pre-conditions:
 - name: WaitFor
   states:
   - name: PeriodSelf
+    representatives:
+    - name: Min
+      test-code: |
+        ctx->next_length = 1;
+    - name: Two
+      test-code: |
+        ctx->next_length = 2;
+    - name: Max
+      test-code: |
+        ctx->next_length = UINT32_MAX;
     test-code: |
       ctx->wait_for_period = true;
       ctx->period_is_other = false;
@@ -132,12 +150,14 @@ pre-conditions:
     test-code: |
       ctx->wait_for_period = true;
       ctx->period_is_other = true;
+      ctx->next_length = 1;
     text: |
       While the ${../glossary/ownertask:/term} of the period waits for another
       period.
   - name: Other
     test-code: |
       ctx->wait_for_period = false;
+      ctx->next_length = 1;
     text: |
       While the ${../glossary/ownertask:/term} of the period does not wait for a
       period.
@@ -250,6 +270,12 @@ test-context:
   member: |
     bool intend_to_block
 - brief: |
+    This member contains the length of the most recent call to
+    ${../if/period:/name} for the period.
+  description: null
+  member: |
+    rtems_interval next_length
+- brief: |
     This member contains the ${../glossary/postponedjob:/plural} count before the
     timeout.
   description: null
@@ -266,6 +292,30 @@ test-context:
   member: |
     Timestamp_Control cpu_usage_before
 - brief: |
+    This member contains the ${/glossary/clock-monotonic:/term} value before the
+    clock tick.
+  description: null
+  member: |
+    Timestamp_Control uptime_lower
+- brief: |
+    This member contains the ${/glossary/clock-monotonic:/term} value after the
+    clock tick.
+  description: null
+  member: |
+    Timestamp_Control uptime_upper
+- brief: |
+    This member contains the CPU usage of the ${../glossary/ownertask:/term} before
+    the clock tick.
+  description: null
+  member: |
+    Timestamp_Control cpu_usage_lower
+- brief: |
+    This member contains the CPU usage of the ${../glossary/ownertask:/term} after
+    the clock tick.
+  description: null
+  member: |
+    Timestamp_Control cpu_usage_upper
+- brief: |
     This member contains the release ${../glossary/job:/term} counter.
   description: null
   member: |
@@ -280,6 +330,7 @@ test-description: null
 test-header: null
 test-includes:
 - rtems/rtems/ratemonimpl.h
+- rtems/score/todimpl.h
 - rtems/test-scheduler.h
 test-local-includes:
 - tx-support.h
@@ -317,7 +368,11 @@ test-support: |
     ctx->cpu_usage_before = ctx->period->cpu_usage_period_initiated;
     scheduler_log = T_scheduler_record_10( &scheduler_log_10 );
     T_null( scheduler_log );
+    _TOD_Get_uptime( &ctx->uptime_lower );
+    ctx->cpu_usage_lower = _Thread_Get_CPU_time_used( ctx->period->owner );
     ClockTick();
+    _TOD_Get_uptime( &ctx->uptime_upper );
+    ctx->cpu_usage_upper = _Thread_Get_CPU_time_used( ctx->period->owner );
     scheduler_log = T_scheduler_record( NULL );
     T_eq_ptr( &scheduler_log->header, &scheduler_log_10.header );
 
@@ -339,7 +394,7 @@ test-support: |
           ++ctx->release_job_counter;
           T_eq_u64(
             event->release_job.deadline,
-            rtems_clock_get_ticks_since_boot() + 1
+            (uint64_t) rtems_clock_get_ticks_since_boot() + ctx->next_length
           );
           break;
         case T_SCHEDULER_UNBLOCK:
@@ -416,7 +471,7 @@ test-support: |
           T_scheduler_set_event_handler( SchedulerBlock, ctx );
         }
 
-        sc = rtems_rate_monotonic_period( ctx->period_id, 1 );
+        sc = rtems_rate_monotonic_period( ctx->period_id, ctx->next_length );
         T_rsc_success( sc );
       }
 

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 glossary-type: term
 links:
@@ -23,9 +23,10 @@ text: |
   provide the same value for parameter ${../if/period:/params[1]/name}. That is,
   the intervals of a period must have a strictly regular length. If that is not
   the case and the period enters ${../glossary/expired:/term}
-  ${../glossary/state:/term}, future period ${../glossary/deadline:/term} are set
-  arbitrarily because the use of ${../glossary/postponedjob:/plural} implicitly
-  assumes a fixed time length for future ${../glossary/job:/plural}.
+  ${../glossary/state:/term}, the ${../glossary/deadline:/plural} of the
+  ${../glossary/postponedjob:/plural} follow the length of the most recent
+  ${../if/period:/name} call, and not the lengths of the calls which release
+  these ${../glossary/job:/plural}.
 
   Note, an interval denotes a time while ${../glossary/job:/term} denotes code.
   Note also, if a first call to ${../if/period:/name} which does not use

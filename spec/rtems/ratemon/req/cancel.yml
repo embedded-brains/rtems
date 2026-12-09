@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -14,7 +14,7 @@ post-conditions:
       T_rsc_success( ctx->status );
     text: |
       The return status of ${../if/cancel:/name} shall be
-      ${../../status/if/successful:/name}
+      ${../../status/if/successful:/name}.
   - name: InvId
     test-code: |
       T_rsc( ctx->status, RTEMS_INVALID_ID );
@@ -42,9 +42,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->period_status.state, ctx->previous_state );
     text: |
-      Objects referenced by the ${../if/cancel:/params[0]/name} parameter in past
-      calls to ${../if/cancel:/name} shall not be accessed by the
-      ${../if/cancel:/name} call (see also ${../glossary/nop:/term}).
+      The ${../glossary/state:/term} of the period shall not be modified by the
+      ${../if/cancel:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Postponed
@@ -62,9 +61,8 @@ post-conditions:
         ctx->postponed_jobs_count
       );
     text: |
-      Objects referenced by the ${../if/cancel:/params[0]/name} parameter in past
-      calls to ${../if/cancel:/name} shall not be accessed by the
-      ${../if/cancel:/name} call (see also ${../glossary/nop:/term}).
+      The count of ${../glossary/postponedjob:/plural} of the period shall not be
+      modified by the ${../if/cancel:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Scheduler
@@ -91,12 +89,14 @@ pre-conditions:
     test-code: |
       ctx->id_param = ctx->period_id;
     text: |
-      While the ${../if/cancel:/params[0]/name} parameter is valid.
+      While the ${../if/cancel:/params[0]/name} parameter is associated with the
+      period.
   - name: Invalid
     test-code: |
       ctx->id_param = RTEMS_ID_NONE;
     text: |
-      While the ${../if/cancel:/params[0]/name} parameter is invalid.
+      While the ${../if/cancel:/params[0]/name} parameter is not associated with a
+      period.
   test-epilogue: null
   test-prologue: null
 - name: Caller
@@ -105,15 +105,14 @@ pre-conditions:
     test-code: |
       ctx->do_action = Action;
     text: |
-      While the ${/glossary/task:/term} invoking ${../if/cancel:/name} is the
-      ${/glossary/task:/term} which created the period - the
-      ${../glossary/ownertask:/term}.
+      While the calling ${/glossary/task:/term} is the ${../glossary/ownertask:/term}
+      of the period.
   - name: OtherTask
     test-code: |
       ctx->do_action = WorkerTaskAction;
     text: |
-      While the ${/glossary/task:/term} invoking ${../if/cancel:/name} is not the
-      ${../glossary/ownertask:/term}.
+      While the calling ${/glossary/task:/term} is not the
+      ${../glossary/ownertask:/term} of the period.
   test-epilogue: null
   test-prologue: null
 - name: State
@@ -123,8 +122,8 @@ pre-conditions:
       /* Nothing to do here as the period is newly created. */
       ctx->previous_state = RATE_MONOTONIC_INACTIVE;
     text: |
-      While the ${../if/cancel:/params[0]/name} parameter references an period object
-      in ${../glossary/inactive:/term} ${../glossary/state:/term}.
+      While the ${../glossary/state:/term} of the period is
+      ${../glossary/inactive:/term}.
   - name: Active
     test-code: |
       rtems_status_code status;
@@ -132,8 +131,8 @@ pre-conditions:
       T_rsc_success( status );
       ctx->previous_state = RATE_MONOTONIC_ACTIVE;
     text: |
-      While the ${../if/cancel:/params[0]/name} parameter references an period object
-      in ${../glossary/active:/term} ${../glossary/state:/term}.
+      While the ${../glossary/state:/term} of the period is
+      ${../glossary/active:/term}.
   - name: Expired
     test-code: |
       rtems_status_code status;
@@ -141,8 +140,8 @@ pre-conditions:
       T_rsc_success( status );
       ctx->previous_state = RATE_MONOTONIC_EXPIRED;
     text: |
-      While the ${../if/cancel:/params[0]/name} parameter references an period object
-      in ${../glossary/expired:/term} ${../glossary/state:/term}.
+      While the ${../glossary/state:/term} of the period is
+      ${../glossary/expired:/term}.
   test-epilogue: null
   test-prologue: null
 - name: Postponed
@@ -151,18 +150,18 @@ pre-conditions:
     test-code: |
       ctx->postponed_jobs_count = 0;
     text: |
-      While the period is not in ${../glossary/expired:/term}
-      ${../glossary/state:/term}.
+      While the count of ${../glossary/postponedjob:/plural} of the period is zero.
   - name: One
     test-code: |
       CreatePostponedJobs( ctx, 1 );
     text: |
-      While there is one ${../glossary/postponedjob:/term}.
+      While the count of ${../glossary/postponedjob:/plural} of the period is one.
   - name: Several
     test-code: |
       CreatePostponedJobs( ctx, 5 );
     text: |
-      While there are two or more ${../glossary/postponedjob:/plural}.
+      While the count of ${../glossary/postponedjob:/plural} of the period is greater
+      than one.
   test-epilogue: null
   test-prologue: null
 rationale: null
