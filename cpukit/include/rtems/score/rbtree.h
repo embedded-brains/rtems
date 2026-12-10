@@ -187,9 +187,9 @@ static inline uintptr_t _RBTree_Parent_color(
  * @param color is the color.
  */
 static inline void _RBTree_Set_parent_and_color(
-  RBTree_Node *the_node,
-  RBTree_Node *parent,
-  int          color
+  RBTree_Node       *the_node,
+  const RBTree_Node *parent,
+  int                color
 )
 {
   the_node->rbn_parent_color = _RBTree_Parent_color( parent, color );
@@ -217,8 +217,8 @@ static inline void _RBTree_Set_color( RBTree_Node *the_node, int color )
  * @param parent is the parent.
  */
 static inline void _RBTree_Set_parent(
-  RBTree_Node *the_node,
-  RBTree_Node *parent
+  RBTree_Node       *the_node,
+  const RBTree_Node *parent
 )
 {
   the_node->rbn_parent_color = (uintptr_t) parent |
@@ -673,9 +673,9 @@ RBTree_Node *_RBTree_Successor( const RBTree_Node *node );
  * @param[out] replacement The replacement node.
  */
 void _RBTree_Replace_node(
-  RBTree_Control *the_rbtree,
-  RBTree_Node    *victim,
-  RBTree_Node    *replacement
+  RBTree_Control    *the_rbtree,
+  const RBTree_Node *victim,
+  RBTree_Node       *replacement
 );
 
 /**
