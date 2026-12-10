@@ -1462,7 +1462,7 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "metrixpp", specifier = ">=1.8.1" },
     { name = "pykwalify", specifier = ">=1.8.0" },
-    { name = "specmake", specifier = ">=1.10.26" },
+    { name = "specmake", specifier = ">=1.10.28" },
     { name = "sphinx-book-theme", specifier = ">=1.1.4" },
     { name = "sphinx-copybutton", specifier = ">=0.5.2" },
 ]
@@ -1993,7 +1993,7 @@ wheels = [
 
 [[package]]
 name = "specmake"
-version = "1.10.26"
+version = "1.10.28"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gcovr" },
@@ -2015,9 +2015,9 @@ dependencies = [
     { name = "sphinxcontrib-serializinghtml" },
     { name = "yapf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d9/52/90d7a4172654bc6ad01e74958586fc6231ec0144bda7bfd753a2cd7bfe14/specmake-1.10.26.tar.gz", hash = "sha256:84f6f8383cd49b56ab834133cbcc864fbd7b7ed26d96fcbde7ec61438eec3713", size = 301862, upload-time = "2026-12-10T02:37:48.836Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0e/a4/45a2a9cb669500bc607e09f65563347b36d9ac8f42cccd33bdfc8f08463b/specmake-1.10.28.tar.gz", hash = "sha256:efba3eee35a2162042aacc532ca401105f90fda4430672ba19dd779d66b6b888", size = 302323, upload-time = "2026-12-10T22:45:40.451Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/60/cf/794a74966fe4751b7c9808266bd4e1b852bbc28294fe68a8d5e5a28d32b4/specmake-1.10.26-py3-none-any.whl", hash = "sha256:2ab06d6f4c0c3c8ad7f220f346caa20ea90f0e44ab1b20ee04714656636ffd24", size = 377379, upload-time = "2026-12-10T02:37:47.283Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/39/722d84ca56dd5324440dda1dc99744b8a942424a03dbfa4c9ed237f7da1a/specmake-1.10.28-py3-none-any.whl", hash = "sha256:fa44f418a133dc213831d85086e0318b3ec7646b711f97691a99ff7861e223a8", size = 377811, upload-time = "2026-12-10T22:45:39.045Z" },
 ]
 
 [[package]]
