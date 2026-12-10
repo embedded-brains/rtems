@@ -5399,10 +5399,34 @@
  * enabled.
  *
  * @par Constraints
- * The configuration option is not included in the pre-qualified feature set of
- * RTEMS. Applications which are restricted to only use interfaces of the
- * pre-qualified feature set of RTEMS shall not use the application
- * configuration option.
+ * @parblock
+ * The following constraints apply to this configuration option:
+ *
+ * - Where the system was built with SMP support enabled, where the scheduler
+ *   table contains a scheduler of one of the following algorithms, the value
+ *   of @ref CONFIGURE_MAXIMUM_PROCESSORS shall be one:
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#constant-bandwidth-server-scheduling-cbs">Constant
+ *     Bandwidth Server Scheduling (CBS)</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#earliest-deadline-first-scheduler">Earliest
+ *     Deadline First Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#deterministic-priority-scheduler">Deterministic
+ *     Priority Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#simple-priority-scheduler">Simple
+ *     Priority Scheduler</a>
+ *
+ * - The configuration option is not included in the pre-qualified feature set
+ *   of RTEMS. Applications which are restricted to only use interfaces of the
+ *   pre-qualified feature set of RTEMS shall not use the application
+ *   configuration option.
+ * @endparblock
  *
  * @par Notes
  * @parblock
@@ -5433,10 +5457,34 @@
  * enabled.
  *
  * @par Constraints
- * The configuration option is not included in the pre-qualified feature set of
- * RTEMS. Applications which are restricted to only use interfaces of the
- * pre-qualified feature set of RTEMS shall not use the application
- * configuration option.
+ * @parblock
+ * The following constraints apply to this configuration option:
+ *
+ * - Where the system was built with SMP support enabled, where the scheduler
+ *   table contains a scheduler of one of the following algorithms, the value
+ *   of @ref CONFIGURE_MAXIMUM_PROCESSORS shall be one:
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#constant-bandwidth-server-scheduling-cbs">Constant
+ *     Bandwidth Server Scheduling (CBS)</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#earliest-deadline-first-scheduler">Earliest
+ *     Deadline First Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#deterministic-priority-scheduler">Deterministic
+ *     Priority Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#simple-priority-scheduler">Simple
+ *     Priority Scheduler</a>
+ *
+ * - The configuration option is not included in the pre-qualified feature set
+ *   of RTEMS. Applications which are restricted to only use interfaces of the
+ *   pre-qualified feature set of RTEMS shall not use the application
+ *   configuration option.
+ * @endparblock
  *
  * @par Notes
  * @parblock
@@ -5564,6 +5612,29 @@
  * If this configuration option is undefined, then the described feature is not
  * enabled.
  *
+ * @par Constraints
+ * @parblock
+ * Where the system was built with SMP support enabled, where the scheduler
+ * table contains a scheduler of one of the following algorithms, the value of
+ * @ref CONFIGURE_MAXIMUM_PROCESSORS shall be one:
+ *
+ * - <a
+ *   href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#constant-bandwidth-server-scheduling-cbs">Constant
+ *   Bandwidth Server Scheduling (CBS)</a>
+ *
+ * - <a
+ *   href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#earliest-deadline-first-scheduler">Earliest
+ *   Deadline First Scheduler</a>
+ *
+ * - <a
+ *   href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#deterministic-priority-scheduler">Deterministic
+ *   Priority Scheduler</a>
+ *
+ * - <a
+ *   href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#simple-priority-scheduler">Simple
+ *   Priority Scheduler</a>
+ * @endparblock
+ *
  * @par Notes
  * @parblock
  * This scheduler configuration option is an advanced configuration option.
@@ -5680,10 +5751,34 @@
  * enabled.
  *
  * @par Constraints
- * The configuration option is not included in the pre-qualified feature set of
- * RTEMS. Applications which are restricted to only use interfaces of the
- * pre-qualified feature set of RTEMS shall not use the application
- * configuration option.
+ * @parblock
+ * The following constraints apply to this configuration option:
+ *
+ * - Where the system was built with SMP support enabled, where the scheduler
+ *   table contains a scheduler of one of the following algorithms, the value
+ *   of @ref CONFIGURE_MAXIMUM_PROCESSORS shall be one:
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#constant-bandwidth-server-scheduling-cbs">Constant
+ *     Bandwidth Server Scheduling (CBS)</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#earliest-deadline-first-scheduler">Earliest
+ *     Deadline First Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#deterministic-priority-scheduler">Deterministic
+ *     Priority Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#simple-priority-scheduler">Simple
+ *     Priority Scheduler</a>
+ *
+ * - The configuration option is not included in the pre-qualified feature set
+ *   of RTEMS. Applications which are restricted to only use interfaces of the
+ *   pre-qualified feature set of RTEMS shall not use the application
+ *   configuration option.
+ * @endparblock
  *
  * @par Notes
  * @parblock
@@ -5818,6 +5913,26 @@
  *
  * - Where the system was build with SMP support enabled, the table shall have
  *   one or more entries, otherwise it shall have exactly one entry.
+ *
+ * - Where the system was built with SMP support enabled, where the scheduler
+ *   table contains a scheduler of one of the following algorithms, the value
+ *   of @ref CONFIGURE_MAXIMUM_PROCESSORS shall be one:
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#constant-bandwidth-server-scheduling-cbs">Constant
+ *     Bandwidth Server Scheduling (CBS)</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#earliest-deadline-first-scheduler">Earliest
+ *     Deadline First Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#deterministic-priority-scheduler">Deterministic
+ *     Priority Scheduler</a>
+ *
+ *   - <a
+ *     href="@rtemsdocs/c-user/scheduling-concepts/uniprocessor-schedulers.html#simple-priority-scheduler">Simple
+ *     Priority Scheduler</a>
  * @endparblock
  *
  * @par Notes
