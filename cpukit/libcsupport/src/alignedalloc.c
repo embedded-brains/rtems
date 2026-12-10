@@ -53,6 +53,7 @@ void *aligned_alloc( size_t alignment, size_t size )
   }
 
   if ( size == 0 ) {
+    errno = EINVAL;
     return NULL;
   }
 
