@@ -59,7 +59,7 @@ SYM(apic_spurious_handler):
 
 /*
  * Each IDT vector from 32 up to 255 has an interrupt entry.  The entries pass
- * the IDT vector to _ISR_Handler.  The instructions of an entry take at most
+ * the IDT vector to the frame copy.  The instructions of an entry take at most
  * 15 bytes, so the alignment places the entries 16 bytes apart.  The vectors
  * below 32 are the exception vectors of the processor.  They have their own
  * prologues in exception.S.
@@ -72,11 +72,49 @@ SYM(amd64_interrupt_entries):
   .p2align 4
   pushq REG_ARG0
   movq  $amd64_idt_vector, REG_ARG0
+  jmp   SYM(amd64_interrupt_copy_frame)
+.set amd64_idt_vector, amd64_idt_vector + 1
+.endr
+
+/*
+ * The interrupt gates select the entry stack of the interrupt stack table, so
+ * the processor pushes its frame onto the entry stack and not onto the stack
+ * of the interrupted context.  The code below copies the frame and the saved
+ * REG_ARG0 to the stack of the interrupted context, below the red zone of the
+ * x86-64 ABI, and continues there.  Interrupts stay disabled until the copy
+ * is done, so the entry stack is free again when interrupts nest.
+ */
+.set RED_ZONE_SIZE,          128
+.set ENTRY_FRAME_SIZE,       48
+.set ENTRY_STACK_RCX,        0
+.set ENTRY_STACK_RAX,        8
+.set ENTRY_STACK_FRAME,      16
+.set ENTRY_STACK_RSP,        ENTRY_STACK_FRAME + 32
+
+SYM(amd64_interrupt_copy_frame):
+  pushq rax
+  pushq rcx
+
+  /* Align like the processor and reserve the saved REG_ARG0 and the frame */
+  movq  ENTRY_STACK_RSP(rsp), rax
+  subq  $RED_ZONE_SIZE, rax
+  andq  $-16, rax
+  subq  $ENTRY_FRAME_SIZE, rax
+
+  /* Copy REG_ARG0, RIP, CS, RFLAGS, RSP and SS */
+.irp offset, 0, 8, 16, 24, 32, 40
+  movq  (ENTRY_STACK_FRAME + \offset)(rsp), rcx
+  movq  rcx, \offset(rax)
+.endr
+
+  movq  rsp, rcx
+  movq  rax, rsp
+  movq  ENTRY_STACK_RAX(rcx), rax
+  movq  ENTRY_STACK_RCX(rcx), rcx
+
   pushq SCRATCH_REG0
   pushq SCRATCH_REG1
   jmp   SYM(_ISR_Handler)
-.set amd64_idt_vector, amd64_idt_vector + 1
-.endr
 
 SYM(_ISR_Handler):
 .save_cpu_interrupt_frame:

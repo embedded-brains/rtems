@@ -43,6 +43,12 @@
 #define AMD64_PROCESSOR_COUNT 1
 #endif
 
+/*
+ * The interrupt entry code keeps the frame of the processor and three
+ * registers on this stack.
+ */
+#define AMD64_INTERRUPT_ENTRY_STACK_SIZE 64
+
 /* The null, code and data segments come before the task state segments */
 #define GDT_TSS_FIRST_INDEX 3
 
@@ -69,6 +75,9 @@ typedef struct {
 } RTEMS_PACKED amd64_task_state_segment;
 
 static amd64_task_state_segment amd64_tss[AMD64_PROCESSOR_COUNT];
+
+static uint8_t amd64_interrupt_entry_stacks[AMD64_PROCESSOR_COUNT]
+    [AMD64_INTERRUPT_ENTRY_STACK_SIZE] RTEMS_ALIGNED(16);
 
 /*
  * The NMI, the double fault and the machine check have one stack each.  The
@@ -119,6 +128,9 @@ void amd64_load_task_state_segment(uint32_t cpu_index)
     uint32_t limit = sizeof(*tss) - 1;
     uint16_t selector = (uint16_t) (index * sizeof(gdt_entry));
 
+    tss->ist[AMD64_IST_INDEX_INTERRUPT - 1] = (uint64_t)
+        &amd64_interrupt_entry_stacks[cpu_index]
+            [AMD64_INTERRUPT_ENTRY_STACK_SIZE];
     tss->ist[AMD64_IST_INDEX_NMI - 1] = (uint64_t)
         &amd64_nmi_stacks[cpu_index][AMD64_EXCEPTION_STACK_SIZE];
     tss->ist[AMD64_IST_INDEX_DOUBLE_FAULT - 1] = (uint64_t)

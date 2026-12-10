@@ -40,6 +40,11 @@
 #define GDT_DATA_SEG_OFFSET 0x10
 
 /**
+ * @brief Interrupt stack table entry used by the interrupts.
+ */
+#define AMD64_IST_INDEX_INTERRUPT 1
+
+/**
  * @brief Interrupt stack table entry used by the raw interrupt handlers.
  */
 #define AMD64_IST_INDEX_RAW 2

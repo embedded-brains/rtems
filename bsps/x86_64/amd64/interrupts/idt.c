@@ -469,20 +469,29 @@ void bsp_interrupt_facility_initialize(void)
   amd64_interrupt_vectors[AMD64_IDT_VECTOR_IPI] = BSP_VECTOR_IPI;
   amd64_interrupt_vectors[AMD64_IDT_VECTOR_SOFTWARE] = BSP_VECTOR_SOFTWARE;
 
+  /*
+   * The interrupt entries start on the entry stack of the interrupt stack
+   * table and continue on the stack of the interrupted context below its red
+   * zone.
+   */
   for (uint32_t i = BSP_VECTOR_APIC_FIRST; i < IDT_SIZE; i++) {
     amd64_install_interrupt_descriptor(
       i,
       (uintptr_t) &amd64_interrupt_entries[
         (i - BSP_VECTOR_APIC_FIRST) * AMD64_INTERRUPT_ENTRY_SIZE
       ],
-      0
+      AMD64_IST_INDEX_INTERRUPT
     );
   }
 
+  /*
+   * The spurious interrupt handler returns at once, so the entry stack is
+   * sufficient for it.
+   */
   amd64_install_interrupt_descriptor(
     BSP_VECTOR_SPURIOUS,
     (uintptr_t) apic_spurious_handler,
-    0
+    AMD64_IST_INDEX_INTERRUPT
   );
 
   /*
