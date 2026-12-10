@@ -111,10 +111,10 @@ static inline void _Scheduler_priority_Ready_queue_initialize(
   Priority_Control maximum_priority
 )
 {
-  size_t index;
+  size_t priority;
 
-  for ( index = 0; index <= (size_t) maximum_priority; ++index ) {
-    _Chain_Initialize_empty( &ready_queues[ index ] );
+  for ( priority = 0; priority <= (size_t) maximum_priority; ++priority ) {
+    _Chain_Initialize_empty( &ready_queues[ priority ] );
   }
 }
 
@@ -225,10 +225,10 @@ static inline Chain_Node *_Scheduler_priority_Ready_queue_first(
   Chain_Control            *ready_queues
 )
 {
-  Priority_Control index = _Priority_bit_map_Get_highest( bit_map );
-  Chain_Node      *first = _Chain_First( &ready_queues[ index ] );
+  Priority_Control priority = _Priority_bit_map_Get_highest( bit_map );
+  Chain_Node      *first = _Chain_First( &ready_queues[ priority ] );
 
-  _Assert( first != _Chain_Tail( &ready_queues[ index ] ) );
+  _Assert( first != _Chain_Tail( &ready_queues[ priority ] ) );
 
   return first;
 }

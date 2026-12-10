@@ -731,15 +731,15 @@ static inline uint32_t _Scheduler_Get_index_by_id( Objects_Id id )
  */
 static inline const Scheduler_Control *_Scheduler_Get_by_id( Objects_Id id )
 {
-  uint32_t index;
+  uint32_t scheduler_index;
 
-  index = _Scheduler_Get_index_by_id( id );
+  scheduler_index = _Scheduler_Get_index_by_id( id );
 
-  if ( index >= _Scheduler_Count ) {
+  if ( scheduler_index >= _Scheduler_Count ) {
     return NULL;
   }
 
-  return &_Scheduler_Table[ index ];
+  return &_Scheduler_Table[ scheduler_index ];
 }
 
 /**

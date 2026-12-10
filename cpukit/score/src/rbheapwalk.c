@@ -209,15 +209,15 @@ static bool _RBHeap_Walk_slab(
   desc = slab->returned;
 
   while ( desc != NULL ) {
-    uintptr_t index;
+    uintptr_t slot_index;
 
-    index = _RBHeap_Walk_index( slab, desc );
+    slot_index = _RBHeap_Walk_index( slab, desc );
 
     if (
       returned == slab->untouched - 1 - live ||
-      _RBHeap_Slab_of( desc ) != slab || index == 0 ||
-      index >= slab->untouched || _RBHeap_Const_slot( slab, index ) != desc ||
-      desc->size != 0
+      _RBHeap_Slab_of( desc ) != slab || slot_index == 0 ||
+      slot_index >= slab->untouched ||
+      _RBHeap_Const_slot( slab, slot_index ) != desc || desc->size != 0
     ) {
       return false;
     }
@@ -262,21 +262,21 @@ static bool _RBHeap_Walk_slot(
 )
 {
   const RBHeap_Slab *slab;
-  uintptr_t          index;
+  uintptr_t          slot_index;
 
   slab = _RBHeap_Slab_of( desc );
-  index = _RBHeap_Walk_index( slab, desc );
+  slot_index = _RBHeap_Walk_index( slab, desc );
 
   if (
-    index == 0 || index >= slab->untouched ||
-    _RBHeap_Const_slot( slab, index ) != desc
+    slot_index == 0 || slot_index >= slab->untouched ||
+    _RBHeap_Const_slot( slab, slot_index ) != desc
   ) {
     return false;
   }
 
   ++counts->descriptors;
 
-  if ( index == 1 && slab->live == RBHEAP_SLAB_SLOTS - 1 ) {
+  if ( slot_index == 1 && slab->live == RBHEAP_SLAB_SLOTS - 1 ) {
     return _RBHeap_Walk_count_slab( control, slab, counts );
   }
 

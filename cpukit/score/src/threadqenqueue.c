@@ -123,7 +123,7 @@ static Thread_queue_Link *_Thread_queue_Link_find(
 }
 
 static Thread_queue_Deadlock_status _Thread_queue_Link_add(
-  Thread_queue_Link  *link,
+  Thread_queue_Link  *queue_link,
   Thread_queue_Queue *source,
   Thread_queue_Queue *target
 )
@@ -132,8 +132,8 @@ static Thread_queue_Deadlock_status _Thread_queue_Link_add(
   Thread_queue_Queue *recursive_target;
   ISR_lock_Context    lock_context;
 
-  link->source = source;
-  link->target = target;
+  queue_link->source = source;
+  queue_link->target = target;
 
   links = &_Thread_queue_Links;
   recursive_target = target;
@@ -159,7 +159,7 @@ static Thread_queue_Deadlock_status _Thread_queue_Link_add(
 
   _RBTree_Insert_inline(
     &links->Links,
-    &link->Registry_node,
+    &queue_link->Registry_node,
     source,
     _Thread_queue_Link_less
   );
@@ -168,7 +168,7 @@ static Thread_queue_Deadlock_status _Thread_queue_Link_add(
   return THREAD_QUEUE_NO_DEADLOCK;
 }
 
-static void _Thread_queue_Link_remove( Thread_queue_Link *link )
+static void _Thread_queue_Link_remove( Thread_queue_Link *queue_link )
 {
   Thread_queue_Links *links;
   ISR_lock_Context    lock_context;
@@ -176,7 +176,7 @@ static void _Thread_queue_Link_remove( Thread_queue_Link *link )
   links = &_Thread_queue_Links;
 
   _ISR_lock_Acquire( &links->Lock, &lock_context );
-  _RBTree_Extract( &links->Links, &link->Registry_node );
+  _RBTree_Extract( &links->Links, &queue_link->Registry_node );
   _ISR_lock_Release( &links->Lock, &lock_context );
 }
 #endif
@@ -194,27 +194,30 @@ static
   node = _Chain_Last( &queue_context->Path.Links );
 
   while ( head != node ) {
-    Thread_queue_Link *link;
+    Thread_queue_Link *queue_link;
 
-    link = THREAD_QUEUE_LINK_OF_PATH_NODE( node );
+    queue_link = THREAD_QUEUE_LINK_OF_PATH_NODE( node );
 
-    if ( link->Lock_context.Wait.queue != NULL ) {
-      _Thread_queue_Link_remove( link );
+    if ( queue_link->Lock_context.Wait.queue != NULL ) {
+      _Thread_queue_Link_remove( queue_link );
       _Thread_Wait_release_queue_critical(
-        link->Lock_context.Wait.queue,
-        &link->Lock_context
+        queue_link->Lock_context.Wait.queue,
+        &queue_link->Lock_context
       );
-      _Thread_Wait_remove_request( link->owner, &link->Lock_context );
+      _Thread_Wait_remove_request(
+        queue_link->owner,
+        &queue_link->Lock_context
+      );
     } else {
       _Thread_Wait_release_default_critical(
-        link->owner,
-        &link->Lock_context.Lock_context
+        queue_link->owner,
+        &queue_link->Lock_context.Lock_context
       );
     }
 
     node = _Chain_Previous( node );
 #if defined( RTEMS_DEBUG )
-    _Chain_Set_off_chain( &link->Path_node );
+    _Chain_Set_off_chain( &queue_link->Path_node );
 #endif
   }
 #else
@@ -246,16 +249,19 @@ static void _Thread_queue_Path_append_deadlock_thread(
   }
 
   if ( deadlock != NULL ) {
-    Thread_queue_Link *link;
+    Thread_queue_Link *queue_link;
 
-    link = &queue_context->Path.Deadlock;
-    _Chain_Initialize_node( &link->Path_node );
-    _Chain_Append_unprotected( &queue_context->Path.Links, &link->Path_node );
-    link->owner = deadlock;
-    link->Lock_context.Wait.queue = NULL;
+    queue_link = &queue_context->Path.Deadlock;
+    _Chain_Initialize_node( &queue_link->Path_node );
+    _Chain_Append_unprotected(
+      &queue_context->Path.Links,
+      &queue_link->Path_node
+    );
+    queue_link->owner = deadlock;
+    queue_link->Lock_context.Wait.queue = NULL;
     _Thread_Wait_acquire_default_critical(
       deadlock,
-      &link->Lock_context.Lock_context
+      &queue_link->Lock_context.Lock_context
     );
   }
 }
@@ -272,7 +278,7 @@ static
 {
   Thread_Control *owner;
 #if defined( RTEMS_SMP )
-  Thread_queue_Link  *link;
+  Thread_queue_Link  *queue_link;
   Thread_queue_Queue *target;
 
   /*
@@ -299,51 +305,63 @@ static
   _Chain_Initialize_node(
     &queue_context->Path.Start.Lock_context.Wait.Gate.Node
   );
-  link = &queue_context->Path.Start;
-  _RBTree_Initialize_node( &link->Registry_node );
-  _Chain_Initialize_node( &link->Path_node );
+  queue_link = &queue_context->Path.Start;
+  _RBTree_Initialize_node( &queue_link->Registry_node );
+  _Chain_Initialize_node( &queue_link->Path_node );
 
   do {
-    _Chain_Append_unprotected( &queue_context->Path.Links, &link->Path_node );
-    link->owner = owner;
+    _Chain_Append_unprotected(
+      &queue_context->Path.Links,
+      &queue_link->Path_node
+    );
+    queue_link->owner = owner;
 
     _Thread_Wait_acquire_default_critical(
       owner,
-      &link->Lock_context.Lock_context
+      &queue_link->Lock_context.Lock_context
     );
 
     target = owner->Wait.queue;
-    link->Lock_context.Wait.queue = target;
+    queue_link->Lock_context.Wait.queue = target;
 
     if ( target != NULL ) {
       Thread_queue_Deadlock_status deadlock_status;
 
-      deadlock_status = _Thread_queue_Link_add( link, queue, target );
+      deadlock_status = _Thread_queue_Link_add( queue_link, queue, target );
 
       if ( deadlock_status == THREAD_QUEUE_NO_DEADLOCK ) {
         _Thread_queue_Gate_add(
           &owner->Wait.Lock.Pending_requests,
-          &link->Lock_context.Wait.Gate
+          &queue_link->Lock_context.Wait.Gate
         );
         _Thread_Wait_release_default_critical(
           owner,
-          &link->Lock_context.Lock_context
+          &queue_link->Lock_context.Lock_context
         );
-        _Thread_Wait_acquire_queue_critical( target, &link->Lock_context );
+        _Thread_Wait_acquire_queue_critical(
+          target,
+          &queue_link->Lock_context
+        );
 
-        if ( link->Lock_context.Wait.queue == NULL ) {
-          _Thread_queue_Link_remove( link );
-          _Thread_Wait_release_queue_critical( target, &link->Lock_context );
+        if ( queue_link->Lock_context.Wait.queue == NULL ) {
+          _Thread_queue_Link_remove( queue_link );
+          _Thread_Wait_release_queue_critical(
+            target,
+            &queue_link->Lock_context
+          );
           _Thread_Wait_acquire_default_critical(
             owner,
-            &link->Lock_context.Lock_context
+            &queue_link->Lock_context.Lock_context
           );
-          _Thread_Wait_remove_request_locked( owner, &link->Lock_context );
+          _Thread_Wait_remove_request_locked(
+            owner,
+            &queue_link->Lock_context
+          );
           _Assert( owner->Wait.queue == NULL );
           return THREAD_QUEUE_NO_DEADLOCK;
         }
       } else {
-        link->Lock_context.Wait.queue = NULL;
+        queue_link->Lock_context.Wait.queue = NULL;
         _Thread_queue_Path_append_deadlock_thread( owner, queue_context );
         return THREAD_QUEUE_DEADLOCK_DETECTED;
       }
@@ -351,7 +369,7 @@ static
       return THREAD_QUEUE_NO_DEADLOCK;
     }
 
-    link = &owner->Wait.Link;
+    queue_link = &owner->Wait.Link;
     queue = target;
     owner = queue->owner;
   } while ( owner != NULL );
