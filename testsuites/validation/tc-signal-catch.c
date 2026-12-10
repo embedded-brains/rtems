@@ -38,8 +38,10 @@
 #include <rtems.h>
 #include <string.h>
 #include <rtems/score/smpbarrier.h>
+#include <rtems/score/threadimpl.h>
 
 #include "tx-support.h"
+#include "tx-thread-create.h"
 
 #include <rtems/test.h>
 
@@ -53,6 +55,18 @@
  *
  * @{
  */
+
+typedef enum {
+  RtemsSignalReqCatch_Pre_IPI_Needed,
+  RtemsSignalReqCatch_Pre_IPI_NotNeeded,
+  RtemsSignalReqCatch_Pre_IPI_NA
+} RtemsSignalReqCatch_Pre_IPI;
+
+typedef enum {
+  RtemsSignalReqCatch_Pre_NonPreempt_Supported,
+  RtemsSignalReqCatch_Pre_NonPreempt_Unsupported,
+  RtemsSignalReqCatch_Pre_NonPreempt_NA
+} RtemsSignalReqCatch_Pre_NonPreempt;
 
 typedef enum {
   RtemsSignalReqCatch_Pre_Pending_Yes,
@@ -92,16 +106,12 @@ typedef enum {
 
 typedef enum {
   RtemsSignalReqCatch_Post_Status_Ok,
-  RtemsSignalReqCatch_Post_Status_NotImplIntLvl,
-  RtemsSignalReqCatch_Post_Status_NotImplIntLvlSMP,
-  RtemsSignalReqCatch_Post_Status_NotImplNoPreempt,
+  RtemsSignalReqCatch_Post_Status_NotImpl,
   RtemsSignalReqCatch_Post_Status_NA
 } RtemsSignalReqCatch_Post_Status;
 
 typedef enum {
-  RtemsSignalReqCatch_Post_ASRInfo_NopIntLvl,
-  RtemsSignalReqCatch_Post_ASRInfo_NopIntLvlSMP,
-  RtemsSignalReqCatch_Post_ASRInfo_NopNoPreempt,
+  RtemsSignalReqCatch_Post_ASRInfo_Nop,
   RtemsSignalReqCatch_Post_ASRInfo_New,
   RtemsSignalReqCatch_Post_ASRInfo_Inactive,
   RtemsSignalReqCatch_Post_ASRInfo_NA
@@ -109,14 +119,16 @@ typedef enum {
 
 typedef struct {
   uint16_t Skip : 1;
+  uint16_t Pre_IPI_NA : 1;
+  uint16_t Pre_NonPreempt_NA : 1;
   uint16_t Pre_Pending_NA : 1;
   uint16_t Pre_Handler_NA : 1;
   uint16_t Pre_Preempt_NA : 1;
   uint16_t Pre_Timeslice_NA : 1;
   uint16_t Pre_ASR_NA : 1;
   uint16_t Pre_IntLvl_NA : 1;
-  uint16_t Post_Status : 3;
-  uint16_t Post_ASRInfo : 3;
+  uint16_t Post_Status : 2;
+  uint16_t Post_ASRInfo : 2;
 } RtemsSignalReqCatch_Entry;
 
 /**
@@ -197,7 +209,7 @@ typedef struct {
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 6 ];
+    size_t pcs[ 8 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -224,6 +236,12 @@ typedef struct {
 
 static RtemsSignalReqCatch_Context RtemsSignalReqCatch_Instance;
 
+static const char *const RtemsSignalReqCatch_PreDesc_IPI[] =
+  { "Needed", "NotNeeded", "NA" };
+
+static const char *const RtemsSignalReqCatch_PreDesc_NonPreempt[] =
+  { "Supported", "Unsupported", "NA" };
+
 static const char *const RtemsSignalReqCatch_PreDesc_Pending[] =
   { "Yes", "No", "NA" };
 
@@ -243,6 +261,8 @@ static const char *const RtemsSignalReqCatch_PreDesc_IntLvl[] =
   { "Zero", "Positive", "NA" };
 
 static const char *const *const RtemsSignalReqCatch_PreDesc[] = {
+  RtemsSignalReqCatch_PreDesc_IPI,
+  RtemsSignalReqCatch_PreDesc_NonPreempt,
   RtemsSignalReqCatch_PreDesc_Pending,
   RtemsSignalReqCatch_PreDesc_Handler,
   RtemsSignalReqCatch_PreDesc_Preempt,
@@ -253,6 +273,13 @@ static const char *const *const RtemsSignalReqCatch_PreDesc[] = {
 };
 
 typedef RtemsSignalReqCatch_Context Context;
+
+static bool IsNonPreemptModeSupported( void )
+{
+  return ThreadCreateIsNonPreemptModeSupported(
+    _Thread_Scheduler_get_home( _Thread_Get_executing() )
+  );
+}
 
 static void DefaultHandler( rtems_signal_set signal_set )
 {
@@ -323,6 +350,70 @@ static void Worker( rtems_task_argument arg )
     T_rsc_success( sc );
 
     _SMP_barrier_Wait( &ctx->barrier, &barrier_state, 2 );
+  }
+}
+
+static void RtemsSignalReqCatch_Pre_IPI_Prepare(
+  RtemsSignalReqCatch_Context *ctx,
+  RtemsSignalReqCatch_Pre_IPI  state
+)
+{
+  switch ( state ) {
+    case RtemsSignalReqCatch_Pre_IPI_Needed: {
+      /*
+       * Where the system needs inter-processor interrupts.
+       */
+      if ( !ThreadCreateNeedsIPIs() ) {
+        ctx->Map.skip = true;
+      }
+      break;
+    }
+
+    case RtemsSignalReqCatch_Pre_IPI_NotNeeded: {
+      /*
+       * Where the system does not need inter-processor interrupts.
+       */
+      if ( ThreadCreateNeedsIPIs() ) {
+        ctx->Map.skip = true;
+      }
+      break;
+    }
+
+    case RtemsSignalReqCatch_Pre_IPI_NA:
+      break;
+  }
+}
+
+static void RtemsSignalReqCatch_Pre_NonPreempt_Prepare(
+  RtemsSignalReqCatch_Context       *ctx,
+  RtemsSignalReqCatch_Pre_NonPreempt state
+)
+{
+  switch ( state ) {
+    case RtemsSignalReqCatch_Pre_NonPreempt_Supported: {
+      /*
+       * While the home scheduler of the calling task supports the no-preempt
+       * mode.
+       */
+      if ( !IsNonPreemptModeSupported() ) {
+        ctx->Map.skip = true;
+      }
+      break;
+    }
+
+    case RtemsSignalReqCatch_Pre_NonPreempt_Unsupported: {
+      /*
+       * While the home scheduler of the calling task does not support the
+       * no-preempt mode.
+       */
+      if ( IsNonPreemptModeSupported() ) {
+        ctx->Map.skip = true;
+      }
+      break;
+    }
+
+    case RtemsSignalReqCatch_Pre_NonPreempt_NA:
+      break;
   }
 }
 
@@ -398,7 +489,7 @@ static void RtemsSignalReqCatch_Pre_Preempt_Prepare(
       /*
        * While the `mode_set` parameter specifies that preemption is enabled.
        */
-      if ( rtems_configuration_get_maximum_processors() == 1 ) {
+      if ( IsNonPreemptModeSupported() ) {
         ctx->normal_mode |= RTEMS_NO_PREEMPT;
       }
       break;
@@ -485,9 +576,9 @@ static void RtemsSignalReqCatch_Pre_IntLvl_Prepare(
       /*
        * While the `mode_set` parameter specifies an interrupt level of zero.
        */
-      #if CPU_ENABLE_ROBUST_THREAD_DISPATCH == FALSE && !defined( RTEMS_SMP )
-      ctx->normal_mode |= RTEMS_INTERRUPT_LEVEL( 1 );
-      #endif
+      if ( !ThreadCreateHasRobustDispatch() && !ThreadCreateNeedsIPIs() ) {
+        ctx->normal_mode |= RTEMS_INTERRUPT_LEVEL( 1 );
+      }
       break;
     }
 
@@ -520,44 +611,12 @@ static void RtemsSignalReqCatch_Post_Status_Check(
       break;
     }
 
-    case RtemsSignalReqCatch_Post_Status_NotImplIntLvl: {
+    case RtemsSignalReqCatch_Post_Status_NotImpl: {
       /*
        * The return status of rtems_signal_catch() shall be
        * RTEMS_NOT_IMPLEMENTED.
        */
       T_rsc( ctx->catch_status, RTEMS_NOT_IMPLEMENTED );
-      break;
-    }
-
-    case RtemsSignalReqCatch_Post_Status_NotImplIntLvlSMP: {
-      /*
-       * Where the system needs inter-processor interrupts, the return status
-       * of rtems_signal_catch() shall be RTEMS_NOT_IMPLEMENTED.
-       *
-       * Where the system does not need inter-processor interrupts, the return
-       * status of rtems_signal_catch() shall be RTEMS_SUCCESSFUL.
-       */
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_rsc( ctx->catch_status, RTEMS_NOT_IMPLEMENTED );
-      } else {
-        T_rsc_success( ctx->catch_status );
-      }
-      break;
-    }
-
-    case RtemsSignalReqCatch_Post_Status_NotImplNoPreempt: {
-      /*
-       * Where the scheduler does not support the no-preempt mode, the return
-       * status of rtems_signal_catch() shall be RTEMS_NOT_IMPLEMENTED.
-       *
-       * Where the scheduler does support the no-preempt mode, the return
-       * status of rtems_signal_catch() shall be RTEMS_SUCCESSFUL.
-       */
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_rsc( ctx->catch_status, RTEMS_NOT_IMPLEMENTED );
-      } else {
-        T_rsc_success( ctx->catch_status );
-      }
       break;
     }
 
@@ -572,50 +631,12 @@ static void RtemsSignalReqCatch_Post_ASRInfo_Check(
 )
 {
   switch ( state ) {
-    case RtemsSignalReqCatch_Post_ASRInfo_NopIntLvl: {
+    case RtemsSignalReqCatch_Post_ASRInfo_Nop: {
       /*
        * The ASR information of the caller of rtems_signal_catch() shall not be
        * changed by the rtems_signal_catch() call.
        */
       CheckNoASRChange( ctx );
-      break;
-    }
-
-    case RtemsSignalReqCatch_Post_ASRInfo_NopIntLvlSMP: {
-      /*
-       * Where the system needs inter-processor interrupts, the ASR information
-       * of the caller of rtems_signal_catch() shall not be changed by the
-       * rtems_signal_catch() call.
-       *
-       * Where the system does not need inter-processor interrupts, the ASR
-       * processing for the caller of rtems_signal_catch() shall be done using
-       * the handler specified by `asr_handler` in the mode specified by
-       * `mode_set`.
-       */
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        CheckNoASRChange( ctx );
-      } else {
-        CheckNewASRSettings( ctx );
-      }
-      break;
-    }
-
-    case RtemsSignalReqCatch_Post_ASRInfo_NopNoPreempt: {
-      /*
-       * Where the scheduler does not support the no-preempt mode, the ASR
-       * information of the caller of rtems_signal_catch() shall not be changed
-       * by the rtems_signal_catch() call.
-       *
-       * Where the scheduler does support the no-preempt mode, the ASR
-       * processing for the caller of rtems_signal_catch() shall be done using
-       * the handler specified by `asr_handler` in the mode specified by
-       * `mode_set`.
-       */
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        CheckNoASRChange( ctx );
-      } else {
-        CheckNewASRSettings( ctx );
-      }
       break;
     }
 
@@ -741,34 +762,35 @@ static void RtemsSignalReqCatch_Action( RtemsSignalReqCatch_Context *ctx )
 
 static const RtemsSignalReqCatch_Entry
 RtemsSignalReqCatch_Entries[] = {
-  { 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_Ok,
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_Ok,
     RtemsSignalReqCatch_Post_ASRInfo_Inactive },
+  { 1, 0, 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_NA,
+    RtemsSignalReqCatch_Post_ASRInfo_NA },
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_NotImpl,
+    RtemsSignalReqCatch_Post_ASRInfo_Nop },
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_Ok,
+    RtemsSignalReqCatch_Post_ASRInfo_New },
 #if CPU_ENABLE_ROBUST_THREAD_DISPATCH == TRUE
-  { 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_NotImplIntLvl,
-    RtemsSignalReqCatch_Post_ASRInfo_NopIntLvl },
-#elif defined(RTEMS_SMP)
-  { 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_NotImplIntLvlSMP,
-    RtemsSignalReqCatch_Post_ASRInfo_NopIntLvlSMP },
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_NotImpl,
+    RtemsSignalReqCatch_Post_ASRInfo_Nop }
 #else
-  { 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_Ok,
-    RtemsSignalReqCatch_Post_ASRInfo_New },
-#endif
-  { 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_Ok,
-    RtemsSignalReqCatch_Post_ASRInfo_New },
-#if defined(RTEMS_SMP)
-  { 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_NotImplNoPreempt,
-    RtemsSignalReqCatch_Post_ASRInfo_NopNoPreempt }
-#else
-  { 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_Ok,
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsSignalReqCatch_Post_Status_Ok,
     RtemsSignalReqCatch_Post_ASRInfo_New }
 #endif
 };
 
 static const uint8_t
 RtemsSignalReqCatch_Map[] = {
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1,
-  3, 1, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 2, 1,
-  2, 1, 2, 1, 3, 1, 3, 1, 3, 1, 3, 1
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 3, 2, 3, 2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 3, 2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4,
+  3, 4, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 3, 4, 3, 4,
+  3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  3, 4, 3, 4, 3, 4, 3, 4, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 3, 4, 3, 4, 3, 4, 3, 4, 2, 2, 2, 2, 2, 2, 2, 2
 };
 
 /* clang-format on */
@@ -794,25 +816,85 @@ static T_fixture RtemsSignalReqCatch_Fixture = {
   .initial_context = &RtemsSignalReqCatch_Instance
 };
 
+static const uint8_t RtemsSignalReqCatch_Weights[] =
+  { 128, 64, 32, 16, 8, 4, 2, 1 };
+
+static void RtemsSignalReqCatch_Skip(
+  RtemsSignalReqCatch_Context *ctx,
+  size_t                       index
+)
+{
+  switch ( index + 1 ) {
+    case 1:
+      ctx->Map.pcs[ 1 ] = RtemsSignalReqCatch_Pre_NonPreempt_NA - 1;
+      /* Fall through */
+    case 2:
+      ctx->Map.pcs[ 2 ] = RtemsSignalReqCatch_Pre_Pending_NA - 1;
+      /* Fall through */
+    case 3:
+      ctx->Map.pcs[ 3 ] = RtemsSignalReqCatch_Pre_Handler_NA - 1;
+      /* Fall through */
+    case 4:
+      ctx->Map.pcs[ 4 ] = RtemsSignalReqCatch_Pre_Preempt_NA - 1;
+      /* Fall through */
+    case 5:
+      ctx->Map.pcs[ 5 ] = RtemsSignalReqCatch_Pre_Timeslice_NA - 1;
+      /* Fall through */
+    case 6:
+      ctx->Map.pcs[ 6 ] = RtemsSignalReqCatch_Pre_ASR_NA - 1;
+      /* Fall through */
+    case 7:
+      ctx->Map.pcs[ 7 ] = RtemsSignalReqCatch_Pre_IntLvl_NA - 1;
+      break;
+  }
+}
+
 static inline RtemsSignalReqCatch_Entry RtemsSignalReqCatch_PopEntry(
   RtemsSignalReqCatch_Context *ctx
 )
 {
   size_t index;
 
-  index = ctx->Map.index;
+  if ( ctx->Map.skip ) {
+    size_t i;
+
+    ctx->Map.skip = false;
+    index = 0;
+
+    for ( i = 0; i < 8; ++i ) {
+      index += RtemsSignalReqCatch_Weights[ i ] * ctx->Map.pcs[ i ];
+    }
+  } else {
+    index = ctx->Map.index;
+  }
+
   ctx->Map.index = index + 1;
+
   return RtemsSignalReqCatch_Entries[ RtemsSignalReqCatch_Map[ index ] ];
 }
 
 static void RtemsSignalReqCatch_TestVariant( RtemsSignalReqCatch_Context *ctx )
 {
-  RtemsSignalReqCatch_Pre_Pending_Prepare( ctx, ctx->Map.pcs[ 0 ] );
-  RtemsSignalReqCatch_Pre_Handler_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  RtemsSignalReqCatch_Pre_Preempt_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  RtemsSignalReqCatch_Pre_Timeslice_Prepare( ctx, ctx->Map.pcs[ 3 ] );
-  RtemsSignalReqCatch_Pre_ASR_Prepare( ctx, ctx->Map.pcs[ 4 ] );
-  RtemsSignalReqCatch_Pre_IntLvl_Prepare( ctx, ctx->Map.pcs[ 5 ] );
+  RtemsSignalReqCatch_Pre_IPI_Prepare( ctx, ctx->Map.pcs[ 0 ] );
+
+  if ( ctx->Map.skip ) {
+    RtemsSignalReqCatch_Skip( ctx, 0 );
+    return;
+  }
+
+  RtemsSignalReqCatch_Pre_NonPreempt_Prepare( ctx, ctx->Map.pcs[ 1 ] );
+
+  if ( ctx->Map.skip ) {
+    RtemsSignalReqCatch_Skip( ctx, 1 );
+    return;
+  }
+
+  RtemsSignalReqCatch_Pre_Pending_Prepare( ctx, ctx->Map.pcs[ 2 ] );
+  RtemsSignalReqCatch_Pre_Handler_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  RtemsSignalReqCatch_Pre_Preempt_Prepare( ctx, ctx->Map.pcs[ 4 ] );
+  RtemsSignalReqCatch_Pre_Timeslice_Prepare( ctx, ctx->Map.pcs[ 5 ] );
+  RtemsSignalReqCatch_Pre_ASR_Prepare( ctx, ctx->Map.pcs[ 6 ] );
+  RtemsSignalReqCatch_Pre_IntLvl_Prepare( ctx, ctx->Map.pcs[ 7 ] );
   RtemsSignalReqCatch_Action( ctx );
   RtemsSignalReqCatch_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
   RtemsSignalReqCatch_Post_ASRInfo_Check( ctx, ctx->Map.entry.Post_ASRInfo );
@@ -828,40 +910,58 @@ T_TEST_CASE_FIXTURE( RtemsSignalReqCatch, &RtemsSignalReqCatch_Fixture )
   ctx = T_fixture_context();
   ctx->Map.in_action_loop = true;
   ctx->Map.index = 0;
+  ctx->Map.skip = false;
 
   for (
-    ctx->Map.pcs[ 0 ] = RtemsSignalReqCatch_Pre_Pending_Yes;
-    ctx->Map.pcs[ 0 ] < RtemsSignalReqCatch_Pre_Pending_NA;
+    ctx->Map.pcs[ 0 ] = RtemsSignalReqCatch_Pre_IPI_Needed;
+    ctx->Map.pcs[ 0 ] < RtemsSignalReqCatch_Pre_IPI_NA;
     ++ctx->Map.pcs[ 0 ]
   ) {
     for (
-      ctx->Map.pcs[ 1 ] = RtemsSignalReqCatch_Pre_Handler_Invalid;
-      ctx->Map.pcs[ 1 ] < RtemsSignalReqCatch_Pre_Handler_NA;
+      ctx->Map.pcs[ 1 ] = RtemsSignalReqCatch_Pre_NonPreempt_Supported;
+      ctx->Map.pcs[ 1 ] < RtemsSignalReqCatch_Pre_NonPreempt_NA;
       ++ctx->Map.pcs[ 1 ]
     ) {
       for (
-        ctx->Map.pcs[ 2 ] = RtemsSignalReqCatch_Pre_Preempt_Yes;
-        ctx->Map.pcs[ 2 ] < RtemsSignalReqCatch_Pre_Preempt_NA;
+        ctx->Map.pcs[ 2 ] = RtemsSignalReqCatch_Pre_Pending_Yes;
+        ctx->Map.pcs[ 2 ] < RtemsSignalReqCatch_Pre_Pending_NA;
         ++ctx->Map.pcs[ 2 ]
       ) {
         for (
-          ctx->Map.pcs[ 3 ] = RtemsSignalReqCatch_Pre_Timeslice_Yes;
-          ctx->Map.pcs[ 3 ] < RtemsSignalReqCatch_Pre_Timeslice_NA;
+          ctx->Map.pcs[ 3 ] = RtemsSignalReqCatch_Pre_Handler_Invalid;
+          ctx->Map.pcs[ 3 ] < RtemsSignalReqCatch_Pre_Handler_NA;
           ++ctx->Map.pcs[ 3 ]
         ) {
           for (
-            ctx->Map.pcs[ 4 ] = RtemsSignalReqCatch_Pre_ASR_Yes;
-            ctx->Map.pcs[ 4 ] < RtemsSignalReqCatch_Pre_ASR_NA;
+            ctx->Map.pcs[ 4 ] = RtemsSignalReqCatch_Pre_Preempt_Yes;
+            ctx->Map.pcs[ 4 ] < RtemsSignalReqCatch_Pre_Preempt_NA;
             ++ctx->Map.pcs[ 4 ]
           ) {
             for (
-              ctx->Map.pcs[ 5 ] = RtemsSignalReqCatch_Pre_IntLvl_Zero;
-              ctx->Map.pcs[ 5 ] < RtemsSignalReqCatch_Pre_IntLvl_NA;
+              ctx->Map.pcs[ 5 ] = RtemsSignalReqCatch_Pre_Timeslice_Yes;
+              ctx->Map.pcs[ 5 ] < RtemsSignalReqCatch_Pre_Timeslice_NA;
               ++ctx->Map.pcs[ 5 ]
             ) {
-              ctx->Map.entry = RtemsSignalReqCatch_PopEntry( ctx );
-              RtemsSignalReqCatch_Prepare( ctx );
-              RtemsSignalReqCatch_TestVariant( ctx );
+              for (
+                ctx->Map.pcs[ 6 ] = RtemsSignalReqCatch_Pre_ASR_Yes;
+                ctx->Map.pcs[ 6 ] < RtemsSignalReqCatch_Pre_ASR_NA;
+                ++ctx->Map.pcs[ 6 ]
+              ) {
+                for (
+                  ctx->Map.pcs[ 7 ] = RtemsSignalReqCatch_Pre_IntLvl_Zero;
+                  ctx->Map.pcs[ 7 ] < RtemsSignalReqCatch_Pre_IntLvl_NA;
+                  ++ctx->Map.pcs[ 7 ]
+                ) {
+                  ctx->Map.entry = RtemsSignalReqCatch_PopEntry( ctx );
+
+                  if ( ctx->Map.entry.Skip ) {
+                    continue;
+                  }
+
+                  RtemsSignalReqCatch_Prepare( ctx );
+                  RtemsSignalReqCatch_TestVariant( ctx );
+                }
+              }
             }
           }
         }
