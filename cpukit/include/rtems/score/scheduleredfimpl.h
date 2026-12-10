@@ -82,7 +82,7 @@ static inline Scheduler_EDF_Context *_Scheduler_EDF_Get_context(
  * @return The EDF scheduler node of @a the_thread.
  */
 static inline Scheduler_EDF_Node *_Scheduler_EDF_Thread_get_node(
-  Thread_Control *the_thread
+  const Thread_Control *the_thread
 )
 {
   return (Scheduler_EDF_Node *) _Thread_Scheduler_get_home_node( the_thread );
@@ -228,7 +228,7 @@ static inline Thread_Control *_Scheduler_EDF_Get_highest_ready(
 )
 {
   Scheduler_EDF_Context *context;
-  RBTree_Node           *first;
+  const RBTree_Node     *first;
   Scheduler_EDF_Node    *node;
 
   context = _Scheduler_EDF_Get_context( scheduler );

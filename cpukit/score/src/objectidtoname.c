@@ -43,10 +43,10 @@
 
 Status_Control _Objects_Id_to_name( Objects_Id id, Objects_Name *name )
 {
-  Objects_Id           tmpId;
-  Objects_Information *information;
-  Objects_Control     *the_object;
-  ISR_lock_Context     lock_context;
+  Objects_Id                 tmpId;
+  const Objects_Information *information;
+  const Objects_Control     *the_object;
+  ISR_lock_Context           lock_context;
 
   /*
    *  Caller is trusted for name != NULL.

@@ -56,7 +56,7 @@ Status_Control _CORE_message_queue_Submit(
 )
 {
   CORE_message_queue_Buffer *the_message;
-  Thread_Control            *the_thread;
+  const Thread_Control      *the_thread;
 
   if ( size > the_message_queue->maximum_message_size ) {
     _CORE_message_queue_Release( the_message_queue, queue_context );

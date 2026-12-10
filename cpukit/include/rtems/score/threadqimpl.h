@@ -1418,7 +1418,7 @@ typedef enum {
  */
 Thread_queue_Deadlock_status _Thread_queue_Path_acquire(
   Thread_queue_Queue   *queue,
-  Thread_Control       *the_thread,
+  const Thread_Control *the_thread,
   Thread_queue_Context *queue_context
 );
 

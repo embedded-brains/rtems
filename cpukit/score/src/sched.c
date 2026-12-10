@@ -50,7 +50,7 @@ int _Sched_Count( void )
 
 int _Sched_Index( void )
 {
-  Thread_Control *executing = _Thread_Get_executing();
+  const Thread_Control *executing = _Thread_Get_executing();
 
   return (int) _Scheduler_Get_index( _Thread_Scheduler_get_home( executing ) );
 }

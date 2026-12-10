@@ -234,9 +234,9 @@ static void _RBHeap_Slab_initialize(
  * own, else NULL for a full slab.
  */
 static RBHeap_Slab **_RBHeap_Slab_list(
-  RBHeap_Control *control,
-  RBHeap_Slab    *slab,
-  uint32_t        live
+  RBHeap_Control    *control,
+  const RBHeap_Slab *slab,
+  uint32_t           live
 )
 {
   uint32_t slab_class;
@@ -464,9 +464,9 @@ static RBHeap_Descriptor *_RBHeap_Used_find(
 
   return NULL;
 #else
-  RBHeap_Descriptor *node;
-  RBHeap_Descriptor *prev;
-  RBHeap_Descriptor *next;
+  RBHeap_Descriptor       *node;
+  const RBHeap_Descriptor *prev;
+  const RBHeap_Descriptor *next;
 
   node = _RBHeap_Root( &control->Used_root );
   prev = NULL;
@@ -987,7 +987,7 @@ static bool _RBHeap_Reserve_entry( RBHeap_Control *control )
  */
 static void _RBHeap_Keep_drain( RBHeap_Control *control, uintptr_t count )
 {
-  RBHeap_Slab *slab;
+  const RBHeap_Slab *slab;
 
   slab = control->draining;
 
@@ -1240,7 +1240,7 @@ static void _RBHeap_Release_slab( RBHeap_Control *control )
  */
 static inline RBHeap_Descriptor *_RBHeap_Get_used(
   const RBHeap_Control *control,
-  void                 *begin,
+  const void           *begin,
   uintptr_t            *gap_begin,
   uintptr_t            *gap_end
 )
@@ -2698,9 +2698,9 @@ static RBHeap_Descriptor *_RBHeap_Processor_Bind(
  * Returns false for an invalid free.  The heap lock is held.
  */
 static bool _RBHeap_Processor_Release(
-  const RBHeap_Control   *control,
-  const RBHeap_Processor *cpu,
-  RBHeap_Descriptor      *bound
+  const RBHeap_Control    *control,
+  const RBHeap_Processor  *cpu,
+  const RBHeap_Descriptor *bound
 )
 {
   uintptr_t         bound_index;
@@ -3070,9 +3070,9 @@ static bool _RBHeap_Do_size_of_block(
   uintptr_t            *size
 )
 {
-  RBHeap_Descriptor *desc;
-  uintptr_t          gap_begin;
-  uintptr_t          gap_end;
+  const RBHeap_Descriptor *desc;
+  uintptr_t                gap_begin;
+  uintptr_t                gap_end;
 
   desc = _RBHeap_Get_used( control, (void *) block, &gap_begin, &gap_end );
 

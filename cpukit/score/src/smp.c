@@ -192,7 +192,7 @@ void _SMP_Wait_for_ready_to_start_multitasking( void )
   cpu_self = _Per_CPU_Get();
 
   for ( cpu_index = 0; cpu_index < cpu_max; ++cpu_index ) {
-    Per_CPU_Control *cpu;
+    const Per_CPU_Control *cpu;
 
     cpu = _Per_CPU_Get_by_index( cpu_index );
 

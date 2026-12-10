@@ -51,8 +51,8 @@
 #include <rtems/score/schedulerimpl.h>
 
 static void _Thread_Set_scheduler_node_priority(
-  Priority_Aggregation *priority_aggregation,
-  Priority_Group_order  priority_group_order
+  const Priority_Aggregation *priority_aggregation,
+  Priority_Group_order        priority_group_order
 )
 {
   _Scheduler_Node_set_priority(
@@ -383,9 +383,9 @@ void _Thread_Priority_changed(
 
 #if defined( RTEMS_SMP )
 void _Thread_Priority_replace(
-  Thread_Control *the_thread,
-  Priority_Node  *victim_node,
-  Priority_Node  *replacement_node
+  const Thread_Control *the_thread,
+  Priority_Node        *victim_node,
+  Priority_Node        *replacement_node
 )
 {
   Scheduler_Node *scheduler_node;
@@ -423,12 +423,12 @@ void _Thread_Priority_update( Thread_queue_Context *queue_context )
 
 #if defined( RTEMS_SMP )
 static void _Thread_Priority_update_helping(
-  Thread_Control *the_thread,
-  Chain_Node     *first_node
+  Thread_Control   *the_thread,
+  const Chain_Node *first_node
 )
 {
   const Chain_Node *tail;
-  Chain_Node       *node;
+  const Chain_Node *node;
 
   tail = _Chain_Immutable_tail( &the_thread->Scheduler.Scheduler_nodes );
   node = _Chain_Next( first_node );
@@ -457,7 +457,7 @@ void _Thread_Priority_update_and_make_sticky( Thread_Control *the_thread )
 {
   ISR_lock_Context         lock_context;
   ISR_lock_Context         lock_context_2;
-  Chain_Node              *node;
+  const Chain_Node        *node;
   Scheduler_Node          *scheduler_node;
   const Scheduler_Control *scheduler;
   int                      new_sticky_level;
@@ -505,7 +505,7 @@ void _Thread_Priority_update_and_clean_sticky( Thread_Control *the_thread )
 {
   ISR_lock_Context         lock_context;
   ISR_lock_Context         lock_context_2;
-  Chain_Node              *node;
+  const Chain_Node        *node;
   Scheduler_Node          *scheduler_node;
   const Scheduler_Control *scheduler;
   int                      new_sticky_level;

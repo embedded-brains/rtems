@@ -41,9 +41,9 @@
 #include <rtems/score/schedulerimpl.h>
 
 Status_Control _Scheduler_Get_affinity(
-  Thread_Control *the_thread,
-  size_t          cpusetsize,
-  cpu_set_t      *cpuset
+  const Thread_Control *the_thread,
+  size_t                cpusetsize,
+  cpu_set_t            *cpuset
 )
 {
   const Scheduler_Control   *scheduler;

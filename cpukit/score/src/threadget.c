@@ -43,7 +43,7 @@
 
 Thread_Control *_Thread_Get( Objects_Id id, ISR_lock_Context *lock_context )
 {
-  Objects_Information *information;
+  const Objects_Information *information;
 
   if ( _Objects_Are_ids_equal( id, OBJECTS_ID_OF_SELF ) ) {
     _ISR_lock_ISR_disable( lock_context );

@@ -265,7 +265,7 @@ static inline void _Scheduler_Yield( Thread_Control *the_thread )
 static inline void _Scheduler_Block( Thread_Control *the_thread )
 {
 #if defined( RTEMS_SMP )
-  Chain_Node              *node;
+  const Chain_Node        *node;
   const Chain_Node        *tail;
   Scheduler_Node          *scheduler_node;
   const Scheduler_Control *scheduler;
@@ -358,7 +358,7 @@ static inline void _Scheduler_Unblock( Thread_Control *the_thread )
 static inline void _Scheduler_Update_priority( Thread_Control *the_thread )
 {
 #if defined( RTEMS_SMP )
-  Chain_Node       *node;
+  const Chain_Node *node;
   const Chain_Node *tail;
 
   _Thread_Scheduler_process_requests( the_thread );
@@ -615,9 +615,9 @@ static inline const Processor_mask *_Scheduler_Get_processors(
  * @retval STATUS_INVALID_SIZE The processor set was too small.
  */
 Status_Control _Scheduler_Get_affinity(
-  Thread_Control *the_thread,
-  size_t          cpusetsize,
-  cpu_set_t      *cpuset
+  const Thread_Control *the_thread,
+  size_t                cpusetsize,
+  cpu_set_t            *cpuset
 );
 
 /**
@@ -815,8 +815,8 @@ static inline Thread_Control *_Scheduler_Use_idle_thread(
   void                   *arg
 )
 {
-  Scheduler_Node *idle_node;
-  Thread_Control *idle;
+  const Scheduler_Node *idle_node;
+  Thread_Control       *idle;
 
   idle_node = ( *get_idle_node )( arg );
   idle = _Scheduler_Node_get_owner( idle_node );
@@ -904,8 +904,8 @@ static inline void _Scheduler_Discard_idle_thread(
   void                       *arg
 )
 {
-  Thread_Control  *idle;
-  Per_CPU_Control *cpu;
+  const Thread_Control *idle;
+  Per_CPU_Control      *cpu;
 
   idle = _Scheduler_Node_get_idle( node );
   _Scheduler_Release_idle_thread( node, idle, release_idle_node, arg );
