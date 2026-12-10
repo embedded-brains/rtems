@@ -15,80 +15,22 @@ post-conditions:
     text: |
       The return status of ${../if/catch:/name} shall be
       ${../../status/if/successful:/name}.
-  - name: NotImplIntLvl
+  - name: NotImpl
     test-code: |
       T_rsc( ctx->catch_status, RTEMS_NOT_IMPLEMENTED );
     text: |
       The return status of ${../if/catch:/name} shall be
       ${../../status/if/not-implemented:/name}.
-  - name: NotImplIntLvlSMP
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_rsc( ctx->catch_status, RTEMS_NOT_IMPLEMENTED );
-      } else {
-        T_rsc_success( ctx->catch_status );
-      }
-    text: |
-      Where the system needs inter-processor interrupts, the return status of
-      ${../if/catch:/name} shall be ${../../status/if/not-implemented:/name}.
-
-      Where the system does not need inter-processor interrupts, the return status of
-      ${../if/catch:/name} shall be ${../../status/if/successful:/name}.
-  - name: NotImplNoPreempt
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_rsc( ctx->catch_status, RTEMS_NOT_IMPLEMENTED );
-      } else {
-        T_rsc_success( ctx->catch_status );
-      }
-    text: |
-      Where the scheduler does not support the no-preempt mode, the return status of
-      ${../if/catch:/name} shall be ${../../status/if/not-implemented:/name}.
-
-      Where the scheduler does support the no-preempt mode, the return status of
-      ${../if/catch:/name} shall be ${../../status/if/successful:/name}.
   test-epilogue: null
   test-prologue: null
 - name: ASRInfo
   states:
-  - name: NopIntLvl
+  - name: Nop
     test-code: |
       CheckNoASRChange( ctx );
     text: |
       The ASR information of the caller of ${../if/catch:/name} shall not be changed
       by the ${../if/catch:/name} call.
-  - name: NopIntLvlSMP
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        CheckNoASRChange( ctx );
-      } else {
-        CheckNewASRSettings( ctx );
-      }
-    text: |
-      Where the system needs inter-processor interrupts, the ASR information of the
-      caller of ${../if/catch:/name} shall not be changed by the ${../if/catch:/name}
-      call.
-
-      Where the system does not need inter-processor interrupts, the ASR processing
-      for the caller of ${../if/catch:/name} shall be done using the handler
-      specified by ${../if/catch:/params[0]/name} in the mode specified by
-      ${../if/catch:/params[1]/name}.
-  - name: NopNoPreempt
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        CheckNoASRChange( ctx );
-      } else {
-        CheckNewASRSettings( ctx );
-      }
-    text: |
-      Where the scheduler does not support the no-preempt mode, the ASR information
-      of the caller of ${../if/catch:/name} shall not be changed by the
-      ${../if/catch:/name} call.
-
-      Where the scheduler does support the no-preempt mode, the ASR processing for
-      the caller of ${../if/catch:/name} shall be done using the handler specified by
-      ${../if/catch:/params[0]/name} in the mode specified by
-      ${../if/catch:/params[1]/name}.
   - name: New
     test-code: |
       CheckNewASRSettings( ctx );
@@ -109,6 +51,44 @@ post-conditions:
   test-epilogue: null
   test-prologue: null
 pre-conditions:
+- name: IPI
+  states:
+  - name: Needed
+    test-code: |
+      if ( !ThreadCreateNeedsIPIs() ) {
+        ${.:skip}
+      }
+    text: |
+      Where the system needs inter-processor interrupts.
+  - name: NotNeeded
+    test-code: |
+      if ( ThreadCreateNeedsIPIs() ) {
+        ${.:skip}
+      }
+    text: |
+      Where the system does not need inter-processor interrupts.
+  test-epilogue: null
+  test-prologue: null
+- name: NonPreempt
+  states:
+  - name: Supported
+    test-code: |
+      if ( !IsNonPreemptModeSupported() ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${/glossary/scheduler-home:/term} of the calling task supports the
+      no-preempt mode.
+  - name: Unsupported
+    test-code: |
+      if ( IsNonPreemptModeSupported() ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${/glossary/scheduler-home:/term} of the calling task does not
+      support the no-preempt mode.
+  test-epilogue: null
+  test-prologue: null
 - name: Pending
   states:
   - name: 'Yes'
@@ -149,7 +129,7 @@ pre-conditions:
   states:
   - name: 'Yes'
     test-code: |
-      if ( rtems_configuration_get_maximum_processors() == 1 ) {
+      if ( IsNonPreemptModeSupported() ) {
         ctx->normal_mode |= RTEMS_NO_PREEMPT;
       }
     text: |
@@ -201,9 +181,9 @@ pre-conditions:
   states:
   - name: Zero
     test-code: |
-      #if CPU_ENABLE_ROBUST_THREAD_DISPATCH == FALSE && !defined( RTEMS_SMP )
+      if ( !ThreadCreateHasRobustDispatch() && !ThreadCreateNeedsIPIs() ) {
         ctx->normal_mode |= RTEMS_INTERRUPT_LEVEL( 1 );
-      #endif
+      }
     text: |
       While the ${../if/catch:/params[1]/name} parameter specifies an interrupt level
       of zero.
@@ -218,7 +198,10 @@ pre-conditions:
   test-prologue: null
 rationale: null
 requirement-type: functional
-skip-reasons: {}
+skip-reasons:
+  NonPreemptSupportedIPINeeded: |
+    Where the system needs inter-processor interrupts, the scheduler table shall
+    not contain a scheduler which supports the no-preempt mode.
 test-action: |
   rtems_status_code sc;
   rtems_mode        mode;
@@ -320,8 +303,10 @@ test-includes:
 - rtems.h
 - string.h
 - rtems/score/smpbarrier.h
+- rtems/score/threadimpl.h
 test-local-includes:
 - tx-support.h
+- tx-thread-create.h
 test-prepare: |
   rtems_status_code sc;
 
@@ -360,6 +345,13 @@ test-setup:
 test-stop: null
 test-support: |
   typedef ${.:/test-context-type} Context;
+
+  static bool IsNonPreemptModeSupported( void )
+  {
+    return ThreadCreateIsNonPreemptModeSupported(
+      _Thread_Scheduler_get_home( _Thread_Get_executing() )
+    );
+  }
 
   static void DefaultHandler( rtems_signal_set signal_set )
   {
@@ -444,14 +436,33 @@ text: |
 transition-map:
 - enabled-by: true
   post-conditions:
-    Status: Ok
+    Status:
+    - if:
+        pre-conditions:
+          Handler: Valid
+          IPI: Needed
+          IntLvl: Positive
+      then: NotImpl
+    - if:
+        pre-conditions:
+          Handler: Valid
+          NonPreempt: Unsupported
+          Preempt: 'No'
+      then: NotImpl
+    - else: Ok
     ASRInfo:
+    - if:
+        post-conditions:
+          Status: NotImpl
+      then: Nop
     - if:
         pre-conditions:
           Handler: Valid
       then: New
     - else: Inactive
   pre-conditions:
+    IPI: all
+    NonPreempt: all
     Pending: all
     Handler: all
     Preempt: all
@@ -460,9 +471,12 @@ transition-map:
     IntLvl: all
 - enabled-by: CPU_ENABLE_ROBUST_THREAD_DISPATCH
   post-conditions:
-    Status: NotImplIntLvl
-    ASRInfo: NopIntLvl
+    Status: NotImpl
+    ASRInfo: Nop
   pre-conditions:
+    IPI:
+    - NotNeeded
+    NonPreempt: all
     Pending: all
     Handler:
     - Valid
@@ -471,32 +485,15 @@ transition-map:
     ASR: all
     IntLvl:
     - Positive
-- enabled-by: RTEMS_SMP
-  post-conditions:
-    Status:
-    - if:
-        pre-conditions:
-          IntLvl: Positive
-      then: NotImplIntLvlSMP
-    - if:
-        pre-conditions:
-          Preempt: 'No'
-      then: NotImplNoPreempt
-    - else: Ok
-    ASRInfo:
-    - if:
-        pre-conditions:
-          IntLvl: Positive
-      then: NopIntLvlSMP
-    - if:
-        pre-conditions:
-          Preempt: 'No'
-      then: NopNoPreempt
-    - else: New
+- enabled-by: true
+  post-conditions: NonPreemptSupportedIPINeeded
   pre-conditions:
+    IPI:
+    - Needed
+    NonPreempt:
+    - Supported
     Pending: all
-    Handler:
-    - Valid
+    Handler: all
     Preempt: all
     Timeslice: all
     ASR: all
