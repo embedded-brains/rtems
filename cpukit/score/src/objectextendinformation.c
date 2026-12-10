@@ -58,7 +58,7 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
   uint32_t         block;
   uint32_t         index_base;
   uint32_t         index_end;
-  uint32_t         index;
+  uint32_t         object_index;
   uint32_t         extend_count;
   Objects_Maximum  old_maximum;
   uint32_t         new_maximum;
@@ -227,8 +227,10 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
     /*
      *  Initialise the new entries in the table.
      */
-    for ( index = index_base; index < index_end; ++index ) {
-      local_table[ index ] = NULL;
+    for (
+      object_index = index_base; object_index < index_end; ++object_index
+    ) {
+      local_table[ object_index ] = NULL;
     }
 
     old_tables = information->object_blocks;
@@ -278,9 +280,10 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
    *  Append to inactive chain.
    */
   the_object = new_object_block;
-  for ( index = index_base; index < index_end; ++index ) {
-    the_object->id = api_class_and_node | ( ( index + OBJECTS_INDEX_MINIMUM )
-                                            << OBJECTS_INDEX_START_BIT );
+  for ( object_index = index_base; object_index < index_end; ++object_index ) {
+    the_object->id = api_class_and_node |
+                     ( ( object_index + OBJECTS_INDEX_MINIMUM )
+                       << OBJECTS_INDEX_START_BIT );
 
     _Chain_Initialize_node( &the_object->Node );
     _Chain_Append_unprotected( &information->Inactive, &the_object->Node );

@@ -136,9 +136,12 @@ static inline void _RBHeap_Update_min_free_size( RBHeap_Control *control )
   }
 }
 
-static RBHeap_Descriptor *_RBHeap_Slot( RBHeap_Slab *slab, uintptr_t index )
+static RBHeap_Descriptor *_RBHeap_Slot(
+  RBHeap_Slab *slab,
+  uintptr_t    slot_index
+)
 {
-  return (RBHeap_Descriptor *) slab + 1 + index;
+  return (RBHeap_Descriptor *) slab + 1 + slot_index;
 }
 
 /*
@@ -2515,20 +2518,26 @@ static uintptr_t _RBHeap_Processor_Index(
   return (uintptr_t) ( desc - cpu->descs );
 }
 
-static bool _RBHeap_Processor_Test_bit( Atomic_Ulong *bits, uintptr_t index )
+static bool _RBHeap_Processor_Test_bit(
+  Atomic_Ulong *bits,
+  uintptr_t     bit_index
+)
 {
   return ( _Atomic_Load_ulong(
-             &bits[ index / BITS_PER_WORD ],
+             &bits[ bit_index / BITS_PER_WORD ],
              ATOMIC_ORDER_RELAXED
            ) &
-           ( 1UL << ( index % BITS_PER_WORD ) ) ) != 0;
+           ( 1UL << ( bit_index % BITS_PER_WORD ) ) ) != 0;
 }
 
-static void _RBHeap_Processor_Clear_bit( Atomic_Ulong *bits, uintptr_t index )
+static void _RBHeap_Processor_Clear_bit(
+  Atomic_Ulong *bits,
+  uintptr_t     bit_index
+)
 {
   (void) _Atomic_Fetch_and_ulong(
-    &bits[ index / BITS_PER_WORD ],
-    ~( 1UL << ( index % BITS_PER_WORD ) ),
+    &bits[ bit_index / BITS_PER_WORD ],
+    ~( 1UL << ( bit_index % BITS_PER_WORD ) ),
     ATOMIC_ORDER_RELAXED
   );
 }
@@ -2538,7 +2547,7 @@ static RTEMS_NO_INLINE void _RBHeap_Processor_Drain_kept(
   RBHeap_Processor *cpu
 )
 {
-  uintptr_t                    index;
+  uintptr_t                    desc_index;
   RBHeap_Processor_descriptor *desc;
 
   if ( cpu->pending == 0 ) {
@@ -2553,9 +2562,9 @@ static RTEMS_NO_INLINE void _RBHeap_Processor_Drain_kept(
     }
   }
 
-  index = cpu->pending - 1;
-  cpu->pending = cpu->kept_links[ index ];
-  desc = &cpu->descs[ index ];
+  desc_index = cpu->pending - 1;
+  cpu->pending = cpu->kept_links[ desc_index ];
+  desc = &cpu->descs[ desc_index ];
 
   /* A kept block which lies in a bin was freed twice. */
   if ( _RBHeap_Processor_Used_find( cpu, desc->begin ) != desc ) {
@@ -2572,7 +2581,7 @@ static RTEMS_NO_INLINE void _RBHeap_Processor_Drain_kept(
     desc->size + RBHEAP_GUARD_SIZE,
     ATOMIC_ORDER_RELAXED
   );
-  _RBHeap_Processor_Clear_bit( cpu->kept_bits, index );
+  _RBHeap_Processor_Clear_bit( cpu->kept_bits, desc_index );
   _RBTree_Extract( &cpu->Used, &desc->Node );
   _RBHeap_Processor_Bin_push(
     cpu,
@@ -2694,23 +2703,24 @@ static bool _RBHeap_Processor_Release(
   RBHeap_Descriptor      *bound
 )
 {
-  uintptr_t         index;
+  uintptr_t         bound_index;
   RBHeap_Processor *owner;
   unsigned long     bit;
   unsigned long     previous;
   uintptr_t         head;
 
-  index = (uintptr_t) ( bound - (RBHeap_Descriptor *) control->bound_begin );
-  owner = &control->processors[ index / control->processor_pairs ];
+  bound_index = (uintptr_t) ( bound -
+                              (RBHeap_Descriptor *) control->bound_begin );
+  owner = &control->processors[ bound_index / control->processor_pairs ];
 
   if ( owner == cpu ) {
     return false;
   }
 
-  index %= control->processor_pairs;
-  bit = 1UL << ( index % BITS_PER_WORD );
+  bound_index %= control->processor_pairs;
+  bit = 1UL << ( bound_index % BITS_PER_WORD );
   previous = _Atomic_Fetch_or_ulong(
-    &owner->kept_bits[ index / BITS_PER_WORD ],
+    &owner->kept_bits[ bound_index / BITS_PER_WORD ],
     bit,
     ATOMIC_ORDER_RELAXED
   );
@@ -2729,11 +2739,11 @@ static bool _RBHeap_Processor_Release(
   head = _Atomic_Load_uintptr( &owner->kept, ATOMIC_ORDER_RELAXED );
 
   do {
-    owner->kept_links[ index ] = head;
+    owner->kept_links[ bound_index ] = head;
   } while ( !_Atomic_Compare_exchange_uintptr(
     &owner->kept,
     &head,
-    index + 1,
+    bound_index + 1,
     ATOMIC_ORDER_RELEASE,
     ATOMIC_ORDER_RELAXED
   ) );

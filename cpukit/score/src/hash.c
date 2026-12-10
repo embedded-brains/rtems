@@ -46,13 +46,13 @@
 static void _Hash_Put_char( int c, void *arg )
 {
   Hash_Context *context;
-  size_t        index;
+  size_t        position;
 
   context = arg;
-  index = context->index;
-  _Assert( index < sizeof( context->hash->chars ) );
+  position = context->index;
+  _Assert( position < sizeof( context->hash->chars ) );
   context->hash->chars[ context->index ] = (char) c;
-  context->index = index + 1;
+  context->index = position + 1;
 }
 
 void _Hash_Finalize( Hash_Context *context, Hash_Control *hash )

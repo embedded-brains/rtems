@@ -698,9 +698,9 @@ static inline Per_CPU_Control *_Per_CPU_Get( void )
 #define _Per_CPU_Get() _Per_CPU_Get_snapshot()
 #endif
 
-static inline Per_CPU_Control *_Per_CPU_Get_by_index( uint32_t index )
+static inline Per_CPU_Control *_Per_CPU_Get_by_index( uint32_t cpu_index )
 {
-  return &_Per_CPU_Information[ index ].per_cpu;
+  return &_Per_CPU_Information[ cpu_index ].per_cpu;
 }
 
 static inline uint32_t _Per_CPU_Get_index( const Per_CPU_Control *cpu )

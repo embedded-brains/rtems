@@ -622,16 +622,16 @@ static inline void _Priority_Insert(
  * @param node The node to extract from @a aggregation.
  * @param actions The actions for the cases that the aggregation is empty
  *      after the extraction, or the minimal node was extracted.
- * @param remove Is called in the case that the aggregation is empty after
- *      the extraction.
+ * @param remove_handler Is called in the case that the aggregation is
+ *      empty after the extraction.
  * @param change Is called in the case that the minimal node was extracted.
- * @param arg The arguments for @a remove and @a change.
+ * @param arg The arguments for @a remove_handler and @a change.
  */
 static inline void _Priority_Extract(
   Priority_Aggregation   *aggregation,
   Priority_Node          *node,
   Priority_Actions       *actions,
-  Priority_Remove_handler remove,
+  Priority_Remove_handler remove_handler,
   Priority_Change_handler change,
   void                   *arg
 )
@@ -639,7 +639,7 @@ static inline void _Priority_Extract(
   _Priority_Plain_extract( aggregation, node );
 
   if ( _Priority_Is_empty( aggregation ) ) {
-    ( *remove )( aggregation, actions, arg );
+    ( *remove_handler )( aggregation, actions, arg );
   } else {
     Priority_Node *min;
 

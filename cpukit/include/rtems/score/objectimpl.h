@@ -660,7 +660,7 @@ static inline Objects_Maximum _Objects_Is_auto_extend(
 
 static inline void _Objects_Set_local_object(
   const Objects_Information *information,
-  uint32_t                   index,
+  uint32_t                   object_index,
   Objects_Control           *the_object
 )
 {
@@ -669,10 +669,11 @@ static inline void _Objects_Set_local_object(
    *  where the Id is known to be good.  Therefore, this should NOT
    *  occur in normal situations.
    */
-  _Assert( index >= OBJECTS_INDEX_MINIMUM );
-  _Assert( index <= _Objects_Get_maximum_index( information ) );
+  _Assert( object_index >= OBJECTS_INDEX_MINIMUM );
+  _Assert( object_index <= _Objects_Get_maximum_index( information ) );
 
-  information->local_table[ index - OBJECTS_INDEX_MINIMUM ] = the_object;
+  information->local_table[ object_index - OBJECTS_INDEX_MINIMUM ] =
+    the_object;
 }
 
 /**
@@ -895,7 +896,7 @@ static inline void _Objects_Free(
  * @brief Returns true, if the object associated with the zero-based index is
  *   contained in an allocated block of objects, otherwise false.
  *
- * @param index is the zero-based object index.
+ * @param object_index is the zero-based object index.
  * @param objects_per_block is the object count per block.
  *
  * @retval true The object associated with the zero-based index is in an
@@ -903,11 +904,11 @@ static inline void _Objects_Free(
  * @retval false Otherwise.
  */
 static inline bool _Objects_Is_in_allocated_block(
-  Objects_Maximum index,
+  Objects_Maximum object_index,
   Objects_Maximum objects_per_block
 )
 {
-  return index >= objects_per_block;
+  return object_index >= objects_per_block;
 }
 
 /**
@@ -925,17 +926,17 @@ static inline void _Objects_Activate_unlimited(
 )
 {
   Objects_Maximum objects_per_block;
-  Objects_Maximum index;
+  Objects_Maximum object_index;
 
   _Assert( _Objects_Is_auto_extend( information ) );
 
   objects_per_block = information->objects_per_block;
-  index = _Objects_Get_index( the_object->id ) - OBJECTS_INDEX_MINIMUM;
+  object_index = _Objects_Get_index( the_object->id ) - OBJECTS_INDEX_MINIMUM;
 
-  if ( _Objects_Is_in_allocated_block( index, objects_per_block ) ) {
+  if ( _Objects_Is_in_allocated_block( object_index, objects_per_block ) ) {
     Objects_Maximum block;
 
-    block = index / objects_per_block;
+    block = object_index / objects_per_block;
 
     information->inactive_per_block[ block ]--;
     information->inactive--;
