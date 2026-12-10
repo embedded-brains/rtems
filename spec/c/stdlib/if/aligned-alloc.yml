@@ -25,9 +25,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/c23/aligned-alloc
-- path: functions/aligned_alloc.html
-  role: reference
-  uid: /ref/std/posix-2024
+- role: reference
+  uid: /ref/std/posix-2024/aligned-alloc
 - role: constraint
   uid: /constraint/directive-ctx-static
 - role: constraint
@@ -52,9 +51,9 @@ params:
 return:
   return: |
     Returns the begin address of the allocated memory area, otherwise
-    ${/c/if/null:/name}. For an invalid alignment, the function sets
-    ${/c/errno/if/errno:/name} to ${/c/errno/if/einval:/name}. If no memory area
-    can be allocated, the function sets ${/c/errno/if/errno:/name} to
+    ${/c/if/null:/name}. For an invalid alignment or a size of zero, the function
+    sets ${/c/errno/if/errno:/name} to ${/c/errno/if/einval:/name}. If no memory
+    area can be allocated, the function sets ${/c/errno/if/errno:/name} to
     ${/c/errno/if/enomem:/name}.
   return-values: []
 type: interface
