@@ -52,7 +52,6 @@
 
 int clock_getres( clockid_t clock_id, struct timespec *res )
 {
-  uint64_t              ns;
   const Thread_Control *the_thread;
   ISR_lock_Context      lock_context;
 
@@ -75,6 +74,8 @@ int clock_getres( clockid_t clock_id, struct timespec *res )
   }
 
   if ( res != NULL ) {
+    uint64_t ns;
+
     ns = UINT64_C( 1000000000 ) / _Timecounter_Get_frequency();
 
     if ( ns == 0 ) {
