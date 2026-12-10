@@ -8,6 +8,10 @@ links:
   uid: ../if/aligned-alloc
 - role: requirement-refinement
   uid: /score/heap/req/disjoint
+- role: reference
+  uid: /ref/std/c23/memory-management
+- role: reference
+  uid: /ref/std/posix-2024/aligned-alloc
 post-conditions:
 - name: Status
   states:
@@ -53,9 +57,11 @@ post-conditions:
   - name: Valid
     test-code: |
       T_eq_uptr( (uintptr_t) ctx->ptr % ctx->alignment, 0 );
+      T_eq_uptr( (uintptr_t) ctx->ptr % CPU_HEAP_ALIGNMENT, 0 );
     text: |
       The begin address of the ${/score/heap/glossary/used-block:/term} shall be an
-      integral multiple of the ${../if/aligned-alloc:/params[0]/name} parameter.
+      integral multiple of the ${../if/aligned-alloc:/params[0]/name} parameter and
+      of the heap alignment of the ${/glossary/target-arch:/term}.
   test-epilogue: null
   test-prologue: null
 - name: Size
@@ -213,10 +219,21 @@ pre-conditions:
             HeapFitAlignment( ctx->alignment )
           );
         }
+    - name: Offset
+      test-code: |
+        if ( !HeapLeaveOffsetFreeBlock(
+               &_Malloc_Heap,
+               ctx->size,
+               HeapFitAlignment( ctx->alignment ),
+               0
+             ) ) {
+          ${.:skip}
+        }
     test-code: null
     text: |
-      While the ${/score/heap/glossary/c-program-heap:/term} has a
-      ${/score/heap/glossary/free-block:/term} which satisfies the request.
+      While the search of the ${/score/heap/glossary/c-program-heap:/term} for the
+      request finds a ${/score/heap/glossary/free-block:/term} which satisfies the
+      request.
   - name: 'No'
     representatives:
     - name: Exhausted
@@ -238,8 +255,9 @@ pre-conditions:
         }
     test-code: null
     text: |
-      While the ${/score/heap/glossary/c-program-heap:/term} has no
-      ${/score/heap/glossary/free-block:/term} which satisfies the request.
+      While the search of the ${/score/heap/glossary/c-program-heap:/term} for the
+      request finds no ${/score/heap/glossary/free-block:/term} which satisfies the
+      request.
   test-epilogue: null
   test-prologue: null
 - name: Context
@@ -276,15 +294,31 @@ pre-conditions:
   test-epilogue: null
   test-prologue: null
 rationale: |
-  The ${/score/heap/glossary/c-program-heap:/term} returns ${/c/if/null:/name}
-  for a request of size zero. Each valid alignment is a power of two, so zero is
-  no valid alignment.
+  The function does not support a request of size zero.
+  ${/ref/std/posix-2024/aligned-alloc:/name} permits the error
+  ${/c/errno/if/einval:/name} for this case. Each valid alignment is a power of
+  two, so zero is no valid alignment. ${/ref/std/c23/memory-management:/name}
+  requires each fundamental alignment only for an object which is not greater
+  than the requested size. RTEMS aligns every block to the heap alignment of the
+  ${/glossary/target-arch:/term}, so that the alignment does not depend on the
+  size.
+
+  Dimension Size covers the ${../if/aligned-alloc:/params[1]/name} parameter, 2
+  states. State NonZero takes representatives at the minimum size, the allocation
+  unit, the slab size and the maximum size of the heap.
 
   Dimension Alignment covers the ${../if/aligned-alloc:/params[0]/name}
   parameter, 3 states.
 
   Dimension Fit covers the free blocks of the
-  ${/score/heap/glossary/c-program-heap:/term}, 2 states.
+  ${/score/heap/glossary/c-program-heap:/term}, 2 states. Requirement
+  ${/score/rbheap/req/find:/spec} defines the search.
+
+  Dimension Context covers the context of the call, 5 states.
+representative-products:
+- - Alignment
+  - Size
+  - Fit
 requirement-type: functional
 skip-reasons: {}
 test-action: |
@@ -392,7 +426,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: 'Null'
-    Errno: Nop
+    Errno: EINVAL
     Alignment: N/A
     Size: N/A
     Heap: Nop
