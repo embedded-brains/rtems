@@ -27,6 +27,11 @@ source:
 - testsuites/validation/tc-object-get-class-information.c
 - testsuites/validation/tc-part-create.c
 - testsuites/validation/tc-part-delete.c
+- testsuites/validation/tc-pthread-getspecific.c
+- testsuites/validation/tc-pthread-key-create.c
+- testsuites/validation/tc-pthread-key-delete.c
+- testsuites/validation/tc-pthread-key-destructors.c
+- testsuites/validation/tc-pthread-setspecific.c
 - testsuites/validation/tc-ratemon-create.c
 - testsuites/validation/tc-ratemon-delete.c
 - testsuites/validation/tc-score-object-allocate.c
