@@ -23,38 +23,12 @@ post-conditions:
     text: |
       The return status of ${../if/mode:/name} shall be
       ${../../status/if/invalid-address:/name}.
-  - name: NotImplIntLvl
+  - name: NotImpl
     test-code: |
       T_rsc( ctx->status, RTEMS_NOT_IMPLEMENTED );
     text: |
       The return status of ${../if/mode:/name} shall be
       ${../../status/if/not-implemented:/name}.
-  - name: NotImplIntLvlSMP
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_rsc( ctx->status, RTEMS_NOT_IMPLEMENTED );
-      } else {
-        T_rsc_success( ctx->status );
-      }
-    text: |
-      Where the system needs inter-processor interrupts, the return status of
-      ${../if/mode:/name} shall be ${../../status/if/not-implemented:/name}.
-
-      Where the system does not need inter-processor interrupts, the return status of
-      ${../if/mode:/name} shall be ${../../status/if/successful:/name}.
-  - name: NotImplNoPreempt
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_rsc( ctx->status, RTEMS_NOT_IMPLEMENTED );
-      } else {
-        T_rsc_success( ctx->status );
-      }
-    text: |
-      Where the scheduler does not support the no-preempt mode, the return status of
-      ${../if/mode:/name} shall be ${../../status/if/not-implemented:/name}.
-
-      Where the scheduler does support the no-preempt mode, the return status of
-      ${../if/mode:/name} shall be ${../../status/if/successful:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Preempt
@@ -70,19 +44,6 @@ post-conditions:
       T_eq_u32( ctx->worker_counter_after, ctx->worker_counter_before );
     text: |
       The calling task shall not be preempted during the ${../if/mode:/name} call.
-  - name: Maybe
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_eq_u32( ctx->worker_counter_after, ctx->worker_counter_before );
-      } else {
-        T_eq_u32( ctx->worker_counter_after, ctx->worker_counter_before + 1 );
-      }
-    text: |
-      Where the scheduler does not support the no-preempt mode, the calling task
-      shall not be preempted during the ${../if/mode:/name} call.
-
-      Where the scheduler does support the no-preempt mode, the calling task shall be
-      preempted by a higher priority ready task during the ${../if/mode:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: ASR
@@ -98,19 +59,6 @@ post-conditions:
       T_eq_u32( ctx->signal_counter_after, ctx->signal_counter_before );
     text: |
       The calling task shall not process signals during the ${../if/mode:/name} call.
-  - name: Maybe
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_eq_u32( ctx->signal_counter_after, ctx->signal_counter_before );
-      } else {
-        T_eq_u32( ctx->signal_counter_after, ctx->signal_counter_before + 1 );
-      }
-    text: |
-      Where the scheduler does not support the no-preempt mode, the calling task
-      shall not process signals during the ${../if/mode:/name} call.
-
-      Where the scheduler does support the no-preempt mode, the calling task shall
-      process pending signals during the ${../if/mode:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: PMVar
@@ -130,23 +78,6 @@ post-conditions:
       Objects referenced by the ${../if/create:/params[2]/name} parameter in past
       calls to ${../if/mode:/name} shall not be accessed by the ${../if/mode:/name}
       call.
-  - name: Maybe
-    test-code: |
-      T_eq_ptr( ctx->previous_mode_set, &ctx->previous_mode_set_value );
-
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        T_eq_u32( ctx->previous_mode_set_value, INVALID_MODE );
-      } else {
-        T_eq_u32( ctx->previous_mode_set_value, ctx->current_mode );
-      }
-    text: |
-      Where the scheduler does not support the no-preempt mode, objects referenced by
-      the ${../if/create:/params[2]/name} parameter in past calls to
-      ${../if/mode:/name} shall not be accessed by the ${../if/mode:/name} call.
-
-      Where the scheduler does support the no-preempt mode, the value of the object
-      referenced by the ${../if/mode:/params[2]/name} parameter shall be set to the
-      task modes of the calling task on entry of the call to ${../if/mode:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Mode
@@ -156,7 +87,7 @@ post-conditions:
       CheckMode( ctx, ctx->current_mode, ctx->mode_mask, ctx->mode_set );
     text: |
       The task modes of the calling task indicated by the
-      ${../if/mode:/params[1]/name} parameter shall be set to the corrsponding modes
+      ${../if/mode:/params[1]/name} parameter shall be set to the corresponding modes
       specified by the ${../if/mode:/params[0]/name} parameter.
   - name: Nop
     test-code: |
@@ -164,24 +95,47 @@ post-conditions:
     text: |
       The task modes of the calling task shall not be modified by the
       ${../if/mode:/name} call.
-  - name: Maybe
-    test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        CheckMode( ctx, ctx->current_mode, 0, 0 );
-      } else {
-        CheckMode( ctx, ctx->current_mode, ctx->mode_mask, ctx->mode_set );
-      }
-    text: |
-      Where the scheduler does not support the no-preempt mode, the task modes of the
-      calling task shall not be modified by the ${../if/mode:/name} call.
-
-      Where the scheduler does support the no-preempt mode, the task modes of the
-      calling task indicated by the ${../if/mode:/params[1]/name} parameter shall be
-      set to the corrsponding modes specified by the ${../if/mode:/params[0]/name}
-      parameter.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
+- name: IPI
+  states:
+  - name: Needed
+    test-code: |
+      if ( !ThreadCreateNeedsIPIs() ) {
+        ${.:skip}
+      }
+    text: |
+      Where the system needs inter-processor interrupts.
+  - name: NotNeeded
+    test-code: |
+      if ( ThreadCreateNeedsIPIs() ) {
+        ${.:skip}
+      }
+    text: |
+      Where the system does not need inter-processor interrupts.
+  test-epilogue: null
+  test-prologue: null
+- name: NonPreempt
+  states:
+  - name: Supported
+    test-code: |
+      if ( !IsNonPreemptModeSupported() ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${/glossary/scheduler-home:/term} of the calling task supports the
+      no-preempt mode.
+  - name: Unsupported
+    test-code: |
+      if ( IsNonPreemptModeSupported() ) {
+        ${.:skip}
+      }
+    text: |
+      While the ${/glossary/scheduler-home:/term} of the calling task does not
+      support the no-preempt mode.
+  test-epilogue: null
+  test-prologue: null
 - name: PrevMode
   states:
   - name: Valid
@@ -206,17 +160,9 @@ pre-conditions:
       While the calling task has preemption enabled.
   - name: 'No'
     test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        ctx->current_mode |= RTEMS_PREEMPT;
-      } else {
-        ctx->current_mode |= RTEMS_NO_PREEMPT;
-      }
+      ctx->current_mode |= RTEMS_NO_PREEMPT;
     text: |
-      Where the scheduler does not support the no-preempt mode, while the calling
-      task has preemption enabled.
-
-      Where the scheduler does support the no-preempt mode, while the calling task
-      has preemption disabled.
+      While the calling task has preemption disabled.
   test-epilogue: null
   test-prologue: null
 - name: TimesliceCur
@@ -253,21 +199,14 @@ pre-conditions:
     test-code: |
       ctx->current_mode |= RTEMS_INTERRUPT_LEVEL( 0 );
     text: |
-      While the calling task executes with an interrupt level of zero.
+      While the interrupt level mode of the calling task is zero and the calling task
+      executes with an interrupt level of zero.
   - name: Positive
     test-code: |
-      if ( rtems_configuration_get_maximum_processors() > 1 ) {
-        ctx->current_mode |= RTEMS_INTERRUPT_LEVEL( 0 );
-      } else {
-        ctx->current_mode |= RTEMS_INTERRUPT_LEVEL( 1 );
-      }
+      ctx->current_mode |= RTEMS_INTERRUPT_LEVEL( 1 );
     text: |
-      Where the system needs inter-processor interrupts, while the calling task
-      executes with an interrupt level of zero.
-
-      Where the system does not need inter-processor interrupts, while the calling
-      task executes with an an interrupt level greater than zero and less than or
-      equal to ${/score/cpu/if/modes-interrupt-mask:/name}.
+      While the interrupt level mode of the calling task is greater than zero and
+      less than or equal to ${/score/cpu/if/modes-interrupt-mask:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Preempt
@@ -402,6 +341,15 @@ pre-conditions:
 rationale: null
 requirement-type: functional
 skip-reasons:
+  IPINeeded: |
+    Where the system needs inter-processor interrupts, the interrupt level mode of
+    a task shall be exactly zero.
+  NonPreemptSupportedIPINeeded: |
+    Where the system needs inter-processor interrupts, the scheduler table shall
+    not contain a scheduler which supports the no-preempt mode.
+  NonPreemptUnsupported: |
+    While the ${/glossary/scheduler-home:/term} of a task does not support the
+    no-preempt mode, the preemption mode of the task shall be enabled.
   RobustThreadDispatching: |
     Where the system enabled robust thread dispatching, the interrupt level mode of
     a task shall be exactly zero.
@@ -522,8 +470,10 @@ test-header: null
 test-includes:
 - rtems.h
 - string.h
+- rtems/score/threadimpl.h
 test-local-includes:
 - tx-support.h
+- tx-thread-create.h
 test-prepare: |
   ctx->current_mode = RTEMS_DEFAULT_MODES;
   ctx->mode_set = RTEMS_DEFAULT_MODES;
@@ -556,6 +506,13 @@ test-support: |
   #define EVENT_TIMESLICE RTEMS_EVENT_1
 
   typedef ${.:/test-context-type} Context;
+
+  static bool IsNonPreemptModeSupported( void )
+  {
+    return ThreadCreateIsNonPreemptModeSupported(
+      _Thread_Scheduler_get_home( _Thread_Get_executing() )
+    );
+  }
 
   static void Worker( rtems_task_argument arg )
   {
@@ -663,6 +620,18 @@ transition-map:
         pre-conditions:
           PrevMode: 'Null'
       then: InvAddr
+    - if:
+        pre-conditions:
+          NonPreempt: Unsupported
+          Preempt: 'No'
+          PreemptMsk: 'Yes'
+      then: NotImpl
+    - if:
+        pre-conditions:
+          IPI: Needed
+          IntLvl: Positive
+          IntLvlMsk: 'Yes'
+      then: NotImpl
     - else: Ok
     Preempt:
     - if:
@@ -688,17 +657,19 @@ transition-map:
     - else: 'No'
     PMVar:
     - if:
-        pre-conditions:
-          PrevMode: 'Null'
-      then: Nop
-    - else: Set
+        post-conditions:
+          Status: Ok
+      then: Set
+    - else: Nop
     Mode:
     - if:
-        pre-conditions:
-          PrevMode: 'Null'
-      then: Nop
-    - else: Set
+        post-conditions:
+          Status: Ok
+      then: Set
+    - else: Nop
   pre-conditions:
+    IPI: all
+    NonPreempt: all
     PrevMode: all
     PreemptCur: all
     TimesliceCur: all
@@ -714,12 +685,16 @@ transition-map:
     IntLvlMsk: all
 - enabled-by: CPU_ENABLE_ROBUST_THREAD_DISPATCH
   post-conditions:
-    Status: NotImplIntLvl
+    Status: NotImpl
     Preempt: 'No'
     ASR: 'No'
     PMVar: Nop
     Mode: Nop
   pre-conditions:
+    IPI:
+    - NotNeeded
+    NonPreempt:
+    - Supported
     PrevMode:
     - Valid
     PreemptCur: all
@@ -738,8 +713,62 @@ transition-map:
     IntLvlMsk:
     - 'Yes'
 - enabled-by: CPU_ENABLE_ROBUST_THREAD_DISPATCH
-  post-conditions: RobustThreadDispatching
+  post-conditions:
+    Status: NotImpl
+    Preempt: 'No'
+    ASR: 'No'
+    PMVar: Nop
+    Mode: Nop
   pre-conditions:
+    IPI:
+    - NotNeeded
+    NonPreempt:
+    - Unsupported
+    PrevMode:
+    - Valid
+    PreemptCur:
+    - 'Yes'
+    TimesliceCur: all
+    ASRCur: all
+    IntLvlCur:
+    - Zero
+    Preempt: all
+    Timeslice: all
+    ASR: all
+    IntLvl:
+    - Positive
+    PreemptMsk: all
+    TimesliceMsk: all
+    ASRMsk: all
+    IntLvlMsk:
+    - 'Yes'
+- enabled-by: true
+  post-conditions: NonPreemptUnsupported
+  pre-conditions:
+    IPI: all
+    NonPreempt:
+    - Unsupported
+    PrevMode: all
+    PreemptCur:
+    - 'No'
+    TimesliceCur: all
+    ASRCur: all
+    IntLvlCur: all
+    Preempt: all
+    Timeslice: all
+    ASR: all
+    IntLvl: all
+    PreemptMsk: all
+    TimesliceMsk: all
+    ASRMsk: all
+    IntLvlMsk: all
+- enabled-by: true
+  post-conditions: IPINeeded
+  pre-conditions:
+    IPI:
+    - Needed
+    NonPreempt:
+    - Unsupported
     PrevMode: all
     PreemptCur: all
     TimesliceCur: all
@@ -754,87 +783,34 @@ transition-map:
     TimesliceMsk: all
     ASRMsk: all
     IntLvlMsk: all
-- enabled-by: RTEMS_SMP
-  post-conditions:
-    Status:
-    - if:
-        pre-conditions:
-          Preempt: 'No'
-          PreemptMsk: 'Yes'
-      then: NotImplNoPreempt
-    - if:
-        pre-conditions:
-          IntLvl: Positive
-          IntLvlMsk: 'Yes'
-      then: NotImplIntLvlSMP
-    - else: Ok
-    Preempt:
-    - if:
-        pre-conditions:
-          Preempt: 'Yes'
-          PreemptCur: 'No'
-          PreemptMsk: 'Yes'
-      then: Maybe
-    - else: 'No'
-    ASR:
-    - if:
-        and:
-        - pre-conditions:
-            ASR: 'Yes'
-            ASRCur: 'No'
-            ASRMsk: 'Yes'
-        - or:
-          - pre-conditions:
-              Preempt: 'No'
-              PreemptMsk: 'Yes'
-          - pre-conditions:
-              IntLvl: Positive
-              IntLvlMsk: 'Yes'
-      then: Maybe
-    - if:
-        and:
-        - pre-conditions:
-            ASR: 'Yes'
-            ASRCur: 'No'
-            ASRMsk: 'Yes'
-        - or:
-          - pre-conditions:
-              IntLvlMsk: 'No'
-              PreemptMsk: 'No'
-          - pre-conditions:
-              IntLvlMsk: 'No'
-              Preempt: 'Yes'
-          - pre-conditions:
-              IntLvl: Zero
-              PreemptMsk: 'No'
-          - pre-conditions:
-              IntLvl: Zero
-              Preempt: 'Yes'
-      then: 'Yes'
-    - else: 'No'
-    PMVar:
-    - if:
-      - pre-conditions:
-          Preempt: 'No'
-          PreemptMsk: 'Yes'
-      - pre-conditions:
-          IntLvl: Positive
-          IntLvlMsk: 'Yes'
-      then: Maybe
-    - else: Set
-    Mode:
-    - if:
-      - pre-conditions:
-          Preempt: 'No'
-          PreemptMsk: 'Yes'
-      - pre-conditions:
-          IntLvl: Positive
-          IntLvlMsk: 'Yes'
-      then: Maybe
-    - else: Set
+- enabled-by: CPU_ENABLE_ROBUST_THREAD_DISPATCH
+  post-conditions: RobustThreadDispatching
   pre-conditions:
-    PrevMode:
-    - Valid
+    IPI:
+    - NotNeeded
+    NonPreempt: all
+    PrevMode: all
+    PreemptCur: all
+    TimesliceCur: all
+    ASRCur: all
+    IntLvlCur:
+    - Positive
+    Preempt: all
+    Timeslice: all
+    ASR: all
+    IntLvl: all
+    PreemptMsk: all
+    TimesliceMsk: all
+    ASRMsk: all
+    IntLvlMsk: all
+- enabled-by: true
+  post-conditions: NonPreemptSupportedIPINeeded
+  pre-conditions:
+    IPI:
+    - Needed
+    NonPreempt:
+    - Supported
+    PrevMode: all
     PreemptCur: all
     TimesliceCur: all
     ASRCur: all
