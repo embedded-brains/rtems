@@ -182,10 +182,10 @@ static inline void _RBTree_Set_parent_color_word(
  * @param[in, out] parent is the parent of the old node, else NULL.
  */
 static inline void _RBTree_Relink_child(
-  RBTree_Control *head,
-  RBTree_Node    *old_node,
-  RBTree_Node    *new_node,
-  RBTree_Node    *parent
+  RBTree_Control    *head,
+  const RBTree_Node *old_node,
+  RBTree_Node       *new_node,
+  RBTree_Node       *parent
 )
 {
   if ( parent == NULL ) {
