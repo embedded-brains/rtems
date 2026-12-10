@@ -239,8 +239,8 @@ test-context:
   member: |
     rtems_id worker_id
 - brief: |
-    null If this member is non-zero, then rtems_signal_catch() is called with
-    pending signals, otherwise it is called with no pending signals.
+    If this member is non-zero, then rtems_signal_catch() is called with pending
+    signals, otherwise it is called with no pending signals.
   description: null
   member: |
     uint32_t pending_signals

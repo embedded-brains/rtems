@@ -75,9 +75,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->previous_mode_set_value, INVALID_MODE );
     text: |
-      Objects referenced by the ${../if/create:/params[2]/name} parameter in past
-      calls to ${../if/mode:/name} shall not be accessed by the ${../if/mode:/name}
-      call.
+      Objects referenced by the ${../if/mode:/params[2]/name} parameter in past calls
+      to ${../if/mode:/name} shall not be accessed by the ${../if/mode:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Mode
@@ -397,7 +396,7 @@ test-context:
   member: |
     rtems_id worker_id
 - brief: |
-    null If this member is contains the initial mode of the runner.
+    This member contains the initial mode of the runner.
   description: null
   member: |
     rtems_mode runner_mode
