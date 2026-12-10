@@ -75,11 +75,11 @@ typedef struct rtems_printer rtems_printer;
  *
  * This module contains all methods and support related to providing the user
  * with an interface to the kernel level print support.
- *
- * @{
  */
 
 /**
+ * @ingroup RTEMSAPIPrintSupport
+ *
  * @brief Print to the kernel plugin handler. This has to be a macro because
  * there is no vprint version of the plug in handlers.
  *
@@ -94,6 +94,8 @@ extern int rtems_printf(const rtems_printer *printer,
                         ...) RTEMS_PRINTFLIKE(2, 3);
 
 /**
+ * @ingroup RTEMSAPIPrintSupport
+ *
  * @brief Print to the kernel plugin handler. This has to be a macro because
  * there is no vprint version of the plug in handlers.
  *
@@ -106,8 +108,6 @@ extern int rtems_printf(const rtems_printer *printer,
 extern int rtems_vprintf(const rtems_printer *printer,
                          const char          *format,
                          va_list              ap);
-
-/** @} */
 
 #ifdef __cplusplus
 }

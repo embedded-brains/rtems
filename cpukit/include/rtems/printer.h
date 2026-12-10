@@ -169,7 +169,7 @@ void rtems_print_printer_printf( rtems_printer *printer );
 /* Find related documentation with spec:/rtems/io/if/print-printer-printk */
 
 /**
- * @ingroup RTEMSPrintSupport
+ * @ingroup RTEMSAPIPrintSupport
  *
  * @brief Initializes the printer to output through rtems_printk_printer().
  *
