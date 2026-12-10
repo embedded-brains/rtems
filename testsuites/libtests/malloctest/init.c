@@ -510,7 +510,8 @@ static void test_alloc_zero_size( void )
   RTEMS_OBFUSCATE_VARIABLE( size );
   p = aligned_alloc( 32, size );
   rtems_test_assert( p == NULL );
-  rtems_test_assert( errno == -1 );
+  rtems_test_assert( errno == EINVAL );
+  errno = -1;
 
   RTEMS_OBFUSCATE_VARIABLE( size );
   p = realloc( NULL, size );

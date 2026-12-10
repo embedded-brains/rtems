@@ -190,7 +190,7 @@ typedef struct {
     /**
      * @brief This member records the representatives which ran.
      */
-    bool rep_ran[ 37 ];
+    bool rep_ran[ 38 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -250,7 +250,7 @@ static const char *const CStdlibReqAlignedAlloc_PreDesc_Size[] = {
 };
 
 static const char *const CStdlibReqAlignedAlloc_PreDesc_Fit[] =
-  { "YesEmpty", "YesExact", "NoExhausted", "NoShort", "NA" };
+  { "YesEmpty", "YesExact", "YesOffset", "NoExhausted", "NoShort", "NA" };
 
 static const char *const CStdlibReqAlignedAlloc_PreDesc_Context[] =
   { "Static", "SysInit", "Task", "Isr", "Fatal", "NA" };
@@ -296,7 +296,8 @@ typedef enum {
 
 typedef enum {
   CStdlibReqAlignedAlloc_Pre_Fit_Yes_Empty,
-  CStdlibReqAlignedAlloc_Pre_Fit_Yes_Exact
+  CStdlibReqAlignedAlloc_Pre_Fit_Yes_Exact,
+  CStdlibReqAlignedAlloc_Pre_Fit_Yes_Offset
 } CStdlibReqAlignedAlloc_Pre_Fit_Yes_Rep;
 
 typedef enum {
@@ -311,7 +312,7 @@ static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Size[] =
   { 0, 1, 12, 13 };
 
 static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Fit[] =
-  { 0, 2, 4, 5 };
+  { 0, 3, 5, 6 };
 
 static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Context[] =
   { 0, 1, 2, 3, 4, 5, 6 };
@@ -337,17 +338,65 @@ static size_t CStdlibReqAlignedAlloc_GetRepresentativeCountOf(
   return offsets[ state + 1 ] - offsets[ state ];
 }
 
+static size_t CStdlibReqAlignedAlloc_GetProductCount_0(
+  const CStdlibReqAlignedAlloc_Context *ctx
+)
+{
+  return CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 0 ) *
+         CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 1 ) *
+         CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 );
+}
+
 static size_t CStdlibReqAlignedAlloc_GetRepresentative(
   const CStdlibReqAlignedAlloc_Context *ctx,
   size_t                                index
 )
 {
+  size_t rep;
   size_t count;
+
+  rep = ctx->Map.rep;
+
+  switch ( index ) {
+    case 0:
+      count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
+
+      if ( rep >= count ) {
+        rep = count - 1;
+      }
+
+      return rep /
+             ( CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 1 ) *
+               CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 ) );
+
+    case 1:
+      count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
+
+      if ( rep >= count ) {
+        rep = count - 1;
+      }
+
+      return ( rep /
+               CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 ) ) %
+             CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 1 );
+
+    case 2:
+      count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
+
+      if ( rep >= count ) {
+        rep = count - 1;
+      }
+
+      return rep % CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 );
+
+    default:
+      break;
+  }
 
   count = CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, index );
 
-  if ( ctx->Map.rep < count ) {
-    return ctx->Map.rep;
+  if ( rep < count ) {
+    return rep;
   }
 
   return count - 1;
@@ -373,6 +422,10 @@ static size_t CStdlibReqAlignedAlloc_GetRepresentativeCount(
     if ( count_of_condition > count ) {
       count = count_of_condition;
     }
+  }
+
+  if ( CStdlibReqAlignedAlloc_GetProductCount_0( ctx ) > count ) {
+    count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
   }
 
   return count;
@@ -428,7 +481,7 @@ CStdlibReqAlignedAlloc_Pre_Fit_No_GetRepresentative(
   ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 2 );
 }
 
-static const uint8_t CStdlibReqAlignedAlloc_PreRepBase[] = { 0, 13, 26, 31 };
+static const uint8_t CStdlibReqAlignedAlloc_PreRepBase[] = { 0, 13, 26, 32 };
 
 static const uint8_t CStdlibReqAlignedAlloc_PreRepStates[] = { 3, 2, 2, 5 };
 
@@ -438,7 +491,7 @@ static void CStdlibReqAlignedAlloc_ResetRepresentatives(
 {
   size_t i;
 
-  for ( i = 0; i < 37; ++i ) {
+  for ( i = 0; i < 38; ++i ) {
     ctx->Map.rep_ran[ i ] = false;
   }
 }
@@ -701,7 +754,8 @@ static void CStdlibReqAlignedAlloc_Pre_Fit_Prepare(
   switch ( state ) {
     case CStdlibReqAlignedAlloc_Pre_Fit_Yes: {
       /*
-       * While the C Program Heap has a free block which satisfies the request.
+       * While the search of the C Program Heap for the request finds a free
+       * block which satisfies the request.
        */
       switch ( CStdlibReqAlignedAlloc_Pre_Fit_Yes_GetRepresentative( ctx ) ) {
         case CStdlibReqAlignedAlloc_Pre_Fit_Yes_Empty: {
@@ -723,14 +777,26 @@ static void CStdlibReqAlignedAlloc_Pre_Fit_Prepare(
           }
           break;
         }
+
+        case CStdlibReqAlignedAlloc_Pre_Fit_Yes_Offset: {
+          if ( !HeapLeaveOffsetFreeBlock(
+                 &_Malloc_Heap,
+                 ctx->size,
+                 HeapFitAlignment( ctx->alignment ),
+                 0
+               ) ) {
+            ctx->Map.skip_rep = true;
+          }
+          break;
+        }
       }
       break;
     }
 
     case CStdlibReqAlignedAlloc_Pre_Fit_No: {
       /*
-       * While the C Program Heap has no free block which satisfies the
-       * request.
+       * While the search of the C Program Heap for the request finds no free
+       * block which satisfies the request.
        */
       switch ( CStdlibReqAlignedAlloc_Pre_Fit_No_GetRepresentative( ctx ) ) {
         case CStdlibReqAlignedAlloc_Pre_Fit_No_Exhausted: {
@@ -889,9 +955,11 @@ static void CStdlibReqAlignedAlloc_Post_Alignment_Check(
     case CStdlibReqAlignedAlloc_Post_Alignment_Valid: {
       /*
        * The begin address of the used block shall be an integral multiple of
-       * the `alignment` parameter.
+       * the `alignment` parameter and of the heap alignment of the target
+       * architecture.
        */
       T_eq_uptr( (uintptr_t) ctx->ptr % ctx->alignment, 0 );
+      T_eq_uptr( (uintptr_t) ctx->ptr % CPU_HEAP_ALIGNMENT, 0 );
       break;
     }
 
@@ -1006,10 +1074,6 @@ CStdlibReqAlignedAlloc_Entries[] = {
     CStdlibReqAlignedAlloc_Post_Alignment_NA,
     CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
   { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
-    CStdlibReqAlignedAlloc_Post_Errno_Nop,
-    CStdlibReqAlignedAlloc_Post_Alignment_NA,
-    CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
     CStdlibReqAlignedAlloc_Post_Errno_ENOMEM,
     CStdlibReqAlignedAlloc_Post_Alignment_NA,
     CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
@@ -1023,8 +1087,8 @@ CStdlibReqAlignedAlloc_Entries[] = {
 static const uint8_t
 CStdlibReqAlignedAlloc_Map[] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3,
-  3, 3, 3, 2, 2, 2, 2, 2
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2,
+  2, 2, 2, 1, 1, 1, 1, 1
 };
 
 /* clang-format on */
