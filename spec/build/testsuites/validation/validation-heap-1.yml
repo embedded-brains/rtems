@@ -12,6 +12,7 @@ ldflags: []
 links: []
 source:
 - testsuites/validation/tc-acfg-heap-one-slab.c
+- testsuites/validation/tc-acfg-task-stack-workspace.c
 - testsuites/validation/ts-validation-heap-1.c
 stlib: []
 target: testsuites/validation/ts-validation-heap-1.exe
