@@ -1,0 +1,129 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Check the task stack allocator configuration options of the test suite.
+  action-code: |
+    /* Nothing to do */
+  checks:
+  - brief: |
+      Check the default value of ${/acfg/if/task-stack-allocator:/name}.
+    code: |
+      T_step_eq_ptr(
+        ${.:/step},
+        rtems_configuration_get_stack_allocate_hook(),
+        _Workspace_Allocate
+      );
+    links:
+    - role: validation
+      uid: ../if/task-stack-allocator
+    - role: validation
+      uid: /rtems/config/req/get-stack-allocate-hook
+  - brief: |
+      Check the default value of ${/acfg/if/task-stack-deallocator:/name}.
+    code: |
+      T_step_eq_ptr(
+        ${.:/step},
+        rtems_configuration_get_stack_free_hook(),
+        _Workspace_Free
+      );
+    links:
+    - role: validation
+      uid: ../if/task-stack-deallocator
+    - role: validation
+      uid: /rtems/config/req/get-stack-free-hook
+  - brief: |
+      Check that ${/acfg/if/task-stack-no-workspace:/name} is not defined.
+    code: |
+      T_step_false(
+        ${.:/step},
+        rtems_configuration_get_stack_allocator_avoids_work_space()
+      );
+    links:
+    - role: validation
+      uid: ../if/task-stack-no-workspace
+    - role: validation
+      uid: /rtems/config/req/get-stack-allocator-avoids-work-space
+  links: []
+- action-brief: |
+    Create a task with the default task stack allocator.
+  action-code: |
+    rtems_status_code create_sc;
+    rtems_status_code delete_sc;
+    rtems_id          id;
+    Thread_Control   *thread;
+    uintptr_t         begin;
+    uintptr_t         end;
+    uintptr_t         free_before;
+    uintptr_t         free_after;
+
+    free_before = _Workspace_RBHeap.free_size;
+    create_sc = rtems_task_create(
+      rtems_build_name( 'T', 'A', 'S', 'K' ),
+      1,
+      RTEMS_MINIMUM_STACK_SIZE,
+      RTEMS_DEFAULT_MODES,
+      RTEMS_DEFAULT_ATTRIBUTES,
+      &id
+    );
+  checks:
+  - brief: |
+      Check that the task was created.
+    code: |
+      T_step_assert_rsc_success( ${.:/step}, create_sc );
+    links:
+    - role: validation
+      uid: ../if/task-stack-allocator
+  - brief: |
+      Get the begin and the end of the stack of the task. Check that the stack is in
+      the RTEMS Workspace.
+    code: |
+      thread = GetThread( id );
+      T_quiet_assert_not_null( thread );
+      begin = (uintptr_t) thread->Start.Initial_stack.area;
+      end = begin + thread->Start.Initial_stack.size;
+      T_step_ge_uptr( ${.:/step}, begin, _Workspace_RBHeap.area_begin );
+      T_step_le_uptr( ${.:/step}, end, _Workspace_RBHeap.area_end );
+    links:
+    - role: validation
+      uid: ../if/task-stack-allocator
+  - brief: |
+      Delete the task and free the zombie thread. Check that the task was deleted.
+    code: |
+      delete_sc = rtems_task_delete( id );
+      KillZombies();
+      free_after = _Workspace_RBHeap.free_size;
+      T_step_rsc_success( ${.:/step}, delete_sc );
+    links: []
+  - brief: |
+      Check that the deletion returned the stack of the task to the RTEMS Workspace.
+    code: |
+      T_step_eq_uptr( ${.:/step}, free_after, free_before );
+    links:
+    - role: validation
+      uid: ../if/task-stack-deallocator
+  links: []
+test-brief: |
+  Tests the default task stack allocator, which allocates the task stacks from
+  the RTEMS Workspace.
+test-context: []
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/score/rbheap.h
+- rtems/score/thread.h
+- rtems/score/wkspace.h
+- rtems/score/wkspacedata.h
+test-local-includes:
+- tx-support.h
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-acfg-task-stack-workspace.c
+test-teardown: null
+type: test-case
