@@ -1,0 +1,200 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 Critical Software S.A.
+enabled-by: true
+links:
+- role: validation
+  uid: /req/unit-test-data-structures
+test-actions:
+- action-brief: |
+    Initialize a free chain with two nodes and get three nodes without an extension
+    of the free chain.
+  action-code: |
+    void *first;
+    void *second;
+    void *third;
+
+    _Freechain_Initialize(
+      &freechain,
+      initial_nodes,
+      RTEMS_ARRAY_SIZE( initial_nodes ),
+      sizeof( initial_nodes[ 0 ] )
+    );
+    first = _Freechain_Get( &freechain, Allocate, 0, sizeof( TestNode ) );
+    second = _Freechain_Get( &freechain, Allocate, 0, sizeof( TestNode ) );
+    third = _Freechain_Get( &freechain, Allocate, 0, sizeof( TestNode ) );
+  checks:
+  - brief: |
+      Check that the free chain provided the initial nodes in their order.
+    code: |
+      T_eq_ptr( first, &initial_nodes[ 0 ] );
+      T_eq_ptr( second, &initial_nodes[ 1 ] );
+    links:
+    - name: _Freechain_Initialize
+      role: unit-test
+      uid: ../../if/domain
+    - name: _Freechain_Get
+      role: unit-test
+      uid: ../../if/domain
+  - brief: |
+      Check that the empty free chain provided no node, since the number of nodes to
+      extend was zero.
+    code: |
+      T_null( third );
+      T_true( _Freechain_Is_empty( &freechain ) );
+    links:
+    - name: _Freechain_Get
+      role: unit-test
+      uid: ../../if/domain
+  links: []
+- action-brief: |
+    Put NULL onto the empty free chain.
+  action-code: |
+    _Freechain_Put( &freechain, NULL );
+  checks:
+  - brief: |
+      Check that the free chain is still empty.
+    code: |
+      T_true( _Freechain_Is_empty( &freechain ) );
+    links:
+    - name: _Freechain_Put
+      role: unit-test
+      uid: ../../if/domain
+  links: []
+- action-brief: |
+    Put a node onto the empty free chain and get a node.
+  action-code: |
+    void *first;
+
+    _Freechain_Put( &freechain, &initial_nodes[ 1 ] );
+    first = _Freechain_Get( &freechain, Allocate, 0, sizeof( TestNode ) );
+  checks:
+  - brief: |
+      Check that the free chain provided the node which was put onto it.
+    code: |
+      T_eq_ptr( first, &initial_nodes[ 1 ] );
+      T_true( _Freechain_Is_empty( &freechain ) );
+    links:
+    - name: _Freechain_Put
+      role: unit-test
+      uid: ../../if/domain
+    - name: _Freechain_Get
+      role: unit-test
+      uid: ../../if/domain
+  links: []
+- action-brief: |
+    Get a node from the empty free chain where the allocation of the extension
+    fails.
+  action-code: |
+    void *first;
+
+    allocation_fails = true;
+    first = _Freechain_Get(
+      &freechain,
+      Allocate,
+      RTEMS_ARRAY_SIZE( extension_nodes ),
+      sizeof( TestNode )
+    );
+  checks:
+  - brief: |
+      Check that the free chain requested the memory of the extension.
+    code: |
+      T_eq_sz( allocated_size, sizeof( extension_nodes ) );
+    links:
+    - name: _Freechain_Extend
+      role: unit-test
+      uid: ../../if/domain
+  - brief: |
+      Check that the free chain provided no node and is still empty.
+    code: |
+      T_null( first );
+      T_true( _Freechain_Is_empty( &freechain ) );
+    links:
+    - name: _Freechain_Get
+      role: unit-test
+      uid: ../../if/domain
+    - name: _Freechain_Extend
+      role: unit-test
+      uid: ../../if/domain
+  links: []
+- action-brief: |
+    Get two nodes from the empty free chain where the allocation of the extension
+    succeeds.
+  action-code: |
+    void *first;
+    void *second;
+
+    allocation_fails = false;
+    allocated_size = 0;
+    first = _Freechain_Get(
+      &freechain,
+      Allocate,
+      RTEMS_ARRAY_SIZE( extension_nodes ),
+      sizeof( TestNode )
+    );
+    second = _Freechain_Get( &freechain, Allocate, 0, sizeof( TestNode ) );
+  checks:
+  - brief: |
+      Check that the free chain requested the memory of the extension.
+    code: |
+      T_eq_sz( allocated_size, sizeof( extension_nodes ) );
+    links:
+    - name: _Freechain_Extend
+      role: unit-test
+      uid: ../../if/domain
+  - brief: |
+      Check that the free chain provided the nodes of the extension in their order
+      and is empty afterwards.
+    code: |
+      T_eq_ptr( first, &extension_nodes[ 0 ] );
+      T_eq_ptr( second, &extension_nodes[ 1 ] );
+      T_true( _Freechain_Is_empty( &freechain ) );
+    links:
+    - name: _Freechain_Get
+      role: unit-test
+      uid: ../../if/domain
+    - name: _Freechain_Extend
+      role: unit-test
+      uid: ../../if/domain
+  links: []
+test-brief: |
+  Unit tests for the free chain implementation.
+test-context: []
+test-context-support: null
+test-description: |
+  The free chain provides the key value pairs of the thread-specific data keys.
+test-header: null
+test-includes:
+- rtems/score/freechainimpl.h
+test-local-includes: []
+test-setup: null
+test-stop: null
+test-support: |
+  typedef struct {
+    Chain_Node node;
+    int        data;
+  } TestNode;
+
+  static Freechain_Control freechain;
+
+  static TestNode initial_nodes[ 2 ];
+
+  static TestNode extension_nodes[ 2 ];
+
+  static bool allocation_fails;
+
+  static size_t allocated_size;
+
+  static void *Allocate( size_t size )
+  {
+    allocated_size = size;
+
+    if ( allocation_fails ) {
+      return NULL;
+    }
+
+    return extension_nodes;
+  }
+test-target: testsuites/unit/tc-score-freechain.c
+test-teardown: null
+type: test-case
