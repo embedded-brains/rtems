@@ -50,6 +50,7 @@
  *
  * @ingroup TestsuitesValidationNoClock1
  * @ingroup TestsuitesValidationOneCpu0
+ * @ingroup TestsuitesValidationSmpOneCpu1
  *
  * @brief Tests the action requirement of rtems_signal_catch().
  *

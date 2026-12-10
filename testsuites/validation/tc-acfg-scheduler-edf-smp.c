@@ -46,6 +46,7 @@
 /**
  * @defgroup AcfgValSchedulerEdfSmp spec:/acfg/val/scheduler-edf-smp
  *
+ * @ingroup TestsuitesValidationSmpOneCpu1
  * @ingroup TestsuitesValidationSmpOnly0
  *
  * @brief Tests the effect of application configuration options.
