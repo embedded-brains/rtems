@@ -36,6 +36,7 @@
 #endif
 
 #include <errno.h>
+#include <malloc.h>
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -48,10 +49,16 @@
  *
  * @ingroup TestsuitesValidation0
  *
- * @brief Tests the action requirement of aligned_alloc().
+ * @brief Tests the action requirement of aligned_alloc() and memalign().
  *
  * @{
  */
+
+typedef enum {
+  CStdlibReqAlignedAlloc_Pre_Directive_AlignedAlloc,
+  CStdlibReqAlignedAlloc_Pre_Directive_Memalign,
+  CStdlibReqAlignedAlloc_Pre_Directive_NA
+} CStdlibReqAlignedAlloc_Pre_Directive;
 
 typedef enum {
   CStdlibReqAlignedAlloc_Pre_Alignment_Zero,
@@ -112,6 +119,7 @@ typedef enum {
 
 typedef struct {
   uint16_t Skip : 1;
+  uint16_t Pre_Directive_NA : 1;
   uint16_t Pre_Alignment_NA : 1;
   uint16_t Pre_Size_NA : 1;
   uint16_t Pre_Fit_NA : 1;
@@ -145,13 +153,17 @@ typedef struct {
   HeapSnapshot after;
 
   /**
-   * @brief This member contains the return value of the aligned_alloc() call.
+   * @brief This member specifies the directive to call.
+   */
+  void *( *function )( size_t, size_t );
+
+  /**
+   * @brief This member contains the return value of the call.
    */
   void *ptr;
 
   /**
-   * @brief This member contains the value of errno after the aligned_alloc()
-   *   call.
+   * @brief This member contains the value of errno after the call.
    */
   int errno_value;
 
@@ -174,7 +186,7 @@ typedef struct {
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 4 ];
+    size_t pcs[ 5 ];
 
     /**
      * @brief This member defines the representative index for the next action.
@@ -190,7 +202,7 @@ typedef struct {
     /**
      * @brief This member records the representatives which ran.
      */
-    bool rep_ran[ 38 ];
+    bool rep_ran[ 41 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -216,6 +228,9 @@ typedef struct {
 } CStdlibReqAlignedAlloc_Context;
 
 static CStdlibReqAlignedAlloc_Context CStdlibReqAlignedAlloc_Instance;
+
+static const char *const CStdlibReqAlignedAlloc_PreDesc_Directive[] =
+  { "AlignedAlloc", "Memalign", "NA" };
 
 static const char *const CStdlibReqAlignedAlloc_PreDesc_Alignment[] = {
   "Zero",
@@ -256,6 +271,7 @@ static const char *const CStdlibReqAlignedAlloc_PreDesc_Context[] =
   { "Static", "SysInit", "Task", "Isr", "Fatal", "NA" };
 
 static const char *const *const CStdlibReqAlignedAlloc_PreDesc[] = {
+  CStdlibReqAlignedAlloc_PreDesc_Directive,
   CStdlibReqAlignedAlloc_PreDesc_Alignment,
   CStdlibReqAlignedAlloc_PreDesc_Size,
   CStdlibReqAlignedAlloc_PreDesc_Fit,
@@ -305,6 +321,9 @@ typedef enum {
   CStdlibReqAlignedAlloc_Pre_Fit_No_Short
 } CStdlibReqAlignedAlloc_Pre_Fit_No_Rep;
 
+static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Directive[] =
+  { 0, 1, 2, 3 };
+
 static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Alignment[] =
   { 0, 1, 6, 12, 13 };
 
@@ -318,6 +337,7 @@ static const uint8_t CStdlibReqAlignedAlloc_PreRepOffset_Context[] =
   { 0, 1, 2, 3, 4, 5, 6 };
 
 static const uint8_t *const CStdlibReqAlignedAlloc_PreRepOffset[] = {
+  CStdlibReqAlignedAlloc_PreRepOffset_Directive,
   CStdlibReqAlignedAlloc_PreRepOffset_Alignment,
   CStdlibReqAlignedAlloc_PreRepOffset_Size,
   CStdlibReqAlignedAlloc_PreRepOffset_Fit,
@@ -342,9 +362,9 @@ static size_t CStdlibReqAlignedAlloc_GetProductCount_0(
   const CStdlibReqAlignedAlloc_Context *ctx
 )
 {
-  return CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 0 ) *
-         CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 1 ) *
-         CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 );
+  return CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 1 ) *
+         CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 ) *
+         CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 3 );
 }
 
 static size_t CStdlibReqAlignedAlloc_GetRepresentative(
@@ -358,17 +378,6 @@ static size_t CStdlibReqAlignedAlloc_GetRepresentative(
   rep = ctx->Map.rep;
 
   switch ( index ) {
-    case 0:
-      count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
-
-      if ( rep >= count ) {
-        rep = count - 1;
-      }
-
-      return rep /
-             ( CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 1 ) *
-               CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 ) );
-
     case 1:
       count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
 
@@ -376,9 +385,9 @@ static size_t CStdlibReqAlignedAlloc_GetRepresentative(
         rep = count - 1;
       }
 
-      return ( rep /
-               CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 ) ) %
-             CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 1 );
+      return rep /
+             ( CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 ) *
+               CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 3 ) );
 
     case 2:
       count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
@@ -387,7 +396,18 @@ static size_t CStdlibReqAlignedAlloc_GetRepresentative(
         rep = count - 1;
       }
 
-      return rep % CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 );
+      return ( rep /
+               CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 3 ) ) %
+             CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 2 );
+
+    case 3:
+      count = CStdlibReqAlignedAlloc_GetProductCount_0( ctx );
+
+      if ( rep >= count ) {
+        rep = count - 1;
+      }
+
+      return rep % CStdlibReqAlignedAlloc_GetRepresentativeCountOf( ctx, 3 );
 
     default:
       break;
@@ -411,7 +431,7 @@ static size_t CStdlibReqAlignedAlloc_GetRepresentativeCount(
 
   count = 1;
 
-  for ( i = 0; i < 4; ++i ) {
+  for ( i = 0; i < 5; ++i ) {
     size_t count_of_condition;
 
     count_of_condition = CStdlibReqAlignedAlloc_GetRepresentativeCountOf(
@@ -438,7 +458,7 @@ CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_GetRepresentative(
 {
   return (
     CStdlibReqAlignedAlloc_Pre_Alignment_NotPower2_Rep
-  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 0 );
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 1 );
 }
 
 static CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Rep
@@ -448,7 +468,7 @@ CStdlibReqAlignedAlloc_Pre_Alignment_Power2_GetRepresentative(
 {
   return (
     CStdlibReqAlignedAlloc_Pre_Alignment_Power2_Rep
-  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 0 );
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 1 );
 }
 
 static CStdlibReqAlignedAlloc_Pre_Size_NonZero_Rep
@@ -458,7 +478,7 @@ CStdlibReqAlignedAlloc_Pre_Size_NonZero_GetRepresentative(
 {
   return (
     CStdlibReqAlignedAlloc_Pre_Size_NonZero_Rep
-  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 1 );
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 2 );
 }
 
 static CStdlibReqAlignedAlloc_Pre_Fit_Yes_Rep
@@ -468,7 +488,7 @@ CStdlibReqAlignedAlloc_Pre_Fit_Yes_GetRepresentative(
 {
   return (
     CStdlibReqAlignedAlloc_Pre_Fit_Yes_Rep
-  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 2 );
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 3 );
 }
 
 static CStdlibReqAlignedAlloc_Pre_Fit_No_Rep
@@ -478,12 +498,13 @@ CStdlibReqAlignedAlloc_Pre_Fit_No_GetRepresentative(
 {
   return (
     CStdlibReqAlignedAlloc_Pre_Fit_No_Rep
-  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 2 );
+  ) CStdlibReqAlignedAlloc_GetRepresentative( ctx, 3 );
 }
 
-static const uint8_t CStdlibReqAlignedAlloc_PreRepBase[] = { 0, 13, 26, 32 };
+static const uint8_t CStdlibReqAlignedAlloc_PreRepBase[] =
+  { 0, 3, 16, 29, 35 };
 
-static const uint8_t CStdlibReqAlignedAlloc_PreRepStates[] = { 3, 2, 2, 5 };
+static const uint8_t CStdlibReqAlignedAlloc_PreRepStates[] = { 2, 3, 2, 2, 5 };
 
 static void CStdlibReqAlignedAlloc_ResetRepresentatives(
   CStdlibReqAlignedAlloc_Context *ctx
@@ -491,7 +512,7 @@ static void CStdlibReqAlignedAlloc_ResetRepresentatives(
 {
   size_t i;
 
-  for ( i = 0; i < 38; ++i ) {
+  for ( i = 0; i < 41; ++i ) {
     ctx->Map.rep_ran[ i ] = false;
   }
 }
@@ -506,7 +527,7 @@ static void CStdlibReqAlignedAlloc_MarkRepresentatives(
     return;
   }
 
-  for ( i = 0; i < 4; ++i ) {
+  for ( i = 0; i < 5; ++i ) {
     size_t rep;
 
     rep = CStdlibReqAlignedAlloc_PreRepBase[ i ] +
@@ -522,7 +543,7 @@ static void CStdlibReqAlignedAlloc_CheckRepresentatives(
 {
   size_t i;
 
-  for ( i = 0; i < 4; ++i ) {
+  for ( i = 0; i < 5; ++i ) {
     const uint8_t *offsets;
     const bool    *ran;
     size_t         state;
@@ -562,9 +583,36 @@ static void CallAction( void *arg )
   ctx = arg;
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
   errno = ERRNO_SENTINEL;
-  ctx->ptr = aligned_alloc( ctx->alignment, ctx->size );
+  ctx->ptr = ( *ctx->function )( ctx->alignment, ctx->size );
   ctx->errno_value = errno;
   HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
+}
+
+static void CStdlibReqAlignedAlloc_Pre_Directive_Prepare(
+  CStdlibReqAlignedAlloc_Context      *ctx,
+  CStdlibReqAlignedAlloc_Pre_Directive state
+)
+{
+  switch ( state ) {
+    case CStdlibReqAlignedAlloc_Pre_Directive_AlignedAlloc: {
+      /*
+       * Where the directive is aligned_alloc().
+       */
+      ctx->function = aligned_alloc;
+      break;
+    }
+
+    case CStdlibReqAlignedAlloc_Pre_Directive_Memalign: {
+      /*
+       * Where the directive is memalign().
+       */
+      ctx->function = memalign;
+      break;
+    }
+
+    case CStdlibReqAlignedAlloc_Pre_Directive_NA:
+      break;
+  }
 }
 
 static void CStdlibReqAlignedAlloc_Pre_Alignment_Prepare(
@@ -836,7 +884,7 @@ static void CStdlibReqAlignedAlloc_Pre_Context_Prepare(
   switch ( state ) {
     case CStdlibReqAlignedAlloc_Pre_Context_Static: {
       /*
-       * While the function is called from within system initialization
+       * While the directive is called from within system initialization
        * context, while the system initialization did not initialize the C
        * Program Heap.
        */
@@ -846,7 +894,7 @@ static void CStdlibReqAlignedAlloc_Pre_Context_Prepare(
 
     case CStdlibReqAlignedAlloc_Pre_Context_SysInit: {
       /*
-       * While the function is called from within system initialization
+       * While the directive is called from within system initialization
        * context, while the system initialization initialized the C Program
        * Heap.
        */
@@ -856,7 +904,7 @@ static void CStdlibReqAlignedAlloc_Pre_Context_Prepare(
 
     case CStdlibReqAlignedAlloc_Pre_Context_Task: {
       /*
-       * While the function is called from within task context.
+       * While the directive is called from within task context.
        */
       ctx->call_context = HEAP_CALL_TASK;
       break;
@@ -864,7 +912,7 @@ static void CStdlibReqAlignedAlloc_Pre_Context_Prepare(
 
     case CStdlibReqAlignedAlloc_Pre_Context_Isr: {
       /*
-       * While the function is called from within interrupt context.
+       * While the directive is called from within interrupt context.
        */
       ctx->call_context = HEAP_CALL_ISR;
       break;
@@ -872,7 +920,7 @@ static void CStdlibReqAlignedAlloc_Pre_Context_Prepare(
 
     case CStdlibReqAlignedAlloc_Pre_Context_Fatal: {
       /*
-       * While the function is called from within fatal context.
+       * While the directive is called from within fatal context.
        */
       ctx->call_context = HEAP_CALL_FATAL;
       break;
@@ -891,8 +939,8 @@ static void CStdlibReqAlignedAlloc_Post_Status_Check(
   switch ( state ) {
     case CStdlibReqAlignedAlloc_Post_Status_Block: {
       /*
-       * The return value of aligned_alloc() shall be the begin address of a
-       * used block of the C Program Heap.
+       * The return value of the directive shall be the begin address of a used
+       * block of the C Program Heap.
        */
       T_not_null( ctx->ptr );
       break;
@@ -900,7 +948,7 @@ static void CStdlibReqAlignedAlloc_Post_Status_Check(
 
     case CStdlibReqAlignedAlloc_Post_Status_Null: {
       /*
-       * The return value of aligned_alloc() shall be equal to NULL.
+       * The return value of the directive shall be equal to NULL.
        */
       T_null( ctx->ptr );
       break;
@@ -919,7 +967,7 @@ static void CStdlibReqAlignedAlloc_Post_Errno_Check(
   switch ( state ) {
     case CStdlibReqAlignedAlloc_Post_Errno_Nop: {
       /*
-       * The value of errno shall not be changed by the aligned_alloc() call.
+       * The value of errno shall not be changed by the call.
        */
       T_eq_int( ctx->errno_value, ERRNO_SENTINEL );
       break;
@@ -1008,7 +1056,7 @@ static void CStdlibReqAlignedAlloc_Post_Heap_Check(
     case CStdlibReqAlignedAlloc_Post_Heap_Nop: {
       /*
        * The used blocks and the free blocks of the C Program Heap shall not be
-       * changed by the aligned_alloc() call.
+       * changed by the call.
        */
       T_eq_u32( ctx->after.used_blocks, ctx->before.used_blocks );
       T_eq_u32( ctx->after.free_blocks, ctx->before.free_blocks );
@@ -1069,15 +1117,15 @@ static void CStdlibReqAlignedAlloc_Action(
 
 static const CStdlibReqAlignedAlloc_Entry
 CStdlibReqAlignedAlloc_Entries[] = {
-  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
+  { 0, 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
     CStdlibReqAlignedAlloc_Post_Errno_EINVAL,
     CStdlibReqAlignedAlloc_Post_Alignment_NA,
     CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
+  { 0, 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Null,
     CStdlibReqAlignedAlloc_Post_Errno_ENOMEM,
     CStdlibReqAlignedAlloc_Post_Alignment_NA,
     CStdlibReqAlignedAlloc_Post_Size_NA, CStdlibReqAlignedAlloc_Post_Heap_Nop },
-  { 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Block,
+  { 0, 0, 0, 0, 0, 0, CStdlibReqAlignedAlloc_Post_Status_Block,
     CStdlibReqAlignedAlloc_Post_Errno_Nop,
     CStdlibReqAlignedAlloc_Post_Alignment_Valid,
     CStdlibReqAlignedAlloc_Post_Size_Valid,
@@ -1088,7 +1136,9 @@ static const uint8_t
 CStdlibReqAlignedAlloc_Map[] = {
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2,
-  2, 2, 2, 1, 1, 1, 1, 1
+  2, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1
 };
 
 /* clang-format on */
@@ -1100,10 +1150,10 @@ static size_t CStdlibReqAlignedAlloc_Scope( void *arg, char *buf, size_t n )
   ctx = arg;
 
   if ( ctx->Map.in_action_loop ) {
-    size_t pcd[ 4 ];
+    size_t pcd[ 5 ];
     size_t i;
 
-    for ( i = 0; i < 4; ++i ) {
+    for ( i = 0; i < 5; ++i ) {
       pcd[ i ] = CStdlibReqAlignedAlloc_PreRepOffset[ i ]
                                                     [ ctx->Map.pcs[ i ] ] +
                  CStdlibReqAlignedAlloc_GetRepresentative( ctx, i );
@@ -1138,10 +1188,11 @@ static void CStdlibReqAlignedAlloc_TestVariant(
   CStdlibReqAlignedAlloc_Context *ctx
 )
 {
-  CStdlibReqAlignedAlloc_Pre_Alignment_Prepare( ctx, ctx->Map.pcs[ 0 ] );
-  CStdlibReqAlignedAlloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  CStdlibReqAlignedAlloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  CStdlibReqAlignedAlloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  CStdlibReqAlignedAlloc_Pre_Directive_Prepare( ctx, ctx->Map.pcs[ 0 ] );
+  CStdlibReqAlignedAlloc_Pre_Alignment_Prepare( ctx, ctx->Map.pcs[ 1 ] );
+  CStdlibReqAlignedAlloc_Pre_Size_Prepare( ctx, ctx->Map.pcs[ 2 ] );
+  CStdlibReqAlignedAlloc_Pre_Fit_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  CStdlibReqAlignedAlloc_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 4 ] );
 
   if ( ctx->Map.skip_rep ) {
     return;
@@ -1171,38 +1222,44 @@ T_TEST_CASE_FIXTURE( CStdlibReqAlignedAlloc, &CStdlibReqAlignedAlloc_Fixture )
   CStdlibReqAlignedAlloc_ResetRepresentatives( ctx );
 
   for (
-    ctx->Map.pcs[ 0 ] = CStdlibReqAlignedAlloc_Pre_Alignment_Zero;
-    ctx->Map.pcs[ 0 ] < CStdlibReqAlignedAlloc_Pre_Alignment_NA;
+    ctx->Map.pcs[ 0 ] = CStdlibReqAlignedAlloc_Pre_Directive_AlignedAlloc;
+    ctx->Map.pcs[ 0 ] < CStdlibReqAlignedAlloc_Pre_Directive_NA;
     ++ctx->Map.pcs[ 0 ]
   ) {
     for (
-      ctx->Map.pcs[ 1 ] = CStdlibReqAlignedAlloc_Pre_Size_Zero;
-      ctx->Map.pcs[ 1 ] < CStdlibReqAlignedAlloc_Pre_Size_NA;
+      ctx->Map.pcs[ 1 ] = CStdlibReqAlignedAlloc_Pre_Alignment_Zero;
+      ctx->Map.pcs[ 1 ] < CStdlibReqAlignedAlloc_Pre_Alignment_NA;
       ++ctx->Map.pcs[ 1 ]
     ) {
       for (
-        ctx->Map.pcs[ 2 ] = CStdlibReqAlignedAlloc_Pre_Fit_Yes;
-        ctx->Map.pcs[ 2 ] < CStdlibReqAlignedAlloc_Pre_Fit_NA;
+        ctx->Map.pcs[ 2 ] = CStdlibReqAlignedAlloc_Pre_Size_Zero;
+        ctx->Map.pcs[ 2 ] < CStdlibReqAlignedAlloc_Pre_Size_NA;
         ++ctx->Map.pcs[ 2 ]
       ) {
         for (
-          ctx->Map.pcs[ 3 ] = CStdlibReqAlignedAlloc_Pre_Context_Static;
-          ctx->Map.pcs[ 3 ] < CStdlibReqAlignedAlloc_Pre_Context_NA;
+          ctx->Map.pcs[ 3 ] = CStdlibReqAlignedAlloc_Pre_Fit_Yes;
+          ctx->Map.pcs[ 3 ] < CStdlibReqAlignedAlloc_Pre_Fit_NA;
           ++ctx->Map.pcs[ 3 ]
         ) {
-          ctx->Map.entry = CStdlibReqAlignedAlloc_PopEntry( ctx );
-
           for (
-            ctx->Map.rep = 0;
-            ctx->Map.rep <
-            CStdlibReqAlignedAlloc_GetRepresentativeCount( ctx );
-            ++ctx->Map.rep
+            ctx->Map.pcs[ 4 ] = CStdlibReqAlignedAlloc_Pre_Context_Static;
+            ctx->Map.pcs[ 4 ] < CStdlibReqAlignedAlloc_Pre_Context_NA;
+            ++ctx->Map.pcs[ 4 ]
           ) {
-            ctx->Map.skip_rep = false;
-            CStdlibReqAlignedAlloc_Prepare( ctx );
-            CStdlibReqAlignedAlloc_TestVariant( ctx );
+            ctx->Map.entry = CStdlibReqAlignedAlloc_PopEntry( ctx );
 
-            CStdlibReqAlignedAlloc_MarkRepresentatives( ctx );
+            for (
+              ctx->Map.rep = 0;
+              ctx->Map.rep <
+              CStdlibReqAlignedAlloc_GetRepresentativeCount( ctx );
+              ++ctx->Map.rep
+            ) {
+              ctx->Map.skip_rep = false;
+              CStdlibReqAlignedAlloc_Prepare( ctx );
+              CStdlibReqAlignedAlloc_TestVariant( ctx );
+
+              CStdlibReqAlignedAlloc_MarkRepresentatives( ctx );
+            }
           }
         }
       }
