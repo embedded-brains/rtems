@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  This group contains the scheduler queries of the Newlib header file
+  `<sys/lock.h>`.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+description: null
+enabled-by: true
+identifier: RTEMSAPISchedulerQueries
+index-entries: []
+interface-type: group
+links:
+- role: interface-placement
+  uid: sys-lock
+- role: interface-ingroup
+  uid: /if/group
+name: Scheduler Queries
+text: |
+  The ${/glossary/api:/term} shall provide the scheduler queries of the Newlib
+  header file `<sys/lock.h>`.
+type: interface

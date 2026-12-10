@@ -11,7 +11,7 @@ links:
 - role: interface-placement
   uid: domain
 - role: interface-ingroup
-  uid: group
+  uid: group-self-contained-objects
 path: sys/lock.h
 prefix: ''
 type: interface

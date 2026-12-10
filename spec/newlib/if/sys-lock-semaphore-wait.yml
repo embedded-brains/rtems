@@ -8,7 +8,7 @@ links:
 - role: interface-placement
   uid: sys-lock
 - role: interface-ingroup
-  uid: group
+  uid: group-self-contained-objects
 name: _Semaphore_Wait
 references: []
 type: interface

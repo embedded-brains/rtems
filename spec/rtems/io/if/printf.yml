@@ -8,7 +8,7 @@ links:
 - role: interface-placement
   uid: header-4
 - role: interface-ingroup
-  uid: group-print-support-rtems
+  uid: group-print-support
 name: rtems_printf
 references: []
 type: interface

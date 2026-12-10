@@ -8,6 +8,6 @@ links:
 - role: interface-placement
   uid: sys-lock
 - role: interface-ingroup
-  uid: group
+  uid: group-self-contained-objects
 name: _Condition_Wait_recursive
 type: interface

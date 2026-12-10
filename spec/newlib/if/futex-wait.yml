@@ -6,7 +6,7 @@ index-entries: []
 interface-type: unspecified-function
 links:
 - role: interface-ingroup
-  uid: group
+  uid: group-self-contained-objects
 - role: interface-placement
   uid: sys-lock
 name: _Futex_Wait

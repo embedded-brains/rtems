@@ -10,7 +10,7 @@ links:
 - role: interface-placement
   uid: domain
 - role: interface-ingroup
-  uid: group
+  uid: group-stddef
 path: stddef.h
 prefix: ''
 type: interface
