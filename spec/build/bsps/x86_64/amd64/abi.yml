@@ -17,7 +17,6 @@ default:
       - -mcmodel=large
   - enabled-by: true
     value:
-      - -mno-red-zone
       - -mcmodel=large
 description: |
   ABI flags
