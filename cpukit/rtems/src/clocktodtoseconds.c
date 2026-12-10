@@ -44,17 +44,14 @@
 
 time_t _TOD_To_seconds( const rtems_time_of_day *the_tod )
 {
-  time_t    time;
-  struct tm tm;
+  struct tm tm = {
+    .tm_sec = the_tod->second,
+    .tm_min = the_tod->minute,
+    .tm_hour = the_tod->hour,
+    .tm_mday = the_tod->day,
+    .tm_mon = the_tod->month - 1,
+    .tm_year = the_tod->year - 1900
+  };
 
-  tm.tm_sec = the_tod->second;
-  tm.tm_min = the_tod->minute;
-  tm.tm_hour = the_tod->hour;
-  tm.tm_mday = the_tod->day;
-  tm.tm_mon = the_tod->month - 1;
-  tm.tm_year = the_tod->year - 1900;
-
-  time = _TOD_Tm_to_seconds( &tm );
-
-  return time;
+  return _TOD_Tm_to_seconds( &tm );
 }
