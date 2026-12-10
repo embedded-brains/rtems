@@ -224,12 +224,12 @@ pre-conditions:
     test-code: |
       ctx->action = rtems_message_queue_send;
     text: |
-      While the directive ${../if/send:/name} is called.
+      Where the directive is ${../if/send:/name}.
   - name: Urgent
     test-code: |
       ctx->action = rtems_message_queue_urgent;
     text: |
-      While the directive ${../if/urgent:/name} is called.
+      Where the directive is ${../if/urgent:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Storage
