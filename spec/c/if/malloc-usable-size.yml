@@ -20,7 +20,7 @@ links:
 - role: interface-placement
   uid: malloc-h
 - role: interface-ingroup
-  uid: group
+  uid: /rtems/malloc/if/group
 name: malloc_usable_size
 notes: null
 params:

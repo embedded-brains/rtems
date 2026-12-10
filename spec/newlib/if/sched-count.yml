@@ -8,6 +8,6 @@ links:
 - role: interface-placement
   uid: sys-lock
 - role: interface-ingroup
-  uid: group
+  uid: group-scheduler-queries
 name: _Sched_Count
 type: interface

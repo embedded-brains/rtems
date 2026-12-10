@@ -22,7 +22,7 @@ links:
 - role: interface-placement
   uid: /c/stdlib/if/header
 - role: interface-ingroup
-  uid: /c/if/group
+  uid: group
 - role: reference
   uid: /ref/std/c23/strtol
 - role: reference

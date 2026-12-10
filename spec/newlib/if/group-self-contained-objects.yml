@@ -1,0 +1,20 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  This group contains the self-contained objects API.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+description: null
+enabled-by: true
+identifier: RTEMSAPISelfContainedObjects
+index-entries: []
+interface-type: group
+links:
+- role: interface-placement
+  uid: sys-lock
+- role: interface-ingroup
+  uid: /if/group
+name: Self-Contained Objects
+text: |
+  The ${/glossary/api:/term} shall provide the self-contained objects of the
+  Newlib header file `<sys/lock.h>`.
+type: interface

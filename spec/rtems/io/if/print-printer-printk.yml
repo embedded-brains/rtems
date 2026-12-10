@@ -21,7 +21,7 @@ links:
 - role: interface-placement
   uid: header-5
 - role: interface-ingroup
-  uid: group-print-support-rtems
+  uid: group-print-support
 - role: constraint
   uid: /constraint/directive-ctx-any
 - role: constraint
