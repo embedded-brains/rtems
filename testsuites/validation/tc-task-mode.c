@@ -805,8 +805,8 @@ static void RtemsTaskReqMode_Pre_PreemptMsk_Prepare(
   switch ( state ) {
     case RtemsTaskReqMode_Pre_PreemptMsk_Yes: {
       /*
-       * While the `mask` parameter specifies that the preemption mode shall be
-       * set.
+       * While the `mask` parameter specifies that the directive sets the
+       * preemption mode.
        */
       ctx->mode_mask |= RTEMS_PREEMPT_MASK;
       break;
@@ -814,8 +814,8 @@ static void RtemsTaskReqMode_Pre_PreemptMsk_Prepare(
 
     case RtemsTaskReqMode_Pre_PreemptMsk_No: {
       /*
-       * While the `mask` parameter specifies that the preemption mode shall
-       * not be set.
+       * While the `mask` parameter specifies that the directive does not set
+       * the preemption mode.
        */
       /* This is the default mode mask */
       break;
@@ -834,8 +834,8 @@ static void RtemsTaskReqMode_Pre_TimesliceMsk_Prepare(
   switch ( state ) {
     case RtemsTaskReqMode_Pre_TimesliceMsk_Yes: {
       /*
-       * While the `mask` parameter specifies that the timeslicing mode shall
-       * be set.
+       * While the `mask` parameter specifies that the directive sets the
+       * timeslicing mode.
        */
       ctx->mode_mask |= RTEMS_TIMESLICE_MASK;
       break;
@@ -843,8 +843,8 @@ static void RtemsTaskReqMode_Pre_TimesliceMsk_Prepare(
 
     case RtemsTaskReqMode_Pre_TimesliceMsk_No: {
       /*
-       * While the `mask` parameter specifies that the timeslicing mode shall
-       * not be set.
+       * While the `mask` parameter specifies that the directive does not set
+       * the timeslicing mode.
        */
       /* This is the default mode mask */
       break;
@@ -863,8 +863,8 @@ static void RtemsTaskReqMode_Pre_ASRMsk_Prepare(
   switch ( state ) {
     case RtemsTaskReqMode_Pre_ASRMsk_Yes: {
       /*
-       * While the `mask` parameter specifies that the ASR processing mode
-       * shall be set.
+       * While the `mask` parameter specifies that the directive sets the ASR
+       * processing mode.
        */
       ctx->mode_mask |= RTEMS_ASR_MASK;
       break;
@@ -872,8 +872,8 @@ static void RtemsTaskReqMode_Pre_ASRMsk_Prepare(
 
     case RtemsTaskReqMode_Pre_ASRMsk_No: {
       /*
-       * While the `mask` parameter specifies that the ASR processing mode
-       * shall not be set.
+       * While the `mask` parameter specifies that the directive does not set
+       * the ASR processing mode.
        */
       /* This is the default mode mask */
       break;
@@ -892,8 +892,8 @@ static void RtemsTaskReqMode_Pre_IntLvlMsk_Prepare(
   switch ( state ) {
     case RtemsTaskReqMode_Pre_IntLvlMsk_Yes: {
       /*
-       * While the `mask` parameter specifies that the interrupt level shall be
-       * set.
+       * While the `mask` parameter specifies that the directive sets the
+       * interrupt level.
        */
       ctx->mode_mask |= RTEMS_INTERRUPT_MASK;
       break;
@@ -901,8 +901,8 @@ static void RtemsTaskReqMode_Pre_IntLvlMsk_Prepare(
 
     case RtemsTaskReqMode_Pre_IntLvlMsk_No: {
       /*
-       * While the `mask` parameter specifies that the interrupt level shall
-       * not be set.
+       * While the `mask` parameter specifies that the directive does not set
+       * the interrupt level.
        */
       /* This is the default mode mask */
       break;

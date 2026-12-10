@@ -516,7 +516,7 @@ static void ScoreTqReqSurrenderMrsp_Post_AddHelper_Check(
 
     case ScoreTqReqSurrenderMrsp_Post_AddHelper_No: {
       /*
-       * No helping scheduler shall added to the new owner.
+       * No helping scheduler shall be added to the new owner.
        */
       sc = rtems_task_get_priority(
         ctx->tq_ctx->worker_id[ TQ_BLOCKER_A ],

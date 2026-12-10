@@ -648,7 +648,7 @@ static void RtemsSemReqCreate_Pre_Prio_Prepare(
 
     case RtemsSemReqCreate_Pre_Prio_Invalid: {
       /*
-       * The `priority_ceiling` parameter shall not be a valid task priority
+       * While the `priority_ceiling` parameter is not a valid task priority
        * with respect to the scheduler of the calling task at some point during
        * the directive call.
        */

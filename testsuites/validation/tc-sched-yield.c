@@ -310,7 +310,7 @@ static void ScoreSchedReqYield_Pre_HomeSchedulerState_Prepare(
   switch ( state ) {
     case ScoreSchedReqYield_Pre_HomeSchedulerState_Blocked: {
       /*
-       * The thread shall be blocked in its home scheduler.
+       * While the thread is blocked in its home scheduler.
        */
       ctx->ready = false;
       break;
@@ -318,7 +318,7 @@ static void ScoreSchedReqYield_Pre_HomeSchedulerState_Prepare(
 
     case ScoreSchedReqYield_Pre_HomeSchedulerState_Scheduled: {
       /*
-       * The thread shall be scheduled in its home scheduler.
+       * While the thread is scheduled in its home scheduler.
        */
       ctx->ready = false;
       break;
@@ -326,7 +326,7 @@ static void ScoreSchedReqYield_Pre_HomeSchedulerState_Prepare(
 
     case ScoreSchedReqYield_Pre_HomeSchedulerState_Ready: {
       /*
-       * The thread shall be ready in its home scheduler.
+       * While the thread is ready in its home scheduler.
        */
       ctx->ready = true;
       break;
@@ -353,7 +353,7 @@ static void ScoreSchedReqYield_Pre_Sticky_Prepare(
 
     case ScoreSchedReqYield_Pre_Sticky_No: {
       /*
-       * While the thread not sticky.
+       * While the thread is not sticky.
        */
       ctx->sticky = false;
       break;

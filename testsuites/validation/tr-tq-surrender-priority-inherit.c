@@ -1134,7 +1134,7 @@ static void ScoreTqReqSurrenderPriorityInherit_Post_AddHelper_Check(
 
     case ScoreTqReqSurrenderPriorityInherit_Post_AddHelper_No: {
       /*
-       * No helping scheduler shall added to the new owner.
+       * No helping scheduler shall be added to the new owner.
        */
       if ( ctx->gains_new_priority ) {
         scheduler_id = SCHEDULER_C_ID;
