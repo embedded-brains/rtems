@@ -58,13 +58,14 @@ memcpy (void *__restrict dst0,
 #else
   char *dst = dst0;
   const char *src = src0;
-  long *aligned_dst;
-  const long *aligned_src;
 
   /* If the size is small, or either SRC or DST is unaligned,
      then punt into the byte copy loop.  This should be rare.  */
   if (!TOO_SMALL_LITTLE_BLOCK(len0) && !UNALIGNED_X_Y(src, dst))
     {
+      long *aligned_dst;
+      const long *aligned_src;
+
       aligned_dst = (long*)dst;
       aligned_src = (long*)src;
 

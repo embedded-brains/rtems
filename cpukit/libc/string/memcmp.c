@@ -60,14 +60,15 @@ memcmp (const void *m1,
 #else  
   unsigned char *s1 = (unsigned char *) m1;
   unsigned char *s2 = (unsigned char *) m2;
-  unsigned long *a1;
-  unsigned long *a2;
 
   /* If the size is too small, or either pointer is unaligned,
      then we punt to the byte compare loop.  Hopefully this will
      not turn up in inner loops.  */
   if (!TOO_SMALL_LITTLE_BLOCK(n) && !UNALIGNED_X_Y(s1,s2))
     {
+      unsigned long *a1;
+      unsigned long *a2;
+
       /* Otherwise, load and compare the blocks of memory one 
          word at a time.  */
       a1 = (unsigned long*) s1;
