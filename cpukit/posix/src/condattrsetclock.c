@@ -42,16 +42,16 @@
 #include <pthread.h>
 #include <errno.h>
 
-int pthread_condattr_setclock( pthread_condattr_t *attr, clockid_t clock )
+int pthread_condattr_setclock( pthread_condattr_t *attr, clockid_t clock_id )
 {
   if ( attr == NULL ) {
     return EINVAL;
   }
 
-  switch ( clock ) {
+  switch ( clock_id ) {
     case CLOCK_REALTIME:
     case CLOCK_MONOTONIC:
-      attr->clock = clock;
+      attr->clock = clock_id;
       return 0;
 
     case CLOCK_PROCESS_CPUTIME_ID:
