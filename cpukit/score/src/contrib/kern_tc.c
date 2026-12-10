@@ -727,21 +727,29 @@ getmicrotime(struct timeval *tvp)
 
 #ifdef __rtems__
 void
-rtems_clock_get_boot_time(struct timespec *boottime)
+rtems_clock_get_boot_time(struct timespec *tsp)
 {
 	struct bintime boottimebin;
 
 	getboottimebin(&boottimebin);
-	bintime2timespec(&boottimebin, boottime);
+	bintime2timespec(&boottimebin, tsp);
 }
 #endif /* __rtems__ */
 void
+#ifndef __rtems__
 getboottime(struct timeval *boottime)
+#else /* __rtems__ */
+getboottime(struct timeval *tvp)
+#endif /* __rtems__ */
 {
 	struct bintime boottimebin;
 
 	getboottimebin(&boottimebin);
+#ifndef __rtems__
 	bintime2timeval(&boottimebin, boottime);
+#else /* __rtems__ */
+	bintime2timeval(&boottimebin, tvp);
+#endif /* __rtems__ */
 }
 
 void
