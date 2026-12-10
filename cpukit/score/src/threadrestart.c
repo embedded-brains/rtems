@@ -279,7 +279,6 @@ void _Thread_Life_action_handler(
     cpu_self = _Thread_Wait_for_join( executing, cpu_self );
     _Thread_Make_zombie( executing );
     _Thread_Dispatch_direct_no_return( cpu_self );
-    RTEMS_UNREACHABLE();
   }
 
   _Assert( _Thread_Is_life_restarting( previous_life_state ) );
@@ -320,8 +319,8 @@ void _Thread_Life_action_handler(
   }
 #endif
 
+  /* _Context_Restart_self() does not return */
   _Context_Restart_self( &executing->Registers );
-  RTEMS_UNREACHABLE();
 }
 
 static void _Thread_Add_life_change_request( Thread_Control *the_thread )
@@ -543,7 +542,6 @@ RTEMS_NO_RETURN void _Thread_Exit(
   _Thread_State_release( executing, &lock_context );
 
   _Thread_Dispatch_direct_no_return( cpu_self );
-  RTEMS_UNREACHABLE();
 }
 
 Status_Control _Thread_Restart(
