@@ -147,9 +147,8 @@ typedef struct {
   rtems_id worker_id;
 
   /**
-   * @brief null If this member is non-zero, then rtems_signal_catch() is
-   *   called with pending signals, otherwise it is called with no pending
-   *   signals.
+   * @brief If this member is non-zero, then rtems_signal_catch() is called
+   *   with pending signals, otherwise it is called with no pending signals.
    */
   uint32_t pending_signals;
 

@@ -212,7 +212,7 @@ typedef struct {
   rtems_id worker_id;
 
   /**
-   * @brief null If this member is contains the initial mode of the runner.
+   * @brief This member contains the initial mode of the runner.
    */
   rtems_mode runner_mode;
 
@@ -1025,8 +1025,9 @@ static void RtemsTaskReqMode_Post_PMVar_Check(
 
     case RtemsTaskReqMode_Post_PMVar_Nop: {
       /*
-       * Objects referenced by the `stack_size` parameter in past calls to
-       * rtems_task_mode() shall not be accessed by the rtems_task_mode() call.
+       * Objects referenced by the `previous_mode_set` parameter in past calls
+       * to rtems_task_mode() shall not be accessed by the rtems_task_mode()
+       * call.
        */
       T_eq_u32( ctx->previous_mode_set_value, INVALID_MODE );
       break;
