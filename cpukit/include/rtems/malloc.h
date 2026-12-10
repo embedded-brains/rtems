@@ -169,6 +169,10 @@ int rtems_memalign(
  *
  * The memory allocated by this function can be released with a call to free().
  *
+ * The parameters are inconsistent, if @a alignment or @a boundary is not equal
+ * to zero and not a power of two.  They are also inconsistent, if @a boundary
+ * is not equal to zero and less than @a alignment or @a size.
+ *
  * @return A pointer to the begin of the allocated memory area, or @c NULL if
  * no memory is available or the parameters are inconsistent.
  */
