@@ -171,12 +171,12 @@ pre-conditions:
     test-code: |
       ctx->action = rtems_message_queue_flush;
     text: |
-      While the directive ${../if/flush:/name} is called.
+      Where the directive is ${../if/flush:/name}.
   - name: Pending
     test-code: |
       ctx->action = rtems_message_queue_get_number_pending;
     text: |
-      While the directive ${../if/get-number-pending:/name} is called.
+      Where the directive is ${../if/get-number-pending:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Storage
