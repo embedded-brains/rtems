@@ -277,13 +277,15 @@ static inline Scheduler_Node *_Scheduler_strong_APA_Find_highest_ready(
 static inline Scheduler_Node *_Scheduler_strong_APA_Get_idle( void *arg )
 {
   Scheduler_strong_APA_Context *self;
-  Scheduler_strong_APA_Node    *lowest_ready = NULL;
+  Scheduler_strong_APA_Node    *lowest_ready;
   Priority_Control              max_priority_num;
-  const Chain_Node             *tail;
+  Chain_Node                   *tail;
+  Chain_Node                   *lowest;
   Chain_Node                   *next;
 
   self = _Scheduler_strong_APA_Get_self( arg );
-  tail = _Chain_Immutable_tail( &self->Ready );
+  tail = _Chain_Tail( &self->Ready );
+  lowest = tail;
   next = _Chain_First( &self->Ready );
   max_priority_num = 0;
 
@@ -303,16 +305,17 @@ static inline Scheduler_Node *_Scheduler_strong_APA_Get_idle( void *arg )
 
       if ( curr_priority > max_priority_num ) {
         max_priority_num = curr_priority;
-        lowest_ready = node;
+        lowest = next;
       }
     }
 
     next = _Chain_Next( next );
   }
 
-  _Assert( lowest_ready != NULL );
-  _Chain_Extract_unprotected( &lowest_ready->Ready_node );
-  _Chain_Set_off_chain( &lowest_ready->Ready_node );
+  _Assert( lowest != tail );
+  lowest_ready = STRONG_SCHEDULER_NODE_OF_CHAIN( lowest );
+  _Chain_Extract_unprotected( lowest );
+  _Chain_Set_off_chain( lowest );
 
   return &lowest_ready->Base.Base;
 }
