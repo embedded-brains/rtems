@@ -205,24 +205,24 @@ pre-conditions:
       ctx->sender_prio = PRIO_HIGH;
       ctx->receive_type = RECEIVE_NORMAL;
     text: |
-      While the receiver task is blocked waiting for events and the receiver task
-      shall have a lower priority than the sender task.
+      While the receiver task is blocked waiting for events and the receiver task has
+      a lower priority than the sender task.
   - name: Equal
     test-code: |
       ctx->sender_type = SENDER_WORKER;
       ctx->sender_prio = PRIO_NORMAL;
       ctx->receive_type = RECEIVE_NORMAL;
     text: |
-      While the receiver task is blocked waiting for events and the receiver task
-      shall have a priority equal to the sender task.
+      While the receiver task is blocked waiting for events and the receiver task has
+      a priority equal to the sender task.
   - name: Higher
     test-code: |
       ctx->sender_type = SENDER_WORKER;
       ctx->sender_prio = PRIO_LOW;
       ctx->receive_type = RECEIVE_NORMAL;
     text: |
-      While the receiver task is blocked waiting for events and the receiver task
-      shall have a higher priority than the sender task.
+      While the receiver task is blocked waiting for events and the receiver task has
+      a higher priority than the sender task.
   - name: Other
     test-code: |
       ctx->sender_type = SENDER_WORKER;
@@ -230,7 +230,7 @@ pre-conditions:
       ctx->receive_type = RECEIVE_NORMAL;
     text: |
       While the receiver task is blocked waiting for events and the receiver task
-      shall be on another scheduler instance than the sender task.
+      uses a scheduler instance other than the scheduler instance of the sender task.
   - name: Intend
     test-code: |
       ctx->sender_type = SENDER_INTERRUPT;

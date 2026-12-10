@@ -363,7 +363,7 @@ pre-conditions:
     test-code: |
       ctx->priority_ceiling = UINT32_MAX;
     text: |
-      The ${../if/create:/params[3]/name} parameter shall not be a valid task
+      While the ${../if/create:/params[3]/name} parameter is not a valid task
       priority with respect to the scheduler of the calling task at some point during
       the directive call.
   test-epilogue: null

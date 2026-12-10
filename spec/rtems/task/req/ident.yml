@@ -25,7 +25,8 @@ post-conditions:
     test-code: |
       /* Checks performed by ${../../req/ident:/test-run}() */
     text: |
-      There is no status to validate.
+      The ${../if/ident:/name} directive shall identify a task by its name as
+      specified by ${../../req/ident:/spec}.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -37,17 +38,16 @@ pre-conditions:
       ctx->id = &ctx->id_value;
     text: |
       While the ${../if/ident:/params[0]/name} parameter is equal to
-      ${../../object/if/who-am-i:/name}, while ${../if/ident:/params[2]/name}
+      ${../../object/if/who-am-i:/name} and the ${../if/ident:/params[2]/name}
       parameter is not equal to ${/c/if/null:/name}.
   - name: NotWhoAmI
     test-code: |
       ctx->id = NULL;
       /* Preparation performed by ${../../req/ident:/test-run}() */
     text: |
-      While the ${../if/ident:/params[0]/name} is not equal to
-      ${../../object/if/who-am-i:/name} or ${../if/ident:/params[2]/name} parameter
-      is equal to ${/c/if/null:/name}, the behaviour of ${../if/ident:/name} shall be
-      specified by ${../../req/ident:/spec}.
+      While the ${../if/ident:/params[0]/name} parameter is not equal to
+      ${../../object/if/who-am-i:/name} or the ${../if/ident:/params[2]/name}
+      parameter is equal to ${/c/if/null:/name}.
   test-epilogue: null
   test-prologue: null
 rationale: null
