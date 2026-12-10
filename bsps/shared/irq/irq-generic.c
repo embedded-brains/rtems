@@ -86,8 +86,8 @@ RTEMS_STATIC_ASSERT(
 
 void bsp_interrupt_spurious( rtems_vector_number vector )
 {
-  Atomic_Uintptr        *ptr;
-  rtems_interrupt_entry *first;
+  Atomic_Uintptr              *ptr;
+  const rtems_interrupt_entry *first;
 
   /*
    * In order to get the last written pointer value to the first entry, we have
@@ -219,11 +219,11 @@ static rtems_status_code bsp_interrupt_entry_install(
   rtems_interrupt_entry *entry
 )
 {
-  rtems_vector_number     index;
-  rtems_interrupt_entry  *first;
-  rtems_interrupt_entry  *other;
-  rtems_interrupt_entry **previous_next;
-  rtems_vector_number     modified_vector;
+  rtems_vector_number          index;
+  const rtems_interrupt_entry *first;
+  const rtems_interrupt_entry *other;
+  rtems_interrupt_entry      **previous_next;
+  rtems_vector_number          modified_vector;
 
   if ( RTEMS_INTERRUPT_IS_REPLACE( options ) ) {
     return RTEMS_INVALID_NUMBER;

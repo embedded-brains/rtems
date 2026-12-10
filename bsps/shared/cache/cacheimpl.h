@@ -332,7 +332,7 @@ typedef struct {
 
 static void smp_cache_inst_inv(void *arg)
 {
-  smp_cache_area *area = arg;
+  const smp_cache_area *area = arg;
 
   _CPU_cache_invalidate_instruction_range(area->addr, area->size);
 }

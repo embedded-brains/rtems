@@ -42,10 +42,10 @@ void bsp_interrupt_entry_remove(
   rtems_interrupt_entry **previous_next
 )
 {
-  rtems_vector_number    index;
-  rtems_interrupt_entry *first;
-  rtems_interrupt_entry *entry_next;
-  rtems_vector_number    modified_vector;
+  rtems_vector_number          index;
+  const rtems_interrupt_entry *first;
+  rtems_interrupt_entry       *entry_next;
+  rtems_vector_number          modified_vector;
 
 #ifdef bsp_interrupt_vector_modify
   modified_vector = bsp_interrupt_vector_modify( vector );
