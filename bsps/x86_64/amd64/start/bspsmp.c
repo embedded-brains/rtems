@@ -40,6 +40,7 @@
 #include <bsp.h>
 #include <bsp/fatal.h>
 #include <bsp/irq.h>
+#include <gdt.h>
 #include <smp.h>
 #include <rtems/score/atomic.h>
 #include <rtems/score/cpu_asm.h>
@@ -269,6 +270,7 @@ void smp_init_ap(void)
   bsp_lapic_base[LAPIC_REGISTER_SPURIOUS] =
     LAPIC_SPURIOUS_ENABLE | BSP_VECTOR_SPURIOUS;
 
+  amd64_load_task_state_segment(_SMP_Get_current_processor());
   lidt(&amd64_idtr);
 
   _SMP_Start_multitasking_on_secondary_processor(_Per_CPU_Get());

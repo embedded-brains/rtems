@@ -59,6 +59,17 @@ typedef struct {
 } RTEMS_PACKED gdt_desc;
 
 extern const gdt_desc amd64_gdt_descriptor;
+
+/**
+ * @brief Loads the task state segment of the processor into the task
+ *   register.
+ *
+ * The task state segment holds the interrupt stack table.  Each processor
+ * calls the function once, before it loads the interrupt descriptor table.
+ *
+ * @param cpu_index is the index of the executing processor.
+ */
+void amd64_load_task_state_segment(uint32_t cpu_index);
 #endif // ASM
 
 #endif // GDT_H

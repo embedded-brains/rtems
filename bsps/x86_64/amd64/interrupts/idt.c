@@ -36,6 +36,7 @@
 #include <apic.h>
 #include <bsp/fatal.h>
 #include <bsp/irq-generic.h>
+#include <gdt.h>
 #include <rtems.h>
 #include <rtems/score/idt.h>
 #include <rtems/score/basedefs.h>
@@ -432,6 +433,11 @@ void bsp_interrupt_facility_initialize(void)
     );
   }
 
+  /*
+   * The Local APIC is not initialized yet.  The boot processor has the index
+   * zero.
+   */
+  amd64_load_task_state_segment(0);
   lidt(&amd64_idtr);
 
   if (apic_initialize() == false) {
