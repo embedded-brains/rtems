@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: /req/usage-constraints
+rationale: null
+text: |
+  Where the system was built with SMP support enabled, where the scheduler table
+  contains a scheduler of one of the following algorithms, the value of
+  ${../if/max-processors:/name} shall be one:
+
+  - ${/ref/rtems/c-user/scheduler-cbs:/name}
+
+  - ${/ref/rtems/c-user/scheduler-edf:/name}
+
+  - ${/ref/rtems/c-user/scheduler-priority:/name}
+
+  - ${/ref/rtems/c-user/scheduler-priority-simple:/name}
+type: constraint

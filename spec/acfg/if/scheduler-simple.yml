@@ -15,6 +15,8 @@ links:
 - role: interface-ingroup
   uid: group-schedgeneral
 - role: constraint
+  uid: ../constraint/scheduler-uniprocessor
+- role: constraint
   uid: ../constraint/option-not-pre-qualified
 - role: reference
   uid: /ref/rtems/c-user/scheduler-priority-simple
