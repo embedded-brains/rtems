@@ -533,7 +533,7 @@ rtems_status_code bsp_interrupt_vector_is_enabled(
     cpu_max = _SMP_Get_processor_maximum();
 
     for (cpu_index = 0; cpu_index < cpu_max; ++cpu_index) {
-      volatile uint32_t *enable;
+      const volatile uint32_t *enable;
 
       cpu = _Per_CPU_Get_by_index(cpu_index);
       enable = cpu->cpu_per_cpu.plic_m_ie;
@@ -807,7 +807,7 @@ rtems_status_code bsp_interrupt_get_affinity(
 {
   if (RISCV_INTERRUPT_VECTOR_IS_EXTERNAL(vector)) {
     uint32_t interrupt_index;
-    Per_CPU_Control *cpu;
+    const Per_CPU_Control *cpu;
 
     interrupt_index = RISCV_INTERRUPT_VECTOR_EXTERNAL_TO_INDEX(vector);
     cpu = riscv_plic_irq_to_cpu[interrupt_index - 1];

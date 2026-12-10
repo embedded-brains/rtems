@@ -80,7 +80,7 @@ static void riscv_clock_write_mtimecmp(
 static uint64_t riscv_clock_read_mtimecmp()
 {
   Per_CPU_Control *cpu_self;
-  volatile RISCV_CLINT_timer_reg *mtimecmp;
+  const volatile RISCV_CLINT_timer_reg *mtimecmp;
   cpu_self = _Per_CPU_Get();
   mtimecmp = cpu_self->cpu_per_cpu.clint_mtimecmp;
   return mtimecmp->val_64;
@@ -178,7 +178,7 @@ static void riscv_clock_local_set_timer(uint64_t cmpval)
 #endif
 }
 
-static void riscv_clock_at_tick(riscv_timecounter *tc)
+static void riscv_clock_at_tick(const riscv_timecounter *tc)
 {
   uint64_t value;
 
