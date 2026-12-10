@@ -10,6 +10,7 @@ actions:
     - complex
     - crypt01
     - example
+    - exampleopenmp
     - exampletrace
     - fileio
     - fsdosfsformat01
