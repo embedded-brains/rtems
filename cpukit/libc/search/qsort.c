@@ -173,6 +173,8 @@ qsort (void *a,
 	size_t recursion_level = 0;
 	struct { void *a; size_t n; } parameter_stack[PARAMETER_STACK_LEVELS];
 
+	if (__predict_false(n == 0))
+		return;
 loop:	swap_cnt = 0;
 	if (n < 7) {
 		/* Short arrays are insertion sorted. */
