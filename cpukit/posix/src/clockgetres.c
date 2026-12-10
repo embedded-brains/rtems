@@ -52,9 +52,9 @@
 
 int clock_getres( clockid_t clock_id, struct timespec *res )
 {
-  uint64_t         ns;
-  Thread_Control  *the_thread;
-  ISR_lock_Context lock_context;
+  uint64_t              ns;
+  const Thread_Control *the_thread;
+  ISR_lock_Context      lock_context;
 
   switch ( clock_id ) {
     /* All clocks read the timecounter */
