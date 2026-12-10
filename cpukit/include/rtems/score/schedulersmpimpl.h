@@ -1197,14 +1197,14 @@ static inline void _Scheduler_SMP_Schedule_highest_ready(
   Scheduler_Get_idle_node          get_idle_node
 )
 {
-  Scheduler_SMP_Action action;
-
   _Scheduler_SMP_Node_change_state( victim, SCHEDULER_SMP_NODE_BLOCKED );
   ( *extract_from_scheduled )( context, victim );
 
   while ( true ) {
-    Scheduler_Node *highest_ready = ( *get_highest_ready )( context, victim );
+    Scheduler_Node      *highest_ready;
+    Scheduler_SMP_Action action;
 
+    highest_ready = ( *get_highest_ready )( context, victim );
     action = _Scheduler_SMP_Try_to_schedule(
       highest_ready,
       get_idle_node,
@@ -1253,7 +1253,6 @@ static inline void _Scheduler_SMP_Preempt_and_schedule_highest_ready(
 )
 {
   const Thread_Control *victim_idle;
-  Scheduler_SMP_Action  action;
 
   _Scheduler_SMP_Node_change_state( victim, SCHEDULER_SMP_NODE_READY );
   victim_idle = _Scheduler_Release_idle_thread_if_necessary(
@@ -1263,8 +1262,10 @@ static inline void _Scheduler_SMP_Preempt_and_schedule_highest_ready(
   );
 
   while ( true ) {
-    Scheduler_Node *highest_ready = ( *get_highest_ready )( context, victim );
+    Scheduler_Node      *highest_ready;
+    Scheduler_SMP_Action action;
 
+    highest_ready = ( *get_highest_ready )( context, victim );
     action = _Scheduler_SMP_Try_to_schedule(
       highest_ready,
       get_idle_node,
