@@ -142,7 +142,9 @@ static void _POSIX_Keys_Run_destructors( Thread_Control *the_thread )
 
       _Objects_Allocator_unlock();
 
-      if ( destructor != NULL && value != NULL ) {
+      _Assert( value != NULL );
+
+      if ( destructor != NULL ) {
         ( *destructor )( value );
       }
     } else {

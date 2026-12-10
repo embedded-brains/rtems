@@ -50,6 +50,8 @@ static int _POSIX_Keys_Set_value(
   const void                *value
 )
 {
+  _Assert( value != NULL );
+
   key_value_pair->value = RTEMS_DECONST( void *, value );
 
   return 0;
@@ -63,6 +65,8 @@ static int _POSIX_Keys_Create_value(
 {
   POSIX_Keys_Control *the_key;
   int                 eno;
+
+  _Assert( value != NULL );
 
   _Objects_Allocator_lock();
 
