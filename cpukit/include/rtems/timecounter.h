@@ -286,7 +286,7 @@ static inline void rtems_timecounter_simple_upcounter_tick(
  * @brief Gets the simple timecounter value mapped to its binary frequency
  * domain for downcounters.
  *
- * @param[in] tc The simple timecounter.
+ * @param[in] tc_base The simple timecounter.
  * @param[in] get The method to get the value of the simple timecounter.
  * @param[in] is_pending The method which indicates if the interrupt of the
  * simple timecounter is pending.
@@ -297,27 +297,27 @@ static inline uint32_t rtems_timecounter_simple_downcounter_get(
   rtems_timecounter_simple_is_pending  is_pending
 )
 {
-  rtems_timecounter_simple *tc;
+  rtems_timecounter_simple *tc_simple;
   uint32_t counter;
   uint32_t interval;
 
-  tc = (rtems_timecounter_simple *) tc_base;
-  counter = ( *get )( tc );
-  interval = tc->real_interval;
+  tc_simple = (rtems_timecounter_simple *) tc_base;
+  counter = ( *get )( tc_simple );
+  interval = tc_simple->real_interval;
 
-  if ( ( *is_pending )( tc ) ) {
-    counter = ( *get )( tc );
+  if ( ( *is_pending )( tc_simple ) ) {
+    counter = ( *get )( tc_simple );
     interval *= 2;
   }
 
-  return rtems_timecounter_simple_scale( tc, interval - counter );
+  return rtems_timecounter_simple_scale( tc_simple, interval - counter );
 }
 
 /**
  * @brief Gets the simple timecounter value mapped to its binary frequency
  * domain for upcounters.
  *
- * @param[in] tc The simple timecounter.
+ * @param[in] tc_base The simple timecounter.
  * @param[in] get The method to get the value of the simple timecounter.
  * @param[in] is_pending The method which indicates if the interrupt of the
  * simple timecounter is pending.
@@ -328,20 +328,20 @@ static inline uint32_t rtems_timecounter_simple_upcounter_get(
   rtems_timecounter_simple_is_pending  is_pending
 )
 {
-  rtems_timecounter_simple *tc;
+  rtems_timecounter_simple *tc_simple;
   uint32_t counter;
   uint32_t interval;
 
-  tc = (rtems_timecounter_simple *) tc_base;
-  counter = ( *get )( tc );
+  tc_simple = (rtems_timecounter_simple *) tc_base;
+  counter = ( *get )( tc_simple );
   interval = 0;
 
-  if ( ( *is_pending )( tc ) ) {
-    counter = ( *get )( tc );
-    interval = tc->real_interval;
+  if ( ( *is_pending )( tc_simple ) ) {
+    counter = ( *get )( tc_simple );
+    interval = tc_simple->real_interval;
   }
 
-  return rtems_timecounter_simple_scale( tc, interval + counter );
+  return rtems_timecounter_simple_scale( tc_simple, interval + counter );
 }
 
 /** @} */
