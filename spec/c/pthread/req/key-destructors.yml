@@ -1,0 +1,337 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 Critical Software S.A.
+enabled-by: true
+functional-type: action
+links:
+- role: requirement-refinement
+  uid: ../../req/group-posix-api
+- role: reference
+  uid: /ref/std/posix-2024/pthread-key-create
+post-conditions:
+- name: Calls
+  states:
+  - name: Two
+    test-code: |
+      T_eq_u32( ctx->destructor_calls, 2 );
+      T_eq_ptr( ctx->destructor_args[ 0 ], &value );
+      T_eq_ptr( ctx->destructor_args[ 1 ], &new_value );
+    text: |
+      The destructor function of the ${../glossary/thread-specific-data-key:/term}
+      shall be called twice, first with the value associated with the key, then with
+      the value which the destructor function associated with the key.
+  - name: One
+    test-code: |
+      T_eq_u32( ctx->destructor_calls, 1 );
+      T_eq_ptr( ctx->destructor_args[ 0 ], &value );
+    text: |
+      The destructor function of the ${../glossary/thread-specific-data-key:/term}
+      shall be called once with the value associated with the key.
+  - name: None
+    test-code: |
+      T_eq_u32( ctx->destructor_calls, 0 );
+    text: |
+      No destructor function shall be called.
+  test-epilogue: null
+  test-prologue: null
+- name: Value
+  states:
+  - name: Removed
+    test-code: |
+      the_key = _POSIX_Keys_Get( ctx->key_obj );
+      T_assert_not_null( the_key );
+      T_true( _Chain_Is_empty( &the_key->Key_value_pairs ) );
+    text: |
+      The ${../glossary/thread:/term} shall have no value associated with the
+      ${../glossary/thread-specific-data-key:/term}.
+  test-epilogue: null
+  test-prologue: |
+    const POSIX_Keys_Control *the_key;
+- name: Pairs
+  states:
+  - name: Nop
+    test-code: |
+      T_eq_sz( CountFreePairs(), ctx->pairs_before );
+    text: |
+      The count of inactive key value pairs shall be the count before the
+      ${../glossary/thread:/term} associated a value with the
+      ${../glossary/thread-specific-data-key:/term}, see
+      ${/acfg/if/max-posix-key-value-pairs:/name}.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Event
+  states:
+  - name: Termination
+    test-code: |
+      ctx->restart = false;
+    text: |
+      While the ${../glossary/thread:/term} terminates.
+  - name: Restart
+    test-code: |
+      ctx->restart = true;
+    text: |
+      While the ${../glossary/thread:/term} is restarted.
+  test-epilogue: null
+  test-prologue: null
+- name: Destructor
+  states:
+  - name: Func
+    test-code: |
+      ctx->destructor = Destructor;
+    text: |
+      While the ${../glossary/thread-specific-data-key:/term} has a destructor
+      function.
+  - name: 'Null'
+    test-code: |
+      ctx->destructor = NULL;
+    text: |
+      While the ${../glossary/thread-specific-data-key:/term} has no destructor
+      function.
+  test-epilogue: null
+  test-prologue: null
+- name: Value
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->associate = true;
+    text: |
+      While the ${../glossary/thread:/term} has a value associated with the
+      ${../glossary/thread-specific-data-key:/term}.
+  - name: 'No'
+    test-code: |
+      ctx->associate = false;
+    text: |
+      While the ${../glossary/thread:/term} has no value associated with the
+      ${../glossary/thread-specific-data-key:/term}.
+  test-epilogue: null
+  test-prologue: null
+- name: NewValue
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->associate_new = true;
+    text: |
+      While the destructor function associates a new value with the
+      ${../glossary/thread-specific-data-key:/term} when it is called the first time.
+  - name: 'No'
+    test-code: |
+      ctx->associate_new = false;
+    text: |
+      While the destructor function associates no value with the
+      ${../glossary/thread-specific-data-key:/term}.
+  test-epilogue: null
+  test-prologue: null
+rationale: |
+  ${/ref/std/posix-2024/pthread-key-create:/name} specifies that a thread which
+  exits and has a value other than ${/c/if/null:/name} associated with a
+  ${../glossary/thread-specific-data-key:/term} calls the destructor function of
+  the key with this value, if the key has a destructor function. Where a
+  destructor function associates a new value with a key, the calls are repeated.
+  The standard permits an implementation to stop the calls after at least a
+  number of repetitions which the implementation defines, or to continue them
+  until no value other than ${/c/if/null:/name} is associated with a key which
+  has a destructor function. RTEMS continues the calls. This gives pre-conditions
+  Destructor, Value and NewValue and post-condition Calls.
+
+  RTEMS calls the destructor functions also at the restart of a thread. This
+  gives pre-condition Event. RTEMS removes each association of the thread and
+  makes its key value pair inactive, so the thread has no value associated with
+  the key afterwards. This gives post-conditions Value and Pairs.
+
+  No key value pair holds the value ${/c/if/null:/name}, since
+  ${../if/setspecific:/name} removes the association where it gets the value
+  ${/c/if/null:/name}. The item therefore has no state for an association with
+  this value.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  T_eq_int( pthread_key_create( &ctx->key_obj, ctx->destructor ), 0 );
+  ctx->pairs_before = CountFreePairs();
+  ctx->restarted = false;
+  ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
+  StartTask( ctx->worker_id, Worker, ctx );
+  (void) ReceiveAnyEvents();
+
+  if ( ctx->restart ) {
+    ctx->restarted = true;
+    RestartTask( ctx->worker_id, ctx );
+
+    /*
+     * The restarted worker sends the event after the thread restart
+     * extensions called the destructor functions.
+     */
+    (void) ReceiveAnyEvents();
+  } else {
+    /*
+     * The task deletion returns after the worker terminated, so the
+     * destructor functions were called when DeleteTask() returns.
+     */
+    DeleteTask( ctx->worker_id );
+    ctx->worker_id = 0;
+  }
+test-brief: null
+test-cleanup: |
+  if ( ctx->worker_id != 0 ) {
+    DeleteTask( ctx->worker_id );
+  }
+
+  T_eq_int( pthread_key_delete( ctx->key_obj ), 0 );
+test-context:
+- brief: |
+    This member is true, if the event is the restart of the worker task.
+  description: null
+  member: bool restart
+- brief: |
+    This member specifies the destructor function of the key.
+  description: null
+  member: void ( *destructor )( void * )
+- brief: |
+    This member is true, if the worker task associates a value with the key.
+  description: null
+  member: bool associate
+- brief: |
+    This member is true, if the destructor function associates a new value with the
+    key when it is called the first time.
+  description: null
+  member: bool associate_new
+- brief: |
+    This member contains the key created for the test.
+  description: null
+  member: pthread_key_t key_obj
+- brief: |
+    This member contains the count of inactive key value pairs before the worker
+    task associated a value with the key.
+  description: null
+  member: size_t pairs_before
+- brief: |
+    This member contains the count of destructor function calls.
+  description: null
+  member: uint32_t destructor_calls
+- brief: |
+    This member contains the arguments of the first two destructor function calls.
+  description: null
+  member: void *destructor_args[ 2 ]
+- brief: |
+    This member is true, if the worker task was restarted.
+  description: null
+  member: bool restarted
+- brief: |
+    This member contains the identifier of the runner task.
+  description: null
+  member: rtems_id runner_id
+- brief: |
+    This member contains the identifier of the worker task.
+  description: null
+  member: rtems_id worker_id
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- pthread.h
+- rtems/posix/keyimpl.h
+test-local-includes:
+- tx-support.h
+test-prepare: |
+  ctx->destructor_calls = 0;
+  ctx->destructor_args[ 0 ] = NULL;
+  ctx->destructor_args[ 1 ] = NULL;
+  ctx->associate_new = false;
+  ctx->worker_id = 0;
+test-setup:
+  brief: null
+  code: |
+    ctx->runner_id = rtems_task_self();
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  static int value;
+
+  static int new_value;
+
+  static void Destructor( void *arg )
+  {
+    Context *ctx;
+    uint32_t calls;
+
+    ctx = T_fixture_context();
+    calls = ctx->destructor_calls;
+    ++ctx->destructor_calls;
+
+    if ( calls < RTEMS_ARRAY_SIZE( ctx->destructor_args ) ) {
+      ctx->destructor_args[ calls ] = arg;
+    }
+
+    if ( calls == 0 && ctx->associate_new ) {
+      T_eq_int( pthread_setspecific( ctx->key_obj, &new_value ), 0 );
+    }
+  }
+
+  static void Worker( rtems_task_argument arg )
+  {
+    Context *ctx;
+
+    ctx = (Context *) arg;
+
+    if ( !ctx->restarted && ctx->associate ) {
+      T_eq_int( pthread_setspecific( ctx->key_obj, &value ), 0 );
+    }
+
+    SendEvents( ctx->runner_id, RTEMS_EVENT_0 );
+
+    while ( true ) {
+      (void) ReceiveAnyEvents();
+    }
+  }
+
+  static size_t CountFreePairs( void )
+  {
+    const Chain_Control *chain;
+    const Chain_Node    *node;
+    size_t               count;
+
+    chain = &_POSIX_Keys_Keypool.Free;
+    node = _Chain_Immutable_first( chain );
+    count = 0;
+
+    while ( node != _Chain_Immutable_tail( chain ) ) {
+      ++count;
+      node = _Chain_Immutable_next( node );
+    }
+
+    return count;
+  }
+test-target: testsuites/validation/tc-pthread-key-destructors.c
+test-teardown: null
+text: |
+  When a ${../glossary/thread:/term} terminates or is restarted.
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Calls:
+    - if:
+        pre-conditions:
+          Destructor: Func
+          NewValue: 'Yes'
+          Value: 'Yes'
+      then: Two
+    - if:
+        pre-conditions:
+          Destructor: Func
+          Value: 'Yes'
+      then: One
+    - else: None
+    Value: Removed
+    Pairs: Nop
+  pre-conditions:
+    Event: all
+    Destructor: all
+    Value: all
+    NewValue:
+      applicable:
+        pre-conditions:
+          Destructor: Func
+          Value: 'Yes'
+type: requirement
