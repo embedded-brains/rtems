@@ -604,13 +604,14 @@ rtems_status_code bsp_interrupt_vector_enable(rtems_vector_number vector)
     if (cpu != NULL) {
       cpu->cpu_per_cpu.plic_m_ie[group] |= bit;
     } else {
-      volatile uint32_t *enable;
       uint32_t cpu_max;
       uint32_t cpu_index;
 
       cpu_max = _SMP_Get_processor_maximum();
 
       for (cpu_index = 0; cpu_index < cpu_max; ++cpu_index) {
+        volatile uint32_t *enable;
+
         cpu = _Per_CPU_Get_by_index(cpu_index);
         enable = cpu->cpu_per_cpu.plic_m_ie;
 
@@ -679,13 +680,14 @@ rtems_status_code bsp_interrupt_vector_disable(rtems_vector_number vector)
     if (cpu != NULL) {
       cpu->cpu_per_cpu.plic_m_ie[group] &= ~bit;
     } else {
-      volatile uint32_t *enable;
       uint32_t cpu_max;
       uint32_t cpu_index;
 
       cpu_max = _SMP_Get_processor_maximum();
 
       for (cpu_index = 0; cpu_index < cpu_max; ++cpu_index) {
+        volatile uint32_t *enable;
+
         cpu = _Per_CPU_Get_by_index(cpu_index);
         enable = cpu->cpu_per_cpu.plic_m_ie;
 
