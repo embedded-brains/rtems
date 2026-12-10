@@ -487,7 +487,7 @@ static void RtemsMessageReqFlushPending_Pre_Directive_Prepare(
   switch ( state ) {
     case RtemsMessageReqFlushPending_Pre_Directive_Flush: {
       /*
-       * While the directive rtems_message_queue_flush() is called.
+       * Where the directive is rtems_message_queue_flush().
        */
       ctx->action = rtems_message_queue_flush;
       break;
@@ -495,8 +495,7 @@ static void RtemsMessageReqFlushPending_Pre_Directive_Prepare(
 
     case RtemsMessageReqFlushPending_Pre_Directive_Pending: {
       /*
-       * While the directive rtems_message_queue_get_number_pending() is
-       * called.
+       * Where the directive is rtems_message_queue_get_number_pending().
        */
       ctx->action = rtems_message_queue_get_number_pending;
       break;

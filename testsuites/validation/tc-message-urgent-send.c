@@ -662,7 +662,7 @@ static void RtemsMessageReqUrgentSend_Pre_Directive_Prepare(
   switch ( state ) {
     case RtemsMessageReqUrgentSend_Pre_Directive_Send: {
       /*
-       * While the directive rtems_message_queue_send() is called.
+       * Where the directive is rtems_message_queue_send().
        */
       ctx->action = rtems_message_queue_send;
       break;
@@ -670,7 +670,7 @@ static void RtemsMessageReqUrgentSend_Pre_Directive_Prepare(
 
     case RtemsMessageReqUrgentSend_Pre_Directive_Urgent: {
       /*
-       * While the directive rtems_message_queue_urgent() is called.
+       * Where the directive is rtems_message_queue_urgent().
        */
       ctx->action = rtems_message_queue_urgent;
       break;
