@@ -160,6 +160,8 @@ links:
 - role: validation
   uid: /c/if/pthread_condattr_t
 - role: validation
+  uid: /c/if/pthread_key_t
+- role: validation
   uid: /c/if/pthread_spinlock_t
 - role: validation
   uid: /c/if/pthread_t
