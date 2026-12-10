@@ -93,8 +93,8 @@ RTEMS_ALIAS(_CPU_Counter_read) uint32_t _SPARC_Counter_read_ISR_disabled(void);
 
 static uint32_t leon3_read_dsu_time_tag( void )
 {
-  uint32_t           value;
-  volatile uint32_t *reg;
+  uint32_t                 value;
+  const volatile uint32_t *reg;
 
   /* Use a load with a forced cache miss */
   reg = (uint32_t *) ( LEON3_DSU_BASE + 8 );
