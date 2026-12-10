@@ -1,8 +1,8 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
-archive-file: ${.:/component/workspace-directory}/src/nopinion-0.3.0.tar.gz
-archive-hash: h68e4V0OQNk1NQzeQVVVFqZU4Eodtw1Qc126rIEnLWP7XXiXg8lT7EBK68ssmMttKcro1u6aghoPBpTsmtoYew==
+archive-file: ${.:/component/workspace-directory}/src/nopinion-0.4.0.tar.gz
+archive-hash: PkyCGGEB6sZIJXFgKNZHYL47CJJLV0Gn3nV8PuidQYBKZs19onieSEr8RD4EkbyVVje6KpQaZtXbrEO_9q1HYw==
 archive-patches: []
-archive-url: https://github.com/embedded-brains/nopinion/archive/refs/tags/v0.3.0.tar.gz
+archive-url: https://github.com/embedded-brains/nopinion/archive/refs/tags/v0.4.0.tar.gz
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
 description: |
