@@ -15,6 +15,7 @@ source:
 - testsuites/unit/tc-compiler-builtins.c
 - testsuites/unit/tc-crc.c
 - testsuites/unit/tc-misaligned-builtin-memcpy.c
+- testsuites/unit/tc-score-freechain.c
 - testsuites/unit/tc-score-msgq.c
 - testsuites/unit/tc-score-rbtree.c
 - testsuites/unit/ts-unit-no-clock-0.c
