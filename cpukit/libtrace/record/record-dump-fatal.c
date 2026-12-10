@@ -61,10 +61,10 @@ void _Record_Fatal_dump_base64(
 {
   (void) always_set_to_false;
 
-  ISR_lock_Context     lock_context;
-  Per_CPU_Control     *cpu_self;
-  rtems_record_context record_context;
-  sbintime_t           now;
+  ISR_lock_Context       lock_context;
+  const Per_CPU_Control *cpu_self;
+  rtems_record_context   record_context;
+  sbintime_t             now;
 
   cpu_self = _Per_CPU_Get();
 
