@@ -48,7 +48,7 @@ rtems_status_code rtems_timer_server_fire_after(
   void                             *user_data
 )
 {
-  Timer_server_Control *timer_server;
+  const Timer_server_Control *timer_server;
 
   timer_server = _Timer_server;
 
