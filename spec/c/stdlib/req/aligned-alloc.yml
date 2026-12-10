@@ -6,12 +6,16 @@ functional-type: action
 links:
 - role: interface-function
   uid: ../if/aligned-alloc
+- role: interface-function
+  uid: /c/if/memalign
 - role: requirement-refinement
   uid: /score/heap/req/disjoint
 - role: reference
   uid: /ref/std/c23/memory-management
 - role: reference
   uid: /ref/std/posix-2024/aligned-alloc
+- role: reference
+  uid: /ref/newlib/source
 post-conditions:
 - name: Status
   states:
@@ -19,15 +23,15 @@ post-conditions:
     test-code: |
       T_not_null( ctx->ptr );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/aligned-alloc:/name} shall be the
-      begin address of a ${/score/heap/glossary/used-block:/term} of the
+      The ${/glossary/returnvalue:/term} of the directive shall be the begin address
+      of a ${/score/heap/glossary/used-block:/term} of the
       ${/score/heap/glossary/c-program-heap:/term}.
   - name: 'Null'
     test-code: |
       T_null( ctx->ptr );
     text: |
-      The ${/glossary/returnvalue:/term} of ${../if/aligned-alloc:/name} shall be
-      equal to ${/c/if/null:/name}.
+      The ${/glossary/returnvalue:/term} of the directive shall be equal to
+      ${/c/if/null:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Errno
@@ -36,8 +40,7 @@ post-conditions:
     test-code: |
       T_eq_int( ctx->errno_value, ERRNO_SENTINEL );
     text: |
-      The value of ${/c/errno/if/errno:/name} shall not be changed by the
-      ${../if/aligned-alloc:/name} call.
+      The value of ${/c/errno/if/errno:/name} shall not be changed by the call.
   - name: EINVAL
     test-code: |
       T_eq_int( ctx->errno_value, EINVAL );
@@ -92,11 +95,24 @@ post-conditions:
     text: |
       The ${/score/heap/glossary/used-block:/plural} and the
       ${/score/heap/glossary/free-block:/plural} of the
-      ${/score/heap/glossary/c-program-heap:/term} shall not be changed by the
-      ${../if/aligned-alloc:/name} call.
+      ${/score/heap/glossary/c-program-heap:/term} shall not be changed by the call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
+- name: Directive
+  states:
+  - name: AlignedAlloc
+    test-code: |
+      ctx->function = aligned_alloc;
+    text: |
+      Where the directive is ${../if/aligned-alloc:/name}.
+  - name: Memalign
+    test-code: |
+      ctx->function = memalign;
+    text: |
+      Where the directive is ${/c/if/memalign:/name}.
+  test-epilogue: null
+  test-prologue: null
 - name: Alignment
   states:
   - name: Zero
@@ -266,42 +282,45 @@ pre-conditions:
     test-code: |
       ctx->call_context = HEAP_CALL_STATIC;
     text: |
-      While the function is called from within system initialization context, while
+      While the directive is called from within system initialization context, while
       the system initialization did not initialize the
       ${/score/heap/glossary/c-program-heap:/term}.
   - name: SysInit
     test-code: |
       ctx->call_context = HEAP_CALL_SYSINIT;
     text: |
-      While the function is called from within system initialization context, while
+      While the directive is called from within system initialization context, while
       the system initialization initialized the
       ${/score/heap/glossary/c-program-heap:/term}.
   - name: Task
     test-code: |
       ctx->call_context = HEAP_CALL_TASK;
     text: |
-      While the function is called from within task context.
+      While the directive is called from within task context.
   - name: Isr
     test-code: |
       ctx->call_context = HEAP_CALL_ISR;
     text: |
-      While the function is called from within interrupt context.
+      While the directive is called from within interrupt context.
   - name: Fatal
     test-code: |
       ctx->call_context = HEAP_CALL_FATAL;
     text: |
-      While the function is called from within fatal context.
+      While the directive is called from within fatal context.
   test-epilogue: null
   test-prologue: null
 rationale: |
-  The function does not support a request of size zero.
+  Neither directive supports a request of size zero.
   ${/ref/std/posix-2024/aligned-alloc:/name} permits the error
   ${/c/errno/if/einval:/name} for this case. Each valid alignment is a power of
   two, so zero is no valid alignment. ${/ref/std/c23/memory-management:/name}
   requires each fundamental alignment only for an object which is not greater
   than the requested size. RTEMS aligns every block to the heap alignment of the
   ${/glossary/target-arch:/term}, so that the alignment does not depend on the
-  size.
+  size. ${/ref/newlib/source:/cite-long} declares ${/c/if/memalign:/name}. RTEMS
+  defines it as an alias of ${../if/aligned-alloc:/name}.
+
+  Dimension Directive covers the two directives, 2 states.
 
   Dimension Size covers the ${../if/aligned-alloc:/params[1]/name} parameter, 2
   states. State NonZero takes representatives at the minimum size, the allocation
@@ -342,14 +361,17 @@ test-context:
   member: |
     HeapSnapshot after
 - brief: |
-    This member contains the ${/glossary/returnvalue:/term} of the
-    ${../if/aligned-alloc:/name} call.
+    This member specifies the directive to call.
+  description: null
+  member: |
+    void *( *function )( size_t, size_t )
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the call.
   description: null
   member: |
     void *ptr
 - brief: |
-    This member contains the value of ${/c/errno/if/errno:/name} after the
-    ${../if/aligned-alloc:/name} call.
+    This member contains the value of ${/c/errno/if/errno:/name} after the call.
   description: null
   member: |
     int errno_value
@@ -376,6 +398,7 @@ test-description: null
 test-header: null
 test-includes:
 - errno.h
+- malloc.h
 - stdint.h
 - stdlib.h
 test-local-includes:
@@ -396,7 +419,7 @@ test-support: |
     ctx = arg;
     HeapTakeSnapshot( &_Malloc_Heap, &ctx->before );
     errno = ERRNO_SENTINEL;
-    ctx->ptr = aligned_alloc( ctx->alignment, ctx->size );
+    ctx->ptr = ( *ctx->function )( ctx->alignment, ctx->size );
     ctx->errno_value = errno;
     HeapTakeSnapshot( &_Malloc_Heap, &ctx->after );
   }
@@ -417,6 +440,7 @@ transition-map:
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Directive: all
     Alignment:
     - Zero
     - NotPower2
@@ -431,6 +455,7 @@ transition-map:
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Directive: all
     Alignment:
     - Power2
     Size:
@@ -445,6 +470,7 @@ transition-map:
     Size: Valid
     Heap: Allocated
   pre-conditions:
+    Directive: all
     Alignment:
     - Power2
     Size:
@@ -464,6 +490,7 @@ transition-map:
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Directive: all
     Alignment:
     - Power2
     Size:
@@ -483,6 +510,7 @@ transition-map:
     Size: N/A
     Heap: Nop
   pre-conditions:
+    Directive: all
     Alignment:
     - Power2
     Size:
