@@ -28,6 +28,10 @@ source:
 - testsuites/validation/tc-posix-sem-post.c
 - testsuites/validation/tc-posix-sem.c
 - testsuites/validation/tc-pthread-getname-np.c
+- testsuites/validation/tc-pthread-getspecific.c
+- testsuites/validation/tc-pthread-key-create.c
+- testsuites/validation/tc-pthread-key-delete.c
+- testsuites/validation/tc-pthread-key-destructors.c
 - testsuites/validation/tc-pthread-mutex-destroy.c
 - testsuites/validation/tc-pthread-mutex-getprioceiling.c
 - testsuites/validation/tc-pthread-mutex-setprioceiling.c
@@ -41,6 +45,7 @@ source:
 - testsuites/validation/tc-pthread-once.c
 - testsuites/validation/tc-pthread-self.c
 - testsuites/validation/tc-pthread-setname-np.c
+- testsuites/validation/tc-pthread-setspecific.c
 - testsuites/validation/tc-pthread-spin.c
 - testsuites/validation/tc-sched-name-to-index.c
 - testsuites/validation/tc-sched-processor-count.c
