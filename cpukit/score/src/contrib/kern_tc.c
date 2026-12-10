@@ -1300,11 +1300,11 @@ dtrace_getnanouptime(struct timespec *tsp)
 int sysclock_active = SYSCLOCK_FBCK;
 #endif
 
+#ifndef __rtems__
 /* Internal NTP status and error estimates. */
 extern int time_status;
 extern long time_esterror;
 
-#ifndef __rtems__
 /*
  * Take a snapshot of sysclock data which can be used to compare system clocks
  * and generate timestamps after the fact.
