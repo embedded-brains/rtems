@@ -53,7 +53,7 @@ typedef struct {
   char        buf[ 57 ];
 } dump_context;
 
-static void put_char( int c, void *arg )
+static void dump_put_char( int c, void *arg )
 {
   dump_context *ctx;
 
@@ -71,23 +71,23 @@ static void put_char( int c, void *arg )
 static void chunk( void *arg, const void *data, size_t length )
 {
   dump_context *ctx;
-  size_t        index;
+  size_t        buf_index;
   const char   *in;
   const void   *end;
 
   ctx = arg;
-  index = ctx->index;
+  buf_index = ctx->index;
   in = data;
   end = in + length;
 
   while ( in != end ) {
-    ctx->buf[ index ] = *in;
+    ctx->buf[ buf_index ] = *in;
     ++in;
 
-    if ( index == RTEMS_ARRAY_SIZE( ctx->buf ) - 1 ) {
-      index = 0;
+    if ( buf_index == RTEMS_ARRAY_SIZE( ctx->buf ) - 1 ) {
+      buf_index = 0;
       _Base64_Encode(
-        put_char,
+        dump_put_char,
         ctx,
         ctx->buf,
         sizeof( ctx->buf ),
@@ -95,16 +95,16 @@ static void chunk( void *arg, const void *data, size_t length )
         INT_MAX
       );
     } else {
-      ++index;
+      ++buf_index;
     }
   }
 
-  ctx->index = index;
+  ctx->index = buf_index;
 }
 
 static void flush( dump_context *ctx )
 {
-  _Base64_Encode( put_char, ctx, ctx->buf, ctx->index, NULL, INT_MAX );
+  _Base64_Encode( dump_put_char, ctx, ctx->buf, ctx->index, NULL, INT_MAX );
 }
 
 void rtems_record_dump_base64( IO_Put_char put_char, void *arg )
