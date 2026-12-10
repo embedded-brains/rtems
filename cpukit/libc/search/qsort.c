@@ -169,13 +169,12 @@ qsort (void *a,
 	char *pa, *pb, *pc, *pd, *pl, *pm, *pn;
 	size_t d, r;
 	int cmp_result;
-	int swap_cnt;
 	size_t recursion_level = 0;
 	struct { void *a; size_t n; } parameter_stack[PARAMETER_STACK_LEVELS];
 
 	if (__predict_false(n == 0))
 		return;
-loop:	swap_cnt = 0;
+loop:
 	if (n < 7) {
 		/* Short arrays are insertion sorted. */
 		for (pm = (char *) a + es; pm < (char *) a + n * es; pm += es)
@@ -211,7 +210,6 @@ loop:	swap_cnt = 0;
 		while (pb <= pc && (cmp_result = CMP(thunk, pb, a)) <= 0) {
 			/* Move elements == pivot to the left (to pa) */
 			if (cmp_result == 0) {
-				swap_cnt = 1;
 				swapfunc(pa, pb, es);
 				pa += es;
 			}
@@ -221,7 +219,6 @@ loop:	swap_cnt = 0;
 		while (pb <= pc && (cmp_result = CMP(thunk, pc, a)) >= 0) {
 			/* Move elements == pivot to the right (to pd) */
 			if (cmp_result == 0) {
-				swap_cnt = 1;
 				swapfunc(pc, pd, es);
 				pd -= es;
 			}
@@ -231,18 +228,9 @@ loop:	swap_cnt = 0;
 			break;
 		/* The scan has found two elements to swap with each other. */
 		swapfunc(pb, pc, es);
-		swap_cnt = 1;
 		pb += es;
 		pc -= es;
 	}
-	if (swap_cnt == 0) {  /* Switch to insertion sort */
-		for (pm = (char *) a + es; pm < (char *) a + n * es; pm += es)
-			for (pl = pm; pl > (char *) a && CMP(thunk, pl - es, pl) > 0;
-			     pl -= es)
-				swapfunc(pl, pl - es, es);
-		goto pop;
-	}
-
 	/*
 	 * Rearrange the array in three parts sorted like this:
 	 * { elements < pivot, elements == pivot, elements > pivot }
