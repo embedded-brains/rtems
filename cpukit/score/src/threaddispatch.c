@@ -137,7 +137,7 @@ static ISR_Level _Thread_Check_pinning(
 
 static void _Thread_Ask_for_help( Thread_Control *the_thread )
 {
-  Chain_Node       *node;
+  const Chain_Node *node;
   const Chain_Node *tail;
 
   node = _Chain_First( &the_thread->Scheduler.Scheduler_nodes );
@@ -189,8 +189,8 @@ static ISR_Level _Thread_Preemption_intervention(
   _Per_CPU_Acquire( cpu_self, &lock_context );
 
   while ( !_Chain_Is_empty( &cpu_self->Threads_in_need_for_help ) ) {
-    Chain_Node     *node;
-    Thread_Control *the_thread;
+    const Chain_Node *node;
+    Thread_Control   *the_thread;
 
     node = _Chain_Get_first_unprotected( &cpu_self->Threads_in_need_for_help );
     the_thread = THREAD_OF_SCHEDULER_HELP_NODE( node );
@@ -217,7 +217,7 @@ static ISR_Level _Thread_Preemption_intervention(
 static void _Thread_Post_switch_cleanup( Thread_Control *executing )
 {
 #if defined( RTEMS_SMP )
-  Chain_Node       *node;
+  const Chain_Node *node;
   const Chain_Node *tail;
 
   if ( !_Thread_Can_ask_for_help( executing ) ) {

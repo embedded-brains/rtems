@@ -432,9 +432,9 @@ static void _Thread_Try_life_change_request(
 }
 
 Thread_Cancel_state _Thread_Cancel(
-  Thread_Control   *the_thread,
-  Thread_Control   *executing,
-  Thread_Life_state life_states_to_clear
+  Thread_Control       *the_thread,
+  const Thread_Control *executing,
+  Thread_Life_state     life_states_to_clear
 )
 {
   ISR_lock_Context  lock_context;

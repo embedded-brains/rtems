@@ -73,7 +73,7 @@ extern void __main( void );
 
 Objects_Id _Thread_Global_constructor;
 
-static void _Thread_Global_construction( Thread_Control *executing )
+static void _Thread_Global_construction( const Thread_Control *executing )
 {
 #if defined( EXECUTE_GLOBAL_CONSTRUCTORS )
   if ( executing->Object.id == _Thread_Global_constructor ) {

@@ -90,11 +90,11 @@ size_t _Thread_queue_Flush_critical(
   Thread_queue_Context          *queue_context
 )
 {
-  size_t        flushed;
-  size_t        priority_updates;
-  Chain_Control unblock;
-  Chain_Node   *node;
-  Chain_Node   *tail;
+  size_t            flushed;
+  size_t            priority_updates;
+  Chain_Control     unblock;
+  const Chain_Node *node;
+  const Chain_Node *tail;
 
   flushed = 0;
   priority_updates = 0;
@@ -162,9 +162,9 @@ size_t _Thread_queue_Flush_critical(
     );
 
     do {
-      Scheduler_Node *scheduler_node;
-      Thread_Control *the_thread;
-      Chain_Node     *next;
+      const Scheduler_Node *scheduler_node;
+      Thread_Control       *the_thread;
+      const Chain_Node     *next;
 
       next = _Chain_Next( node );
       scheduler_node = SCHEDULER_NODE_OF_WAIT_PRIORITY_NODE( node );

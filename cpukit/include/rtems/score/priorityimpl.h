@@ -641,7 +641,7 @@ static inline void _Priority_Extract(
   if ( _Priority_Is_empty( aggregation ) ) {
     ( *remove_handler )( aggregation, actions, arg );
   } else {
-    Priority_Node *min;
+    const Priority_Node *min;
 
     /* The aggregation is non-empty, so the minimum node exists. */
     min = _Priority_Get_minimum_node( aggregation );
@@ -675,7 +675,7 @@ static inline void _Priority_Extract_non_empty(
   void                   *arg
 )
 {
-  Priority_Node *min;
+  const Priority_Node *min;
 
   _Priority_Plain_extract( aggregation, node );
   _Assert( !_Priority_Is_empty( aggregation ) );
@@ -711,7 +711,7 @@ static inline void _Priority_Changed(
   void                   *arg
 )
 {
-  Priority_Node *min;
+  const Priority_Node *min;
 
   _Priority_Plain_changed( aggregation, node );
 

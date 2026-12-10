@@ -109,8 +109,8 @@ static void *_Thread_queue_Link_map( RBTree_Node *node )
 }
 
 static Thread_queue_Link *_Thread_queue_Link_find(
-  Thread_queue_Links *links,
-  Thread_queue_Queue *source
+  Thread_queue_Links       *links,
+  const Thread_queue_Queue *source
 )
 {
   return _RBTree_Find_inline(
@@ -128,9 +128,9 @@ static Thread_queue_Deadlock_status _Thread_queue_Link_add(
   Thread_queue_Queue *target
 )
 {
-  Thread_queue_Links *links;
-  Thread_queue_Queue *recursive_target;
-  ISR_lock_Context    lock_context;
+  Thread_queue_Links       *links;
+  const Thread_queue_Queue *recursive_target;
+  ISR_lock_Context          lock_context;
 
   queue_link->source = source;
   queue_link->target = target;
@@ -187,8 +187,8 @@ static
   void _Thread_queue_Path_release( Thread_queue_Context *queue_context )
 {
 #if defined( RTEMS_SMP )
-  Chain_Node *head;
-  Chain_Node *node;
+  const Chain_Node *head;
+  const Chain_Node *node;
 
   head = _Chain_Head( &queue_context->Path.Links );
   node = _Chain_Last( &queue_context->Path.Links );
@@ -272,7 +272,7 @@ static
 #endif
   Thread_queue_Deadlock_status _Thread_queue_Path_acquire(
     Thread_queue_Queue   *queue,
-    Thread_Control       *the_thread,
+    const Thread_Control *the_thread,
     Thread_queue_Context *queue_context
   )
 {

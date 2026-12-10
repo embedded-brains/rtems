@@ -694,7 +694,7 @@ static inline void _Objects_Set_local_object(
 
 static inline void _Objects_Invalidate_Id(
   const Objects_Information *information,
-  Objects_Control           *the_object
+  const Objects_Control     *the_object
 )
 {
   _Assert( information != NULL );
@@ -921,8 +921,8 @@ static inline bool _Objects_Is_in_allocated_block(
  * @param the_object The object to activate.
  */
 static inline void _Objects_Activate_unlimited(
-  Objects_Information *information,
-  Objects_Control     *the_object
+  Objects_Information   *information,
+  const Objects_Control *the_object
 )
 {
   Objects_Maximum objects_per_block;

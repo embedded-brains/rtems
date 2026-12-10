@@ -76,7 +76,7 @@ static inline Scheduler_priority_Context *_Scheduler_priority_Get_context(
  * @return The scheduler node of @a the_thread.
  */
 static inline Scheduler_priority_Node *_Scheduler_priority_Thread_get_node(
-  Thread_Control *the_thread
+  const Thread_Control *the_thread
 )
 {
   return (Scheduler_priority_Node *) _Thread_Scheduler_get_home_node(
@@ -221,8 +221,8 @@ static inline void _Scheduler_priority_Extract_body(
  * @return This method returns the first node.
  */
 static inline Chain_Node *_Scheduler_priority_Ready_queue_first(
-  Priority_bit_map_Control *bit_map,
-  Chain_Control            *ready_queues
+  const Priority_bit_map_Control *bit_map,
+  Chain_Control                  *ready_queues
 )
 {
   Priority_Control priority = _Priority_bit_map_Get_highest( bit_map );

@@ -147,7 +147,7 @@ static inline Memory_Area *_Memory_Get_area(
 static inline void _Memory_Initialize(
   Memory_Area *area,
   void        *begin,
-  void        *end
+  const void  *end
 )
 {
   area->begin = begin;

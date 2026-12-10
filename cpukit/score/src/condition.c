@@ -168,7 +168,7 @@ int _Condition_Wait_timed(
 )
 {
   Condition_Enqueue_context context;
-  Thread_Control           *executing;
+  const Thread_Control     *executing;
   int                       eno;
 
   _Thread_queue_Context_initialize( &context.Base );
@@ -222,7 +222,7 @@ int _Condition_Wait_recursive_timed(
 )
 {
   Condition_Enqueue_context context;
-  Thread_Control           *executing;
+  const Thread_Control     *executing;
   int                       eno;
   unsigned int              nest_level;
 

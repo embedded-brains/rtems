@@ -802,10 +802,10 @@ static inline bool _Chain_Get_with_empty_check_unprotected(
   Chain_Node   **the_node
 )
 {
-  bool        is_empty_now = true;
-  Chain_Node *head = _Chain_Head( the_chain );
-  Chain_Node *tail = _Chain_Tail( the_chain );
-  Chain_Node *old_first = head->next;
+  bool              is_empty_now = true;
+  Chain_Node       *head = _Chain_Head( the_chain );
+  const Chain_Node *tail = _Chain_Tail( the_chain );
+  Chain_Node       *old_first = head->next;
 
   if ( old_first != tail ) {
     Chain_Node *new_first = old_first->next;
@@ -963,11 +963,11 @@ static inline void _Chain_Iterator_registry_initialize(
  */
 static inline void _Chain_Iterator_registry_update(
   Chain_Iterator_registry *the_registry,
-  Chain_Node              *the_node_to_extract
+  const Chain_Node        *the_node_to_extract
 )
 {
-  Chain_Node *iter_node;
-  Chain_Node *iter_tail;
+  Chain_Node       *iter_node;
+  const Chain_Node *iter_tail;
 
   iter_node = _Chain_Head( &the_registry->Iterators );
   iter_tail = _Chain_Tail( &the_registry->Iterators );

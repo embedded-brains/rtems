@@ -241,7 +241,7 @@ static inline Status_Control _CORE_recursive_mutex_Seize(
   Thread_queue_Context *queue_context
 )
 {
-  Thread_Control *owner;
+  const Thread_Control *owner;
 
   _CORE_mutex_Acquire_critical( &the_mutex->Mutex, queue_context );
 
@@ -486,7 +486,7 @@ static inline Status_Control _CORE_ceiling_mutex_Seize(
   Thread_queue_Context *queue_context
 )
 {
-  Thread_Control *owner;
+  const Thread_Control *owner;
 
   _CORE_mutex_Acquire_critical( &the_mutex->Recursive.Mutex, queue_context );
 

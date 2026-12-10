@@ -432,9 +432,9 @@ typedef enum {
  *   clear for the thread to cancel.
  */
 Thread_Cancel_state _Thread_Cancel(
-  Thread_Control   *the_thread,
-  Thread_Control   *executing,
-  Thread_Life_state life_states_to_clear
+  Thread_Control       *the_thread,
+  const Thread_Control *executing,
+  Thread_Life_state     life_states_to_clear
 );
 
 /**
@@ -827,9 +827,9 @@ static inline void _Thread_Priority_change(
  * @see _Thread_Wait_acquire().
  */
 void _Thread_Priority_replace(
-  Thread_Control *the_thread,
-  Priority_Node  *victim_node,
-  Priority_Node  *replacement_node
+  const Thread_Control *the_thread,
+  Priority_Node        *victim_node,
+  Priority_Node        *replacement_node
 );
 #endif
 
@@ -947,7 +947,7 @@ static inline Objects_Information *_Thread_Get_objects_information_by_id(
  * @return Returns the thread object information of the thread.
  */
 static inline Thread_Information *_Thread_Get_objects_information(
-  Thread_Control *the_thread
+  const Thread_Control *the_thread
 )
 {
   size_t              the_api;
@@ -2160,7 +2160,7 @@ static inline void _Thread_Wait_restore_default( Thread_Control *the_thread )
 {
 #if defined( RTEMS_SMP )
   ISR_lock_Context  lock_context;
-  Chain_Node       *node;
+  const Chain_Node *node;
   const Chain_Node *tail;
 
   _Thread_Wait_acquire_default_critical( the_thread, &lock_context );
