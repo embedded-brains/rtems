@@ -212,7 +212,7 @@ static inline Status_Control _POSIX_Mutex_Seize(
   Thread_queue_Context          *queue_context
 )
 {
-  Thread_Control *owner;
+  const Thread_Control *owner;
 
   owner = _POSIX_Mutex_Get_owner( the_mutex );
 
@@ -370,7 +370,7 @@ static inline Status_Control _POSIX_Mutex_Ceiling_seize(
   Thread_queue_Context  *queue_context
 )
 {
-  Thread_Control *owner;
+  const Thread_Control *owner;
 
   owner = _POSIX_Mutex_Get_owner( the_mutex );
 

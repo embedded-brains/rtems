@@ -90,7 +90,7 @@ int pthread_create(
   Thread_Configuration  config;
   Status_Control        status;
   Thread_Control       *the_thread;
-  Thread_Control       *executing;
+  const Thread_Control *executing;
   int                   schedpolicy = SCHED_RR;
   struct sched_param    schedparam;
   int                   error;

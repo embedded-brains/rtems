@@ -78,7 +78,7 @@ static inline void _POSIX_Semaphore_Free(
   _Objects_Free( &_POSIX_Semaphore_Information, &the_semaphore->Object );
 }
 
-static inline POSIX_Semaphore_Control *_POSIX_Semaphore_Get( sem_t *sem )
+static inline POSIX_Semaphore_Control *_POSIX_Semaphore_Get( const sem_t *sem )
 {
   return RTEMS_CONTAINER_OF( sem, POSIX_Semaphore_Control, Semaphore );
 }
