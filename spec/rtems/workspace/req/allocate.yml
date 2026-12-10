@@ -39,9 +39,8 @@ post-conditions:
     test-code: |
       T_eq_ptr( ctx->ptr, &ctx->ptr );
     text: |
-      Objects referenced by the ${../if/allocate:/params[1]/name} parameter in past
-      calls to ${../if/allocate:/name} shall not be accessed by the
-      ${../if/allocate:/name} call.
+      The value of the object referenced by the ${../if/allocate:/params[1]/name}
+      parameter shall not be changed by the ${../if/allocate:/name} call.
   test-epilogue: null
   test-prologue: |
     uintptr_t size;
@@ -255,7 +254,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: 'False'
-    PointerVar: Nop
+    PointerVar: N/A
     Heap: Nop
   pre-conditions:
     Pointer:

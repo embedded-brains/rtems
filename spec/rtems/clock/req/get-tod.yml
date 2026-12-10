@@ -54,8 +54,8 @@ post-conditions:
       T_eq_u32( ctx->tod.second, 1 );
       T_eq_u32( ctx->tod.ticks, 1 );
     text: |
-      The object referenced by the ${../if/get-tod:/params[0]/name} parameter shall
-      not be modified by the ${../if/get-tod:/name} call.
+      The value of the object referenced by the ${../if/get-tod:/params[0]/name}
+      parameter shall not be changed by the ${../if/get-tod:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -464,7 +464,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Value: Unchanged
+    Value: N/A
   pre-conditions:
     Set: all
     Year: *id001
@@ -506,7 +506,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Value: Unchanged
+    Value: N/A
   pre-conditions:
     Set: all
     Year: *id003
@@ -552,7 +552,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Value: Unchanged
+    Value: N/A
   pre-conditions:
     Set: all
     Year: *id004
@@ -598,7 +598,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Value: Unchanged
+    Value: N/A
   pre-conditions:
     Set: all
     Year:

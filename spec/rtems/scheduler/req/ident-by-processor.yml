@@ -51,9 +51,9 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->id_value, INVALID_ID );
     text: |
-      Objects referenced by the ${../if/ident-by-processor:/params[1]/name} parameter
-      in past calls to ${../if/ident-by-processor:/name} shall not be accessed by the
-      ${../if/ident-by-processor:/name} call.
+      The value of the object referenced by the
+      ${../if/ident-by-processor:/params[1]/name} parameter shall not be changed by
+      the ${../if/ident-by-processor:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -220,7 +220,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    IdVar: Nop
+    IdVar: N/A
   pre-conditions:
     CPUOwnedByScheduler:
     - 'Yes'
@@ -231,7 +231,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    IdVar: Nop
+    IdVar: N/A
   pre-conditions:
     CPUOwnedByScheduler: N/A
     CPUIndex:
@@ -259,7 +259,7 @@ transition-map:
 - enabled-by: RTEMS_SMP
   post-conditions:
     Status: InvAddr
-    IdVar: Nop
+    IdVar: N/A
   pre-conditions:
     CPUOwnedByScheduler:
     - 'No'

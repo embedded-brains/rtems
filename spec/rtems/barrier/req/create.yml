@@ -102,9 +102,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->id_value, INVALID_ID );
     text: |
-      Objects referenced by the ${../if/create:/params[3]/name} parameter in past
-      calls to ${../if/create:/name} shall not be accessed by the
-      ${../if/create:/name} call.
+      The value of the object referenced by the ${../if/create:/params[3]/name}
+      parameter shall not be changed by the ${../if/create:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -319,7 +318,12 @@ transition-map:
     Status: InvName
     Name: Invalid
     Class: N/A
-    IdVar: Nop
+    IdVar:
+    - if:
+        pre-conditions:
+          Id: 'Null'
+      then: N/A
+    - else: Nop
   pre-conditions:
     Name:
     - Invalid
@@ -332,7 +336,7 @@ transition-map:
     Status: InvAddr
     Name: Invalid
     Class: N/A
-    IdVar: Nop
+    IdVar: N/A
   pre-conditions:
     Name:
     - Valid

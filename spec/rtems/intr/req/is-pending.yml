@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -36,9 +36,8 @@ post-conditions:
       memset( &pending, 0xa5, sizeof( pending ) );
       T_eq_mem( &ctx->pending_obj, &pending, sizeof( pending ) );
     text: |
-      Objects referenced by the ${../if/is-pending:/params[1]/name} parameter in past
-      calls to ${../if/is-pending:/name} shall not be accessed by the
-      ${../if/is-pending:/name} call.
+      The value of the object referenced by the ${../if/is-pending:/params[1]/name}
+      parameter shall not be changed by the ${../if/is-pending:/name} call.
   - name: 'Yes'
     test-code: |
       /* Validation is done by CheckIsPending() for each interrupt vector */
@@ -352,7 +351,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    IsPending: Nop
+    IsPending: N/A
   pre-conditions:
     Vector:
     - Valid
@@ -362,7 +361,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    IsPending: Nop
+    IsPending: N/A
   pre-conditions:
     Vector:
     - Invalid

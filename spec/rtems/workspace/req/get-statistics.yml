@@ -48,13 +48,6 @@ post-conditions:
       The object referenced by the ${../if/get-statistics:/params[0]/name} parameter
       shall contain the statistics of the ${/score/heap/glossary/workspace:/term}
       with a ${/rtems/workspace/if/heap-statistics:/name}::resizes member of zero.
-  - name: Nop
-    test-code: |
-      T_eq_u32( ctx->stats.allocs, UINT32_MAX );
-    text: |
-      Objects referenced by the ${../if/get-statistics:/params[0]/name} parameter in
-      past calls to ${../if/get-statistics:/name} shall not be accessed by the
-      ${../if/get-statistics:/name} call.
   test-epilogue: null
   test-prologue: |
     Heap_Statistics stats;
@@ -158,7 +151,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: Error
-    StatsVar: Nop
+    StatsVar: N/A
   pre-conditions:
     Stats:
     - 'Null'

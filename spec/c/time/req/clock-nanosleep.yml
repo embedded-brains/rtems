@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -125,9 +125,8 @@ post-conditions:
       T_eq_i64( ctx->rmtp_obj.tv_sec, -1 );
       T_eq_long( ctx->rmtp_obj.tv_nsec, -1 );
     text: |
-      Objects referenced by the `rmtp` parameter in past calls to
-      ${../if/clock-nanosleep:/name} shall not be accessed by the
-      ${../if/clock-nanosleep:/name} call.
+      The value of the object referenced by the `rmtp` parameter shall not be changed
+      by the ${../if/clock-nanosleep:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -425,7 +424,12 @@ transition-map:
           - PastOrNow
       then: BlockUnblock
     - else: Block
-    RMTp: Nop
+    RMTp:
+    - if:
+        pre-conditions:
+          RMTp: 'Null'
+      then: N/A
+    - else: Nop
   pre-conditions:
     ClockId:
     - Monotonic
@@ -466,6 +470,10 @@ transition-map:
     RMTp:
     - if:
         pre-conditions:
+          RMTp: 'Null'
+      then: N/A
+    - if:
+        pre-conditions:
           RMTp: Valid
       then: Zero
     - else: Nop
@@ -490,7 +498,12 @@ transition-map:
     Timer: Inactive
     Expire: N/A
     Scheduler: Nop
-    RMTp: Nop
+    RMTp:
+    - if:
+        pre-conditions:
+          RMTp: 'Null'
+      then: N/A
+    - else: Nop
   pre-conditions:
     ClockId:
     - Invalid
@@ -506,7 +519,12 @@ transition-map:
     Timer: Inactive
     Expire: N/A
     Scheduler: Nop
-    RMTp: Nop
+    RMTp:
+    - if:
+        pre-conditions:
+          RMTp: 'Null'
+      then: N/A
+    - else: Nop
   pre-conditions:
     ClockId:
     - Invalid
@@ -523,6 +541,10 @@ transition-map:
     Expire: N/A
     Scheduler: BlockUnblock
     RMTp:
+    - if:
+        pre-conditions:
+          RMTp: 'Null'
+      then: N/A
     - if:
         pre-conditions:
           Abstime: 'No'
@@ -546,6 +568,10 @@ transition-map:
     Expire: N/A
     Scheduler: BlockUnblock
     RMTp:
+    - if:
+        pre-conditions:
+          RMTp: 'Null'
+      then: N/A
     - if:
         pre-conditions:
           Abstime: 'No'
@@ -570,6 +596,10 @@ transition-map:
     Expire: N/A
     Scheduler: BlockUnblock
     RMTp:
+    - if:
+        pre-conditions:
+          RMTp: 'Null'
+      then: N/A
     - if:
         pre-conditions:
           RMTp: Valid

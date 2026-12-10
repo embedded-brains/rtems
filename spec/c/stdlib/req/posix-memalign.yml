@@ -48,13 +48,6 @@ post-conditions:
     text: |
       The value of the object referenced by the
       ${../if/posix-memalign:/params[0]/name} parameter shall be ${/c/if/null:/name}.
-  - name: Nop
-    test-code: |
-      T_eq_uptr( (uintptr_t) ctx->memptr_obj, 1 );
-    text: |
-      Objects referenced by the ${../if/posix-memalign:/params[0]/name} parameter in
-      past calls to ${../if/posix-memalign:/name} shall not be accessed by the
-      ${../if/posix-memalign:/name} call.
   test-epilogue: null
   test-prologue: |
     uintptr_t size;
@@ -411,7 +404,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: EINVAL
-    MemptrVar: Nop
+    MemptrVar: N/A
     Alignment: N/A
     Size: N/A
     Heap: Nop

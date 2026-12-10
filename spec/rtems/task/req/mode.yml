@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -75,8 +75,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->previous_mode_set_value, INVALID_MODE );
     text: |
-      Objects referenced by the ${../if/mode:/params[2]/name} parameter in past calls
-      to ${../if/mode:/name} shall not be accessed by the ${../if/mode:/name} call.
+      The value of the object referenced by the ${../if/mode:/params[2]/name}
+      parameter shall not be changed by the ${../if/mode:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Mode
@@ -655,6 +655,10 @@ transition-map:
       then: 'Yes'
     - else: 'No'
     PMVar:
+    - if:
+        pre-conditions:
+          PrevMode: 'Null'
+      then: N/A
     - if:
         post-conditions:
           Status: Ok

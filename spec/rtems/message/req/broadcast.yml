@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -57,8 +57,7 @@ post-conditions:
       T_eq_u32( ctx->count, UINT8_MAX );
     text: |
       The value of the object referenced by the ${../if/broadcast:/params[3]/name}
-      parameter in past call to ${../if/broadcast:/name} shall not be accessed by the
-      ${../if/broadcast:/name} call (see also ${../glossary/nop:/term}).
+      parameter shall not be changed by the ${../if/broadcast:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: MsgQueue
@@ -67,9 +66,8 @@ post-conditions:
     test-code: |
       ctx->check_msgq_unchanged( ctx );
     text: |
-      Objects referenced by the ${../if/broadcast:/params[0]/name} parameter in the
-      past call to ${../if/broadcast:/name} shall not be accessed by that call (see
-      also ${../glossary/nop:/term}).
+      The ${/glossary/messagequeue:/term} shall not be changed by the
+      ${../if/broadcast:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Receivers
@@ -128,9 +126,10 @@ post-conditions:
         T_eq_sz( ctx->receive_size[ i ], SIZE_MAX );
       }
     text: |
-      Objects referenced by the ${../if/receive:/params[2]/name} parameter in past
-      calls to ${../if/receive:/name} shall not be accessed by the
-      ${../if/broadcast:/name} call (see also ${../glossary/nop:/term}).
+      The value of the object referenced by the ${../if/receive:/params[2]/name}
+      parameter of each ${../if/receive:/name} call which waits for a message of the
+      ${/glossary/messagequeue:/term} shall not be changed by the
+      ${../if/broadcast:/name} call.
   test-epilogue: null
   test-prologue: |
     size_t i;
@@ -162,9 +161,10 @@ post-conditions:
         }
       }
     text: |
-      Objects referenced by the ${../if/receive:/params[1]/name} parameter in past
-      calls to ${../if/receive:/name} shall not be accessed by the
-      ${../if/broadcast:/name} call (see also ${../glossary/nop:/term}).
+      The value of the object referenced by the ${../if/receive:/params[1]/name}
+      parameter of each ${../if/receive:/name} call which waits for a message of the
+      ${/glossary/messagequeue:/term} shall not be changed by the
+      ${../if/broadcast:/name} call.
   test-epilogue: null
   test-prologue: |
     size_t w, i;
@@ -603,7 +603,12 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Count: Nop
+    Count:
+    - if:
+        pre-conditions:
+          Count: 'Null'
+      then: N/A
+    - else: Nop
     MsgQueue: Nop
     Receivers:
     - if:
@@ -635,7 +640,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Count: Nop
+    Count: N/A
     MsgQueue: Nop
     Receivers:
     - if:

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -37,13 +37,6 @@ post-conditions:
       during the system initialization and a point in time during the call of
       ${../if/get-uptime:/name} using ${/glossary/clock-monotonic:/term} as result of
       the ${../if/get-uptime:/name} call.
-  - name: Unchanged
-    test-code: |
-      T_null( ctx->uptime );
-    text: |
-      Objects referenced by the ${../if/get-uptime:/params[0]/name} parameter in
-      calls to ${../if/get-uptime:/name} shall not be modified by the
-      ${../if/get-uptime:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -102,7 +95,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Uptime: Unchanged
+    Uptime: N/A
   pre-conditions:
     Uptime:
     - 'Null'

@@ -53,8 +53,9 @@ post-conditions:
       T_eq_i64( (int64_t) ctx->ts_obj.tv_sec, -1 );
       T_eq_long( ctx->ts_obj.tv_nsec, -1 );
     text: |
-      The object referenced by the ${../if/get-cpu-usage:/params[1]/name} parameter
-      shall not be modified by the ${../if/get-cpu-usage:/name} call.
+      The value of the object referenced by the
+      ${../if/get-cpu-usage:/params[1]/name} parameter shall not be changed by the
+      ${../if/get-cpu-usage:/name} call.
   test-epilogue: null
   test-prologue: |
     struct timespec before;
@@ -392,7 +393,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Time: Nop
+    Time: N/A
   pre-conditions:
     CPUs: all
     State:
@@ -407,7 +408,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Time: Nop
+    Time: N/A
   pre-conditions:
     CPUs: all
     State:
@@ -421,7 +422,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Time: Nop
+    Time: N/A
   pre-conditions:
     CPUs: all
     State: all
@@ -485,7 +486,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Time: Nop
+    Time: N/A
   pre-conditions:
     CPUs:
     - More
