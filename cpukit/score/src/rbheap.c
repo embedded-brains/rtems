@@ -1342,7 +1342,7 @@ static void _RBHeap_Release_slab( RBHeap_Control *control )
  */
 static inline RBHeap_Descriptor *_RBHeap_Get_used(
   const RBHeap_Control *control,
-  void                 *begin,
+  const void           *begin,
   uintptr_t            *gap_begin,
   uintptr_t            *gap_end
 )
@@ -1460,7 +1460,7 @@ static void _RBHeap_Clear( RBHeap_Control *control )
 
 static bool _RBHeap_Do_add_descriptors(
   RBHeap_Control *control,
-  void           *area_begin,
+  const void     *area_begin,
   uintptr_t       area_size
 )
 {
@@ -1612,7 +1612,7 @@ static void _RBHeap_Hole_insert(
 
 static bool _RBHeap_Do_extend(
   RBHeap_Control *control,
-  void           *area_begin,
+  const void     *area_begin,
   uintptr_t       area_size
 )
 {
@@ -2010,7 +2010,7 @@ void *_RBHeap_Allocate_aligned(
 
 static RBHeap_Resize_status _RBHeap_Do_resize(
   RBHeap_Control *control,
-  void           *begin,
+  const void     *begin,
   uintptr_t       size,
   uintptr_t      *old_size
 )
@@ -2160,7 +2160,7 @@ static void _RBHeap_Free_used(
   _RBHeap_Release_slab( control );
 }
 
-static bool _RBHeap_Do_free( RBHeap_Control *control, void *begin )
+static bool _RBHeap_Do_free( RBHeap_Control *control, const void *begin )
 {
   RBHeap_Descriptor *desc;
   uintptr_t          gap_begin;
