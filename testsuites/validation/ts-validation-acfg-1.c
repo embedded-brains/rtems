@@ -7,6 +7,7 @@
  */
 
 /*
+ * Copyright (C) 2026 Critical Software S.A.
  * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
@@ -49,7 +50,8 @@
  *
  * @brief This validation test suite is used to validate the default value of
  *   application configuration options where all optional BSP provided settings
- *   are disabled. The maximum thread name size is one.
+ *   are disabled. The maximum thread name size is one. The maximum number of
+ *   POSIX keys is two.
  *
  * @{
  */
@@ -108,6 +110,8 @@ static void Init( rtems_task_argument arg )
   ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 
 #define CONFIGURE_MAXIMUM_TASKS 2
+
+#define CONFIGURE_MAXIMUM_POSIX_KEYS 2
 
 #define CONFIGURE_TASK_STACK_ALLOCATOR_AVOIDS_WORK_SPACE
 
