@@ -134,10 +134,10 @@ ididididid NNNN ccccc mmmmmm X
      *  print CPU Usage part of statistics
      */
     {
-      struct timespec  cpu_average;
-      struct timespec *min_cpu = &the_stats.min_cpu_time;
-      struct timespec *max_cpu = &the_stats.max_cpu_time;
-      struct timespec *total_cpu = &the_stats.total_cpu_time;
+      struct timespec        cpu_average;
+      struct timespec       *min_cpu = &the_stats.min_cpu_time;
+      struct timespec       *max_cpu = &the_stats.max_cpu_time;
+      const struct timespec *total_cpu = &the_stats.total_cpu_time;
 
       _Timespec_Divide_by_integer( total_cpu, the_stats.count, &cpu_average );
       rtems_printf(
@@ -158,10 +158,10 @@ ididididid NNNN ccccc mmmmmm X
      *  print wall time part of statistics
      */
     {
-      struct timespec  wall_average;
-      struct timespec *min_wall = &the_stats.min_wall_time;
-      struct timespec *max_wall = &the_stats.max_wall_time;
-      struct timespec *total_wall = &the_stats.total_wall_time;
+      struct timespec        wall_average;
+      struct timespec       *min_wall = &the_stats.min_wall_time;
+      struct timespec       *max_wall = &the_stats.max_wall_time;
+      const struct timespec *total_wall = &the_stats.total_wall_time;
 
       _Timespec_Divide_by_integer(
         total_wall,

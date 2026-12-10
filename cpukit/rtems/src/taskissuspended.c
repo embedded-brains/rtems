@@ -44,9 +44,9 @@
 
 rtems_status_code rtems_task_is_suspended( rtems_id id )
 {
-  Thread_Control  *the_thread;
-  ISR_lock_Context lock_context;
-  States_Control   current_state;
+  const Thread_Control *the_thread;
+  ISR_lock_Context      lock_context;
+  States_Control        current_state;
 
   the_thread = _Thread_Get( id, &lock_context );
 
