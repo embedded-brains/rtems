@@ -512,11 +512,12 @@ rtems_status_code bsp_interrupt_vector_disable( rtems_vector_number vector )
   rtems_interrupt_lock_context lock_context;
   uint32_t                     bit;
   irqamp                      *regs;
-  uint32_t                     pimask;
   uint32_t                     cpu_index;
 #if defined( RTEMS_SMP )
   uint32_t cpu_count;
   uint32_t brdcst;
+#else
+  uint32_t pimask;
 #endif
 
   bsp_interrupt_assert( bsp_interrupt_is_valid_vector( vector ) );
@@ -538,6 +539,8 @@ rtems_status_code bsp_interrupt_vector_disable( rtems_vector_number vector )
   cpu_count = rtems_scheduler_get_processor_maximum();
 
   for ( cpu_index = 0; cpu_index < cpu_count; ++cpu_index ) {
+    uint32_t pimask;
+
     pimask = grlib_load_32( &regs->pimask[ cpu_index ] );
     pimask &= ~bit;
     grlib_store_32( &regs->pimask[ cpu_index ], pimask );
