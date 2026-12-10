@@ -151,8 +151,7 @@ post-conditions:
     test-code: |
       ${/score/tq/req/enqueue-fifo:/test-run}( &ctx->tq_ctx );
     text: |
-      Where the thread queue uses the FIFO discipline, the calling thread shall be
-      enqueued in FIFO order.
+      The calling thread shall be enqueued in FIFO order.
   - name: Priority
     test-code: |
       ${/score/tq/req/enqueue-priority:/test-run}( &ctx->tq_ctx, false );
@@ -165,8 +164,8 @@ post-conditions:
         false
       );
     text: |
-      Where the thread queue uses the priority discipline, the calling thread shall
-      be enqueued as specified by ${/score/tq/req/enqueue-priority:/spec},
+      The calling thread shall be enqueued as specified by
+      ${/score/tq/req/enqueue-priority:/spec},
       ${/score/tq/req/enqueue-priority-further-helping:/spec}, and
       ${/score/tq/req/enqueue-priority-ineligible:/spec}.
   test-epilogue: |
