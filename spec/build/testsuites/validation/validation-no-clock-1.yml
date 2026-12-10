@@ -18,6 +18,7 @@ links:
 source:
 - testsuites/validation/tc-acfg-init-task-stack-size.c
 - testsuites/validation/tc-acfg-max-thread-name-size.c
+- testsuites/validation/tc-acfg-posix-keys.c
 - testsuites/validation/tc-cpuuse-reset-point-init.c
 - testsuites/validation/tc-environ.c
 - testsuites/validation/tc-futex-wait.c
