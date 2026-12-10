@@ -1,0 +1,25 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: RTEMS_SMP
+links:
+- role: requirement-refinement
+  uid: validation
+test-brief: |
+  This SMP-only validation test suite runs tests in a configuration with exactly
+  one processor and an SMP scheduler.
+test-code: |
+  const char rtems_test_name[] = "${.:/test-suite-name}";
+
+  #define CONFIGURE_MAXIMUM_PROCESSORS 1
+
+  #define CONFIGURE_SCHEDULER_EDF_SMP
+
+  #define CONFIGURE_STACK_CHECKER_ENABLED
+
+  #include "ts-default.h"
+test-description: null
+test-includes: []
+test-local-includes: []
+test-target: testsuites/validation/ts-validation-smp-one-cpu-1.c
+type: test-suite
