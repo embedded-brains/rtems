@@ -315,19 +315,11 @@ int pthread_create(
   _ISR_lock_ISR_disable( &lock_context );
   status = _Thread_Start( the_thread, &entry, &lock_context );
 
-  #if defined( RTEMS_DEBUG )
   /*
-   *  _Thread_Start only fails if the thread was in the incorrect state
-   *
-   *  NOTE: This can only happen if someone slips in and touches the
-   *        thread while we are creating it.
+   * The start fails only if another thread started the new thread through
+   * its identifier before.
    */
-  if ( status != STATUS_SUCCESSFUL ) {
-    _Thread_Free( &_POSIX_Threads_Information, the_thread );
-    _Objects_Allocator_unlock();
-    return EINVAL;
-  }
-  #endif
+  _Assert_Unused_variable_equals( status, STATUS_SUCCESSFUL );
 
   /*
    *  Return the id and indicate we successfully created the thread
