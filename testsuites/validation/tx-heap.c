@@ -147,6 +147,58 @@ void HeapExhaust( RBHeap_Control *heap )
   }
 }
 
+bool HeapLeaveOffsetFreeBlock(
+  RBHeap_Control *heap,
+  uintptr_t       size,
+  uintptr_t       alignment,
+  uintptr_t       boundary
+)
+{
+  uintptr_t head_size;
+  uintptr_t offset;
+  uintptr_t block_size;
+  uintptr_t area_alignment;
+  void     *area;
+  void     *head;
+
+  if ( size < RBHEAP_MIN_SIZE ) {
+    size = RBHEAP_MIN_SIZE;
+  }
+
+  if ( alignment < RBHEAP_ALIGNMENT ) {
+    alignment = RBHEAP_ALIGNMENT;
+  }
+
+  head_size = ( RBHEAP_MIN_SIZE + RBHEAP_GUARD_SIZE + RBHEAP_ALIGNMENT - 1 ) &
+              ~( RBHEAP_ALIGNMENT - 1 );
+  offset = alignment > head_size ? alignment : head_size;
+  area_alignment = alignment > boundary ? alignment : boundary;
+
+  /* A block at the next multiple of the boundary crosses no multiple */
+  block_size = offset + boundary;
+
+  if (
+    block_size < boundary || block_size + size < size ||
+    size > HeapGetLargestAllocatableSize( heap )
+  ) {
+    HeapExhaust( heap );
+    return false;
+  }
+
+  block_size += size;
+  area = _RBHeap_Allocate_aligned( heap, block_size, area_alignment );
+  HeapExhaust( heap );
+
+  if ( area == NULL ) {
+    return false;
+  }
+
+  T_quiet_true( _RBHeap_Free( heap, area ) );
+  head = _RBHeap_Allocate( heap, RBHEAP_MIN_SIZE );
+  T_quiet_eq_ptr( head, area );
+  return head == area;
+}
+
 uintptr_t HeapFitAlignment( uintptr_t alignment )
 {
   if ( alignment == 0 || ( alignment & ( alignment - 1 ) ) != 0 ) {
@@ -154,6 +206,22 @@ uintptr_t HeapFitAlignment( uintptr_t alignment )
   }
 
   return alignment;
+}
+
+uintptr_t HeapFitBoundary(
+  uintptr_t boundary,
+  uintptr_t alignment,
+  uintptr_t size
+)
+{
+  if (
+    ( boundary & ( boundary - 1 ) ) != 0 || boundary < alignment ||
+    boundary < size
+  ) {
+    return 0;
+  }
+
+  return boundary;
 }
 
 void HeapLeaveFreeBlock(

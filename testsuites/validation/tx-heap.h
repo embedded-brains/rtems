@@ -207,6 +207,37 @@ void HeapLeaveFreeBlock(
 );
 
 /**
+ * @brief Exhausts the heap except one free block which begins at the end of
+ *   a used block of the minimum size.
+ *
+ * The used block begins at a multiple of the greater of the alignment and the
+ * boundary.  The free block holds a block of the size at a multiple of the
+ * alignment which crosses no multiple of the boundary.  For an alignment
+ * greater than the size of the used block, the free block begins at no
+ * multiple of the alignment.
+ *
+ * @param[in, out] heap is the heap.
+ *
+ * @param size is the size of the block.
+ *
+ * @param alignment is the alignment of the block.  It is zero or a power of
+ *   two.
+ *
+ * @param boundary is the boundary of the block.  It is zero or a power of two
+ *   which is greater than or equal to the alignment and to the size.
+ *
+ * @retval true The heap has the free block.
+ *
+ * @retval false The heap is exhausted.
+ */
+bool HeapLeaveOffsetFreeBlock(
+  RBHeap_Control *heap,
+  uintptr_t       size,
+  uintptr_t       alignment,
+  uintptr_t       boundary
+);
+
+/**
  * @brief Gets an alignment which the heap accepts.
  *
  * @param alignment is the alignment of a request.
@@ -215,6 +246,25 @@ void HeapLeaveFreeBlock(
  *   ::RBHEAP_ALIGNMENT.
  */
 uintptr_t HeapFitAlignment( uintptr_t alignment );
+
+/**
+ * @brief Gets a boundary which the heap accepts for a request.
+ *
+ * @param boundary is the boundary of the request.
+ *
+ * @param alignment is the alignment of the request.  It is zero or a power of
+ *   two.
+ *
+ * @param size is the size of the request.
+ *
+ * @return Returns the boundary, if it is a power of two which is greater than
+ *   or equal to the alignment and to the size, else zero.
+ */
+uintptr_t HeapFitBoundary(
+  uintptr_t boundary,
+  uintptr_t alignment,
+  uintptr_t size
+);
 
 /**
  * @brief Takes a snapshot of the blocks of the heap.
