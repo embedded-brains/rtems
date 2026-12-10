@@ -545,6 +545,13 @@ static void test( test_context *ctx )
   );
   rtems_test_assert( sc == RTEMS_SUCCESSFUL );
 
+  /*
+   * The event tasks start on processor 0.  During the setup, only the master
+   * and the idle thread can execute on processor 1, so the master executes on
+   * processor 1 after an event task wakes it up.
+   */
+  set_affinity( ctx->event, 0 );
+
   sc = rtems_task_start( ctx->event, event_task, (rtems_task_argument) ctx );
   rtems_test_assert( sc == RTEMS_SUCCESSFUL );
 
@@ -560,6 +567,8 @@ static void test( test_context *ctx )
     &ctx->event_2
   );
   rtems_test_assert( sc == RTEMS_SUCCESSFUL );
+
+  set_affinity( ctx->event_2, 0 );
 
   sc = rtems_task_start( ctx->event_2, event_task, (rtems_task_argument) ctx );
   rtems_test_assert( sc == RTEMS_SUCCESSFUL );
