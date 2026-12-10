@@ -1,0 +1,25 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: test-program
+cflags:
+- -fopenmp
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags:
+- -ffile-prefix-map=${TOP_FROM_BUILD}/testsuites/examples/example-openmp/=src/example-openmp/
+cxxflags: []
+enabled-by: RTEMS_SMP
+extra-files:
+- testsuites/examples/example-openmp/appl-config.h
+features: c cprogram
+includes: []
+ldflags: []
+links: []
+source:
+- testsuites/examples/example-openmp/appl-config.c
+- testsuites/examples/example-openmp/main.c
+stlib:
+- gomp
+target: testsuites/examples/example-openmp.exe
+type: build
+use-after: []
+use-before: []
