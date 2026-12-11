@@ -58,13 +58,11 @@ post-conditions:
       be enabled.
   - name: Maybe
     test-code: |
-      /*
-       * Validation is done by CheckVectorEnable() for each interrupt
-       * vector.
-       */
+      /* This state specifies no requirement. */
     text: |
-      The interrupt vector specified by ${../if/vector-enable:/params[0]/name} may be
-      enabled.
+      This state specifies no enabled status of the interrupt vector specified by the
+      ${../if/vector-enable:/params[0]/name} parameter. The interrupt controller of
+      the target decides whether the call enables the interrupt vector.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -115,8 +113,9 @@ pre-conditions:
        * see CheckVectorEnable().
        */
     text: |
-      While the interrupt vector associated with the
-      ${../if/vector-enable:/params[0]/name} parameter can be enabled.
+      While the ${../if/attributes:/definition[1]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/vector-enable:/params[0]/name} parameter is true.
   - name: Maybe
     test-code: |
       /*
@@ -124,8 +123,10 @@ pre-conditions:
        * see CheckVectorEnable().
        */
     text: |
-      While the interrupt vector associated with the
-      ${../if/vector-enable:/params[0]/name} parameter may be enabled.
+      While the ${../if/attributes:/definition[1]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/vector-enable:/params[0]/name} parameter is false, while the
+      ${../if/attributes:/definition[2]/default/name} member is true.
   - name: 'No'
     test-code: |
       /*
@@ -133,8 +134,9 @@ pre-conditions:
        * see CheckVectorEnable().
        */
     text: |
-      While the interrupt vector associated with the
-      ${../if/vector-enable:/params[0]/name} parameter cannot be enabled.
+      While the ${../if/attributes:/definition[2]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/vector-enable:/params[0]/name} parameter is false.
   test-epilogue: null
   test-prologue: null
 rationale: null

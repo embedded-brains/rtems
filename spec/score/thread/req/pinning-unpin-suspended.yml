@@ -12,5 +12,6 @@ rationale: |
   disabled.
 requirement-type: functional
 text: |
-  While a thread is suspended, the thread may be unpinned.
+  While a pinned thread is suspended, when the thread is unpinned, the system
+  shall unpin the thread.
 type: requirement

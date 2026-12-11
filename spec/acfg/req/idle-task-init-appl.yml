@@ -13,6 +13,6 @@ requirement-type: functional
 text: |
   The application configuration option shall indicate that the user has
   configured **no** user initialization tasks or threads and that the
-  user-provided ${/glossary/idletask:/term} will perform application
-  initialization and then transform itself into an ${/glossary/idletask:/term}.
+  user-provided ${/glossary/idletask:/term} performs application initialization
+  and then transforms itself into an ${/glossary/idletask:/term}.
 type: requirement

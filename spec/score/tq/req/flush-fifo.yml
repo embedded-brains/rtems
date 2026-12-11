@@ -51,7 +51,7 @@ pre-conditions:
         ${.:skip}
       }
     text: |
-      Where the flush filter may return ${/c/if/null:/name}.
+      Where the flush filter can return ${/c/if/null:/name}.
   - name: 'No'
     test-code: |
       if ( ctx->may_stop ) {

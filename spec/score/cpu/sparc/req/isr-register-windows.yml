@@ -11,6 +11,6 @@ references: []
 requirement-type: functional
 text: |
   Interrupt processing shall preserve the local and the input registers of each
-  register window of the interrupted context. A handler may use more register
+  register window of the interrupted context. A handler can use more register
   windows than the processor provides.
 type: requirement

@@ -7,5 +7,5 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  The directive will not return to the caller.
+  The directive does not return to the caller.
 type: constraint
