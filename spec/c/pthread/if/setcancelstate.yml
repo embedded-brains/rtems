@@ -43,7 +43,8 @@ params:
   dir: null
   name: state
 - description: |
-    is the pointer to store the previous ${../glossary/thread-cancel-state:/term}.
+    is ${/c/if/null:/name} or the pointer to store the previous
+    ${../glossary/thread-cancel-state:/term}.
   dir: out
   name: oldstate
 return:

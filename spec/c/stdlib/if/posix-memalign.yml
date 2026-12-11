@@ -42,7 +42,9 @@ notes: null
 params:
 - description: |
     is the pointer to an object of type `void *`. When the call is successful, the
-    begin address of the allocated memory area will be stored in this object.
+    begin address of the allocated memory area will be stored in this object. The
+    function returns ${/c/errno/if/einval:/name}, if the pointer is
+    ${/c/if/null:/name}.
   dir: out
   name: memptr
 - description: |

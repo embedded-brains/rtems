@@ -142,6 +142,9 @@ return:
       The requested operation was successful.
     value: ${../../status/if/successful:/name}
   - description: |
+      The ${.:/params[2]/name} parameter was ${/c/if/null:/name}.
+    value: ${../../status/if/invalid-address:/name}
+  - description: |
       The ${../../mode/if/no-preempt:/name} was set in ${.:/params[0]/name} and
       setting the preemption mode was requested by
       ${../../mode/if/preempt-mask:/name} in ${.:/params[1]/name} and the system

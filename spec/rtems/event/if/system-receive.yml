@@ -54,5 +54,20 @@ params:
     the referenced event set if the operation was successful.
   dir: null
   name: event_out
-return: null
+return:
+  return: null
+  return-values:
+  - description: |
+      The requested operation was successful.
+    value: ${../../status/if/successful:/name}
+  - description: |
+      The ${.:/params[3]/name} parameter was ${/c/if/null:/name}.
+    value: ${../../status/if/invalid-address:/name}
+  - description: |
+      The events of interest were not immediately available.
+    value: ${../../status/if/unsatisfied:/name}
+  - description: |
+      The events of interest were not available within the specified timeout
+      interval.
+    value: ${../../status/if/timeout:/name}
 type: interface

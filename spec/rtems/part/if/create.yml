@@ -135,6 +135,9 @@ return:
       The ${.:/params[5]/name} parameter was ${/c/if/null:/name}.
     value: ${../../status/if/invalid-address:/name}
   - description: |
+      The ${.:/params[1]/name} parameter was ${/c/if/null:/name}.
+    value: ${../../status/if/invalid-address:/name}
+  - description: |
       The ${.:/params[2]/name} parameter was 0.
     value: ${../../status/if/invalid-size:/name}
   - description: |

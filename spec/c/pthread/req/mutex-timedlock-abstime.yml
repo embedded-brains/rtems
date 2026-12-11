@@ -1,0 +1,417 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/mutex-timedlock
+- role: requirement-refinement
+  uid: ../../req/group-posix-api
+- role: reference
+  uid: /ref/std/posix-2024/pthread-mutex-timedlock
+post-conditions:
+- name: Status
+  states:
+  - name: Ok
+    test-code: |
+      T_eq_int( ctx->status, 0 );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/mutex-timedlock:/name} shall be
+      zero.
+  - name: Inval
+    test-code: |
+      T_eq_int( ctx->status, EINVAL );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/mutex-timedlock:/name} shall be
+      ${/c/errno/if/einval:/name}.
+  - name: TimedOut
+    test-code: |
+      T_eq_int( ctx->status, ETIMEDOUT );
+    text: |
+      The ${/glossary/returnvalue:/term} of ${../if/mutex-timedlock:/name} shall be
+      ${/c/errno/if/etimedout:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Owner
+  states:
+  - name: Caller
+    test-code: |
+      T_eq_ptr( GetOwner( ctx ), GetThread( ctx->worker_id ) );
+    text: |
+      The owner of the mutex shall be the calling thread.
+  - name: Other
+    test-code: |
+      T_eq_ptr( GetOwner( ctx ), ctx->runner );
+    text: |
+      The owner of the mutex shall be the other thread.
+  test-epilogue: null
+  test-prologue: null
+- name: Wait
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_false( ctx->done );
+    text: |
+      The calling thread shall wait to seize the mutex.
+  - name: 'No'
+    test-code: |
+      T_true( ctx->done );
+    text: |
+      The ${../if/mutex-timedlock:/name} call shall return.
+  test-epilogue: null
+  test-prologue: null
+- name: Timer
+  states:
+  - name: Realtime
+    test-code: |
+      T_eq_int( ctx->timer_info.state, TASK_TIMER_REALTIME );
+    text: |
+      The timer of the calling thread shall be active using the
+      ${/glossary/clock-realtime:/term}.
+  - name: Inactive
+    test-code: |
+      T_eq_int( ctx->timer_info.state, TASK_TIMER_INACTIVE );
+    text: |
+      The timer of the calling thread shall be inactive.
+  test-epilogue: null
+  test-prologue: null
+- name: Expire
+  states:
+  - name: Last
+    test-code: |
+      T_eq_u64( ctx->timer_info.expire_ticks, 0xffffffffffffffff );
+    text: |
+      The timer of the calling thread shall expire at the last valid time point of
+      the ${/glossary/clock-realtime:/term}.
+  - name: Absolute
+    test-code: |
+      T_eq_i64( ctx->timer_info.expire_timespec.tv_sec, ctx->abstime_obj.tv_sec );
+      T_eq_long(
+        ctx->timer_info.expire_timespec.tv_nsec,
+        ctx->abstime_obj.tv_nsec
+      );
+    text: |
+      The timer of the calling thread shall expire at the time point specified by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: Owner
+  states:
+  - name: None
+    test-code: |
+      ctx->owner_other = false;
+    text: |
+      While the mutex has no owner.
+  - name: Other
+    test-code: |
+      ctx->owner_other = true;
+      T_eq_int( pthread_mutex_lock( &ctx->mutex_obj ), 0 );
+    text: |
+      While the owner of the mutex is a thread other than the calling thread.
+  test-epilogue: null
+  test-prologue: null
+- name: Abstime
+  states:
+  - name: Valid
+    test-code: |
+      ctx->abstime = &ctx->abstime_obj;
+    text: |
+      While the ${../if/mutex-timedlock:/params[1]/name} parameter references an
+      object of type ${/c/if/timespec:/name}.
+  - name: 'Null'
+    test-code: |
+      ctx->abstime = NULL;
+    text: |
+      While the ${../if/mutex-timedlock:/params[1]/name} parameter is
+      ${/c/if/null:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: AbstimeNsec
+  states:
+  - name: Zero
+    test-code: |
+      ctx->abstime_obj.tv_nsec = 0;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter is zero.
+  - name: Max
+    test-code: |
+      ctx->abstime_obj.tv_nsec = 999999999;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter is 999999999.
+  - name: Negative
+    test-code: |
+      ctx->abstime_obj.tv_nsec = -1;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter is minus one.
+  - name: TooLarge
+    test-code: |
+      ctx->abstime_obj.tv_nsec = 1000000000;
+    text: |
+      While the `tv_nsec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter is 1000000000.
+  test-epilogue: null
+  test-prologue: null
+- name: AbstimeSec
+  states:
+  - name: Negative
+    test-code: |
+      ctx->abstime_obj.tv_sec = -1;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter is negative.
+  - name: Past
+    test-code: |
+      ctx->abstime_obj.tv_sec = 0;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter is greater than or equal to
+      zero and less than the current time of the ${/glossary/clock-realtime:/term} in
+      seconds.
+  - name: Future
+    test-code: |
+      T_eq_int( clock_gettime( CLOCK_REALTIME, &now ), 0 );
+      ctx->abstime_obj.tv_sec = now.tv_sec + 1;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter is greater than the current
+      time of the ${/glossary/clock-realtime:/term} in seconds and specifies a time
+      point which is within the implementation limits.
+  - name: FarFuture
+    test-code: |
+      ctx->abstime_obj.tv_sec = INT64_MAX;
+    text: |
+      While the `tv_sec` member of the object referenced by the
+      ${../if/mutex-timedlock:/params[1]/name} parameter specifies a time point which
+      is past the implementation limit.
+  test-epilogue: null
+  test-prologue: |
+    struct timespec now;
+rationale: |
+  ${/ref/std/posix-2024/pthread-mutex-timedlock:/name} states that the function
+  does not fail if it can lock the mutex at once. It need not check the
+  ${../if/mutex-timedlock:/params[1]/name} parameter in this case. State None of
+  pre-condition Owner gives this case for each time point. For a mutex which
+  another thread owns, the standard requires ${/c/errno/if/einval:/name} for an
+  invalid time point and ${/c/errno/if/etimedout:/name} where the time point
+  already passed. State Other of pre-condition Owner gives these cases.
+  ${mutex-timedlock:/spec} specifies the call for a valid time point in the
+  future.
+
+  Pre-condition Abstime gives an object and ${/c/if/null:/name}. Pre-condition
+  AbstimeNsec gives the bounds of the `tv_nsec` member. Pre-condition AbstimeSec
+  gives a negative `tv_sec` member and a time point before and after the current
+  time. State FarFuture gives a time point beyond the last time point of the
+  timer, see post-condition Expire. RTEMS checks the `tv_nsec` member before the
+  time point, so an invalid `tv_nsec` member gives ${/c/errno/if/einval:/name}
+  also for a time point in the past.
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  ResumeTask( ctx->worker_id );
+  WaitForExecutionStop( ctx->worker_id );
+  GetTaskTimerInfo( ctx->worker_id, &ctx->timer_info );
+test-brief: null
+test-cleanup: |
+  if ( ctx->owner_other ) {
+    /* The unlock ends a wait of the worker */
+    T_eq_int( pthread_mutex_unlock( &ctx->mutex_obj ), 0 );
+    WaitForExecutionStop( ctx->worker_id );
+  }
+
+  T_true( ctx->done );
+
+  if ( ctx->status == 0 ) {
+    ctx->release = true;
+    ResumeTask( ctx->worker_id );
+    WaitForExecutionStop( ctx->worker_id );
+    T_false( ctx->release );
+  }
+
+  T_eq_int( pthread_mutex_destroy( &ctx->mutex_obj ), 0 );
+test-context:
+- brief: |
+    This member contains the mutex object.
+  description: null
+  member: |
+    pthread_mutex_t mutex_obj
+- brief: |
+    This member contains the identifier of the worker task which calls
+    ${../if/mutex-timedlock:/name}.
+  description: null
+  member: |
+    rtems_id worker_id
+- brief: |
+    This member provides the object referenced by the
+    ${../if/mutex-timedlock:/params[1]/name} parameter.
+  description: null
+  member: |
+    struct timespec abstime_obj
+- brief: |
+    This member specifies the ${../if/mutex-timedlock:/params[1]/name} parameter of
+    the call.
+  description: null
+  member: |
+    const struct timespec *abstime
+- brief: |
+    This member contains the ${/glossary/returnvalue:/term} of the call.
+  description: null
+  member: |
+    int status
+- brief: |
+    If this member is true, then the ${../if/mutex-timedlock:/name} call returned.
+  description: null
+  member: |
+    bool done
+- brief: |
+    This member is true, if the runner owns the mutex.
+  description: null
+  member: |
+    bool owner_other
+- brief: |
+    If this member is true, then the worker task unlocks the mutex at its next
+    resume.
+  description: null
+  member: |
+    bool release
+- brief: |
+    This member contains the timer information of the worker task.
+  description: null
+  member: |
+    TaskTimerInfo timer_info
+- brief: |
+    This member contains the thread control block of the runner.
+  description: null
+  member: |
+    const rtems_tcb *runner
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- errno.h
+- pthread.h
+- rtems/posix/muteximpl.h
+- rtems/score/threadimpl.h
+- stdint.h
+- string.h
+- time.h
+test-local-includes:
+- tx-support.h
+test-prepare: |
+  ctx->abstime = NULL;
+  ctx->done = false;
+  ctx->release = false;
+  ctx->status = -1;
+  T_eq_int( pthread_mutex_init( &ctx->mutex_obj, NULL ), 0 );
+test-setup:
+  brief: null
+  code: |
+    memset( ctx, 0, sizeof( *ctx ) );
+    SetSelfPriority( PRIO_NORMAL );
+    ctx->runner = _Thread_Get_executing();
+    ctx->worker_id = CreateTask( "WORK", PRIO_HIGH );
+    StartTask( ctx->worker_id, Worker, ctx );
+    WaitForExecutionStop( ctx->worker_id );
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  static const rtems_tcb *GetOwner( const Context *ctx )
+  {
+    /* The POSIX mutex control is the implementation of pthread_mutex_t */
+    return _POSIX_Mutex_Get_owner(
+      (const POSIX_Mutex_Control *) &ctx->mutex_obj
+    );
+  }
+
+  static void Worker( rtems_task_argument arg )
+  {
+    Context *ctx;
+
+    ctx = (Context *) arg;
+
+    while ( true ) {
+      SuspendSelf();
+
+      if ( ctx->release ) {
+        ctx->release = false;
+        T_eq_int( pthread_mutex_unlock( &ctx->mutex_obj ), 0 );
+      } else {
+        ctx->status = pthread_mutex_timedlock( &ctx->mutex_obj, ctx->abstime );
+        ctx->done = true;
+      }
+    }
+  }
+test-target: testsuites/validation/tc-pthread-mutex-timedlock-abstime.c
+test-teardown:
+  brief: null
+  code: |
+    DeleteTask( ctx->worker_id );
+    RestoreRunnerPriority();
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    Status:
+    - if: &id001
+        pre-conditions:
+          Owner: None
+      then: Ok
+    - if:
+      - pre-conditions:
+          Abstime: 'Null'
+      - pre-conditions:
+          AbstimeNsec:
+          - Negative
+          - TooLarge
+      then: Inval
+    - if:
+        pre-conditions:
+          AbstimeSec:
+          - Negative
+          - Past
+      then: TimedOut
+    - else: N/A
+    Owner:
+    - if: *id001
+      then: Caller
+    - else: Other
+    Wait:
+    - if: &id002
+        post-conditions:
+          Status: N/A
+      then: 'Yes'
+    - else: 'No'
+    Timer:
+    - if: *id002
+      then: Realtime
+    - else: Inactive
+    Expire:
+    - if:
+        and:
+        - post-conditions:
+            Status: N/A
+        - pre-conditions:
+            AbstimeSec: FarFuture
+      then: Last
+    - if: *id002
+      then: Absolute
+    - else: N/A
+  pre-conditions:
+    Owner: all
+    Abstime: all
+    AbstimeNsec:
+      applicable:
+        pre-conditions: &id003
+          Abstime: Valid
+    AbstimeSec:
+      applicable:
+        pre-conditions: *id003
+type: requirement
