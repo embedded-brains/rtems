@@ -64,6 +64,17 @@ extern "C" {
  *   feature.
  *
  * @return Returns the interrupt timestamping register block.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline irqamp_timestamp *irqamp_get_timestamp_registers(
   irqamp *irqamp_regs

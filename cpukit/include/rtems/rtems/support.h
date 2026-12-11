@@ -208,6 +208,12 @@ static inline bool rtems_is_name_valid( rtems_name name )
  * - The directive may be called from within any runtime context.
  *
  * - The directive will not cause the calling task to be preempted.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline void rtems_name_to_characters(

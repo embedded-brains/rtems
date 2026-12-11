@@ -594,6 +594,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - The directive shall not be called for a lock which was initialized and not
  *   destroyed. Calling the directive under this condition is undefined
  *   behaviour.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #define rtems_interrupt_lock_initialize( _lock, _name ) \
@@ -627,6 +633,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - The lock shall be initialized and not destroyed. Calling the directive for
  *   a lock which was not initialized or which was destroyed is undefined
  *   behaviour.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #define rtems_interrupt_lock_destroy( _lock ) _ISR_lock_Destroy( _lock )
@@ -701,6 +713,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - While the calling processor owns the lock, a directive which may block the
  *   calling thread shall not be called. Calling such a directive under this
  *   condition is undefined behaviour.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #define rtems_interrupt_lock_acquire( _lock, _lock_context ) \
@@ -756,6 +774,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - The lock shall be initialized and not destroyed. Calling the directive for
  *   a lock which was not initialized or which was destroyed is undefined
  *   behaviour.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #define rtems_interrupt_lock_release( _lock, _lock_context ) \
@@ -814,6 +838,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - While the calling processor owns the lock, a directive which may block the
  *   calling thread shall not be called. Calling such a directive under this
  *   condition is undefined behaviour.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #if ISR_LOCK_NEEDS_OBJECT
@@ -866,6 +896,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - The lock shall be initialized and not destroyed. Calling the directive for
  *   a lock which was not initialized or which was destroyed is undefined
  *   behaviour.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #if ISR_LOCK_NEEDS_OBJECT
@@ -900,6 +936,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - The directive may be called from within any runtime context.
  *
  * - The directive will not cause the calling task to be preempted.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #define rtems_interrupt_lock_interrupt_disable( _lock_context ) \
@@ -944,6 +986,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  * - While the calling processor owns an interrupt lock, the lock context shall
  *   not contain a status with enabled maskable interrupts. Calling the
  *   directive under this condition is undefined behaviour.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 #define rtems_interrupt_lock_interrupt_enable( _lock_context ) \
@@ -1281,6 +1329,12 @@ typedef struct rtems_interrupt_entry {
  * - The directive may be called from within any runtime context.
  *
  * - The directive will not cause the calling task to be preempted.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline void rtems_interrupt_entry_initialize(

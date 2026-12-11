@@ -63,6 +63,17 @@ extern "C" {
  *
  * @return Returns the first character of the receiver FIFO if it was
  *   non-empty.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 int apbuart_inbyte_nonblocking( apbuart *regs );
 
@@ -77,6 +88,17 @@ int apbuart_inbyte_nonblocking( apbuart *regs );
  * @param regs is the pointer to the APBUART register block.
  *
  * @param ch is the character to output.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 void apbuart_outbyte_polled( apbuart *regs, char ch );
 
@@ -88,6 +110,17 @@ void apbuart_outbyte_polled( apbuart *regs, char ch );
  * @brief Ensures that at least once an empty transmitter FIFO was observed.
  *
  * @param regs is the pointer to the APBUART register block.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 void apbuart_outbyte_wait( const apbuart *regs );
 
@@ -109,6 +142,17 @@ void apbuart_outbyte_wait( const apbuart *regs );
  * @retval 0 The function performed the request.
  *
  * @retval -1 The function performed nothing.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 int apbuart_output_char_polled( apbuart *regs, int c );
 

@@ -1921,6 +1921,12 @@ rtems_status_code rtems_task_get_cpu_usage( rtems_id id, struct timespec *ts );
  *
  * - The directive may obtain and release the object allocator mutex. This may
  *   cause the calling task to be preempted.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 void rtems_task_iterate( rtems_task_visitor visitor, void *arg );

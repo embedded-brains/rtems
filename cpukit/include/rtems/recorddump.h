@@ -76,6 +76,12 @@ extern "C" {
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 void rtems_record_dump_base64( void ( *put_char )( int, void * ), void *arg );
@@ -170,6 +176,12 @@ typedef void ( *rtems_record_dump_chunk )(
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 void rtems_record_dump( rtems_record_dump_chunk chunk, void *arg );
@@ -199,6 +211,12 @@ void rtems_record_dump( rtems_record_dump_chunk chunk, void *arg );
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 void rtems_record_dump_zlib_base64(

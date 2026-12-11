@@ -648,6 +648,12 @@ typedef struct {
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline void rtems_record_add(
@@ -687,6 +693,12 @@ static inline void rtems_record_add(
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline void rtems_record_commit_critical(
@@ -718,6 +730,12 @@ static inline void rtems_record_commit_critical(
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline void rtems_record_commit( rtems_record_context *context )
@@ -1689,6 +1707,17 @@ typedef struct {
  *
  * @par Notes
  * See rtems_record_get_item_count_for_fetch().
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 void rtems_record_fetch_initialize(
   rtems_record_fetch_control *control,
@@ -1753,6 +1782,12 @@ typedef enum {
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 rtems_record_fetch_status rtems_record_fetch(
@@ -2301,6 +2336,12 @@ void rtems_record_line_arg_9(
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline void rtems_record_prepare( rtems_record_context *context )
@@ -2345,6 +2386,12 @@ static inline void rtems_record_prepare( rtems_record_context *context )
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline void rtems_record_prepare_critical(
@@ -2544,6 +2591,12 @@ void rtems_record_produce_2(
  * - The directive shall be called only where the @ref
  *   CONFIGURE_RECORD_PER_PROCESSOR_ITEMS application configuration option is
  *   greater than zero.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 void rtems_record_produce_n( const rtems_record_item *items, size_t n );
