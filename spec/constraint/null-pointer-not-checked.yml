@@ -1,0 +1,16 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: /req/usage-constraints
+rationale: null
+text: |
+  The directive dereferences a pointer parameter without a check for
+  ${/c/if/null:/name}, unless the parameter description, a return value or an
+  error condition states otherwise. A call with such a pointer equal to
+  ${/c/if/null:/name} results in undefined behaviour, see
+  ${/ref/rtems/c-user/null-pointer-access:/name} of the
+  ${/ref/rtems/c-user:/cite}.
+type: constraint
