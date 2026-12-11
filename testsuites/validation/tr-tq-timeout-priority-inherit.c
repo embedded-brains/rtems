@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -813,7 +813,7 @@ static void ScoreTqReqTimeoutPriorityInherit_Pre_OwnerState_Prepare(
     case ScoreTqReqTimeoutPriorityInherit_Pre_OwnerState_Priority: {
       /*
        * While the owner of the thread queue is enqueued on a thread queue in
-       * priority order.
+       * priority order without priority inheritance.
        */
       ctx->owner_obtain = TQ_EVENT_MUTEX_NO_PROTOCOL_OBTAIN;
       ctx->owner_release = TQ_EVENT_MUTEX_NO_PROTOCOL_RELEASE;

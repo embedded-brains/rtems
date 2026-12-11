@@ -434,10 +434,9 @@ static void RtemsSemReqObtain_Post_Action_Check(
     case RtemsSemReqObtain_Post_Action_MtxSeizeTryFIFO: {
       /*
        * The calling task shall try to seize the mutex as specified by
-       * spec:/score/mtx/req/seize-try where the mutex does not use the
-       * priority ceiling or MrsP locking protocol, the thread queue of the
-       * mutex uses the FIFO discipline, and a recursive seize of the mutex is
-       * allowed.
+       * spec:/score/mtx/req/seize-try where the mutex does not use a locking
+       * protocol, the thread queue of the mutex uses the FIFO discipline, and
+       * a recursive seize of the mutex is allowed.
        */
       ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;
       ctx->tq_mtx_ctx.protocol = TQ_MTX_NO_PROTOCOL;
@@ -450,10 +449,9 @@ static void RtemsSemReqObtain_Post_Action_Check(
     case RtemsSemReqObtain_Post_Action_MtxSeizeTryPriority: {
       /*
        * The calling task shall try to seize the mutex as specified by
-       * spec:/score/mtx/req/seize-try where the mutex does not use the
-       * priority ceiling or MrsP locking protocol, the thread queue of the
-       * mutex uses the priority discipline, and a recursive seize of the mutex
-       * is allowed.
+       * spec:/score/mtx/req/seize-try where the mutex does not use a locking
+       * protocol, the thread queue of the mutex uses the priority discipline,
+       * and a recursive seize of the mutex is allowed.
        */
       ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;
       ctx->tq_mtx_ctx.protocol = TQ_MTX_NO_PROTOCOL;
@@ -498,10 +496,9 @@ static void RtemsSemReqObtain_Post_Action_Check(
     case RtemsSemReqObtain_Post_Action_InheritMtxSeizeTry: {
       /*
        * The calling task shall try to seize the mutex as specified by
-       * spec:/score/mtx/req/seize-try where the mutex does not use the
-       * priority ceiling or MrsP locking protocol, the thread queue of the
-       * mutex uses the priority discipline, and a recursive seize of the mutex
-       * is allowed.
+       * spec:/score/mtx/req/seize-try where the mutex uses the priority
+       * inheritance locking protocol, the thread queue of the mutex uses the
+       * priority discipline, and a recursive seize of the mutex is allowed.
        */
       ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;
       ctx->tq_mtx_ctx.protocol = TQ_MTX_PRIORITY_INHERIT;

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -417,7 +417,7 @@ static void RtemsSchedulerReqIdentByProcessorSet_Post_Status_Check(
     case RtemsSchedulerReqIdentByProcessorSet_Post_Status_IncStat: {
       /*
        * The return status of rtems_scheduler_ident_by_processor_set() shall be
-       * RTEMS_INVALID_NAME.
+       * RTEMS_INCORRECT_STATE.
        */
       T_rsc( ctx->status, RTEMS_INCORRECT_STATE );
       break;

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -570,7 +570,7 @@ static void RtemsEventReqSendReceive_Pre_Id_Prepare(
 
     case RtemsEventReqSendReceive_Pre_Id_Task: {
       /*
-       * While the id parameter of the send directive is is associated with a
+       * While the id parameter of the send directive is associated with a
        * task.
        */
       ctx->receiver_id = ctx->runner_id;
@@ -590,7 +590,7 @@ static void RtemsEventReqSendReceive_Pre_Send_Prepare(
   switch ( state ) {
     case RtemsEventReqSendReceive_Pre_Send_Zero: {
       /*
-       * While the event set sent is the empty.
+       * While the event set sent is empty.
        */
       ctx->events_to_send = 0;
       break;
@@ -606,8 +606,8 @@ static void RtemsEventReqSendReceive_Pre_Send_Prepare(
 
     case RtemsEventReqSendReceive_Pre_Send_Any: {
       /*
-       * While the event set sent is contain at least one but not all events of
-       * the event receive condition.
+       * While the event set sent contains at least one but not all events of
+       * the event receive condition and no unrelated event.
        */
       ctx->events_to_send = RTEMS_EVENT_5;
       break;
@@ -615,8 +615,8 @@ static void RtemsEventReqSendReceive_Pre_Send_Prepare(
 
     case RtemsEventReqSendReceive_Pre_Send_All: {
       /*
-       * While the event set sent is contain all events of the event receive
-       * condition.
+       * While the event set sent contains all events of the event receive
+       * condition and no unrelated event.
        */
       ctx->events_to_send = RTEMS_EVENT_5 | RTEMS_EVENT_23;
       break;
@@ -624,7 +624,7 @@ static void RtemsEventReqSendReceive_Pre_Send_Prepare(
 
     case RtemsEventReqSendReceive_Pre_Send_MixedAny: {
       /*
-       * While the event set sent is contain at least one but not all events of
+       * While the event set sent contains at least one but not all events of
        * the event receive condition and at least one unrelated event.
        */
       ctx->events_to_send = RTEMS_EVENT_5 | RTEMS_EVENT_7;
@@ -633,7 +633,7 @@ static void RtemsEventReqSendReceive_Pre_Send_Prepare(
 
     case RtemsEventReqSendReceive_Pre_Send_MixedAll: {
       /*
-       * While the event set sent is contain all events of the event receive
+       * While the event set sent contains all events of the event receive
        * condition and at least one unrelated event.
        */
       ctx->events_to_send = RTEMS_EVENT_5 | RTEMS_EVENT_7 | RTEMS_EVENT_23;

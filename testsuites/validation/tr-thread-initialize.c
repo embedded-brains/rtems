@@ -981,7 +981,7 @@ static void ScoreThreadReqInitialize_Post_CreateNew_Check(
   switch ( state ) {
     case ScoreThreadReqInitialize_Post_CreateNew_All: {
       /*
-       * The thread create user extensions shall be invoked for the thread.
+       * Each thread create user extension shall be invoked for the thread.
        */
       T_eq_u32( ctx->create_extension_calls, 2 );
       break;
