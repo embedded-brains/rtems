@@ -50,7 +50,8 @@ params:
   dir: null
   name: clock_id
 - description: |
-    is the pointer to the timespec object to store the resolution.
+    is ${/c/if/null:/name} or the pointer to the timespec object to store the
+    resolution.
   dir: out
   name: res
 return:

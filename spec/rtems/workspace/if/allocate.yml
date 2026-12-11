@@ -42,7 +42,8 @@ params:
 - description: |
     is the pointer to a `void` pointer object. When the directive call is
     successful, the begin address of the allocated memory area will be stored in
-    this object.
+    this object. The directive returns false, if the pointer is
+    ${/c/if/null:/name}.
   dir: out
   name: pointer
 return:

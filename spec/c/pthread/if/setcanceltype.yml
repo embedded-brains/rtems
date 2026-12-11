@@ -43,7 +43,8 @@ params:
   dir: null
   name: type
 - description: |
-    is the pointer to store the previous ${../glossary/thread-cancel-type:/term}.
+    is ${/c/if/null:/name} or the pointer to store the previous
+    ${../glossary/thread-cancel-type:/term}.
   dir: out
   name: oldtype
 return:

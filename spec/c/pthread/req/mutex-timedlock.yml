@@ -16,41 +16,16 @@ links:
 post-conditions:
 - name: Status
   states:
-  - name: Ok
-    test-code: |
-      T_eq_int( ctx->status, 0 );
-    text: |
-      The ${/glossary/returnvalue:/term} of ${../if/mutex-timedlock:/name} shall be
-      zero.
   - name: Inval
     test-code: |
       T_eq_int( ctx->status, EINVAL );
     text: |
       The ${/glossary/returnvalue:/term} of ${../if/mutex-timedlock:/name} shall be
       ${/c/errno/if/einval:/name}.
-  - name: TimedOut
-    test-code: |
-      T_eq_int( ctx->status, ETIMEDOUT );
-    text: |
-      The ${/glossary/returnvalue:/term} of ${../if/mutex-timedlock:/name} shall be
-      ${/c/errno/if/etimedout:/name}.
   test-epilogue: null
   test-prologue: null
 - name: Owner
   states:
-  - name: Caller
-    test-code: |
-      T_eq_ptr( TQGetOwnerPOSIXMutex( &ctx->tq_mtx_ctx.base ), ctx->runner );
-    text: |
-      The owner of the mutex shall be the calling thread.
-  - name: Other
-    test-code: |
-      T_eq_ptr(
-        TQGetOwnerPOSIXMutex( &ctx->tq_mtx_ctx.base ),
-        ctx->tq_mtx_ctx.base.worker_tcb[ TQ_BLOCKER_B ]
-      );
-    text: |
-      The owner of the mutex shall be the other thread.
   - name: None
     test-code: |
       T_null( TQGetOwnerPOSIXMutex( &ctx->tq_mtx_ctx.base ) );
@@ -202,50 +177,6 @@ pre-conditions:
       parameter is an initialized mutex.
   test-epilogue: null
   test-prologue: null
-- name: Timeout
-  states:
-  - name: Future
-    test-code: |
-      T_eq_int( clock_gettime( CLOCK_REALTIME, &ctx->abstime ), 0 );
-      ctx->abstime.tv_sec += 3600;
-    text: |
-      While the ${../if/mutex-timedlock:/params[1]/name} parameter references a valid
-      time point which is later than the current time of
-      ${/c/time/if/clock-realtime:/name}.
-  - name: Past
-    test-code: |
-      T_eq_int( clock_gettime( CLOCK_REALTIME, &ctx->abstime ), 0 );
-      ctx->abstime.tv_sec -= 1;
-    text: |
-      While the ${../if/mutex-timedlock:/params[1]/name} parameter references a valid
-      time point which is not later than the current time of
-      ${/c/time/if/clock-realtime:/name}.
-  - name: Invalid
-    test-code: |
-      ctx->abstime.tv_sec = 0;
-      ctx->abstime.tv_nsec = -1;
-    text: |
-      While the ${../if/mutex-timedlock:/params[1]/name} parameter references an
-      object which is not a valid time point.
-  test-epilogue: null
-  test-prologue: null
-- name: Owner
-  states:
-  - name: None
-    test-code: |
-      ctx->owner_other = false;
-    text: |
-      While the mutex has no owner.
-  - name: Other
-    test-code: |
-      ctx->owner_other = true;
-      ctx->tq_mtx_ctx.base.thread_queue_object = ctx->mutex;
-      ctx->tq_mtx_ctx.base.wait = TQ_WAIT_FOREVER;
-      TQSend( &ctx->tq_mtx_ctx.base, TQ_BLOCKER_B, TQ_EVENT_ENQUEUE );
-    text: |
-      While the owner of the mutex is a thread other than the calling thread.
-  test-epilogue: null
-  test-prologue: null
 - name: Scheduler
   states:
   - name: Home
@@ -270,24 +201,16 @@ rationale: |
   The validation of the ${../if/mutex-timedlock:/params[0]/name} parameter is not
   covered by ${/score/mtx/req/seize-wait:/spec}, which has no pre-condition for
   the validity of the object. States Null and Invalid of pre-condition Mutex are
-  therefore specified by post-condition Status. For a valid mutex and a time
-  point in the future, the result depends on the owner of the mutex and on the
-  priority of the calling thread with respect to the
-  ${../glossary/mutex-priority-ceiling:/term}. Both are pre-conditions of
-  ${/score/mtx/req/seize-wait:/spec}, which also specifies the
+  therefore specified by post-condition Status. For a valid mutex, the result
+  depends on the owner of the mutex and on the priority of the calling thread
+  with respect to the ${../glossary/mutex-priority-ceiling:/term}. Both are
+  pre-conditions of ${/score/mtx/req/seize-wait:/spec}, which also specifies the
   ${/c/errno/if/einval:/name} for a violated priority ceiling and the priority
   change of the owner. Post-condition Action alone therefore specifies the seize
   in this case. The delegated test uses a time point in the far future, so the
   timeout does not expire. ${./mutex-timedlock-timeout:/spec} specifies the
-  expiry of the timeout.
-
-  ${/ref/std/posix-2024/pthread-mutex-timedlock:/name} states that the function
-  does not fail if it can lock the mutex at once. It need not check the
-  ${../if/mutex-timedlock:/params[1]/name} parameter in this case. For a mutex
-  which another thread owns, it requires ${/c/errno/if/einval:/name} for a time
-  point which is not valid and ${/c/errno/if/etimedout:/name} for a time point
-  which is not in the future. Pre-condition Owner gives these cases for the
-  states Past and Invalid of pre-condition Timeout.
+  expiry of the timeout. ${./mutex-timedlock-abstime:/spec} specifies the checks
+  of the time point.
 
   ${/score/mtx/req/seize-wait:/spec} has no pre-condition for the scheduler of
   the calling thread. Pre-condition Scheduler specifies the
@@ -312,10 +235,6 @@ test-brief: null
 test-cleanup: |
   if ( ctx->scheduler_other ) {
     SetSelfScheduler( SCHEDULER_A_ID, PRIO_NORMAL );
-  }
-
-  if ( ctx->owner_other ) {
-    TQSend( &ctx->tq_mtx_ctx.base, TQ_BLOCKER_B, TQ_EVENT_SURRENDER );
   }
 
   if ( ctx->mutex_initialized ) {
@@ -376,21 +295,11 @@ test-context:
   member: |
     bool mutex_initialized
 - brief: |
-    This member is true, if another thread owns the mutex.
-  description: null
-  member: |
-    bool owner_other
-- brief: |
     This member is true, if the home scheduler of the calling thread is not the
     scheduler of the mutex.
   description: null
   member: |
     bool scheduler_other
-- brief: |
-    This member contains the thread control block of the runner.
-  description: null
-  member: |
-    const rtems_tcb *runner
 test-context-support: null
 test-description: null
 test-header: null
@@ -398,7 +307,6 @@ test-includes:
 - errno.h
 - pthread.h
 - rtems.h
-- rtems/score/threadimpl.h
 - string.h
 - time.h
 test-local-includes:
@@ -409,7 +317,6 @@ test-prepare: |
   ctx->protocol = PTHREAD_PRIO_NONE;
   ctx->type = PTHREAD_MUTEX_DEFAULT;
   ctx->mutex_initialized = false;
-  ctx->owner_other = false;
   ctx->scheduler_other = false;
   ctx->status = -1;
   T_eq_int( clock_gettime( CLOCK_REALTIME, &ctx->abstime ), 0 );
@@ -419,7 +326,6 @@ test-setup:
   code: |
     SetSelfPriority( PRIO_NORMAL );
     memset( ctx, 0, sizeof( *ctx ) );
-    ctx->runner = _Thread_Get_executing();
     ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;
     ctx->tq_mtx_ctx.base.deadlock = TQ_DEADLOCK_STATUS;
     ctx->tq_mtx_ctx.base.convert_status = TQConvertStatusPOSIX;
@@ -455,50 +361,22 @@ transition-map:
         pre-conditions:
           Scheduler: Other
       then: Inval
-    - if:
-        pre-conditions:
-          Owner: Other
-          Timeout: Invalid
-      then: Inval
-    - if:
-        pre-conditions:
-          Owner: Other
-          Timeout: Past
-      then: TimedOut
-    - if:
-        pre-conditions:
-          Timeout: Future
-      then: N/A
-    - else: Ok
+    - else: N/A
     Owner:
-    - if:
-        pre-conditions:
-          Mutex:
-          - 'Null'
-          - Invalid
-      then: N/A
-    - if:
-        pre-conditions:
-          Owner: Other
-      then: Other
     - if:
         pre-conditions:
           Scheduler: Other
       then: None
-    - if:
-        pre-conditions:
-          Timeout:
-          - Past
-          - Invalid
-      then: Caller
     - else: N/A
     Action:
     - if:
         pre-conditions:
+          Mutex:
+          - Static
+          - Init
           Scheduler:
           - Home
           - N/A
-          Timeout: Future
       then: MtxSeizeWait
     - else: N/A
   pre-conditions:
@@ -511,27 +389,11 @@ transition-map:
         pre-conditions:
           Mutex: Init
     Mutex: all
-    Timeout:
-      applicable:
-        pre-conditions:
-          Mutex:
-          - Static
-          - Init
-    Owner:
-      applicable:
-        pre-conditions:
-          Mutex:
-          - Static
-          - Init
-          Timeout:
-          - Past
-          - Invalid
     Scheduler:
       applicable:
         pre-conditions:
           Mutex: Init
           Protocol: Protect
-          Timeout: Future
 - enabled-by: true
   post-conditions: NeedsSMP
   pre-conditions:
@@ -540,9 +402,6 @@ transition-map:
     Type: all
     Mutex:
     - Init
-    Timeout:
-    - Future
-    Owner: N/A
     Scheduler:
     - Other
 - enabled-by: RTEMS_SMP
@@ -556,9 +415,6 @@ transition-map:
     Type: all
     Mutex:
     - Init
-    Timeout:
-    - Future
-    Owner: N/A
     Scheduler:
     - Other
 type: requirement

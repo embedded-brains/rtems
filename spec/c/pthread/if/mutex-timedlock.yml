@@ -51,8 +51,8 @@ links:
   uid: /c/errno/if/einval
 - description: |
     The calling thread would have blocked, and the ${.:/params[1]/name} parameter
-    specifies a nanoseconds field value less than zero or greater than or equal to
-    1000 million.
+    is ${/c/if/null:/name} or specifies a nanoseconds field value less than zero or
+    greater than or equal to 1000 million.
   role: errno
   uid: /c/errno/if/einval
 - description: |

@@ -35,8 +35,8 @@ params:
   dir: null
   name: thread
 - description: |
-    is the pointer to a location where the ${../glossary/thread-exit-value:/term}
-    of the joined thread will be stored.
+    is ${/c/if/null:/name} or the pointer to a location where the
+    ${../glossary/thread-exit-value:/term} of the joined thread will be stored.
   dir: out
   name: value_ptr
 return:

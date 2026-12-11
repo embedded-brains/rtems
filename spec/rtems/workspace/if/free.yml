@@ -33,7 +33,7 @@ notes: |
   Workspace.
 params:
 - description: |
-    is the begin address of the memory area to free.
+    is ${/c/if/null:/name} or the begin address of the memory area to free.
   dir: null
   name: pointer
 return:

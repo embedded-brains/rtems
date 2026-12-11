@@ -39,7 +39,7 @@ params:
 - description: |
     is the pointer to an ${heap-statistics:/name} object. When the directive call
     is successful, the statistics of the RTEMS Workspace will be stored in this
-    object.
+    object. The directive returns false, if the pointer is ${/c/if/null:/name}.
   dir: out
   name: stats
 return:

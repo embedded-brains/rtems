@@ -65,6 +65,9 @@ return:
       The ${.:/params[0]/name} parameter was invalid.
     value: ${../../status/if/invalid-name:/name}
   - description: |
+      The ${.:/params[1]/name} parameter was ${/c/if/null:/name}.
+    value: ${../../status/if/invalid-address:/name}
+  - description: |
       There was no inactive object available to create a period. The number of
       periods available to the application is configured through the
       ${/acfg/if/max-periods:/name} application configuration option.
