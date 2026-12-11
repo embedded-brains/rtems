@@ -390,7 +390,8 @@ static void RtemsSemReqFlush_Post_Action_Check(
     case RtemsSemReqFlush_Post_Action_FlushPriority: {
       /*
        * The calling task shall flush the semaphore as specified by
-       * spec:/score/tq/req/flush-priority.
+       * spec:/score/tq/req/flush-priority where the semaphore supports
+       * multiple priority queues.
        */
       ScoreTqReqFlushPriority_Run( &ctx->tq_ctx, true );
       break;
@@ -399,7 +400,8 @@ static void RtemsSemReqFlush_Post_Action_Check(
     case RtemsSemReqFlush_Post_Action_FlushPriorityCeiling: {
       /*
        * The calling task shall flush the semaphore as specified by
-       * spec:/score/tq/req/flush-priority.
+       * spec:/score/tq/req/flush-priority where the semaphore supports exactly
+       * one priority queue.
        */
       ScoreTqReqFlushPriority_Run( &ctx->tq_ctx, false );
       break;

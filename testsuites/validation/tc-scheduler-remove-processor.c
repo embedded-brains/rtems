@@ -752,7 +752,7 @@ static void RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_Prepare(
     case RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_Idle: {
       /*
        * While the processor specified by the `cpu_index` parameter is used by
-       * an idle task.
+       * an idle task which does not run on behalf of a task.
        */
       ctx->idle = true;
       ctx->task = false;
@@ -763,7 +763,7 @@ static void RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_Prepare(
     case RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_Task: {
       /*
        * While the processor specified by the `cpu_index` parameter is used by
-       * a task task which uses the scheduler specified by the `scheduler_id`
+       * a task which uses the scheduler specified by the `scheduler_id`
        * parameter as its home scheduler.
        */
       ctx->idle = false;
@@ -775,8 +775,8 @@ static void RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_Prepare(
     case RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_TaskIdle: {
       /*
        * While the processor specified by the `cpu_index` parameter is used by
-       * an idle task on behalf of a task task which uses the scheduler
-       * specified by the `scheduler_id` parameter as its home scheduler.
+       * an idle task on behalf of a task which uses the scheduler specified by
+       * the `scheduler_id` parameter as its home scheduler.
        */
       ctx->idle = true;
       ctx->task = true;
@@ -787,7 +787,7 @@ static void RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_Prepare(
     case RtemsSchedulerReqRemoveProcessor_Pre_UsedBy_Helping: {
       /*
        * While the processor specified by the `cpu_index` parameter is used by
-       * a task task which uses the scheduler specified by the `scheduler_id`
+       * a task which uses the scheduler specified by the `scheduler_id`
        * parameter as a helping scheduler.
        */
       if ( !ctx->last && rtems_scheduler_get_processor_maximum() < 3 ) {
