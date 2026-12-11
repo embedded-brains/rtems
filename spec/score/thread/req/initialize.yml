@@ -211,7 +211,7 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->create_extension_calls, 2 );
     text: |
-      The thread create user extensions shall be invoked for the thread.
+      Each thread create user extension shall be invoked for the thread.
   - name: UpToFailing
     test-code: |
       T_eq_u32( ctx->create_extension_calls, 1 );

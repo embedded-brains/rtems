@@ -83,9 +83,9 @@ post-conditions:
       ${/score/mtx/req/seize-try:/test-run}( &ctx->tq_mtx_ctx );
     text: |
       The calling task shall try to seize the mutex as specified by
-      ${/score/mtx/req/seize-try:/spec} where the mutex does not use the priority
-      ceiling or MrsP locking protocol, the thread queue of the mutex uses the FIFO
-      discipline, and a recursive seize of the mutex is allowed.
+      ${/score/mtx/req/seize-try:/spec} where the mutex does not use a locking
+      protocol, the thread queue of the mutex uses the FIFO discipline, and a
+      recursive seize of the mutex is allowed.
   - name: MtxSeizeTryPriority
     test-code: |
       ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;
@@ -95,9 +95,9 @@ post-conditions:
       ${/score/mtx/req/seize-try:/test-run}( &ctx->tq_mtx_ctx );
     text: |
       The calling task shall try to seize the mutex as specified by
-      ${/score/mtx/req/seize-try:/spec} where the mutex does not use the priority
-      ceiling or MrsP locking protocol, the thread queue of the mutex uses the
-      priority discipline, and a recursive seize of the mutex is allowed.
+      ${/score/mtx/req/seize-try:/spec} where the mutex does not use a locking
+      protocol, the thread queue of the mutex uses the priority discipline, and a
+      recursive seize of the mutex is allowed.
   - name: MtxSeizeWaitFIFO
     test-code: |
       ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;
@@ -133,9 +133,9 @@ post-conditions:
       ${/score/mtx/req/seize-try:/test-run}( &ctx->tq_mtx_ctx );
     text: |
       The calling task shall try to seize the mutex as specified by
-      ${/score/mtx/req/seize-try:/spec} where the mutex does not use the priority
-      ceiling or MrsP locking protocol, the thread queue of the mutex uses the
-      priority discipline, and a recursive seize of the mutex is allowed.
+      ${/score/mtx/req/seize-try:/spec} where the mutex uses the priority inheritance
+      locking protocol, the thread queue of the mutex uses the priority discipline,
+      and a recursive seize of the mutex is allowed.
   - name: InheritMtxSeizeWait
     test-code: |
       ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;

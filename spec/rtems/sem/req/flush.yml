@@ -41,13 +41,15 @@ post-conditions:
       ${/score/tq/req/flush-priority:/test-run}( &ctx->tq_ctx, true );
     text: |
       The calling task shall flush the semaphore as specified by
-      ${/score/tq/req/flush-priority:/spec}.
+      ${/score/tq/req/flush-priority:/spec} where the semaphore supports multiple
+      priority queues.
   - name: FlushPriorityCeiling
     test-code: |
       ${/score/tq/req/flush-priority:/test-run}( &ctx->tq_ctx, false );
     text: |
       The calling task shall flush the semaphore as specified by
-      ${/score/tq/req/flush-priority:/spec}.
+      ${/score/tq/req/flush-priority:/spec} where the semaphore supports exactly one
+      priority queue.
   - name: FlushPriorityInherit
     test-code: |
       ${/score/tq/req/flush-priority-inherit:/test-run}( &ctx->tq_ctx );
