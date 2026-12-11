@@ -205,12 +205,6 @@ def get_category(path: str) -> str:
     return CATEGORY_UNKNOWN
 
 
-def get_source_prefixes() -> list[str]:
-    """ Returns the path prefixes of the upstreamable category. """
-    return sorted(prefix for prefix, category in _CATEGORIES.items()
-                  if category == CATEGORY_SOURCE)
-
-
 def _git(*args: str, cwd: Path | str | None = None) -> str:
     return subprocess.check_output(["git", *args],
                                    cwd=cwd,
@@ -262,15 +256,12 @@ class _Findings:
             self.content.add_code_block(_lines(detail), language="none")
 
 
-def _get_rows(base_ref: str, head_ref: str,
-              exclude_ref: str | None) -> list[tuple[str, bool, str]]:
+def _get_rows(base_ref: str, head_ref: str) -> list[tuple[str, bool, str]]:
     """ Returns the commits of the first-parent chain and whether each one is
     a merge.  The commits which a merge brings in were inspected on their
     own branch. """
-    exclude = [f"^{exclude_ref}"] if exclude_ref else []
     log = _git("log", "--first-parent", "--reverse",
-               "--format=format:%H %P%x00%s", f"{base_ref}..{head_ref}",
-               *exclude)
+               "--format=format:%H %P%x00%s", f"{base_ref}..{head_ref}")
     rows = []
     for line in _lines(log):
         hashes, _, subject = line.partition("\0")
@@ -279,14 +270,9 @@ def _get_rows(base_ref: str, head_ref: str,
     return rows
 
 
-def _get_commits(base_ref: str, head_ref: str,
-                 exclude_ref: str | None) -> list[tuple[str, str]]:
-    # Commits which are already in the rtems.org repository are not the
-    # responsibility of this repository.  Excluding them keeps the merge pull
-    # requests of Harmonia from being judged by the rules of the eb repository.
-    exclude = [f"^{exclude_ref}"] if exclude_ref else []
+def _get_commits(base_ref: str, head_ref: str) -> list[tuple[str, str]]:
     log = _git("log", "--no-merges", "--reverse", "--format=format:%H %s",
-               f"{base_ref}..{head_ref}", *exclude)
+               f"{base_ref}..{head_ref}")
     commits = []
     for line in _lines(log):
         commit, _, subject = line.partition(" ")
@@ -302,26 +288,6 @@ def _get_files(commit: str) -> list[str]:
 
 def _get_existing_files(commit: str, files: list[str]) -> list[str]:
     return [f for f in files if _git_ok("cat-file", "-e", f"{commit}:{f}")]
-
-
-def _check_invariant(upstream_ref: str, findings: _Findings) -> None:
-    """ Checks that the category table matches the two trees. """
-    for prefix in get_source_prefixes():
-        path = prefix.rstrip("/")
-        if not _git_ok("cat-file", "-e", f"{upstream_ref}:{path}"):
-            findings.error(
-                f"The path prefix `{prefix}` has the category "
-                f"`{CATEGORY_SOURCE}`, but it does not exist in "
-                f"`{upstream_ref}`.  Upstreaming it would push content to the "
-                "rtems.org repository which does not belong there.")
-    for line in _lines(_git("ls-tree", "HEAD")):
-        info, _, name = line.partition("\t")
-        kind = info.split()[1]
-        path = f"{name}/" if kind == "tree" else name
-        if get_category(path) == CATEGORY_UNKNOWN:
-            findings.error(
-                f"The top-level path `{name}` has no category.  Add it to "
-                "`_CATEGORIES` in `inspect_changes.py`.")
 
 
 def _get_status(worktree: Path) -> list[str]:
@@ -795,65 +761,6 @@ def _combine(first: str, second: str) -> str:
     if first == _SKIP:
         return second
     return first if second == _SKIP else _OK
-
-
-def _check_extractable(repository: Path, upstream_ref: str,
-                       commits: list[tuple[str,
-                                           str]], categories: dict[str,
-                                                                   list[str]],
-                       originals: dict[str, str], findings: _Findings) -> None:
-    """ Checks that the upstreamable commits apply to the upstream branch. """
-    source = [
-        commit for commit, _ in commits
-        if categories[commit] == [CATEGORY_SOURCE]
-    ]
-    if not source:
-        return
-    logging.info("check that %d upstreamable commits apply to %s", len(source),
-                 upstream_ref)
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        worktree = Path(tmp_dir) / "extract"
-        _git("worktree", "add", "--detach", str(worktree), upstream_ref,
-             cwd=repository)
-        try:
-            for commit in source:
-                if not _git_ok("cherry-pick", "--no-commit", commit,
-                               cwd=worktree):
-                    conflicts = _lines(
-                        _git("diff", "--name-only", "--diff-filter=U",
-                             cwd=worktree))
-                    subprocess.run(["git", "cherry-pick", "--quit"],
-                                   cwd=worktree,
-                                   check=False,
-                                   capture_output=True)
-                    # The rtems.org baseline is frozen, so the result is a
-                    # note for a later upstream submission.
-                    findings.warning(
-                        f"The commit `{originals.get(commit, commit)[:10]}` "
-                        "does not apply to "
-                        f"`{upstream_ref}`.  A submission to the rtems.org "
-                        "repository would conflict in:", "\n".join(conflicts))
-                    return
-                # A runner of the CI has no committer identity.  The commit
-                # exists only in the temporary worktree.
-                _git("-c",
-                     "user.name=inspect_changes",
-                     "-c",
-                     "user.email=inspect_changes@invalid",
-                     "commit",
-                     "--no-edit",
-                     "--no-verify",
-                     "--allow-empty",
-                     "-C",
-                     commit,
-                     cwd=worktree)
-        finally:
-            subprocess.run(
-                ["git", "worktree", "remove", "--force",
-                 str(worktree)],
-                cwd=repository,
-                check=False,
-                capture_output=True)
 
 
 def _get_list_changes(commit: str, path: str) -> dict[str, int] | None:
@@ -1408,11 +1315,6 @@ def main(argv: list[str]) -> int:
                             help="export all items of the worktree with the "
                             "tools of this environment and write the result "
                             "in JSON format to the standard output")
-        parser.add_argument("--upstream-ref",
-                            help="the reference of the rtems.org repository "
-                            "mirror.  Without it, the category invariant, the "
-                            "exclusion of upstream commits and the "
-                            "extractability check do not run.")
         parser.add_argument("--output",
                             help="write the report to this file instead of "
                             "the standard output")
@@ -1448,19 +1350,10 @@ def main(argv: list[str]) -> int:
     head_ref = args.head_ref
     url = args.url
     findings = _Findings()
-    has_upstream = args.upstream_ref is not None and _git_ok(
-        "rev-parse", "--verify", f"{args.upstream_ref}^{{commit}}")
-    if has_upstream:
-        _check_invariant(args.upstream_ref, findings)
-    elif args.upstream_ref is not None:
-        findings.warning(
-            f"The upstream reference `{args.upstream_ref}` does not exist.  "
-            "The category invariant and the extractability check are skipped.")
-    exclude_ref = args.upstream_ref if has_upstream else None
     inspect_ref, originals = _rebase_change_set(repository, base_ref, head_ref,
                                                 findings)
-    commits = _get_commits(base_ref, inspect_ref, exclude_ref)
-    commit_rows = _get_rows(base_ref, inspect_ref, exclude_ref)
+    commits = _get_commits(base_ref, inspect_ref)
+    commit_rows = _get_rows(base_ref, inspect_ref)
     logging.info("inspect %d commits in %s..%s", len(commit_rows), base_ref,
                  inspect_ref)
     rows = [["Subject", "Category", "Format", "Export", "Sources", "Status"]]
@@ -1546,9 +1439,6 @@ def main(argv: list[str]) -> int:
                 cwd=repository,
                 check=False,
                 capture_output=True)
-    if has_upstream:
-        _check_extractable(repository, args.upstream_ref, commits, categories,
-                           originals, findings)
     action_maps = _get_action_maps(repository, base_ref, head_ref, findings)
     content = CommonMarkContent(context="CC-BY-SA-4.0")
     content.add_simple_table(rows)
