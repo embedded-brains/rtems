@@ -411,8 +411,8 @@ static void RtemsIntrReqVectorEnable_Pre_CanEnable_Prepare(
   switch ( state ) {
     case RtemsIntrReqVectorEnable_Pre_CanEnable_Yes: {
       /*
-       * While the interrupt vector associated with the `vector` parameter can
-       * be enabled.
+       * While the can_enable member of the attributes of the interrupt vector
+       * associated with the `vector` parameter is true.
        */
       /*
        * This pre-condition depends on the attributes of an interrupt vector,
@@ -423,8 +423,9 @@ static void RtemsIntrReqVectorEnable_Pre_CanEnable_Prepare(
 
     case RtemsIntrReqVectorEnable_Pre_CanEnable_Maybe: {
       /*
-       * While the interrupt vector associated with the `vector` parameter may
-       * be enabled.
+       * While the can_enable member of the attributes of the interrupt vector
+       * associated with the `vector` parameter is false, while the
+       * maybe_enable member is true.
        */
       /*
        * This pre-condition depends on the attributes of an interrupt vector,
@@ -435,8 +436,8 @@ static void RtemsIntrReqVectorEnable_Pre_CanEnable_Prepare(
 
     case RtemsIntrReqVectorEnable_Pre_CanEnable_No: {
       /*
-       * While the interrupt vector associated with the `vector` parameter
-       * cannot be enabled.
+       * While the maybe_enable member of the attributes of the interrupt
+       * vector associated with the `vector` parameter is false.
        */
       /*
        * This pre-condition depends on the attributes of an interrupt vector,
@@ -524,12 +525,11 @@ static void RtemsIntrReqVectorEnable_Post_IsEnabled_Check(
 
     case RtemsIntrReqVectorEnable_Post_IsEnabled_Maybe: {
       /*
-       * The interrupt vector specified by `vector` may be enabled.
+       * This state specifies no enabled status of the interrupt vector
+       * specified by the `vector` parameter. The interrupt controller of the
+       * target decides whether the call enables the interrupt vector.
        */
-      /*
-       * Validation is done by CheckVectorEnable() for each interrupt
-       * vector.
-       */
+      /* This state specifies no requirement. */
       break;
     }
 

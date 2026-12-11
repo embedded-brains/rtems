@@ -407,8 +407,8 @@ static void RtemsIntrReqVectorDisable_Pre_CanDisable_Prepare(
   switch ( state ) {
     case RtemsIntrReqVectorDisable_Pre_CanDisable_Yes: {
       /*
-       * While the interrupt vector associated with the `vector` parameter can
-       * be disabled.
+       * While the can_disable member of the attributes of the interrupt vector
+       * associated with the `vector` parameter is true.
        */
       /*
        * This pre-condition depends on the attributes of an interrupt vector,
@@ -419,8 +419,9 @@ static void RtemsIntrReqVectorDisable_Pre_CanDisable_Prepare(
 
     case RtemsIntrReqVectorDisable_Pre_CanDisable_Maybe: {
       /*
-       * While the interrupt vector associated with the `vector` parameter may
-       * be disabled.
+       * While the can_disable member of the attributes of the interrupt vector
+       * associated with the `vector` parameter is false, while the
+       * maybe_disable member is true.
        */
       /*
        * This pre-condition depends on the attributes of an interrupt vector,
@@ -431,8 +432,8 @@ static void RtemsIntrReqVectorDisable_Pre_CanDisable_Prepare(
 
     case RtemsIntrReqVectorDisable_Pre_CanDisable_No: {
       /*
-       * While the interrupt vector associated with the `vector` parameter
-       * cannot be disabled.
+       * While the maybe_disable member of the attributes of the interrupt
+       * vector associated with the `vector` parameter is false.
        */
       /*
        * This pre-condition depends on the attributes of an interrupt vector,
@@ -520,12 +521,11 @@ static void RtemsIntrReqVectorDisable_Post_IsEnabled_Check(
 
     case RtemsIntrReqVectorDisable_Post_IsEnabled_Maybe: {
       /*
-       * The interrupt vector specified by `vector` may be disabled.
+       * This state specifies no enabled status of the interrupt vector
+       * specified by the `vector` parameter. The interrupt controller of the
+       * target decides whether the call disables the interrupt vector.
        */
-      /*
-       * Validation is done by CheckVectorDisable() for each interrupt
-       * vector.
-       */
+      /* This state specifies no requirement. */
       break;
     }
 

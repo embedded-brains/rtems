@@ -264,7 +264,7 @@ static void ScoreTqReqFlushFifo_Pre_MayStop_Prepare(
   switch ( state ) {
     case ScoreTqReqFlushFifo_Pre_MayStop_Yes: {
       /*
-       * Where the flush filter may return NULL.
+       * Where the flush filter can return NULL.
        */
       if ( !ctx->may_stop ) {
         ctx->Map.skip = true;
