@@ -265,12 +265,7 @@ static inline void _CPU_ISR_Set_level(uint32_t new_level)
 
 static inline uint32_t _CPU_ISR_Get_level(void)
 {
-  uint64_t rflags;
-
-  __asm__ volatile ( "pushf; \
-                      popq %0"
-                     : "=rm" (rflags)
-  );
+  uint64_t rflags = __builtin_ia32_readeflags_u64();
 
   uint32_t level = (rflags & EFLAGS_INTR_ENABLE) ? 0 : 1;
   return level;
