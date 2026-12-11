@@ -198,7 +198,7 @@ pre-conditions:
       ctx->helping = false;
     text: |
       While the processor specified by the ${../if/remove-processor:/params[1]/name}
-      parameter is used by an idle task.
+      parameter is used by an idle task which does not run on behalf of a task.
   - name: Task
     test-code: |
       ctx->idle = false;
@@ -206,7 +206,7 @@ pre-conditions:
       ctx->helping = false;
     text: |
       While the processor specified by the ${../if/remove-processor:/params[1]/name}
-      parameter is used by a task task which uses the scheduler specified by the
+      parameter is used by a task which uses the scheduler specified by the
       ${../if/remove-processor:/params[0]/name} parameter as its
       ${/glossary/scheduler-home:/term}.
   - name: TaskIdle
@@ -216,9 +216,9 @@ pre-conditions:
       ctx->helping = false;
     text: |
       While the processor specified by the ${../if/remove-processor:/params[1]/name}
-      parameter is used by an idle task on behalf of a task task which uses the
-      scheduler specified by the ${../if/remove-processor:/params[0]/name} parameter
-      as its ${/glossary/scheduler-home:/term}.
+      parameter is used by an idle task on behalf of a task which uses the scheduler
+      specified by the ${../if/remove-processor:/params[0]/name} parameter as its
+      ${/glossary/scheduler-home:/term}.
   - name: Helping
     test-code: |
       if ( !ctx->last && rtems_scheduler_get_processor_maximum() < 3 ) {
@@ -230,7 +230,7 @@ pre-conditions:
       }
     text: |
       While the processor specified by the ${../if/remove-processor:/params[1]/name}
-      parameter is used by a task task which uses the scheduler specified by the
+      parameter is used by a task which uses the scheduler specified by the
       ${../if/remove-processor:/params[0]/name} parameter as a
       ${/glossary/scheduler-helping:/term}.
   test-epilogue: null

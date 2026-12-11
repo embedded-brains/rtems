@@ -160,7 +160,7 @@ pre-conditions:
       ctx->owner_release = TQ_EVENT_MUTEX_NO_PROTOCOL_RELEASE;
     text: |
       While the owner of the thread queue is enqueued on a thread queue in priority
-      order.
+      order without ${/glossary/priorityinheritance:/term}.
   - name: PriorityInherit
     test-code: |
       ctx->owner_obtain = TQ_EVENT_MUTEX_C_OBTAIN;

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2020 embedded brains GmbH & Co. KG
+- Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -128,7 +128,7 @@ pre-conditions:
     test-code: |
       ctx->receiver_id = ctx->runner_id;
     text: |
-      While the id parameter of the send directive is is associated with a task.
+      While the id parameter of the send directive is associated with a task.
   test-epilogue: null
   test-prologue: null
 - name: Send
@@ -137,7 +137,7 @@ pre-conditions:
     test-code: |
       ctx->events_to_send = 0;
     text: |
-      While the event set sent is the empty.
+      While the event set sent is empty.
   - name: Unrelated
     test-code: |
       ctx->events_to_send = RTEMS_EVENT_7;
@@ -147,25 +147,26 @@ pre-conditions:
     test-code: |
       ctx->events_to_send = RTEMS_EVENT_5;
     text: |
-      While the event set sent is contain at least one but not all events of the
-      event receive condition.
+      While the event set sent contains at least one but not all events of the event
+      receive condition and no unrelated event.
   - name: All
     test-code: |
       ctx->events_to_send = RTEMS_EVENT_5 | RTEMS_EVENT_23;
     text: |
-      While the event set sent is contain all events of the event receive condition.
+      While the event set sent contains all events of the event receive condition and
+      no unrelated event.
   - name: MixedAny
     test-code: |
       ctx->events_to_send = RTEMS_EVENT_5 | RTEMS_EVENT_7;
     text: |
-      While the event set sent is contain at least one but not all events of the
-      event receive condition and at least one unrelated event.
+      While the event set sent contains at least one but not all events of the event
+      receive condition and at least one unrelated event.
   - name: MixedAll
     test-code: |
       ctx->events_to_send = RTEMS_EVENT_5 | RTEMS_EVENT_7 | RTEMS_EVENT_23;
     text: |
-      While the event set sent is contain all events of the event receive condition
-      and at least one unrelated event.
+      While the event set sent contains all events of the event receive condition and
+      at least one unrelated event.
   test-epilogue: null
   test-prologue: null
 - name: ReceiverState
