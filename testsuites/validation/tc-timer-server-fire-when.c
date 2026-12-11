@@ -87,18 +87,13 @@ typedef enum {
 } RtemsTimerReqServerFireWhen_Pre_Id;
 
 typedef enum {
-  RtemsTimerReqServerFireWhen_Pre_Context_None,
-  RtemsTimerReqServerFireWhen_Pre_Context_Interrupt,
-  RtemsTimerReqServerFireWhen_Pre_Context_Server,
-  RtemsTimerReqServerFireWhen_Pre_Context_NA
-} RtemsTimerReqServerFireWhen_Pre_Context;
-
-typedef enum {
-  RtemsTimerReqServerFireWhen_Pre_Clock_None,
-  RtemsTimerReqServerFireWhen_Pre_Clock_Ticks,
-  RtemsTimerReqServerFireWhen_Pre_Clock_Realtime,
-  RtemsTimerReqServerFireWhen_Pre_Clock_NA
-} RtemsTimerReqServerFireWhen_Pre_Clock;
+  RtemsTimerReqServerFireWhen_Pre_Class_Dormant,
+  RtemsTimerReqServerFireWhen_Pre_Class_Interval,
+  RtemsTimerReqServerFireWhen_Pre_Class_IntervalOnTask,
+  RtemsTimerReqServerFireWhen_Pre_Class_TimeOfDay,
+  RtemsTimerReqServerFireWhen_Pre_Class_TimeOfDayOnTask,
+  RtemsTimerReqServerFireWhen_Pre_Class_NA
+} RtemsTimerReqServerFireWhen_Pre_Class;
 
 typedef enum {
   RtemsTimerReqServerFireWhen_Pre_State_Inactive,
@@ -118,20 +113,10 @@ typedef enum {
 } RtemsTimerReqServerFireWhen_Post_Status;
 
 typedef enum {
-  RtemsTimerReqServerFireWhen_Post_Context_None,
-  RtemsTimerReqServerFireWhen_Post_Context_Interrupt,
-  RtemsTimerReqServerFireWhen_Post_Context_Server,
-  RtemsTimerReqServerFireWhen_Post_Context_Nop,
-  RtemsTimerReqServerFireWhen_Post_Context_NA
-} RtemsTimerReqServerFireWhen_Post_Context;
-
-typedef enum {
-  RtemsTimerReqServerFireWhen_Post_Clock_None,
-  RtemsTimerReqServerFireWhen_Post_Clock_Ticks,
-  RtemsTimerReqServerFireWhen_Post_Clock_Realtime,
-  RtemsTimerReqServerFireWhen_Post_Clock_Nop,
-  RtemsTimerReqServerFireWhen_Post_Clock_NA
-} RtemsTimerReqServerFireWhen_Post_Clock;
+  RtemsTimerReqServerFireWhen_Post_Class_TimeOfDayOnTask,
+  RtemsTimerReqServerFireWhen_Post_Class_Nop,
+  RtemsTimerReqServerFireWhen_Post_Class_NA
+} RtemsTimerReqServerFireWhen_Post_Class;
 
 typedef enum {
   RtemsTimerReqServerFireWhen_Post_State_Scheduled,
@@ -140,10 +125,10 @@ typedef enum {
 } RtemsTimerReqServerFireWhen_Post_State;
 
 typedef enum {
-  RtemsTimerReqServerFireWhen_Post_Expire_Param,
-  RtemsTimerReqServerFireWhen_Post_Expire_Nop,
-  RtemsTimerReqServerFireWhen_Post_Expire_NA
-} RtemsTimerReqServerFireWhen_Post_Expire;
+  RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Param,
+  RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Nop,
+  RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_NA
+} RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint;
 
 typedef enum {
   RtemsTimerReqServerFireWhen_Post_Routine_Param,
@@ -164,14 +149,12 @@ typedef struct {
   uint32_t Pre_Routine_NA : 1;
   uint32_t Pre_ToD_NA : 1;
   uint32_t Pre_Id_NA : 1;
-  uint32_t Pre_Context_NA : 1;
-  uint32_t Pre_Clock_NA : 1;
+  uint32_t Pre_Class_NA : 1;
   uint32_t Pre_State_NA : 1;
   uint32_t Post_Status : 3;
-  uint32_t Post_Context : 3;
-  uint32_t Post_Clock : 3;
+  uint32_t Post_Class : 2;
   uint32_t Post_State : 2;
-  uint32_t Post_Expire : 2;
+  uint32_t Post_ExpirationTimePoint : 2;
   uint32_t Post_Routine : 2;
   uint32_t Post_UserData : 2;
 } RtemsTimerReqServerFireWhen_Entry;
@@ -237,22 +220,21 @@ typedef struct {
   void *routine_user_data;
 
   /**
-   * @brief This member specifies which pre-condition context (none, interrupt
-   *   context, server context) must be created before the
-   *   rtems_timer_server_fire_when() action gets executed.
+   * @brief This member specifies the kind of the scheduling directive which
+   *   the pre-condition of the timer class calls.
    */
   PreConditionContext pre_cond_contex;
 
   /**
-   * @brief This member specifies the pre-condition state of the realtime
-   *   clock. It should either be set to the value referenced by pre_cond_tod
-   *   or if NULL, then the realtime clock should be not set.
+   * @brief This member specifies the pre-condition state of CLOCK_REALTIME.
+   *   The test sets CLOCK_REALTIME to the value referenced by pre_cond_tod. If
+   *   pre_cond_tod is NULL, the test leaves CLOCK_REALTIME not set.
    */
   const rtems_time_of_day *pre_cond_tod;
 
   /**
-   * @brief This member stores internal clock and context settings of the timer
-   *   before the execution of the test action.
+   * @brief This member stores the timer class of the timer before the
+   *   execution of the test action.
    */
   Timer_Classes pre_class;
 
@@ -284,7 +266,7 @@ typedef struct {
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 8 ];
+    size_t pcs[ 7 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -327,11 +309,14 @@ static const char *const RtemsTimerReqServerFireWhen_PreDesc_ToD[] =
 static const char *const RtemsTimerReqServerFireWhen_PreDesc_Id[] =
   { "Timer", "NoObj", "OtherClass", "NA" };
 
-static const char *const RtemsTimerReqServerFireWhen_PreDesc_Context[] =
-  { "None", "Interrupt", "Server", "NA" };
-
-static const char *const RtemsTimerReqServerFireWhen_PreDesc_Clock[] =
-  { "None", "Ticks", "Realtime", "NA" };
+static const char *const RtemsTimerReqServerFireWhen_PreDesc_Class[] = {
+  "Dormant",
+  "Interval",
+  "IntervalOnTask",
+  "TimeOfDay",
+  "TimeOfDayOnTask",
+  "NA"
+};
 
 static const char *const RtemsTimerReqServerFireWhen_PreDesc_State[] =
   { "Inactive", "Scheduled", "Pending", "NA" };
@@ -342,8 +327,7 @@ static const char *const *const RtemsTimerReqServerFireWhen_PreDesc[] = {
   RtemsTimerReqServerFireWhen_PreDesc_Routine,
   RtemsTimerReqServerFireWhen_PreDesc_ToD,
   RtemsTimerReqServerFireWhen_PreDesc_Id,
-  RtemsTimerReqServerFireWhen_PreDesc_Context,
-  RtemsTimerReqServerFireWhen_PreDesc_Clock,
+  RtemsTimerReqServerFireWhen_PreDesc_Class,
   RtemsTimerReqServerFireWhen_PreDesc_State,
   NULL
 };
@@ -571,60 +555,28 @@ static void RtemsTimerReqServerFireWhen_Pre_Id_Prepare(
   }
 }
 
-static void RtemsTimerReqServerFireWhen_Pre_Context_Prepare(
-  RtemsTimerReqServerFireWhen_Context    *ctx,
-  RtemsTimerReqServerFireWhen_Pre_Context state
+static void RtemsTimerReqServerFireWhen_Pre_Class_Prepare(
+  RtemsTimerReqServerFireWhen_Context  *ctx,
+  RtemsTimerReqServerFireWhen_Pre_Class state
 )
 {
   switch ( state ) {
-    case RtemsTimerReqServerFireWhen_Pre_Context_None: {
+    case RtemsTimerReqServerFireWhen_Pre_Class_Dormant: {
       /*
-       * While the Timer Service Routine has never been scheduled since
-       * creation of the timer. See also none.
+       * While the timer class of the timer is TIMER_DORMANT.
        */
       ctx->pre_cond_contex = PRE_NONE;
-      break;
-    }
 
-    case RtemsTimerReqServerFireWhen_Pre_Context_Interrupt: {
-      /*
-       * While the timer is in interrupt context.
-       */
-      ctx->pre_cond_contex = PRE_INTERRUPT;
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Pre_Context_Server: {
-      /*
-       * While the timer is in server context.
-       */
-      ctx->pre_cond_contex = PRE_SERVER;
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Pre_Context_NA:
-      break;
-  }
-}
-
-static void RtemsTimerReqServerFireWhen_Pre_Clock_Prepare(
-  RtemsTimerReqServerFireWhen_Context  *ctx,
-  RtemsTimerReqServerFireWhen_Pre_Clock state
-)
-{
-  switch ( state ) {
-    case RtemsTimerReqServerFireWhen_Pre_Clock_None: {
-      /*
-       * While the timer has never been scheduled since creation of the timer.
-       */
       T_eq_int( ctx->pre_cond_contex, PRE_NONE );
       break;
     }
 
-    case RtemsTimerReqServerFireWhen_Pre_Clock_Ticks: {
+    case RtemsTimerReqServerFireWhen_Pre_Class_Interval: {
       /*
-       * While the clock of the timer is the ticks based clock.
+       * While the timer class of the timer is TIMER_INTERVAL.
        */
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
 
       if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
@@ -646,10 +598,39 @@ static void RtemsTimerReqServerFireWhen_Pre_Clock_Prepare(
       break;
     }
 
-    case RtemsTimerReqServerFireWhen_Pre_Clock_Realtime: {
+    case RtemsTimerReqServerFireWhen_Pre_Class_IntervalOnTask: {
       /*
-       * While the clock of the timer is the realtime clock.
+       * While the timer class of the timer is TIMER_INTERVAL_ON_TASK.
        */
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        status = rtems_timer_fire_after(
+          ctx->timer_id,
+          SCHEDULE_SOON,
+          TimerServiceRoutine,
+          ctx
+        );
+      } else {
+        status = rtems_timer_server_fire_after(
+          ctx->timer_id,
+          SCHEDULE_SOON,
+          TimerServiceRoutine,
+          ctx
+        );
+      }
+      T_rsc_success( status );
+      break;
+    }
+
+    case RtemsTimerReqServerFireWhen_Pre_Class_TimeOfDay: {
+      /*
+       * While the timer class of the timer is TIMER_TIME_OF_DAY.
+       */
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
       T_rsc_success( rtems_clock_set( &tod_now ) );
 
@@ -672,7 +653,35 @@ static void RtemsTimerReqServerFireWhen_Pre_Clock_Prepare(
       break;
     }
 
-    case RtemsTimerReqServerFireWhen_Pre_Clock_NA:
+    case RtemsTimerReqServerFireWhen_Pre_Class_TimeOfDayOnTask: {
+      /*
+       * While the timer class of the timer is TIMER_TIME_OF_DAY_ON_TASK.
+       */
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+      T_rsc_success( rtems_clock_set( &tod_now ) );
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        status = rtems_timer_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutine,
+          ctx
+        );
+      } else {
+        status = rtems_timer_server_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutine,
+          ctx
+        );
+      }
+      T_rsc_success( status );
+      break;
+    }
+
+    case RtemsTimerReqServerFireWhen_Pre_Class_NA:
       break;
   }
 }
@@ -787,99 +796,32 @@ static void RtemsTimerReqServerFireWhen_Post_Status_Check(
   }
 }
 
-static void RtemsTimerReqServerFireWhen_Post_Context_Check(
-  RtemsTimerReqServerFireWhen_Context     *ctx,
-  RtemsTimerReqServerFireWhen_Post_Context state
-)
-{
-  Timer_Classes class;
-  class = GetTimerClass( ctx->timer_id );
-
-  switch ( state ) {
-    case RtemsTimerReqServerFireWhen_Post_Context_None: {
-      /*
-       * The timer shall be in no context.
-       */
-      T_eq_int( class, TIMER_DORMANT );
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Post_Context_Interrupt: {
-      /*
-       * The timer shall be in interrupt context.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, 0 );
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Post_Context_Server: {
-      /*
-       * The timer shall be in server context.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, TIMER_CLASS_BIT_ON_TASK );
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Post_Context_Nop: {
-      /*
-       * The context of the timer shall not be modified by the
-       * rtems_timer_server_fire_when() call.
-       */
-      T_eq_int( class, ctx->pre_class );
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Post_Context_NA:
-      break;
-  }
-}
-
-static void RtemsTimerReqServerFireWhen_Post_Clock_Check(
+static void RtemsTimerReqServerFireWhen_Post_Class_Check(
   RtemsTimerReqServerFireWhen_Context   *ctx,
-  RtemsTimerReqServerFireWhen_Post_Clock state
+  RtemsTimerReqServerFireWhen_Post_Class state
 )
 {
   Timer_Classes class;
   class = GetTimerClass( ctx->timer_id );
 
   switch ( state ) {
-    case RtemsTimerReqServerFireWhen_Post_Clock_None: {
+    case RtemsTimerReqServerFireWhen_Post_Class_TimeOfDayOnTask: {
       /*
-       * The timer shall use no clock.
+       * The timer class of the timer shall be TIMER_TIME_OF_DAY_ON_TASK.
        */
-      T_eq_int( class, TIMER_DORMANT );
+      T_eq_int( class, TIMER_TIME_OF_DAY_ON_TASK );
       break;
     }
 
-    case RtemsTimerReqServerFireWhen_Post_Clock_Ticks: {
+    case RtemsTimerReqServerFireWhen_Post_Class_Nop: {
       /*
-       * The timer shall use the ticks based clock.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_TIME_OF_DAY, 0 );
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Post_Clock_Realtime: {
-      /*
-       * The timer shall use the realtime clock.
-       */
-      T_eq_int(
-        class & TIMER_CLASS_BIT_TIME_OF_DAY,
-        TIMER_CLASS_BIT_TIME_OF_DAY
-      );
-      break;
-    }
-
-    case RtemsTimerReqServerFireWhen_Post_Clock_Nop: {
-      /*
-       * The clock of the timer shall not be modified by the
-       * rtems_timer_server_fire_when() call.
+       * The timer class of the timer shall not be modified. See also Nop.
        */
       T_eq_int( class, ctx->pre_class );
       break;
     }
 
-    case RtemsTimerReqServerFireWhen_Post_Clock_NA:
+    case RtemsTimerReqServerFireWhen_Post_Class_NA:
       break;
   }
 }
@@ -901,8 +843,7 @@ static void RtemsTimerReqServerFireWhen_Post_State_Check(
 
     case RtemsTimerReqServerFireWhen_Post_State_Nop: {
       /*
-       * The state of the timer shall not be modified by the
-       * rtems_timer_server_fire_when() call.
+       * The state of the timer shall not be modified.
        */
       T_eq_int( ctx->post_state, ctx->pre_state );
       break;
@@ -913,16 +854,16 @@ static void RtemsTimerReqServerFireWhen_Post_State_Check(
   }
 }
 
-static void RtemsTimerReqServerFireWhen_Post_Expire_Check(
-  RtemsTimerReqServerFireWhen_Context    *ctx,
-  RtemsTimerReqServerFireWhen_Post_Expire state
+static void RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Check(
+  RtemsTimerReqServerFireWhen_Context                 *ctx,
+  RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint state
 )
 {
   switch ( state ) {
-    case RtemsTimerReqServerFireWhen_Post_Expire_Param: {
+    case RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Param: {
       /*
-       * The timer shall fire at the second of the time of day referenced by
-       * the `wall_time` parameter.
+       * The expiration time point of the timer shall be the second of the time
+       * of day referenced by the `wall_time` parameter.
        */
       T_eq_mem(
         &ctx->tod_till_fire,
@@ -932,23 +873,22 @@ static void RtemsTimerReqServerFireWhen_Post_Expire_Check(
       break;
     }
 
-    case RtemsTimerReqServerFireWhen_Post_Expire_Nop: {
+    case RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Nop: {
       /*
-       * The time point at which the timer fires shall not be modified by the
-       * rtems_timer_server_fire_when() call.
+       * The expiration time point of the timer shall not be modified.
        */
       /*
        * Whether the timer is scheduled has already been tested by the
        * "Nop" "State" post-condition above.
        */
-      T_eq_u32(
-        ctx->post_scheduling_data.interval,
-        ctx->pre_scheduling_data.interval
+      T_eq_u64(
+        ctx->post_scheduling_data.expire,
+        ctx->pre_scheduling_data.expire
       );
       break;
     }
 
-    case RtemsTimerReqServerFireWhen_Post_Expire_NA:
+    case RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_NA:
       break;
   }
 }
@@ -961,8 +901,8 @@ static void RtemsTimerReqServerFireWhen_Post_Routine_Check(
   switch ( state ) {
     case RtemsTimerReqServerFireWhen_Post_Routine_Param: {
       /*
-       * The timer shall invoke the function referenced by the `routine`
-       * parameter as its Timer Service Routine.
+       * The Timer Service Routine of the timer shall be the function
+       * referenced by the `routine` parameter.
        */
       T_eq_int( ctx->invocations, 1 );
       break;
@@ -970,8 +910,7 @@ static void RtemsTimerReqServerFireWhen_Post_Routine_Check(
 
     case RtemsTimerReqServerFireWhen_Post_Routine_Nop: {
       /*
-       * The Timer Service Routine of the timer shall not be modified by the
-       * rtems_timer_server_fire_when() call.
+       * The Timer Service Routine of the timer shall not be modified.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.routine,
@@ -993,8 +932,8 @@ static void RtemsTimerReqServerFireWhen_Post_UserData_Check(
   switch ( state ) {
     case RtemsTimerReqServerFireWhen_Post_UserData_Param: {
       /*
-       * The timer shall pass the value of the `user_data` parameter to its
-       * Timer Service Routine.
+       * The user data of the timer shall be the value of the `user_data`
+       * parameter.
        */
       T_eq_ptr( ctx->routine_user_data, ctx );
       break;
@@ -1002,8 +941,7 @@ static void RtemsTimerReqServerFireWhen_Post_UserData_Check(
 
     case RtemsTimerReqServerFireWhen_Post_UserData_Nop: {
       /*
-       * The user data of the Timer Service Routine of the timer shall not be
-       * modified by the rtems_timer_server_fire_when() call.
+       * The user data of the timer shall not be modified.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.user_data,
@@ -1018,7 +956,7 @@ static void RtemsTimerReqServerFireWhen_Post_UserData_Check(
 }
 
 /**
- * @brief Make sure the realtime clock is not set after this test.
+ * @brief Make sure CLOCK_REALTIME is not set after this test.
  */
 static void RtemsTimerReqServerFireWhen_Teardown( void )
 {
@@ -1084,199 +1022,134 @@ static void RtemsTimerReqServerFireWhen_Cleanup(
 
 static const RtemsTimerReqServerFireWhen_Entry
 RtemsTimerReqServerFireWhen_Entries[] = {
-  { 1, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NA,
-    RtemsTimerReqServerFireWhen_Post_Context_NA,
-    RtemsTimerReqServerFireWhen_Post_Clock_NA,
+  { 1, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NA,
+    RtemsTimerReqServerFireWhen_Post_Class_NA,
     RtemsTimerReqServerFireWhen_Post_State_NA,
-    RtemsTimerReqServerFireWhen_Post_Expire_NA,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_NA,
     RtemsTimerReqServerFireWhen_Post_Routine_NA,
     RtemsTimerReqServerFireWhen_Post_UserData_NA },
-  { 1, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NA,
-    RtemsTimerReqServerFireWhen_Post_Context_NA,
-    RtemsTimerReqServerFireWhen_Post_Clock_NA,
+  { 1, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NA,
+    RtemsTimerReqServerFireWhen_Post_Class_NA,
     RtemsTimerReqServerFireWhen_Post_State_NA,
-    RtemsTimerReqServerFireWhen_Post_Expire_NA,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_NA,
     RtemsTimerReqServerFireWhen_Post_Routine_NA,
     RtemsTimerReqServerFireWhen_Post_UserData_NA },
-  { 1, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NA,
-    RtemsTimerReqServerFireWhen_Post_Context_NA,
-    RtemsTimerReqServerFireWhen_Post_Clock_NA,
+  { 1, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NA,
+    RtemsTimerReqServerFireWhen_Post_Class_NA,
     RtemsTimerReqServerFireWhen_Post_State_NA,
-    RtemsTimerReqServerFireWhen_Post_Expire_NA,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_NA,
     RtemsTimerReqServerFireWhen_Post_Routine_NA,
     RtemsTimerReqServerFireWhen_Post_UserData_NA },
-  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_IncStat,
-    RtemsTimerReqServerFireWhen_Post_Context_Nop,
-    RtemsTimerReqServerFireWhen_Post_Clock_Nop,
+  { 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_IncStat,
+    RtemsTimerReqServerFireWhen_Post_Class_Nop,
     RtemsTimerReqServerFireWhen_Post_State_Nop,
-    RtemsTimerReqServerFireWhen_Post_Expire_Nop,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Nop,
     RtemsTimerReqServerFireWhen_Post_Routine_Nop,
     RtemsTimerReqServerFireWhen_Post_UserData_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_InvAddr,
-    RtemsTimerReqServerFireWhen_Post_Context_Nop,
-    RtemsTimerReqServerFireWhen_Post_Clock_Nop,
+  { 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_InvAddr,
+    RtemsTimerReqServerFireWhen_Post_Class_Nop,
     RtemsTimerReqServerFireWhen_Post_State_Nop,
-    RtemsTimerReqServerFireWhen_Post_Expire_Nop,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Nop,
     RtemsTimerReqServerFireWhen_Post_Routine_Nop,
     RtemsTimerReqServerFireWhen_Post_UserData_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NotDef,
-    RtemsTimerReqServerFireWhen_Post_Context_Nop,
-    RtemsTimerReqServerFireWhen_Post_Clock_Nop,
+  { 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_NotDef,
+    RtemsTimerReqServerFireWhen_Post_Class_Nop,
     RtemsTimerReqServerFireWhen_Post_State_Nop,
-    RtemsTimerReqServerFireWhen_Post_Expire_Nop,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Nop,
     RtemsTimerReqServerFireWhen_Post_Routine_Nop,
     RtemsTimerReqServerFireWhen_Post_UserData_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    RtemsTimerReqServerFireWhen_Post_Status_InvClock,
-    RtemsTimerReqServerFireWhen_Post_Context_Nop,
-    RtemsTimerReqServerFireWhen_Post_Clock_Nop,
+  { 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_InvClock,
+    RtemsTimerReqServerFireWhen_Post_Class_Nop,
     RtemsTimerReqServerFireWhen_Post_State_Nop,
-    RtemsTimerReqServerFireWhen_Post_Expire_Nop,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Nop,
     RtemsTimerReqServerFireWhen_Post_Routine_Nop,
     RtemsTimerReqServerFireWhen_Post_UserData_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_InvId,
-    RtemsTimerReqServerFireWhen_Post_Context_Nop,
-    RtemsTimerReqServerFireWhen_Post_Clock_Nop,
+  { 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_InvId,
+    RtemsTimerReqServerFireWhen_Post_Class_Nop,
     RtemsTimerReqServerFireWhen_Post_State_Nop,
-    RtemsTimerReqServerFireWhen_Post_Expire_Nop,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Nop,
     RtemsTimerReqServerFireWhen_Post_Routine_Nop,
     RtemsTimerReqServerFireWhen_Post_UserData_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_Ok,
-    RtemsTimerReqServerFireWhen_Post_Context_Server,
-    RtemsTimerReqServerFireWhen_Post_Clock_Realtime,
+  { 0, 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqServerFireWhen_Post_Status_Ok,
+    RtemsTimerReqServerFireWhen_Post_Class_TimeOfDayOnTask,
     RtemsTimerReqServerFireWhen_Post_State_Scheduled,
-    RtemsTimerReqServerFireWhen_Post_Expire_Param,
+    RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Param,
     RtemsTimerReqServerFireWhen_Post_Routine_Param,
     RtemsTimerReqServerFireWhen_Post_UserData_Param }
 };
 
 static const uint8_t
 RtemsTimerReqServerFireWhen_Map[] = {
-  4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4,
-  4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4,
-  4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4,
-  4, 4, 4, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6, 6, 0, 0, 0, 0, 6, 6,
-  6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6, 6, 0, 0, 0, 0, 6,
-  6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6, 6, 0, 0, 0, 0,
-  6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6, 6, 0, 0, 0,
-  0, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6, 6, 0, 0,
-  0, 0, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6, 6, 0,
-  0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6, 6,
-  0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 6,
-  6, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0,
-  6, 6, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 8,
-  0, 8, 8, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7,
-  7, 0, 7, 7, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  7, 7, 0, 7, 7, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4,
-  4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4, 4,
-  4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4,
-  4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4,
-  4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4,
-  4, 4, 4, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5,
-  5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0,
-  5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0,
-  0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0,
-  0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2,
-  0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2,
-  2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2,
-  2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0,
-  2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5,
-  0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5,
-  5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2, 5,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2, 2,
-  5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2, 2,
-  2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5, 2,
-  2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5, 5,
-  2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5, 5,
-  5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0, 5,
-  5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0, 0,
-  5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0, 0,
-  0, 5, 5, 5, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 0, 2, 2, 2, 0,
-  0, 0, 5, 5, 5, 2, 2, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0,
-  0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3,
-  0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3,
-  3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0,
-  3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3,
-  0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3,
-  3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1,
-  3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1,
-  1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1,
-  1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1, 1,
-  1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1, 1,
-  1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 1,
-  1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0,
-  1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0,
-  0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0,
-  0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0,
-  0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3,
-  0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3,
-  3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0,
-  3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3,
-  0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3,
-  3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1,
-  3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1,
-  1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1,
-  1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1,
-  1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1,
-  1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1,
-  1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0, 0,
-  1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0, 0,
-  0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2, 0,
-  0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2, 2,
-  0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2, 2,
-  2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 2,
-  2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0,
-  2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3,
-  0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3,
-  3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 3, 3, 0, 2, 2, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1
+  4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4,
+  0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 6, 0, 0, 6, 6, 0, 6,
+  6, 6, 6, 6, 0, 6, 6, 6, 6, 0, 0, 6, 6, 0, 6, 6, 6, 6, 6, 0, 6, 6, 6, 6, 0, 0,
+  6, 6, 0, 6, 6, 6, 6, 6, 0, 6, 6, 6, 6, 0, 0, 6, 6, 0, 6, 6, 6, 6, 6, 0, 6, 6,
+  6, 6, 0, 0, 6, 6, 0, 6, 6, 6, 6, 6, 0, 6, 6, 6, 6, 0, 0, 6, 6, 0, 6, 6, 6, 6,
+  6, 0, 6, 6, 6, 6, 0, 0, 6, 6, 0, 6, 6, 6, 6, 6, 0, 6, 6, 6, 6, 0, 0, 6, 6, 0,
+  6, 6, 6, 6, 6, 0, 6, 6, 6, 6, 0, 0, 6, 6, 0, 6, 6, 6, 6, 6, 0, 6, 6, 6, 8, 0,
+  0, 8, 8, 0, 8, 8, 8, 8, 8, 0, 8, 8, 8, 7, 0, 0, 7, 7, 0, 7, 7, 7, 7, 7, 0, 7,
+  7, 7, 7, 0, 0, 7, 7, 0, 7, 7, 7, 7, 7, 0, 7, 7, 7, 4, 0, 0, 4, 4, 0, 4, 4, 4,
+  4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4,
+  0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4,
+  0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0,
+  4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4,
+  4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4,
+  4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4,
+  4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4,
+  0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 0, 0, 4, 4, 0, 4,
+  4, 4, 4, 4, 0, 4, 4, 4, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0,
+  5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2,
+  2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2,
+  2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0,
+  5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0,
+  0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2,
+  2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5,
+  2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5,
+  0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5,
+  0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2,
+  2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5,
+  5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5,
+  5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2,
+  5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2,
+  2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5,
+  5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0,
+  5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2,
+  2, 5, 0, 0, 5, 5, 0, 5, 5, 5, 2, 2, 2, 2, 2, 2, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3,
+  3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0,
+  1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0,
+  0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1,
+  1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1,
+  3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3,
+  0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3,
+  0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0,
+  1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1,
+  1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3,
+  3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1,
+  3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3,
+  0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1,
+  1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0,
+  3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1,
+  1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3,
+  3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0,
+  1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 3, 3, 0, 1, 1, 1, 3, 0,
+  0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1,
+  1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1,
+  2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3,
+  0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3,
+  0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2,
+  1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1,
+  1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3,
+  3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1,
+  3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2,
+  2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1,
+  1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0,
+  3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1,
+  1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2,
+  2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0,
+  1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0,
+  0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1,
+  1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 0, 0, 3, 3, 0, 1, 1, 1,
+  2, 2, 2, 1, 1, 1
 };
 
 /* clang-format on */
@@ -1333,29 +1206,24 @@ static void RtemsTimerReqServerFireWhen_TestVariant(
   RtemsTimerReqServerFireWhen_Pre_Routine_Prepare( ctx, ctx->Map.pcs[ 2 ] );
   RtemsTimerReqServerFireWhen_Pre_ToD_Prepare( ctx, ctx->Map.pcs[ 3 ] );
   RtemsTimerReqServerFireWhen_Pre_Id_Prepare( ctx, ctx->Map.pcs[ 4 ] );
-  RtemsTimerReqServerFireWhen_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 5 ] );
-  RtemsTimerReqServerFireWhen_Pre_Clock_Prepare( ctx, ctx->Map.pcs[ 6 ] );
-  RtemsTimerReqServerFireWhen_Pre_State_Prepare( ctx, ctx->Map.pcs[ 7 ] );
+  RtemsTimerReqServerFireWhen_Pre_Class_Prepare( ctx, ctx->Map.pcs[ 5 ] );
+  RtemsTimerReqServerFireWhen_Pre_State_Prepare( ctx, ctx->Map.pcs[ 6 ] );
   RtemsTimerReqServerFireWhen_Action( ctx );
   RtemsTimerReqServerFireWhen_Post_Status_Check(
     ctx,
     ctx->Map.entry.Post_Status
   );
-  RtemsTimerReqServerFireWhen_Post_Context_Check(
+  RtemsTimerReqServerFireWhen_Post_Class_Check(
     ctx,
-    ctx->Map.entry.Post_Context
-  );
-  RtemsTimerReqServerFireWhen_Post_Clock_Check(
-    ctx,
-    ctx->Map.entry.Post_Clock
+    ctx->Map.entry.Post_Class
   );
   RtemsTimerReqServerFireWhen_Post_State_Check(
     ctx,
     ctx->Map.entry.Post_State
   );
-  RtemsTimerReqServerFireWhen_Post_Expire_Check(
+  RtemsTimerReqServerFireWhen_Post_ExpirationTimePoint_Check(
     ctx,
-    ctx->Map.entry.Post_Expire
+    ctx->Map.entry.Post_ExpirationTimePoint
   );
   RtemsTimerReqServerFireWhen_Post_Routine_Check(
     ctx,
@@ -1407,31 +1275,26 @@ T_TEST_CASE_FIXTURE(
             ++ctx->Map.pcs[ 4 ]
           ) {
             for (
-              ctx->Map.pcs[ 5 ] = RtemsTimerReqServerFireWhen_Pre_Context_None;
-              ctx->Map.pcs[ 5 ] < RtemsTimerReqServerFireWhen_Pre_Context_NA;
+              ctx->Map.pcs[ 5 ] =
+                RtemsTimerReqServerFireWhen_Pre_Class_Dormant;
+              ctx->Map.pcs[ 5 ] < RtemsTimerReqServerFireWhen_Pre_Class_NA;
               ++ctx->Map.pcs[ 5 ]
             ) {
               for (
-                ctx->Map.pcs[ 6 ] = RtemsTimerReqServerFireWhen_Pre_Clock_None;
-                ctx->Map.pcs[ 6 ] < RtemsTimerReqServerFireWhen_Pre_Clock_NA;
+                ctx->Map.pcs[ 6 ] =
+                  RtemsTimerReqServerFireWhen_Pre_State_Inactive;
+                ctx->Map.pcs[ 6 ] < RtemsTimerReqServerFireWhen_Pre_State_NA;
                 ++ctx->Map.pcs[ 6 ]
               ) {
-                for (
-                  ctx->Map.pcs[ 7 ] =
-                    RtemsTimerReqServerFireWhen_Pre_State_Inactive;
-                  ctx->Map.pcs[ 7 ] < RtemsTimerReqServerFireWhen_Pre_State_NA;
-                  ++ctx->Map.pcs[ 7 ]
-                ) {
-                  ctx->Map.entry = RtemsTimerReqServerFireWhen_PopEntry( ctx );
+                ctx->Map.entry = RtemsTimerReqServerFireWhen_PopEntry( ctx );
 
-                  if ( ctx->Map.entry.Skip ) {
-                    continue;
-                  }
-
-                  RtemsTimerReqServerFireWhen_Prepare( ctx );
-                  RtemsTimerReqServerFireWhen_TestVariant( ctx );
-                  RtemsTimerReqServerFireWhen_Cleanup( ctx );
+                if ( ctx->Map.entry.Skip ) {
+                  continue;
                 }
+
+                RtemsTimerReqServerFireWhen_Prepare( ctx );
+                RtemsTimerReqServerFireWhen_TestVariant( ctx );
+                RtemsTimerReqServerFireWhen_Cleanup( ctx );
               }
             }
           }

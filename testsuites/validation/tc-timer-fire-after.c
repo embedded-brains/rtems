@@ -70,18 +70,13 @@ typedef enum {
 } RtemsTimerReqFireAfter_Pre_Id;
 
 typedef enum {
-  RtemsTimerReqFireAfter_Pre_Context_None,
-  RtemsTimerReqFireAfter_Pre_Context_Interrupt,
-  RtemsTimerReqFireAfter_Pre_Context_Server,
-  RtemsTimerReqFireAfter_Pre_Context_NA
-} RtemsTimerReqFireAfter_Pre_Context;
-
-typedef enum {
-  RtemsTimerReqFireAfter_Pre_Clock_None,
-  RtemsTimerReqFireAfter_Pre_Clock_Ticks,
-  RtemsTimerReqFireAfter_Pre_Clock_Realtime,
-  RtemsTimerReqFireAfter_Pre_Clock_NA
-} RtemsTimerReqFireAfter_Pre_Clock;
+  RtemsTimerReqFireAfter_Pre_Class_Dormant,
+  RtemsTimerReqFireAfter_Pre_Class_Interval,
+  RtemsTimerReqFireAfter_Pre_Class_IntervalOnTask,
+  RtemsTimerReqFireAfter_Pre_Class_TimeOfDay,
+  RtemsTimerReqFireAfter_Pre_Class_TimeOfDayOnTask,
+  RtemsTimerReqFireAfter_Pre_Class_NA
+} RtemsTimerReqFireAfter_Pre_Class;
 
 typedef enum {
   RtemsTimerReqFireAfter_Pre_State_Inactive,
@@ -99,20 +94,10 @@ typedef enum {
 } RtemsTimerReqFireAfter_Post_Status;
 
 typedef enum {
-  RtemsTimerReqFireAfter_Post_Context_None,
-  RtemsTimerReqFireAfter_Post_Context_Interrupt,
-  RtemsTimerReqFireAfter_Post_Context_Server,
-  RtemsTimerReqFireAfter_Post_Context_Nop,
-  RtemsTimerReqFireAfter_Post_Context_NA
-} RtemsTimerReqFireAfter_Post_Context;
-
-typedef enum {
-  RtemsTimerReqFireAfter_Post_Clock_None,
-  RtemsTimerReqFireAfter_Post_Clock_Ticks,
-  RtemsTimerReqFireAfter_Post_Clock_Realtime,
-  RtemsTimerReqFireAfter_Post_Clock_Nop,
-  RtemsTimerReqFireAfter_Post_Clock_NA
-} RtemsTimerReqFireAfter_Post_Clock;
+  RtemsTimerReqFireAfter_Post_Class_Interval,
+  RtemsTimerReqFireAfter_Post_Class_Nop,
+  RtemsTimerReqFireAfter_Post_Class_NA
+} RtemsTimerReqFireAfter_Post_Class;
 
 typedef enum {
   RtemsTimerReqFireAfter_Post_State_Scheduled,
@@ -125,6 +110,12 @@ typedef enum {
   RtemsTimerReqFireAfter_Post_Interval_Nop,
   RtemsTimerReqFireAfter_Post_Interval_NA
 } RtemsTimerReqFireAfter_Post_Interval;
+
+typedef enum {
+  RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Param,
+  RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Nop,
+  RtemsTimerReqFireAfter_Post_ExpirationTimePoint_NA
+} RtemsTimerReqFireAfter_Post_ExpirationTimePoint;
 
 typedef enum {
   RtemsTimerReqFireAfter_Post_Routine_Param,
@@ -143,14 +134,13 @@ typedef struct {
   uint32_t Pre_Ticks_NA : 1;
   uint32_t Pre_Routine_NA : 1;
   uint32_t Pre_Id_NA : 1;
-  uint32_t Pre_Context_NA : 1;
-  uint32_t Pre_Clock_NA : 1;
+  uint32_t Pre_Class_NA : 1;
   uint32_t Pre_State_NA : 1;
   uint32_t Post_Status : 3;
-  uint32_t Post_Context : 3;
-  uint32_t Post_Clock : 3;
+  uint32_t Post_Class : 2;
   uint32_t Post_State : 2;
   uint32_t Post_Interval : 2;
+  uint32_t Post_ExpirationTimePoint : 2;
   uint32_t Post_Routine : 2;
   uint32_t Post_UserData : 2;
 } RtemsTimerReqFireAfter_Entry;
@@ -218,15 +208,14 @@ typedef struct {
   void *routine_user_data;
 
   /**
-   * @brief This member specifies which pre-condition context (none, interrupt
-   *   context, server context) must be created before the
-   *   rtems_timer_fire_after() action gets executed.
+   * @brief This member specifies the kind of the scheduling directive which
+   *   the pre-condition of the timer class calls.
    */
   PreConditionContext pre_cond_contex;
 
   /**
-   * @brief This member stores internal clock and context settings of the timer
-   *   before the execution of the test action.
+   * @brief This member stores the timer class of the timer before the
+   *   execution of the test action.
    */
   Timer_Classes pre_class;
 
@@ -258,7 +247,7 @@ typedef struct {
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 6 ];
+    size_t pcs[ 5 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -294,11 +283,14 @@ static const char *const RtemsTimerReqFireAfter_PreDesc_Routine[] =
 static const char *const RtemsTimerReqFireAfter_PreDesc_Id[] =
   { "Valid", "Invalid", "NA" };
 
-static const char *const RtemsTimerReqFireAfter_PreDesc_Context[] =
-  { "None", "Interrupt", "Server", "NA" };
-
-static const char *const RtemsTimerReqFireAfter_PreDesc_Clock[] =
-  { "None", "Ticks", "Realtime", "NA" };
+static const char *const RtemsTimerReqFireAfter_PreDesc_Class[] = {
+  "Dormant",
+  "Interval",
+  "IntervalOnTask",
+  "TimeOfDay",
+  "TimeOfDayOnTask",
+  "NA"
+};
 
 static const char *const RtemsTimerReqFireAfter_PreDesc_State[] =
   { "Inactive", "Scheduled", "Pending", "NA" };
@@ -307,8 +299,7 @@ static const char *const *const RtemsTimerReqFireAfter_PreDesc[] = {
   RtemsTimerReqFireAfter_PreDesc_Ticks,
   RtemsTimerReqFireAfter_PreDesc_Routine,
   RtemsTimerReqFireAfter_PreDesc_Id,
-  RtemsTimerReqFireAfter_PreDesc_Context,
-  RtemsTimerReqFireAfter_PreDesc_Clock,
+  RtemsTimerReqFireAfter_PreDesc_Class,
   RtemsTimerReqFireAfter_PreDesc_State,
   NULL
 };
@@ -430,61 +421,28 @@ static void RtemsTimerReqFireAfter_Pre_Id_Prepare(
   }
 }
 
-static void RtemsTimerReqFireAfter_Pre_Context_Prepare(
-  RtemsTimerReqFireAfter_Context    *ctx,
-  RtemsTimerReqFireAfter_Pre_Context state
+static void RtemsTimerReqFireAfter_Pre_Class_Prepare(
+  RtemsTimerReqFireAfter_Context  *ctx,
+  RtemsTimerReqFireAfter_Pre_Class state
 )
 {
   switch ( state ) {
-    case RtemsTimerReqFireAfter_Pre_Context_None: {
+    case RtemsTimerReqFireAfter_Pre_Class_Dormant: {
       /*
-       * While the Timer Service Routine has never been scheduled since
-       * creation of the timer. See also none.
+       * While the timer class of the timer is TIMER_DORMANT.
        */
       ctx->pre_cond_contex = PRE_NONE;
-      break;
-    }
 
-    case RtemsTimerReqFireAfter_Pre_Context_Interrupt: {
-      /*
-       * While the timer is in interrupt context.
-       */
-      ctx->pre_cond_contex = PRE_INTERRUPT;
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Pre_Context_Server: {
-      /*
-       * While the timer is in server context.
-       */
-      ctx->pre_cond_contex = PRE_SERVER;
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Pre_Context_NA:
-      break;
-  }
-}
-
-static void RtemsTimerReqFireAfter_Pre_Clock_Prepare(
-  RtemsTimerReqFireAfter_Context  *ctx,
-  RtemsTimerReqFireAfter_Pre_Clock state
-)
-{
-  switch ( state ) {
-    case RtemsTimerReqFireAfter_Pre_Clock_None: {
-      /*
-       * While the timer has never been scheduled since creation of the timer.
-       */
       T_eq_int( ctx->pre_cond_contex, PRE_NONE );
       break;
     }
 
-    case RtemsTimerReqFireAfter_Pre_Clock_Ticks: {
+    case RtemsTimerReqFireAfter_Pre_Class_Interval: {
       /*
-       * While the clock used to determine when the timer will fire is the
-       * ticks based clock.
+       * While the timer class of the timer is TIMER_INTERVAL.
        */
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
 
       if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
@@ -506,11 +464,39 @@ static void RtemsTimerReqFireAfter_Pre_Clock_Prepare(
       break;
     }
 
-    case RtemsTimerReqFireAfter_Pre_Clock_Realtime: {
+    case RtemsTimerReqFireAfter_Pre_Class_IntervalOnTask: {
       /*
-       * While the clock used to determine when the timer will fire is the
-       * realtime clock.
+       * While the timer class of the timer is TIMER_INTERVAL_ON_TASK.
        */
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        status = rtems_timer_fire_after(
+          ctx->timer_id,
+          SCHEDULE_SOON,
+          TimerServiceRoutine,
+          ctx
+        );
+      } else {
+        status = rtems_timer_server_fire_after(
+          ctx->timer_id,
+          SCHEDULE_SOON,
+          TimerServiceRoutine,
+          ctx
+        );
+      }
+      T_rsc_success( status );
+      break;
+    }
+
+    case RtemsTimerReqFireAfter_Pre_Class_TimeOfDay: {
+      /*
+       * While the timer class of the timer is TIMER_TIME_OF_DAY.
+       */
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
 
       if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
@@ -532,7 +518,34 @@ static void RtemsTimerReqFireAfter_Pre_Clock_Prepare(
       break;
     }
 
-    case RtemsTimerReqFireAfter_Pre_Clock_NA:
+    case RtemsTimerReqFireAfter_Pre_Class_TimeOfDayOnTask: {
+      /*
+       * While the timer class of the timer is TIMER_TIME_OF_DAY_ON_TASK.
+       */
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        status = rtems_timer_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutine,
+          ctx
+        );
+      } else {
+        status = rtems_timer_server_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutine,
+          ctx
+        );
+      }
+      T_rsc_success( status );
+      break;
+    }
+
+    case RtemsTimerReqFireAfter_Pre_Class_NA:
       break;
   }
 }
@@ -629,101 +642,32 @@ static void RtemsTimerReqFireAfter_Post_Status_Check(
   }
 }
 
-static void RtemsTimerReqFireAfter_Post_Context_Check(
-  RtemsTimerReqFireAfter_Context     *ctx,
-  RtemsTimerReqFireAfter_Post_Context state
-)
-{
-  Timer_Classes class;
-  class = GetTimerClass( ctx->timer_id );
-
-  switch ( state ) {
-    case RtemsTimerReqFireAfter_Post_Context_None: {
-      /*
-       * The timer shall have never been scheduled. See also none.
-       */
-      T_eq_int( class, TIMER_DORMANT );
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Post_Context_Interrupt: {
-      /*
-       * The timer shall be in interrupt context.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, 0 );
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Post_Context_Server: {
-      /*
-       * The timer shall be in server context.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, TIMER_CLASS_BIT_ON_TASK );
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Post_Context_Nop: {
-      /*
-       * Objects referenced by the parameters in the past call to
-       * rtems_timer_fire_after() shall not be accessed by the
-       * rtems_timer_fire_after() call. See also Nop.
-       */
-      T_eq_int( class, ctx->pre_class );
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Post_Context_NA:
-      break;
-  }
-}
-
-static void RtemsTimerReqFireAfter_Post_Clock_Check(
+static void RtemsTimerReqFireAfter_Post_Class_Check(
   RtemsTimerReqFireAfter_Context   *ctx,
-  RtemsTimerReqFireAfter_Post_Clock state
+  RtemsTimerReqFireAfter_Post_Class state
 )
 {
   Timer_Classes class;
   class = GetTimerClass( ctx->timer_id );
 
   switch ( state ) {
-    case RtemsTimerReqFireAfter_Post_Clock_None: {
+    case RtemsTimerReqFireAfter_Post_Class_Interval: {
       /*
-       * The timer shall have never been scheduled.
+       * The timer class of the timer shall be TIMER_INTERVAL.
        */
-      T_eq_int( class, TIMER_DORMANT );
+      T_eq_int( class, TIMER_INTERVAL );
       break;
     }
 
-    case RtemsTimerReqFireAfter_Post_Clock_Ticks: {
+    case RtemsTimerReqFireAfter_Post_Class_Nop: {
       /*
-       * The timer shall use the ticks based clock.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_TIME_OF_DAY, 0 );
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Post_Clock_Realtime: {
-      /*
-       * The timer shall use the realtime clock.
-       */
-      T_eq_int(
-        class & TIMER_CLASS_BIT_TIME_OF_DAY,
-        TIMER_CLASS_BIT_TIME_OF_DAY
-      );
-      break;
-    }
-
-    case RtemsTimerReqFireAfter_Post_Clock_Nop: {
-      /*
-       * Objects referenced by the parameters in the past call to
-       * rtems_timer_fire_after() shall not be accessed by the
-       * rtems_timer_fire_after() call.
+       * The timer class of the timer shall not be modified. See also Nop.
        */
       T_eq_int( class, ctx->pre_class );
       break;
     }
 
-    case RtemsTimerReqFireAfter_Post_Clock_NA:
+    case RtemsTimerReqFireAfter_Post_Class_NA:
       break;
   }
 }
@@ -745,9 +689,7 @@ static void RtemsTimerReqFireAfter_Post_State_Check(
 
     case RtemsTimerReqFireAfter_Post_State_Nop: {
       /*
-       * Objects referenced by the parameters in the past call to
-       * rtems_timer_fire_after() shall not be accessed by the
-       * rtems_timer_fire_after() call.
+       * The state of the timer shall not be modified.
        */
       T_eq_int( ctx->post_state, ctx->pre_state );
       break;
@@ -766,19 +708,15 @@ static void RtemsTimerReqFireAfter_Post_Interval_Check(
   switch ( state ) {
     case RtemsTimerReqFireAfter_Post_Interval_Param: {
       /*
-       * The Timer Service Routine shall be invoked the number of ticks (see
-       * tick), which are provided by the `ticks` parameter in the past call to
-       * rtems_timer_fire_after(), after a point in time during the execution
-       * of the rtems_timer_fire_after() call.
+       * The interval of the timer shall be the value of the `ticks` parameter.
        */
-      T_eq_int( ctx->ticks_till_fire, ctx->ticks_param );
+      T_eq_u32( ctx->post_scheduling_data.interval, ctx->ticks_param );
       break;
     }
 
     case RtemsTimerReqFireAfter_Post_Interval_Nop: {
       /*
-       * If and when the Timer Service Routine will be invoked shall not be
-       * changed by the past call to rtems_timer_fire_after().
+       * The interval of the timer shall not be modified.
        */
       /*
        * Whether the timer is scheduled has already been tested by the
@@ -796,6 +734,41 @@ static void RtemsTimerReqFireAfter_Post_Interval_Check(
   }
 }
 
+static void RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Check(
+  RtemsTimerReqFireAfter_Context                 *ctx,
+  RtemsTimerReqFireAfter_Post_ExpirationTimePoint state
+)
+{
+  switch ( state ) {
+    case RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Param: {
+      /*
+       * The expiration time point of the timer shall be the interval of the
+       * timer after a point in time during the call.
+       */
+      T_eq_int( ctx->ticks_till_fire, ctx->ticks_param );
+      break;
+    }
+
+    case RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Nop: {
+      /*
+       * The expiration time point of the timer shall not be modified.
+       */
+      /*
+       * Whether the timer is scheduled has already been tested by the
+       * "Nop" "State" post-condition above.
+       */
+      T_eq_u64(
+        ctx->post_scheduling_data.expire,
+        ctx->pre_scheduling_data.expire
+      );
+      break;
+    }
+
+    case RtemsTimerReqFireAfter_Post_ExpirationTimePoint_NA:
+      break;
+  }
+}
+
 static void RtemsTimerReqFireAfter_Post_Routine_Check(
   RtemsTimerReqFireAfter_Context     *ctx,
   RtemsTimerReqFireAfter_Post_Routine state
@@ -804,9 +777,8 @@ static void RtemsTimerReqFireAfter_Post_Routine_Check(
   switch ( state ) {
     case RtemsTimerReqFireAfter_Post_Routine_Param: {
       /*
-       * The function reference used to invoke the Timer Service Routine when
-       * the timer will fire shall be the one provided by the `routine`
-       * parameter in the past call to rtems_timer_fire_after().
+       * The Timer Service Routine of the timer shall be the function
+       * referenced by the `routine` parameter.
        */
       T_eq_int( ctx->invocations, 1 );
       break;
@@ -814,9 +786,7 @@ static void RtemsTimerReqFireAfter_Post_Routine_Check(
 
     case RtemsTimerReqFireAfter_Post_Routine_Nop: {
       /*
-       * The function reference used for any invocation of the Timer Service
-       * Routine shall not be changed by the past call to
-       * rtems_timer_fire_after().
+       * The Timer Service Routine of the timer shall not be modified.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.routine,
@@ -838,9 +808,8 @@ static void RtemsTimerReqFireAfter_Post_UserData_Check(
   switch ( state ) {
     case RtemsTimerReqFireAfter_Post_UserData_Param: {
       /*
-       * The user data argument for invoking the Timer Service Routine when the
-       * timer will fire shall be the one provided by the `user_data` parameter
-       * in the past call to rtems_timer_fire_after().
+       * The user data of the timer shall be the value of the `user_data`
+       * parameter.
        */
       T_eq_ptr( ctx->routine_user_data, ctx );
       break;
@@ -848,9 +817,7 @@ static void RtemsTimerReqFireAfter_Post_UserData_Check(
 
     case RtemsTimerReqFireAfter_Post_UserData_Nop: {
       /*
-       * The user data argument used for any invocation of the Timer Service
-       * Routine shall not be changed by the past call to
-       * rtems_timer_fire_after().
+       * The user data of the timer shall not be modified.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.user_data,
@@ -949,53 +916,49 @@ static void RtemsTimerReqFireAfter_Cleanup(
 
 static const RtemsTimerReqFireAfter_Entry
 RtemsTimerReqFireAfter_Entries[] = {
-  { 1, 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_NA,
-    RtemsTimerReqFireAfter_Post_Context_NA,
-    RtemsTimerReqFireAfter_Post_Clock_NA, RtemsTimerReqFireAfter_Post_State_NA,
+  { 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_InvNum,
+    RtemsTimerReqFireAfter_Post_Class_Nop,
+    RtemsTimerReqFireAfter_Post_State_Nop,
+    RtemsTimerReqFireAfter_Post_Interval_Nop,
+    RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Nop,
+    RtemsTimerReqFireAfter_Post_Routine_Nop,
+    RtemsTimerReqFireAfter_Post_UserData_Nop },
+  { 1, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_NA,
+    RtemsTimerReqFireAfter_Post_Class_NA, RtemsTimerReqFireAfter_Post_State_NA,
     RtemsTimerReqFireAfter_Post_Interval_NA,
+    RtemsTimerReqFireAfter_Post_ExpirationTimePoint_NA,
     RtemsTimerReqFireAfter_Post_Routine_NA,
     RtemsTimerReqFireAfter_Post_UserData_NA },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_InvNum,
-    RtemsTimerReqFireAfter_Post_Context_Nop,
-    RtemsTimerReqFireAfter_Post_Clock_Nop,
+  { 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_InvAddr,
+    RtemsTimerReqFireAfter_Post_Class_Nop,
     RtemsTimerReqFireAfter_Post_State_Nop,
     RtemsTimerReqFireAfter_Post_Interval_Nop,
+    RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Nop,
     RtemsTimerReqFireAfter_Post_Routine_Nop,
     RtemsTimerReqFireAfter_Post_UserData_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_InvAddr,
-    RtemsTimerReqFireAfter_Post_Context_Nop,
-    RtemsTimerReqFireAfter_Post_Clock_Nop,
-    RtemsTimerReqFireAfter_Post_State_Nop,
-    RtemsTimerReqFireAfter_Post_Interval_Nop,
-    RtemsTimerReqFireAfter_Post_Routine_Nop,
-    RtemsTimerReqFireAfter_Post_UserData_Nop },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_Ok,
-    RtemsTimerReqFireAfter_Post_Context_Interrupt,
-    RtemsTimerReqFireAfter_Post_Clock_Ticks,
+  { 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_Ok,
+    RtemsTimerReqFireAfter_Post_Class_Interval,
     RtemsTimerReqFireAfter_Post_State_Scheduled,
     RtemsTimerReqFireAfter_Post_Interval_Param,
+    RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Param,
     RtemsTimerReqFireAfter_Post_Routine_Param,
     RtemsTimerReqFireAfter_Post_UserData_Param },
-  { 0, 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_InvId,
-    RtemsTimerReqFireAfter_Post_Context_Nop,
-    RtemsTimerReqFireAfter_Post_Clock_Nop,
+  { 0, 0, 0, 0, 0, 0, RtemsTimerReqFireAfter_Post_Status_InvId,
+    RtemsTimerReqFireAfter_Post_Class_Nop,
     RtemsTimerReqFireAfter_Post_State_Nop,
     RtemsTimerReqFireAfter_Post_Interval_Nop,
+    RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Nop,
     RtemsTimerReqFireAfter_Post_Routine_Nop,
     RtemsTimerReqFireAfter_Post_UserData_Nop }
 };
 
 static const uint8_t
 RtemsTimerReqFireAfter_Map[] = {
-  3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 3,
-  3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 4, 4, 0, 0, 0, 0, 4, 4, 4, 4,
-  4, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 2, 0, 0, 0, 0, 2, 2, 2,
-  2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 2, 0, 0, 0, 0, 2, 2,
-  2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1,
-  1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0,
-  1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0,
-  0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0,
-  0, 0, 1, 1, 1, 1, 1, 1
+  3, 1, 1, 3, 3, 1, 3, 3, 3, 3, 3, 1, 3, 3, 3, 4, 1, 1, 4, 4, 1, 4, 4, 4, 4, 4,
+  1, 4, 4, 4, 2, 1, 1, 2, 2, 1, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 1, 2, 2, 1, 2,
+  2, 2, 2, 2, 1, 2, 2, 2, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1,
+  0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
+  0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0
 };
 
 /* clang-format on */
@@ -1039,20 +1002,19 @@ static void RtemsTimerReqFireAfter_TestVariant(
   RtemsTimerReqFireAfter_Pre_Ticks_Prepare( ctx, ctx->Map.pcs[ 0 ] );
   RtemsTimerReqFireAfter_Pre_Routine_Prepare( ctx, ctx->Map.pcs[ 1 ] );
   RtemsTimerReqFireAfter_Pre_Id_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  RtemsTimerReqFireAfter_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 3 ] );
-  RtemsTimerReqFireAfter_Pre_Clock_Prepare( ctx, ctx->Map.pcs[ 4 ] );
-  RtemsTimerReqFireAfter_Pre_State_Prepare( ctx, ctx->Map.pcs[ 5 ] );
+  RtemsTimerReqFireAfter_Pre_Class_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  RtemsTimerReqFireAfter_Pre_State_Prepare( ctx, ctx->Map.pcs[ 4 ] );
   RtemsTimerReqFireAfter_Action( ctx );
   RtemsTimerReqFireAfter_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
-  RtemsTimerReqFireAfter_Post_Context_Check(
-    ctx,
-    ctx->Map.entry.Post_Context
-  );
-  RtemsTimerReqFireAfter_Post_Clock_Check( ctx, ctx->Map.entry.Post_Clock );
+  RtemsTimerReqFireAfter_Post_Class_Check( ctx, ctx->Map.entry.Post_Class );
   RtemsTimerReqFireAfter_Post_State_Check( ctx, ctx->Map.entry.Post_State );
   RtemsTimerReqFireAfter_Post_Interval_Check(
     ctx,
     ctx->Map.entry.Post_Interval
+  );
+  RtemsTimerReqFireAfter_Post_ExpirationTimePoint_Check(
+    ctx,
+    ctx->Map.entry.Post_ExpirationTimePoint
   );
   RtemsTimerReqFireAfter_Post_Routine_Check(
     ctx,
@@ -1091,30 +1053,24 @@ T_TEST_CASE_FIXTURE( RtemsTimerReqFireAfter, &RtemsTimerReqFireAfter_Fixture )
         ++ctx->Map.pcs[ 2 ]
       ) {
         for (
-          ctx->Map.pcs[ 3 ] = RtemsTimerReqFireAfter_Pre_Context_None;
-          ctx->Map.pcs[ 3 ] < RtemsTimerReqFireAfter_Pre_Context_NA;
+          ctx->Map.pcs[ 3 ] = RtemsTimerReqFireAfter_Pre_Class_Dormant;
+          ctx->Map.pcs[ 3 ] < RtemsTimerReqFireAfter_Pre_Class_NA;
           ++ctx->Map.pcs[ 3 ]
         ) {
           for (
-            ctx->Map.pcs[ 4 ] = RtemsTimerReqFireAfter_Pre_Clock_None;
-            ctx->Map.pcs[ 4 ] < RtemsTimerReqFireAfter_Pre_Clock_NA;
+            ctx->Map.pcs[ 4 ] = RtemsTimerReqFireAfter_Pre_State_Inactive;
+            ctx->Map.pcs[ 4 ] < RtemsTimerReqFireAfter_Pre_State_NA;
             ++ctx->Map.pcs[ 4 ]
           ) {
-            for (
-              ctx->Map.pcs[ 5 ] = RtemsTimerReqFireAfter_Pre_State_Inactive;
-              ctx->Map.pcs[ 5 ] < RtemsTimerReqFireAfter_Pre_State_NA;
-              ++ctx->Map.pcs[ 5 ]
-            ) {
-              ctx->Map.entry = RtemsTimerReqFireAfter_PopEntry( ctx );
+            ctx->Map.entry = RtemsTimerReqFireAfter_PopEntry( ctx );
 
-              if ( ctx->Map.entry.Skip ) {
-                continue;
-              }
-
-              RtemsTimerReqFireAfter_Prepare( ctx );
-              RtemsTimerReqFireAfter_TestVariant( ctx );
-              RtemsTimerReqFireAfter_Cleanup( ctx );
+            if ( ctx->Map.entry.Skip ) {
+              continue;
             }
+
+            RtemsTimerReqFireAfter_Prepare( ctx );
+            RtemsTimerReqFireAfter_TestVariant( ctx );
+            RtemsTimerReqFireAfter_Cleanup( ctx );
           }
         }
       }

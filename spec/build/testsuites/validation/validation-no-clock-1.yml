@@ -99,6 +99,7 @@ source:
 - testsuites/validation/tc-timer-create.c
 - testsuites/validation/tc-timer-delete.c
 - testsuites/validation/tc-timer-fire-after.c
+- testsuites/validation/tc-timer-fire-invoke.c
 - testsuites/validation/tc-timer-fire-when-tod.c
 - testsuites/validation/tc-timer-fire-when.c
 - testsuites/validation/tc-timer-ident.c
