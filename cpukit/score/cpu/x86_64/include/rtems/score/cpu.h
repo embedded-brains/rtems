@@ -134,6 +134,8 @@ typedef struct {
 #define CPU_INTERRUPT_FRAME_R11 CPU_INTERRUPT_FRAME_R10 + 8
 #define CPU_INTERRUPT_FRAME_RSP CPU_INTERRUPT_FRAME_R11 + 8
 
+#define CPU_INTERRUPT_FRAME_RED_ZONE_SIZE 144
+
 #ifndef ASM
 
 /*
@@ -179,6 +181,14 @@ typedef struct {
    * in case the interrupt handler needs to align it.
    */
   uint8_t padding[8];
+
+  /**
+   * An interrupt entry may place the frame below the red zone of the
+   * interrupted context.  The red zone and the alignment of the frame take at
+   * most CPU_INTERRUPT_FRAME_RED_ZONE_SIZE bytes.  Under RTEMS_SMP, the
+   * context switch uses the frame in the per-CPU control as a stack.
+   */
+  uint8_t red_zone[CPU_INTERRUPT_FRAME_RED_ZONE_SIZE];
 } CPU_Interrupt_frame;
 
 extern Context_Control_fp _CPU_Null_fp_context;
@@ -196,7 +206,8 @@ extern Context_Control_fp _CPU_Null_fp_context;
   (CPU_INTERRUPT_FRAME_X86_64_SIZE       + \
    CPU_INTERRUPT_FRAME_PROLOGUE_SIZE     + \
    CPU_INTERRUPT_FRAME_CALLER_SAVED_SIZE + \
-   CPU_INTERRUPT_FRAME_PADDING_SIZE)
+   CPU_INTERRUPT_FRAME_PADDING_SIZE      + \
+   CPU_INTERRUPT_FRAME_RED_ZONE_SIZE)
 
 /*
  * When SMP is enabled, percpuasm.c has a similar assert, but since we use the
