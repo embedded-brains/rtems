@@ -36,6 +36,14 @@ HEAD_REF ?= HEAD
 REPOSITORY_URL ?= https://github.com/embedded-brains/rtems
 INSPECT_OPTIONS ?=
 
+# The overlay of OVERLAY_BRANCH consists of the top-level paths of
+# OVERLAY_SOURCE which neither OVERLAY_UPSTREAM nor its merge base with
+# OVERLAY_SOURCE has.
+OVERLAY_REMOTE ?= origin
+OVERLAY_BRANCH ?= $(OVERLAY_REMOTE)/rtems.org/ci
+OVERLAY_SOURCE ?= $(OVERLAY_REMOTE)/eb/main
+OVERLAY_UPSTREAM ?= $(OVERLAY_REMOTE)/rtems.org/main
+
 WORK_TOOLS ?= $(CURDIR)/work-tools/$(RTEMS_VERSION)
 WORK_ARCH ?= aarch64
 WORK_BSP ?= zynqmp_apu
@@ -191,6 +199,47 @@ check-commits: | prepare
 	if test -z "$$base"; then base="$$(git merge-base "$(HEAD_REF)" "$(HEAD_REF)@{upstream}")"; fi
 	python3 ./.github/inspect_changes.py $(INSPECT_OPTIONS) "$(REPOSITORY_URL)" "$$base" "$(HEAD_REF)"
 .PHONY: check-commits
+
+# Copy the overlay of OVERLAY_SOURCE into a checkout of OVERLAY_BRANCH and
+# commit it.  A maintainer pushes the commit.
+overlay:
+	set -e
+	export LC_ALL=C
+	git fetch -q "$(OVERLAY_REMOTE)"
+	for ref in "$(OVERLAY_BRANCH)" "$(OVERLAY_SOURCE)" "$(OVERLAY_UPSTREAM)"; do
+	  if ! git rev-parse -q --verify "$$ref^{commit}" >/dev/null; then
+	    echo "$$ref does not exist" >&2
+	    exit 1
+	  fi
+	done
+	if test "$$(git rev-parse HEAD)" != "$$(git rev-parse "$(OVERLAY_BRANCH)")"; then
+	  echo "HEAD is not $(OVERLAY_BRANCH)" >&2
+	  exit 1
+	fi
+	if ! git diff --quiet HEAD; then
+	  echo "The working tree has changes" >&2
+	  exit 1
+	fi
+	base="$$(git merge-base "$(OVERLAY_SOURCE)" "$(OVERLAY_UPSTREAM)")"
+	upstream="$$(mktemp)"
+	trap 'rm -f "$$upstream"' EXIT
+	{ git ls-tree --name-only "$(OVERLAY_UPSTREAM)"; git ls-tree --name-only "$$base"; } | sort -u >"$$upstream"
+	old="$$(git ls-tree --name-only HEAD | sort | comm -23 - "$$upstream")"
+	new="$$(git ls-tree --name-only "$(OVERLAY_SOURCE)" | sort | comm -23 - "$$upstream")"
+	for path in $$old; do
+	  if ! echo "$$new" | grep -qxF -- "$$path"; then git rm -r -q -- "$$path"; fi
+	done
+	echo "$$new" | xargs git rm -r -q --ignore-unmatch --
+	echo "$$new" | xargs git checkout "$(OVERLAY_SOURCE)" --
+	if git diff --cached --quiet; then
+	  echo "The overlay matches $(OVERLAY_SOURCE)."
+	  exit 0
+	fi
+	printf '%s\n' 'ci: Update the overlay of eb/main' '' \
+	  'The overlay of rtems.org/ci did not match eb/main.  Copy the' \
+	  'top-level paths of eb/main which the rtems.org repository does' \
+	  'not have.' | git commit -q -s -F -
+.PHONY: overlay
 
 $(WORK_TOOLS_MARKER): | prepare
 	mkdir -p src

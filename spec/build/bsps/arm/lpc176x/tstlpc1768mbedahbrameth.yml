@@ -16,6 +16,7 @@ actions:
     - dhrystone
     - dup2
     - example
+    - exampleopenmp
     - exampletrace
     - fatal-workspace-too-large-tls-size
     - fcntl
