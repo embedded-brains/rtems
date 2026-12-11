@@ -39,6 +39,27 @@
 #define GDT_CODE_SEG_OFFSET 0x8
 #define GDT_DATA_SEG_OFFSET 0x10
 
+/**
+ * @brief Interrupt stack table entry used by the NMI.
+ */
+#define AMD64_IST_INDEX_NMI 3
+
+/**
+ * @brief Interrupt stack table entry used by the double fault.
+ */
+#define AMD64_IST_INDEX_DOUBLE_FAULT 4
+
+/**
+ * @brief Interrupt stack table entry used by the machine check.
+ */
+#define AMD64_IST_INDEX_MACHINE_CHECK 5
+
+/**
+ * @brief Size in bytes of the NMI, double fault and machine check stacks of
+ *   each processor.
+ */
+#define AMD64_EXCEPTION_STACK_SIZE 4096
+
 #ifndef ASM
 #include <rtems/score/basedefs.h>
 

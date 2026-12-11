@@ -97,6 +97,12 @@ static const uintptr_t amd64_exceptions[BSP_VECTOR_APIC_FIRST] = {
   (uintptr_t) amd64_exception_prologue_31
 };
 
+#define AMD64_VECTOR_NMI 2
+
+#define AMD64_VECTOR_DOUBLE_FAULT 8
+
+#define AMD64_VECTOR_MACHINE_CHECK 18
+
 /* Defined in isr_handler.S */
 extern char amd64_interrupt_entries[];
 
@@ -340,6 +346,25 @@ uintptr_t amd64_get_handler_from_idt(uint32_t vector)
   return handler;
 }
 
+/*
+ * The IF flag does not mask the NMI and the machine check, and a double fault
+ * may come from an invalid stack.  These vectors run on a stack of their own.
+ * The function returns zero for all other vectors.
+ */
+static uint8_t amd64_exception_stack_index(uint32_t vector)
+{
+  switch (vector) {
+    case AMD64_VECTOR_NMI:
+      return AMD64_IST_INDEX_NMI;
+    case AMD64_VECTOR_DOUBLE_FAULT:
+      return AMD64_IST_INDEX_DOUBLE_FAULT;
+    case AMD64_VECTOR_MACHINE_CHECK:
+      return AMD64_IST_INDEX_MACHINE_CHECK;
+    default:
+      return 0;
+  }
+}
+
 void amd64_install_raw_interrupt(
   uint32_t vector, uintptr_t new_handler, uintptr_t *old_handler
 )
@@ -349,6 +374,8 @@ void amd64_install_raw_interrupt(
     new_handler,
     IDT_INTERRUPT_GATE | IDT_PRESENT
   );
+
+  new_desc.interrupt_stack_table = amd64_exception_stack_index(vector);
   amd64_idt[vector] = new_desc;
 }
 

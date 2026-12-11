@@ -71,6 +71,26 @@ typedef struct {
 static amd64_task_state_segment amd64_tss[AMD64_PROCESSOR_COUNT];
 
 /*
+ * The NMI, the double fault and the machine check have one stack each.  The
+ * processor blocks a nested NMI and shuts down on a nested double fault or
+ * machine check, so none of these stacks is in use twice while the fatal error
+ * handler runs with interrupts disabled.  bsp_reset() enables interrupts, so a
+ * thread dispatch may suspend the handler on its stack.  A second NMI, double
+ * fault or machine check on the same processor then overwrites this stack.
+ *
+ * TODO: A libdebugger backend will need a stack of its own for the debug
+ * exception in the future.
+ */
+static uint8_t amd64_nmi_stacks[AMD64_PROCESSOR_COUNT]
+    [AMD64_EXCEPTION_STACK_SIZE] RTEMS_ALIGNED(16);
+
+static uint8_t amd64_double_fault_stacks[AMD64_PROCESSOR_COUNT]
+    [AMD64_EXCEPTION_STACK_SIZE] RTEMS_ALIGNED(16);
+
+static uint8_t amd64_machine_check_stacks[AMD64_PROCESSOR_COUNT]
+    [AMD64_EXCEPTION_STACK_SIZE] RTEMS_ALIGNED(16);
+
+/*
  * The processor sets the busy flag of a task state segment descriptor when it
  * loads the task register.
  */
@@ -96,6 +116,12 @@ void amd64_load_task_state_segment(uint32_t cpu_index)
     uint32_t limit = sizeof(*tss) - 1;
     uint16_t selector = (uint16_t) (index * sizeof(gdt_entry));
 
+    tss->ist[AMD64_IST_INDEX_NMI - 1] = (uint64_t)
+        &amd64_nmi_stacks[cpu_index][AMD64_EXCEPTION_STACK_SIZE];
+    tss->ist[AMD64_IST_INDEX_DOUBLE_FAULT - 1] = (uint64_t)
+        &amd64_double_fault_stacks[cpu_index][AMD64_EXCEPTION_STACK_SIZE];
+    tss->ist[AMD64_IST_INDEX_MACHINE_CHECK - 1] = (uint64_t)
+        &amd64_machine_check_stacks[cpu_index][AMD64_EXCEPTION_STACK_SIZE];
     tss->io_map_base = sizeof(*tss);
 
     /* The first entry has the layout of a segment descriptor */
