@@ -15,5 +15,5 @@ links:
 rationale: null
 requirement-type: functional
 text: |
-  The mutex may be acquired recursively.
+  A recursive mutex shall allow its owner to seize the mutex recursively.
 type: requirement

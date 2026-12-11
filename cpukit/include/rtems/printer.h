@@ -114,7 +114,7 @@ typedef int ( *rtems_print_printer )( void *, const char *, va_list );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_print_printer_fprintf( rtems_printer *printer, FILE *file );
@@ -161,7 +161,7 @@ void rtems_print_printer_fprintf_putc( rtems_printer *printer );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_print_printer_printf( rtems_printer *printer );
@@ -181,7 +181,7 @@ void rtems_print_printer_printf( rtems_printer *printer );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_print_printer_printk( rtems_printer *printer );
@@ -229,7 +229,7 @@ struct rtems_printer {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_print_printer_empty( rtems_printer *printer )
@@ -260,7 +260,7 @@ static inline void rtems_print_printer_empty( rtems_printer *printer )
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline bool rtems_print_printer_valid( const rtems_printer *printer )
@@ -431,7 +431,7 @@ void rtems_printer_task_drain( rtems_printer_task_context *context );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_printer_task_initialize(
@@ -466,7 +466,7 @@ static inline void rtems_printer_task_initialize(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_printer_task_set_buffer_count(
@@ -498,7 +498,7 @@ static inline void rtems_printer_task_set_buffer_count(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_printer_task_set_buffer_size(
@@ -530,7 +530,7 @@ static inline void rtems_printer_task_set_buffer_size(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_printer_task_set_buffer_table(
@@ -563,7 +563,7 @@ static inline void rtems_printer_task_set_buffer_table(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_printer_task_set_file_descriptor(
@@ -595,7 +595,7 @@ static inline void rtems_printer_task_set_file_descriptor(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_printer_task_set_priority(
@@ -627,7 +627,7 @@ static inline void rtems_printer_task_set_priority(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_printer_task_set_stack_size(

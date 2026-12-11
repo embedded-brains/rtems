@@ -115,7 +115,7 @@ extern "C" {
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_signal_catch(
@@ -176,11 +176,11 @@ rtems_status_code rtems_signal_catch(
  *
  * - The directive may be called from within task context.
  *
- * - When the directive operates on a local object, the directive will not
+ * - While the directive operates on a local object, the directive does not
  *   cause the calling task to be preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */

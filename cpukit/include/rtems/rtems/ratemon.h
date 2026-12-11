@@ -307,7 +307,7 @@ rtems_status_code rtems_rate_monotonic_create( rtems_name name, rtems_id *id );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_rate_monotonic_ident( rtems_name name, rtems_id *id );
@@ -339,7 +339,7 @@ rtems_status_code rtems_rate_monotonic_ident( rtems_name name, rtems_id *id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive may be used exclusively by the task which created the
  *   associated object.
@@ -498,7 +498,7 @@ rtems_status_code rtems_rate_monotonic_period(
  *
  * - The directive may be called from within interrupt context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_rate_monotonic_get_status(
@@ -560,7 +560,7 @@ rtems_status_code rtems_rate_monotonic_get_status(
  *
  * - The directive may be called from within interrupt context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_rate_monotonic_get_statistics(
@@ -593,7 +593,7 @@ rtems_status_code rtems_rate_monotonic_get_statistics(
  *
  * - The directive may be called from within interrupt context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_rate_monotonic_reset_statistics( rtems_id id );

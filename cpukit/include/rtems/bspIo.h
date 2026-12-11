@@ -214,7 +214,7 @@ extern BSP_output_char_function_type BSP_output_char;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_putc( char c );
@@ -239,7 +239,7 @@ void rtems_putc( char c );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_put_char( int c, void *unused );
@@ -277,7 +277,7 @@ void rtems_put_char( int c, void *unused );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int putk( const char *s );
@@ -313,7 +313,7 @@ int putk( const char *s );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - Formatting of floating point numbers is not supported.
  * @endparblock
@@ -351,7 +351,7 @@ RTEMS_PRINTFLIKE( 1, 2 ) int printk( const char *fmt, ... );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - Formatting of floating point numbers is not supported.
  * @endparblock
@@ -391,7 +391,7 @@ int vprintk( const char *fmt, va_list ap );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - Formatting of floating point numbers is not supported.
  * @endparblock
@@ -448,7 +448,7 @@ extern BSP_polling_getchar_function_type BSP_poll_char;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int getchark( void );

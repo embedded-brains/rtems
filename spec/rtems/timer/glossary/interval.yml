@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: interval
+text: |
+  The interval of a timer is the count of clock ticks from the scheduling of the
+  timer to its ${../glossary/expirationtimepoint:/term}. A timer has an interval
+  only while it is a ${../if/interval:/name} or ${../if/interval-on-task:/name}
+  class timer.
+type: glossary

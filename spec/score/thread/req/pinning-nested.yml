@@ -9,5 +9,6 @@ links:
 rationale: null
 requirement-type: functional
 text: |
-  A thread may be pinned more than once at a time.
+  While a thread is pinned, when the thread is pinned, the system shall keep the
+  thread pinned until the thread is unpinned as often as it was pinned.
 type: requirement

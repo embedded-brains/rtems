@@ -84,7 +84,7 @@ struct rtems_printer;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int rtems_cpu_info_report( const struct rtems_printer *printer );

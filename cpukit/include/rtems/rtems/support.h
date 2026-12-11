@@ -94,7 +94,7 @@ extern "C" {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define RTEMS_MICROSECONDS_TO_TICKS( _us ) \
@@ -123,7 +123,7 @@ extern "C" {
  *   C/C++ constant expressions. In addition, a function implementation of the
  *   directive exists for bindings to other programming languages.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define RTEMS_MILLISECONDS_TO_MICROSECONDS( _ms ) ( ( _ms ) * 1000UL )
@@ -153,7 +153,7 @@ extern "C" {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define RTEMS_MILLISECONDS_TO_TICKS( _ms ) \
@@ -176,7 +176,7 @@ extern "C" {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline bool rtems_is_name_valid( rtems_name name )
@@ -207,7 +207,7 @@ static inline bool rtems_is_name_valid( rtems_name name )
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_name_to_characters(

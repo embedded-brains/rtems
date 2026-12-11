@@ -10,8 +10,9 @@ term: fire
 text: |
   A timer fires when ${/glossary/rtems:/term} in an ${/glossary/interrupt:/term}
   detects that the ${../glossary/scheduled:/term} point in time has arrived to
-  invoke the ${../glossary/timerserviceroutine:/term} of the timer. Timer in
-  ${../glossary/servercontext:/term} may not immediately execute the
-  ${../glossary/timerserviceroutine:/term} due to ${../glossary/state:/term}
-  ${../glossary/pending:/term}.
+  invoke the ${../glossary/timerserviceroutine:/term} of the timer. The system
+  can invoke the ${../glossary/timerserviceroutine:/term} of a
+  ${../if/interval-on-task:/name} or ${../if/time-of-day-on-task:/name} class
+  timer later than the timer fires, because the timer can be in
+  ${../glossary/pending:/term} ${../glossary/state:/term}.
 type: glossary

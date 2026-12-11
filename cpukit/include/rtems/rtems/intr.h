@@ -171,7 +171,7 @@ typedef void ( *rtems_isr_entry )( void * );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive is only available where the target architecture support
  *   enabled simple vectored interrupts.
@@ -249,10 +249,10 @@ rtems_status_code rtems_interrupt_catch(
    *
    * - The directive may be called from within any runtime context.
    *
-   * - The directive will not cause the calling task to be preempted.
+   * - The directive does not cause the calling task to be preempted.
    *
    * - Where the system was built with SMP support enabled, the directive is not
-   *   available. Its use will result in compiler warnings and linker errors. The
+   *   available. Its use results in a compile time error. The
    *   rtems_interrupt_local_disable() and rtems_interrupt_local_enable()
    *   directives are available in all build configurations.
    * @endparblock
@@ -296,7 +296,7 @@ rtems_status_code rtems_interrupt_catch(
    *
    * - The directive may be called from within any runtime context.
    *
-   * - The directive will not cause the calling task to be preempted.
+   * - The directive does not cause the calling task to be preempted.
    *
    * - While at least one maskable interrupt is pending, when the directive
    *   enables maskable interrupts, the pending interrupts are immediately
@@ -304,7 +304,7 @@ rtems_status_code rtems_interrupt_catch(
    *   which may preempt the calling task.
    *
    * - Where the system was built with SMP support enabled, the directive is not
-   *   available. Its use will result in compiler warnings and linker errors. The
+   *   available. Its use results in a compile time error. The
    *   rtems_interrupt_local_disable() and rtems_interrupt_local_enable()
    *   directives are available in all build configurations.
    * @endparblock
@@ -349,10 +349,10 @@ rtems_status_code rtems_interrupt_catch(
    *
    * - The directive may be called from within any runtime context.
    *
-   * - The directive will not cause the calling task to be preempted.
+   * - The directive does not cause the calling task to be preempted.
    *
    * - Where the system was built with SMP support enabled, the directive is not
-   *   available. Its use will result in compiler warnings and linker errors. The
+   *   available. Its use results in a compile time error. The
    *   rtems_interrupt_local_disable() and rtems_interrupt_local_enable()
    *   directives are available in all build configurations.
    * @endparblock
@@ -427,7 +427,7 @@ rtems_status_code rtems_interrupt_catch(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define rtems_interrupt_local_disable( _isr_cookie ) \
@@ -462,7 +462,7 @@ rtems_status_code rtems_interrupt_catch(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - While at least one maskable interrupt is pending, when the directive
  *   enables maskable interrupts, the pending interrupts are immediately
@@ -498,7 +498,7 @@ rtems_status_code rtems_interrupt_catch(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define rtems_interrupt_is_in_progress() _ISR_Is_in_progress()
@@ -614,7 +614,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall not be called while a processor owns the lock or waits
  *   for the lock. Calling the directive under this condition is undefined
@@ -685,7 +685,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall not be called by a processor which owns the lock.
  *   Calling the directive under this condition is undefined behaviour.
@@ -733,7 +733,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - While at least one maskable interrupt is pending, when the directive
  *   enables maskable interrupts, the pending interrupts are immediately
@@ -798,7 +798,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall not be called by a processor which owns the lock.
  *   Calling the directive under this condition is undefined behaviour.
@@ -853,7 +853,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall be called by the processor which owns the lock, with
  *   the lock context which the processor used to acquire the lock. Calling the
@@ -899,7 +899,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define rtems_interrupt_lock_interrupt_disable( _lock_context ) \
@@ -926,7 +926,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - While at least one maskable interrupt is pending, when the directive
  *   enables maskable interrupts, the pending interrupts are immediately
@@ -1280,7 +1280,7 @@ typedef struct rtems_interrupt_entry {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_interrupt_entry_initialize(
@@ -1664,7 +1664,7 @@ rtems_status_code rtems_interrupt_handler_remove(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_vector_is_enabled(
@@ -1711,7 +1711,7 @@ rtems_status_code rtems_interrupt_vector_is_enabled(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_vector_enable( rtems_vector_number vector );
@@ -1755,7 +1755,7 @@ rtems_status_code rtems_interrupt_vector_enable( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_vector_disable( rtems_vector_number vector );
@@ -1806,7 +1806,7 @@ rtems_status_code rtems_interrupt_vector_disable( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_is_pending(
@@ -1846,7 +1846,7 @@ rtems_status_code rtems_interrupt_is_pending(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_raise( rtems_vector_number vector );
@@ -1892,7 +1892,7 @@ rtems_status_code rtems_interrupt_raise( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_raise_on(
@@ -1932,7 +1932,7 @@ rtems_status_code rtems_interrupt_raise_on(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_clear( rtems_vector_number vector );
@@ -1975,7 +1975,7 @@ rtems_status_code rtems_interrupt_clear( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_get_priority(
@@ -2083,7 +2083,7 @@ rtems_status_code rtems_interrupt_get_priority(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_set_priority(
@@ -2131,7 +2131,7 @@ rtems_status_code rtems_interrupt_set_priority(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_get_affinity(
@@ -2193,7 +2193,7 @@ rtems_status_code rtems_interrupt_get_affinity(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_set_affinity(
@@ -2424,7 +2424,7 @@ typedef struct {
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_get_attributes(
@@ -3366,7 +3366,7 @@ rtems_status_code rtems_interrupt_server_entry_initialize(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The interrupt server entry shall have been initialized by
  *   rtems_interrupt_server_entry_initialize() and further optional calls to
@@ -3682,7 +3682,7 @@ rtems_status_code rtems_interrupt_server_request_initialize(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The interrupt server request shall have been initialized by
  *   rtems_interrupt_server_request_initialize().

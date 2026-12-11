@@ -58,18 +58,13 @@ typedef enum {
 } RtemsTimerReqCancel_Pre_Id;
 
 typedef enum {
-  RtemsTimerReqCancel_Pre_Context_None,
-  RtemsTimerReqCancel_Pre_Context_Interrupt,
-  RtemsTimerReqCancel_Pre_Context_Server,
-  RtemsTimerReqCancel_Pre_Context_NA
-} RtemsTimerReqCancel_Pre_Context;
-
-typedef enum {
-  RtemsTimerReqCancel_Pre_Clock_None,
-  RtemsTimerReqCancel_Pre_Clock_Ticks,
-  RtemsTimerReqCancel_Pre_Clock_Realtime,
-  RtemsTimerReqCancel_Pre_Clock_NA
-} RtemsTimerReqCancel_Pre_Clock;
+  RtemsTimerReqCancel_Pre_Class_Dormant,
+  RtemsTimerReqCancel_Pre_Class_Interval,
+  RtemsTimerReqCancel_Pre_Class_IntervalOnTask,
+  RtemsTimerReqCancel_Pre_Class_TimeOfDay,
+  RtemsTimerReqCancel_Pre_Class_TimeOfDayOnTask,
+  RtemsTimerReqCancel_Pre_Class_NA
+} RtemsTimerReqCancel_Pre_Class;
 
 typedef enum {
   RtemsTimerReqCancel_Pre_State_Inactive,
@@ -85,20 +80,9 @@ typedef enum {
 } RtemsTimerReqCancel_Post_Status;
 
 typedef enum {
-  RtemsTimerReqCancel_Post_Context_None,
-  RtemsTimerReqCancel_Post_Context_Interrupt,
-  RtemsTimerReqCancel_Post_Context_Server,
-  RtemsTimerReqCancel_Post_Context_Nop,
-  RtemsTimerReqCancel_Post_Context_NA
-} RtemsTimerReqCancel_Post_Context;
-
-typedef enum {
-  RtemsTimerReqCancel_Post_Clock_None,
-  RtemsTimerReqCancel_Post_Clock_Ticks,
-  RtemsTimerReqCancel_Post_Clock_Realtime,
-  RtemsTimerReqCancel_Post_Clock_Nop,
-  RtemsTimerReqCancel_Post_Clock_NA
-} RtemsTimerReqCancel_Post_Clock;
+  RtemsTimerReqCancel_Post_Class_Nop,
+  RtemsTimerReqCancel_Post_Class_NA
+} RtemsTimerReqCancel_Post_Class;
 
 typedef enum {
   RtemsTimerReqCancel_Post_State_Inactive,
@@ -106,16 +90,32 @@ typedef enum {
   RtemsTimerReqCancel_Post_State_NA
 } RtemsTimerReqCancel_Post_State;
 
+typedef enum {
+  RtemsTimerReqCancel_Post_Interval_Nop,
+  RtemsTimerReqCancel_Post_Interval_NA
+} RtemsTimerReqCancel_Post_Interval;
+
+typedef enum {
+  RtemsTimerReqCancel_Post_Routine_Nop,
+  RtemsTimerReqCancel_Post_Routine_NA
+} RtemsTimerReqCancel_Post_Routine;
+
+typedef enum {
+  RtemsTimerReqCancel_Post_UserData_Nop,
+  RtemsTimerReqCancel_Post_UserData_NA
+} RtemsTimerReqCancel_Post_UserData;
+
 typedef struct {
   uint16_t Skip : 1;
   uint16_t Pre_Id_NA : 1;
-  uint16_t Pre_Context_NA : 1;
-  uint16_t Pre_Clock_NA : 1;
+  uint16_t Pre_Class_NA : 1;
   uint16_t Pre_State_NA : 1;
   uint16_t Post_Status : 2;
-  uint16_t Post_Context : 3;
-  uint16_t Post_Clock : 3;
+  uint16_t Post_Class : 1;
   uint16_t Post_State : 2;
+  uint16_t Post_Interval : 1;
+  uint16_t Post_Routine : 1;
+  uint16_t Post_UserData : 1;
 } RtemsTimerReqCancel_Entry;
 
 typedef enum {
@@ -150,15 +150,14 @@ typedef struct {
   int invocations;
 
   /**
-   * @brief This member specifies which pre-condition context (none, interrupt
-   *   context, server context) must be created before the cancel action gets
-   *   executed.
+   * @brief This member specifies the kind of the scheduling directive which
+   *   the pre-condition of the timer class calls.
    */
   PreConditionContext pre_cond_contex;
 
   /**
-   * @brief This member stores RTEMS internal clock and context settings of the
-   *   timer before the execution of the test action.
+   * @brief This member stores the timer class of the timer before the
+   *   execution of the test action.
    */
   Timer_Classes pre_class;
 
@@ -174,11 +173,23 @@ typedef struct {
    */
   Timer_States post_state;
 
+  /**
+   * @brief This member stores the scheduling data of the timer before the
+   *   execution of the test action.
+   */
+  Timer_Scheduling_Data pre_scheduling_data;
+
+  /**
+   * @brief This member stores the scheduling data of the timer after the
+   *   execution of the test action.
+   */
+  Timer_Scheduling_Data post_scheduling_data;
+
   struct {
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 4 ];
+    size_t pcs[ 3 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -208,19 +219,21 @@ static RtemsTimerReqCancel_Context RtemsTimerReqCancel_Instance;
 static const char *const RtemsTimerReqCancel_PreDesc_Id[] =
   { "Valid", "Invalid", "NA" };
 
-static const char *const RtemsTimerReqCancel_PreDesc_Context[] =
-  { "None", "Interrupt", "Server", "NA" };
-
-static const char *const RtemsTimerReqCancel_PreDesc_Clock[] =
-  { "None", "Ticks", "Realtime", "NA" };
+static const char *const RtemsTimerReqCancel_PreDesc_Class[] = {
+  "Dormant",
+  "Interval",
+  "IntervalOnTask",
+  "TimeOfDay",
+  "TimeOfDayOnTask",
+  "NA"
+};
 
 static const char *const RtemsTimerReqCancel_PreDesc_State[] =
   { "Inactive", "Scheduled", "Pending", "NA" };
 
 static const char *const *const RtemsTimerReqCancel_PreDesc[] = {
   RtemsTimerReqCancel_PreDesc_Id,
-  RtemsTimerReqCancel_PreDesc_Context,
-  RtemsTimerReqCancel_PreDesc_Clock,
+  RtemsTimerReqCancel_PreDesc_Class,
   RtemsTimerReqCancel_PreDesc_State,
   NULL
 };
@@ -274,61 +287,28 @@ static void RtemsTimerReqCancel_Pre_Id_Prepare(
   }
 }
 
-static void RtemsTimerReqCancel_Pre_Context_Prepare(
-  RtemsTimerReqCancel_Context    *ctx,
-  RtemsTimerReqCancel_Pre_Context state
+static void RtemsTimerReqCancel_Pre_Class_Prepare(
+  RtemsTimerReqCancel_Context  *ctx,
+  RtemsTimerReqCancel_Pre_Class state
 )
 {
   switch ( state ) {
-    case RtemsTimerReqCancel_Pre_Context_None: {
+    case RtemsTimerReqCancel_Pre_Class_Dormant: {
       /*
-       * While the Timer Service Routine has never been scheduled since
-       * creation of the timer. See also none.
+       * While the timer class of the timer is TIMER_DORMANT.
        */
       ctx->pre_cond_contex = PRE_NONE;
-      break;
-    }
 
-    case RtemsTimerReqCancel_Pre_Context_Interrupt: {
-      /*
-       * While the timer is in interrupt context.
-       */
-      ctx->pre_cond_contex = PRE_INTERRUPT;
-      break;
-    }
-
-    case RtemsTimerReqCancel_Pre_Context_Server: {
-      /*
-       * While the timer is in server context.
-       */
-      ctx->pre_cond_contex = PRE_SERVER;
-      break;
-    }
-
-    case RtemsTimerReqCancel_Pre_Context_NA:
-      break;
-  }
-}
-
-static void RtemsTimerReqCancel_Pre_Clock_Prepare(
-  RtemsTimerReqCancel_Context  *ctx,
-  RtemsTimerReqCancel_Pre_Clock state
-)
-{
-  switch ( state ) {
-    case RtemsTimerReqCancel_Pre_Clock_None: {
-      /*
-       * While the timer has never been scheduled since creation of the timer.
-       */
       T_eq_int( ctx->pre_cond_contex, PRE_NONE );
       break;
     }
 
-    case RtemsTimerReqCancel_Pre_Clock_Ticks: {
+    case RtemsTimerReqCancel_Pre_Class_Interval: {
       /*
-       * While the clock used to determine when the timer will fire is the
-       * ticks based clock.
+       * While the timer class of the timer is TIMER_INTERVAL.
        */
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
 
       if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
@@ -350,11 +330,39 @@ static void RtemsTimerReqCancel_Pre_Clock_Prepare(
       break;
     }
 
-    case RtemsTimerReqCancel_Pre_Clock_Realtime: {
+    case RtemsTimerReqCancel_Pre_Class_IntervalOnTask: {
       /*
-       * While the clock used to determine when the timer will fire is the
-       * realtime clock.
+       * While the timer class of the timer is TIMER_INTERVAL_ON_TASK.
        */
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        status = rtems_timer_fire_after(
+          ctx->timer_id,
+          1,
+          TimerServiceRoutine,
+          ctx
+        );
+      } else {
+        status = rtems_timer_server_fire_after(
+          ctx->timer_id,
+          1,
+          TimerServiceRoutine,
+          ctx
+        );
+      }
+      T_rsc_success( status );
+      break;
+    }
+
+    case RtemsTimerReqCancel_Pre_Class_TimeOfDay: {
+      /*
+       * While the timer class of the timer is TIMER_TIME_OF_DAY.
+       */
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
 
       if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
@@ -376,7 +384,34 @@ static void RtemsTimerReqCancel_Pre_Clock_Prepare(
       break;
     }
 
-    case RtemsTimerReqCancel_Pre_Clock_NA:
+    case RtemsTimerReqCancel_Pre_Class_TimeOfDayOnTask: {
+      /*
+       * While the timer class of the timer is TIMER_TIME_OF_DAY_ON_TASK.
+       */
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        status = rtems_timer_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutine,
+          ctx
+        );
+      } else {
+        status = rtems_timer_server_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutine,
+          ctx
+        );
+      }
+      T_rsc_success( status );
+      break;
+    }
+
+    case RtemsTimerReqCancel_Pre_Class_NA:
       break;
   }
 }
@@ -453,101 +488,24 @@ static void RtemsTimerReqCancel_Post_Status_Check(
   }
 }
 
-static void RtemsTimerReqCancel_Post_Context_Check(
-  RtemsTimerReqCancel_Context     *ctx,
-  RtemsTimerReqCancel_Post_Context state
-)
-{
-  Timer_Classes class;
-  class = GetTimerClass( ctx->timer_id );
-
-  switch ( state ) {
-    case RtemsTimerReqCancel_Post_Context_None: {
-      /*
-       * The timer shall have never been scheduled. See also none.
-       */
-      T_eq_int( class, TIMER_DORMANT );
-      break;
-    }
-
-    case RtemsTimerReqCancel_Post_Context_Interrupt: {
-      /*
-       * The timer shall be in interrupt context.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, 0 );
-      break;
-    }
-
-    case RtemsTimerReqCancel_Post_Context_Server: {
-      /*
-       * The timer shall be in server context.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, TIMER_CLASS_BIT_ON_TASK );
-      break;
-    }
-
-    case RtemsTimerReqCancel_Post_Context_Nop: {
-      /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_cancel() shall not be accessed by the rtems_timer_cancel()
-       * call. See also Nop.
-       */
-      T_eq_int( class, ctx->pre_class );
-      break;
-    }
-
-    case RtemsTimerReqCancel_Post_Context_NA:
-      break;
-  }
-}
-
-static void RtemsTimerReqCancel_Post_Clock_Check(
+static void RtemsTimerReqCancel_Post_Class_Check(
   RtemsTimerReqCancel_Context   *ctx,
-  RtemsTimerReqCancel_Post_Clock state
+  RtemsTimerReqCancel_Post_Class state
 )
 {
   Timer_Classes class;
   class = GetTimerClass( ctx->timer_id );
 
   switch ( state ) {
-    case RtemsTimerReqCancel_Post_Clock_None: {
+    case RtemsTimerReqCancel_Post_Class_Nop: {
       /*
-       * The timer shall have never been scheduled.
-       */
-      T_eq_int( class, TIMER_DORMANT );
-      break;
-    }
-
-    case RtemsTimerReqCancel_Post_Clock_Ticks: {
-      /*
-       * The timer shall use the ticks based clock.
-       */
-      T_eq_int( class & TIMER_CLASS_BIT_TIME_OF_DAY, 0 );
-      break;
-    }
-
-    case RtemsTimerReqCancel_Post_Clock_Realtime: {
-      /*
-       * The timer shall use the realtime clock.
-       */
-      T_eq_int(
-        class & TIMER_CLASS_BIT_TIME_OF_DAY,
-        TIMER_CLASS_BIT_TIME_OF_DAY
-      );
-      break;
-    }
-
-    case RtemsTimerReqCancel_Post_Clock_Nop: {
-      /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_cancel() shall not be accessed by the rtems_timer_cancel()
-       * call.
+       * The timer class of the timer shall not be modified. See also Nop.
        */
       T_eq_int( class, ctx->pre_class );
       break;
     }
 
-    case RtemsTimerReqCancel_Post_Clock_NA:
+    case RtemsTimerReqCancel_Post_Class_NA:
       break;
   }
 }
@@ -570,15 +528,79 @@ static void RtemsTimerReqCancel_Post_State_Check(
 
     case RtemsTimerReqCancel_Post_State_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_cancel() shall not be accessed by the rtems_timer_cancel()
-       * call.
+       * The state of the timer shall not be modified.
        */
       T_eq_int( ctx->post_state, ctx->pre_state );
       break;
     }
 
     case RtemsTimerReqCancel_Post_State_NA:
+      break;
+  }
+}
+
+static void RtemsTimerReqCancel_Post_Interval_Check(
+  RtemsTimerReqCancel_Context      *ctx,
+  RtemsTimerReqCancel_Post_Interval state
+)
+{
+  switch ( state ) {
+    case RtemsTimerReqCancel_Post_Interval_Nop: {
+      /*
+       * The interval of the timer shall not be modified.
+       */
+      T_eq_u32(
+        ctx->post_scheduling_data.interval,
+        ctx->pre_scheduling_data.interval
+      );
+      break;
+    }
+
+    case RtemsTimerReqCancel_Post_Interval_NA:
+      break;
+  }
+}
+
+static void RtemsTimerReqCancel_Post_Routine_Check(
+  RtemsTimerReqCancel_Context     *ctx,
+  RtemsTimerReqCancel_Post_Routine state
+)
+{
+  switch ( state ) {
+    case RtemsTimerReqCancel_Post_Routine_Nop: {
+      /*
+       * The Timer Service Routine of the timer shall not be modified.
+       */
+      T_eq_ptr(
+        ctx->post_scheduling_data.routine,
+        ctx->pre_scheduling_data.routine
+      );
+      break;
+    }
+
+    case RtemsTimerReqCancel_Post_Routine_NA:
+      break;
+  }
+}
+
+static void RtemsTimerReqCancel_Post_UserData_Check(
+  RtemsTimerReqCancel_Context      *ctx,
+  RtemsTimerReqCancel_Post_UserData state
+)
+{
+  switch ( state ) {
+    case RtemsTimerReqCancel_Post_UserData_Nop: {
+      /*
+       * The user data of the timer shall not be modified.
+       */
+      T_eq_ptr(
+        ctx->post_scheduling_data.user_data,
+        ctx->pre_scheduling_data.user_data
+      );
+      break;
+    }
+
+    case RtemsTimerReqCancel_Post_UserData_NA:
       break;
   }
 }
@@ -637,9 +659,11 @@ static void RtemsTimerReqCancel_Prepare( RtemsTimerReqCancel_Context *ctx )
 
 static void RtemsTimerReqCancel_Action( RtemsTimerReqCancel_Context *ctx )
 {
+  GetTimerSchedulingData( ctx->timer_id, &ctx->pre_scheduling_data );
   ctx->pre_class = GetTimerClass( ctx->timer_id );
   ctx->status = rtems_timer_cancel( ctx->id_param );
   ctx->post_state = GetTimerState( ctx->timer_id );
+  GetTimerSchedulingData( ctx->timer_id, &ctx->post_scheduling_data );
   /* Ignoring return status: the timer server task may be suspended or not. */
   rtems_task_resume( GetTimerServerTaskId() );
 }
@@ -653,38 +677,25 @@ static void RtemsTimerReqCancel_Cleanup( RtemsTimerReqCancel_Context *ctx )
 
 static const RtemsTimerReqCancel_Entry
 RtemsTimerReqCancel_Entries[] = {
-  { 1, 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_NA,
-    RtemsTimerReqCancel_Post_Context_NA, RtemsTimerReqCancel_Post_Clock_NA,
-    RtemsTimerReqCancel_Post_State_NA },
-  { 0, 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_InvId,
-    RtemsTimerReqCancel_Post_Context_Nop, RtemsTimerReqCancel_Post_Clock_Nop,
-    RtemsTimerReqCancel_Post_State_Nop },
-  { 0, 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_Ok,
-    RtemsTimerReqCancel_Post_Context_Server,
-    RtemsTimerReqCancel_Post_Clock_Ticks,
-    RtemsTimerReqCancel_Post_State_Inactive },
-  { 0, 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_Ok,
-    RtemsTimerReqCancel_Post_Context_Server,
-    RtemsTimerReqCancel_Post_Clock_Realtime,
-    RtemsTimerReqCancel_Post_State_Inactive },
-  { 0, 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_Ok,
-    RtemsTimerReqCancel_Post_Context_Interrupt,
-    RtemsTimerReqCancel_Post_Clock_Ticks,
-    RtemsTimerReqCancel_Post_State_Inactive },
-  { 0, 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_Ok,
-    RtemsTimerReqCancel_Post_Context_Interrupt,
-    RtemsTimerReqCancel_Post_Clock_Realtime,
-    RtemsTimerReqCancel_Post_State_Inactive },
-  { 0, 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_Ok,
-    RtemsTimerReqCancel_Post_Context_None, RtemsTimerReqCancel_Post_Clock_None,
-    RtemsTimerReqCancel_Post_State_Inactive }
+  { 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_Ok,
+    RtemsTimerReqCancel_Post_Class_Nop,
+    RtemsTimerReqCancel_Post_State_Inactive,
+    RtemsTimerReqCancel_Post_Interval_Nop,
+    RtemsTimerReqCancel_Post_Routine_Nop, RtemsTimerReqCancel_Post_UserData_Nop },
+  { 0, 0, 0, 0, RtemsTimerReqCancel_Post_Status_InvId,
+    RtemsTimerReqCancel_Post_Class_Nop, RtemsTimerReqCancel_Post_State_Nop,
+    RtemsTimerReqCancel_Post_Interval_Nop,
+    RtemsTimerReqCancel_Post_Routine_Nop, RtemsTimerReqCancel_Post_UserData_Nop },
+  { 1, 0, 0, 0, RtemsTimerReqCancel_Post_Status_NA,
+    RtemsTimerReqCancel_Post_Class_NA, RtemsTimerReqCancel_Post_State_NA,
+    RtemsTimerReqCancel_Post_Interval_NA, RtemsTimerReqCancel_Post_Routine_NA,
+    RtemsTimerReqCancel_Post_UserData_NA }
 };
 
 static const uint8_t
 RtemsTimerReqCancel_Map[] = {
-  6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 5, 5, 0, 0, 0, 0, 2, 2, 2, 3, 3,
-  3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1,
-  1, 1
+  0, 2, 2, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1,
+  2, 1, 1, 1
 };
 
 /* clang-format on */
@@ -724,14 +735,15 @@ static inline RtemsTimerReqCancel_Entry RtemsTimerReqCancel_PopEntry(
 static void RtemsTimerReqCancel_TestVariant( RtemsTimerReqCancel_Context *ctx )
 {
   RtemsTimerReqCancel_Pre_Id_Prepare( ctx, ctx->Map.pcs[ 0 ] );
-  RtemsTimerReqCancel_Pre_Context_Prepare( ctx, ctx->Map.pcs[ 1 ] );
-  RtemsTimerReqCancel_Pre_Clock_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  RtemsTimerReqCancel_Pre_State_Prepare( ctx, ctx->Map.pcs[ 3 ] );
+  RtemsTimerReqCancel_Pre_Class_Prepare( ctx, ctx->Map.pcs[ 1 ] );
+  RtemsTimerReqCancel_Pre_State_Prepare( ctx, ctx->Map.pcs[ 2 ] );
   RtemsTimerReqCancel_Action( ctx );
   RtemsTimerReqCancel_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
-  RtemsTimerReqCancel_Post_Context_Check( ctx, ctx->Map.entry.Post_Context );
-  RtemsTimerReqCancel_Post_Clock_Check( ctx, ctx->Map.entry.Post_Clock );
+  RtemsTimerReqCancel_Post_Class_Check( ctx, ctx->Map.entry.Post_Class );
   RtemsTimerReqCancel_Post_State_Check( ctx, ctx->Map.entry.Post_State );
+  RtemsTimerReqCancel_Post_Interval_Check( ctx, ctx->Map.entry.Post_Interval );
+  RtemsTimerReqCancel_Post_Routine_Check( ctx, ctx->Map.entry.Post_Routine );
+  RtemsTimerReqCancel_Post_UserData_Check( ctx, ctx->Map.entry.Post_UserData );
 }
 
 /**
@@ -751,30 +763,24 @@ T_TEST_CASE_FIXTURE( RtemsTimerReqCancel, &RtemsTimerReqCancel_Fixture )
     ++ctx->Map.pcs[ 0 ]
   ) {
     for (
-      ctx->Map.pcs[ 1 ] = RtemsTimerReqCancel_Pre_Context_None;
-      ctx->Map.pcs[ 1 ] < RtemsTimerReqCancel_Pre_Context_NA;
+      ctx->Map.pcs[ 1 ] = RtemsTimerReqCancel_Pre_Class_Dormant;
+      ctx->Map.pcs[ 1 ] < RtemsTimerReqCancel_Pre_Class_NA;
       ++ctx->Map.pcs[ 1 ]
     ) {
       for (
-        ctx->Map.pcs[ 2 ] = RtemsTimerReqCancel_Pre_Clock_None;
-        ctx->Map.pcs[ 2 ] < RtemsTimerReqCancel_Pre_Clock_NA;
+        ctx->Map.pcs[ 2 ] = RtemsTimerReqCancel_Pre_State_Inactive;
+        ctx->Map.pcs[ 2 ] < RtemsTimerReqCancel_Pre_State_NA;
         ++ctx->Map.pcs[ 2 ]
       ) {
-        for (
-          ctx->Map.pcs[ 3 ] = RtemsTimerReqCancel_Pre_State_Inactive;
-          ctx->Map.pcs[ 3 ] < RtemsTimerReqCancel_Pre_State_NA;
-          ++ctx->Map.pcs[ 3 ]
-        ) {
-          ctx->Map.entry = RtemsTimerReqCancel_PopEntry( ctx );
+        ctx->Map.entry = RtemsTimerReqCancel_PopEntry( ctx );
 
-          if ( ctx->Map.entry.Skip ) {
-            continue;
-          }
-
-          RtemsTimerReqCancel_Prepare( ctx );
-          RtemsTimerReqCancel_TestVariant( ctx );
-          RtemsTimerReqCancel_Cleanup( ctx );
+        if ( ctx->Map.entry.Skip ) {
+          continue;
         }
+
+        RtemsTimerReqCancel_Prepare( ctx );
+        RtemsTimerReqCancel_TestVariant( ctx );
+        RtemsTimerReqCancel_Cleanup( ctx );
       }
     }
   }

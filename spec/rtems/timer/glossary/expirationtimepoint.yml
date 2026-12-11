@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: expiration time point
+text: |
+  The expiration time point of a ${../glossary/scheduled:/term} timer is the
+  point in time at which the timer ${../glossary/fire:/term}s. A timer has an
+  expiration time point from its first scheduling.
+type: glossary

@@ -29,58 +29,14 @@ post-conditions:
       ${../../status/if/not-defined:/name}
   test-epilogue: null
   test-prologue: null
-- name: Context
+- name: Class
   states:
-  - name: None
-    test-code: |
-      T_eq_int( class, TIMER_DORMANT );
-    text: |
-      The timer shall have never been ${../glossary/scheduled:/term}. See also
-      ${../glossary/none:/term}.
-  - name: Interrupt
-    test-code: |
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, 0 );
-    text: |
-      The timer shall be in ${../glossary/interruptcontext:/term}.
-  - name: Server
-    test-code: |
-      T_eq_int( class & TIMER_CLASS_BIT_ON_TASK, TIMER_CLASS_BIT_ON_TASK );
-    text: |
-      The timer shall be in ${../glossary/servercontext:/term}.
   - name: Nop
     test-code: |
       T_eq_int( class, ctx->pre_class );
     text: |
-      Objects referenced by the ${../if/reset:/params[0]/name} parameter in past call
-      to ${../if/reset:/name} shall not be accessed by the ${../if/reset:/name} call.
-      See also ${../glossary/nop:/term}.
-  test-epilogue: null
-  test-prologue: |
-    Timer_Classes class;
-    class = GetTimerClass( ctx->timer_id );
-- name: Clock
-  states:
-  - name: None
-    test-code: |
-      T_eq_int( class, TIMER_DORMANT );
-    text: |
-      The timer shall have never been ${../glossary/scheduled:/term}.
-  - name: Ticks
-    test-code: |
-      T_eq_int( class & TIMER_CLASS_BIT_TIME_OF_DAY, 0 );
-    text: |
-      The timer shall use the ${../glossary/ticksbasedclock:/term}.
-  - name: Realtime
-    test-code: |
-      T_eq_int( class & TIMER_CLASS_BIT_TIME_OF_DAY, TIMER_CLASS_BIT_TIME_OF_DAY );
-    text: |
-      The timer shall use the ${../glossary/realtimeclock:/term}.
-  - name: Nop
-    test-code: |
-      T_eq_int( class, ctx->pre_class );
-    text: |
-      Objects referenced by the ${../if/reset:/params[0]/name} parameter in past call
-      to ${../if/reset:/name} shall not be accessed by the ${../if/reset:/name} call.
+      The timer class of the timer shall not be modified. See also
+      ${../glossary/nop:/term}.
   test-epilogue: null
   test-prologue: |
     Timer_Classes class;
@@ -98,20 +54,11 @@ post-conditions:
     test-code: |
       T_eq_int( ctx->post_state, ctx->pre_state );
     text: |
-      Objects referenced by the ${../if/reset:/params[0]/name} parameter in past call
-      to ${../if/reset:/name} shall not be accessed by the ${../if/reset:/name} call.
+      The ${../glossary/state:/term} of the timer shall not be modified.
   test-epilogue: null
   test-prologue: null
 - name: Interval
   states:
-  - name: Last
-    test-code: |
-      T_eq_int( ctx->ticks_till_fire, ctx->scheduled_ticks_till_fire );
-    text: |
-      The ${../glossary/timerserviceroutine:/term} shall be invoked the same number
-      of ticks (see ${/glossary/tick:/term}), as defined by the last
-      ${../glossary/scheduled:/term} interval, after a point in time during the
-      execution of the ${../if/reset:/name} call.
   - name: Nop
     test-code: |
       /*
@@ -123,21 +70,35 @@ post-conditions:
         ctx->pre_scheduling_data.interval
       );
     text: |
-      If and when the ${../glossary/timerserviceroutine:/term} will be invoked shall
-      not be changed by the past call to ${../if/reset:/name}.
+      The ${../glossary/interval:/term} of the timer shall not be modified.
+  test-epilogue: null
+  test-prologue: null
+- name: ExpirationTimePoint
+  states:
+  - name: Interval
+    test-code: |
+      T_eq_int( ctx->ticks_till_fire, ctx->scheduled_ticks_till_fire );
+    text: |
+      The ${../glossary/expirationtimepoint:/term} of the timer shall be the
+      ${../glossary/interval:/term} of the timer after a point in time during the
+      call.
+  - name: Nop
+    test-code: |
+      /*
+       * Whether the timer is scheduled has already been tested by the
+       * "Nop" "State" post-condition above.
+       */
+      T_eq_u64(
+        ctx->post_scheduling_data.expire,
+        ctx->pre_scheduling_data.expire
+      );
+    text: |
+      The ${../glossary/expirationtimepoint:/term} of the timer shall not be
+      modified.
   test-epilogue: null
   test-prologue: null
 - name: Routine
   states:
-  - name: Last
-    test-code: |
-      T_eq_int( ctx->invocations_a, ctx->scheduled_invocations_a );
-      T_eq_int( ctx->invocations_b, ctx->scheduled_invocations_b );
-    text: |
-      The function reference used to invoke the
-      ${../glossary/timerserviceroutine:/term} when the timer will
-      ${../glossary/fire:/term} shall be the same one as the last one
-      ${../glossary/scheduled:/term}.
   - name: Nop
     test-code: |
       T_eq_ptr(
@@ -145,21 +106,12 @@ post-conditions:
         ctx->pre_scheduling_data.routine
       );
     text: |
-      The function reference used for any invocation of the
-      ${../glossary/timerserviceroutine:/term} shall not be changed by the past call
-      to ${../if/reset:/name}.
+      The ${../glossary/timerserviceroutine:/term} of the timer shall not be
+      modified.
   test-epilogue: null
   test-prologue: null
 - name: UserData
   states:
-  - name: Last
-    test-code: |
-      T_eq_ptr( ctx->routine_user_data, ctx->scheduled_user_data );
-    text: |
-      The user data argument for invoking the
-      ${../glossary/timerserviceroutine:/term} when the timer will
-      ${../glossary/fire:/term} shall be the same as the last
-      ${../glossary/scheduled:/term} user data argument.
   - name: Nop
     test-code: |
       T_eq_ptr(
@@ -167,9 +119,7 @@ post-conditions:
         ctx->pre_scheduling_data.user_data
       );
     text: |
-      The user data argument used for any invocation of the
-      ${../glossary/timerserviceroutine:/term} shall not be changed by the past call
-      to ${../if/reset:/name}.
+      The ${../glossary/userdata:/term} of the timer shall not be modified.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -187,37 +137,19 @@ pre-conditions:
       While the ${../if/reset:/params[0]/name} parameter is invalid.
   test-epilogue: null
   test-prologue: null
-- name: Context
+- name: Class
   states:
-  - name: None
+  - name: Dormant
     test-code: |
       ctx->pre_cond_contex = PRE_NONE;
-    text: |
-      While the ${../glossary/timerserviceroutine:/term} has never been
-      ${../glossary/scheduled:/term} since creation of the timer. See also
-      ${../glossary/none:/term}.
-  - name: Interrupt
-    test-code: |
-      ctx->pre_cond_contex = PRE_INTERRUPT;
-    text: |
-      While the timer is in ${../glossary/interruptcontext:/term}.
-  - name: Server
-    test-code: |
-      ctx->pre_cond_contex = PRE_SERVER;
-    text: |
-      While the timer is in ${../glossary/servercontext:/term}.
-  test-epilogue: null
-  test-prologue: null
-- name: Clock
-  states:
-  - name: None
-    test-code: |
+
       T_eq_int( ctx->pre_cond_contex, PRE_NONE );
     text: |
-      While the timer has never been ${../glossary/scheduled:/term} since creation of
-      the timer.
-  - name: Ticks
+      While the timer class of the timer is ${../if/dormant:/name}.
+  - name: Interval
     test-code: |
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
 
       if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
@@ -243,10 +175,41 @@ pre-conditions:
       }
       T_rsc_success( status );
     text: |
-      While the ${../glossary/clock:/term} used to determine when the timer will
-      ${../glossary/fire:/term} is the ${../glossary/ticksbasedclock:/term}.
-  - name: Realtime
+      While the timer class of the timer is ${../if/interval:/name}.
+  - name: IntervalOnTask
     test-code: |
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        ctx->scheduled_ticks_till_fire = SCHEDULE_SOON;
+        ctx->scheduled_invocations_a = 1;
+        ctx->scheduled_user_data = &ctx->data_a;
+        status = rtems_timer_fire_after(
+          ctx->timer_id,
+          ctx->scheduled_ticks_till_fire,
+          TimerServiceRoutineA,
+          ctx->scheduled_user_data
+        );
+      } else {
+        ctx->scheduled_ticks_till_fire = SCHEDULE_LATER;
+        ctx->scheduled_invocations_b = 1;
+        ctx->scheduled_user_data = &ctx->data_b;
+        status = rtems_timer_server_fire_after(
+          ctx->timer_id,
+          ctx->scheduled_ticks_till_fire,
+          TimerServiceRoutineB,
+          ctx->scheduled_user_data
+        );
+      }
+      T_rsc_success( status );
+    text: |
+      While the timer class of the timer is ${../if/interval-on-task:/name}.
+  - name: TimeOfDay
+    test-code: |
+      ctx->pre_cond_contex = PRE_INTERRUPT;
+
       rtems_status_code status;
 
       if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
@@ -266,8 +229,31 @@ pre-conditions:
       }
       T_rsc_success( status );
     text: |
-      While the ${../glossary/clock:/term} used to determine when the timer will
-      ${../glossary/fire:/term} is the ${../glossary/realtimeclock:/term}.
+      While the timer class of the timer is ${../if/time-of-day:/name}.
+  - name: TimeOfDayOnTask
+    test-code: |
+      ctx->pre_cond_contex = PRE_SERVER;
+
+      rtems_status_code status;
+
+      if ( ctx->pre_cond_contex == PRE_INTERRUPT ) {
+        status = rtems_timer_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutineA,
+          &ctx->data_a
+        );
+      } else {
+        status = rtems_timer_server_fire_when(
+          ctx->timer_id,
+          &tod_schedule,
+          TimerServiceRoutineB,
+          &ctx->data_b
+        );
+      }
+      T_rsc_success( status );
+    text: |
+      While the timer class of the timer is ${../if/time-of-day-on-task:/name}.
   test-epilogue: null
   test-prologue: null
 - name: State
@@ -305,9 +291,8 @@ rationale: null
 requirement-type: functional
 skip-reasons:
   NotExist: |
-    The pre-condition combination of ${../glossary/context:/term},
-    ${../glossary/clock:/term} and ${../glossary/state:/term} cannot be produced
-    and does therefore not exist.
+    The timer class and the ${../glossary/state:/term} of the timer cannot be in
+    this combination.
 test-action: |
   GetTimerSchedulingData( ctx->timer_id, &ctx->pre_scheduling_data );
   ctx->pre_class = GetTimerClass( ctx->timer_id );
@@ -399,16 +384,13 @@ test-context:
   member: |
     Scheduling_Ticks scheduled_ticks_till_fire
 - brief: |
-    This member specifies which pre-condition ${../glossary/context:/term}
-    (${../glossary/none:/term}, ${../glossary/interruptcontext:/term},
-    ${../glossary/servercontext:/term}) must be created before the
-    ${../if/reset:/name} action gets executed.
+    This member specifies the kind of the scheduling directive which the
+    pre-condition of the timer class calls.
   description: null
   member: |
     PreConditionContext pre_cond_contex
 - brief: |
-    This member stores internal ${../glossary/clock:/term} and
-    ${../glossary/context:/term} settings of the timer before the execution of the
+    This member stores the timer class of the timer before the execution of the
     test action.
   description: null
   member: |
@@ -543,90 +525,80 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: NotDef
-    Context: Nop
-    Clock: Nop
+    Class: Nop
     State: Nop
     Interval: Nop
+    ExpirationTimePoint: Nop
     Routine: Nop
     UserData: Nop
   pre-conditions:
     Id:
     - Valid
-    Context:
-    - None
-    Clock:
-    - None
+    Class:
+    - Dormant
     State:
     - Inactive
 - enabled-by: true
   post-conditions:
     Status: Ok
-    Context: Server
-    Clock: Ticks
+    Class: Nop
     State: Scheduled
-    Interval: Last
-    Routine: Last
-    UserData: Last
-  pre-conditions:
-    Id:
-    - Valid
-    Context:
-    - Server
-    Clock:
-    - Ticks
-    State: all
-- enabled-by: true
-  post-conditions:
-    Status: NotDef
-    Context: Nop
-    Clock: Nop
-    State: Nop
     Interval: Nop
+    ExpirationTimePoint: Interval
     Routine: Nop
     UserData: Nop
   pre-conditions:
     Id:
     - Valid
-    Context:
-    - Server
-    Clock:
-    - Realtime
+    Class:
+    - IntervalOnTask
+    State: all
+- enabled-by: true
+  post-conditions:
+    Status: NotDef
+    Class: Nop
+    State: Nop
+    Interval: Nop
+    ExpirationTimePoint: Nop
+    Routine: Nop
+    UserData: Nop
+  pre-conditions:
+    Id:
+    - Valid
+    Class:
+    - TimeOfDayOnTask
     State: all
 - enabled-by: true
   post-conditions:
     Status: Ok
-    Context: Interrupt
-    Clock: Ticks
+    Class: Nop
     State: Scheduled
-    Interval: Last
-    Routine: Last
-    UserData: Last
+    Interval: Nop
+    ExpirationTimePoint: Interval
+    Routine: Nop
+    UserData: Nop
   pre-conditions:
     Id:
     - Valid
-    Context:
-    - Interrupt
-    Clock:
-    - Ticks
+    Class:
+    - Interval
     State:
     - Inactive
     - Scheduled
 - enabled-by: true
   post-conditions:
     Status: NotDef
-    Context: Nop
-    Clock: Nop
+    Class: Nop
     State: Nop
     Interval: Nop
+    ExpirationTimePoint: Nop
     Routine: Nop
     UserData: Nop
   pre-conditions:
     Id:
     - Valid
-    Context:
-    - Interrupt
-    Clock:
-    - Realtime
+    Class:
+    - TimeOfDay
     State:
     - Inactive
     - Scheduled
@@ -634,10 +606,8 @@ transition-map:
   post-conditions: NotExist
   pre-conditions:
     Id: all
-    Context:
-    - None
-    Clock:
-    - None
+    Class:
+    - Dormant
     State:
     - Scheduled
     - Pending
@@ -645,86 +615,58 @@ transition-map:
   post-conditions: NotExist
   pre-conditions:
     Id: all
-    Context:
-    - None
-    Clock:
-    - Ticks
-    - Realtime
-    State: all
-- enabled-by: true
-  post-conditions: NotExist
-  pre-conditions:
-    Id: all
-    Context:
-    - Interrupt
-    - Server
-    Clock:
-    - None
-    State: all
-- enabled-by: true
-  post-conditions: NotExist
-  pre-conditions:
-    Id: all
-    Context:
-    - Interrupt
-    Clock:
-    - Ticks
-    - Realtime
+    Class:
+    - Interval
+    - TimeOfDay
     State:
     - Pending
 - enabled-by: true
   post-conditions:
     Status: InvId
-    Context: Nop
-    Clock: Nop
+    Class: Nop
     State: Nop
     Interval: Nop
+    ExpirationTimePoint: Nop
     Routine: Nop
     UserData: Nop
   pre-conditions:
     Id:
     - Invalid
-    Context:
-    - None
-    Clock:
-    - None
+    Class:
+    - Dormant
     State:
     - Inactive
 - enabled-by: true
   post-conditions:
     Status: InvId
-    Context: Nop
-    Clock: Nop
+    Class: Nop
     State: Nop
     Interval: Nop
+    ExpirationTimePoint: Nop
     Routine: Nop
     UserData: Nop
   pre-conditions:
     Id:
     - Invalid
-    Context:
-    - Server
-    Clock:
-    - Ticks
-    - Realtime
+    Class:
+    - IntervalOnTask
+    - TimeOfDayOnTask
     State: all
 - enabled-by: true
   post-conditions:
     Status: InvId
-    Context: Nop
-    Clock: Nop
+    Class: Nop
     State: Nop
     Interval: Nop
+    ExpirationTimePoint: Nop
     Routine: Nop
     UserData: Nop
   pre-conditions:
     Id:
     - Invalid
-    Context:
-    - Interrupt
-    Clock:
-    - Ticks
-    - Realtime
+    Class:
+    - Interval
+    - TimeOfDay
     State:
     - Inactive
     - Scheduled
