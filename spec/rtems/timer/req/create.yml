@@ -39,25 +39,40 @@ post-conditions:
   test-prologue: null
 - name: Name
   states:
-  - name: Valid
+  - name: Param
     test-code: |
+      T_rsc_success( rtems_object_get_classic_name( ctx->id_value, &name ) );
+      T_eq_u32( name, NAME );
       id = 0;
       sc = rtems_timer_ident( NAME, &id );
       T_rsc_success( sc );
       T_eq_u32( id, ctx->id_value );
     text: |
-      The unique object name shall identify the timer created by the
-      ${../if/create:/name} call.
-  - name: Invalid
-    test-code: |
-      sc = rtems_timer_ident( NAME, &id );
-      T_rsc( sc, RTEMS_INVALID_NAME );
-    text: |
-      The unique object name shall not identify a timer.
+      The object name of the timer shall be the value of the
+      ${../if/create:/params[0]/name} parameter.
   test-epilogue: null
   test-prologue: |
     rtems_status_code sc;
     rtems_id          id;
+    rtems_name        name;
+- name: Class
+  states:
+  - name: Dormant
+    test-code: |
+      T_eq_int( GetTimerClass( ctx->id_value ), TIMER_DORMANT );
+    text: |
+      The timer class of the timer shall be ${../if/dormant:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: State
+  states:
+  - name: Inactive
+    test-code: |
+      T_eq_int( GetTimerState( ctx->id_value ), TIMER_INACTIVE );
+    text: |
+      The timer shall be in ${../glossary/inactive:/term} ${../glossary/state:/term}.
+  test-epilogue: null
+  test-prologue: null
 - name: IdVar
   states:
   - name: Set
@@ -219,8 +234,20 @@ transition-map:
     - if:
         post-conditions:
           Status: Ok
-      then: Valid
-    - else: Invalid
+      then: Param
+    - else: N/A
+    Class:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Dormant
+    - else: N/A
+    State:
+    - if:
+        post-conditions:
+          Status: Ok
+      then: Inactive
+    - else: N/A
     IdVar:
     - if:
         post-conditions:
