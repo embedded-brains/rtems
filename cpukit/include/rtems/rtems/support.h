@@ -235,7 +235,8 @@ static inline void rtems_name_to_characters(
  *
  * @param[out] pointer is the pointer to a `void` pointer object. When the
  *   directive call is successful, the begin address of the allocated memory
- *   area will be stored in this object.
+ *   area will be stored in this object. The directive returns false, if the
+ *   pointer is NULL.
  *
  * @return Returns true, if the allocation was successful, otherwise false.
  *
@@ -296,7 +297,7 @@ bool rtems_workspace_allocate( size_t bytes, void **pointer );
  *
  * @brief Frees the memory area allocated from the RTEMS Workspace.
  *
- * @param pointer is the begin address of the memory area to free.
+ * @param pointer is NULL or the begin address of the memory area to free.
  *
  * @return Returns true.
  *
@@ -328,7 +329,7 @@ bool rtems_workspace_free( void *pointer );
  *
  * @param[out] the_info is the pointer to a Heap_Information_block object. When
  *   the directive call is successful, the heap information will be stored in
- *   this object.
+ *   this object. The directive returns false, if the pointer is NULL.
  *
  * @return Returns true, if getting the information was successful, otherwise
  *   false.
@@ -599,7 +600,8 @@ typedef struct {
  *
  * @param[out] stats is the pointer to an rtems_heap_statistics object. When
  *   the directive call is successful, the statistics of the RTEMS Workspace
- *   will be stored in this object.
+ *   will be stored in this object. The directive returns false, if the pointer
+ *   is NULL.
  *
  * @return Returns true, if getting the statistics was successful, otherwise
  *   false.

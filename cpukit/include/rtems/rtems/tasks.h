@@ -1500,6 +1500,8 @@ rtems_status_code rtems_task_get_priority(
  *
  * @retval ::RTEMS_SUCCESSFUL The requested operation was successful.
  *
+ * @retval ::RTEMS_INVALID_ADDRESS The `previous_mode_set` parameter was NULL.
+ *
  * @retval ::RTEMS_NOT_IMPLEMENTED The #RTEMS_NO_PREEMPT was set in `mode_set`
  *   and setting the preemption mode was requested by #RTEMS_PREEMPT_MASK in
  *   `mask` and the system configuration had no implementation for this mode.

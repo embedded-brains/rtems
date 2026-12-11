@@ -41,7 +41,6 @@
 #include <rtems.h>
 #include <string.h>
 #include <time.h>
-#include <rtems/score/threadimpl.h>
 
 #include "tr-mtx-seize-wait.h"
 #include "tx-support.h"
@@ -83,34 +82,17 @@ typedef enum {
 } CPthreadReqMutexTimedlock_Pre_Mutex;
 
 typedef enum {
-  CPthreadReqMutexTimedlock_Pre_Timeout_Future,
-  CPthreadReqMutexTimedlock_Pre_Timeout_Past,
-  CPthreadReqMutexTimedlock_Pre_Timeout_Invalid,
-  CPthreadReqMutexTimedlock_Pre_Timeout_NA
-} CPthreadReqMutexTimedlock_Pre_Timeout;
-
-typedef enum {
-  CPthreadReqMutexTimedlock_Pre_Owner_None,
-  CPthreadReqMutexTimedlock_Pre_Owner_Other,
-  CPthreadReqMutexTimedlock_Pre_Owner_NA
-} CPthreadReqMutexTimedlock_Pre_Owner;
-
-typedef enum {
   CPthreadReqMutexTimedlock_Pre_Scheduler_Home,
   CPthreadReqMutexTimedlock_Pre_Scheduler_Other,
   CPthreadReqMutexTimedlock_Pre_Scheduler_NA
 } CPthreadReqMutexTimedlock_Pre_Scheduler;
 
 typedef enum {
-  CPthreadReqMutexTimedlock_Post_Status_Ok,
   CPthreadReqMutexTimedlock_Post_Status_Inval,
-  CPthreadReqMutexTimedlock_Post_Status_TimedOut,
   CPthreadReqMutexTimedlock_Post_Status_NA
 } CPthreadReqMutexTimedlock_Post_Status;
 
 typedef enum {
-  CPthreadReqMutexTimedlock_Post_Owner_Caller,
-  CPthreadReqMutexTimedlock_Post_Owner_Other,
   CPthreadReqMutexTimedlock_Post_Owner_None,
   CPthreadReqMutexTimedlock_Post_Owner_NA
 } CPthreadReqMutexTimedlock_Post_Owner;
@@ -121,16 +103,14 @@ typedef enum {
 } CPthreadReqMutexTimedlock_Post_Action;
 
 typedef struct {
-  uint16_t Skip : 1;
-  uint16_t Pre_Protocol_NA : 1;
-  uint16_t Pre_Type_NA : 1;
-  uint16_t Pre_Mutex_NA : 1;
-  uint16_t Pre_Timeout_NA : 1;
-  uint16_t Pre_Owner_NA : 1;
-  uint16_t Pre_Scheduler_NA : 1;
-  uint16_t Post_Status : 2;
-  uint16_t Post_Owner : 2;
-  uint16_t Post_Action : 1;
+  uint8_t Skip : 1;
+  uint8_t Pre_Protocol_NA : 1;
+  uint8_t Pre_Type_NA : 1;
+  uint8_t Pre_Mutex_NA : 1;
+  uint8_t Pre_Scheduler_NA : 1;
+  uint8_t Post_Status : 1;
+  uint8_t Post_Owner : 1;
+  uint8_t Post_Action : 1;
 } CPthreadReqMutexTimedlock_Entry;
 
 /**
@@ -183,32 +163,22 @@ typedef struct {
   bool mutex_initialized;
 
   /**
-   * @brief This member is true, if another thread owns the mutex.
-   */
-  bool owner_other;
-
-  /**
    * @brief This member is true, if the home scheduler of the calling thread is
    *   not the scheduler of the mutex.
    */
   bool scheduler_other;
-
-  /**
-   * @brief This member contains the thread control block of the runner.
-   */
-  const rtems_tcb *runner;
 
   struct {
     /**
      * @brief This member defines the pre-condition indices for the next
      *   action.
      */
-    size_t pci[ 6 ];
+    size_t pci[ 4 ];
 
     /**
      * @brief This member defines the pre-condition states for the next action.
      */
-    size_t pcs[ 6 ];
+    size_t pcs[ 4 ];
 
     /**
      * @brief If this member is true, then the test action loop is executed.
@@ -244,12 +214,6 @@ static const char *const CPthreadReqMutexTimedlock_PreDesc_Type[] =
 static const char *const CPthreadReqMutexTimedlock_PreDesc_Mutex[] =
   { "Null", "Invalid", "Static", "Init", "NA" };
 
-static const char *const CPthreadReqMutexTimedlock_PreDesc_Timeout[] =
-  { "Future", "Past", "Invalid", "NA" };
-
-static const char *const CPthreadReqMutexTimedlock_PreDesc_Owner[] =
-  { "None", "Other", "NA" };
-
 static const char *const CPthreadReqMutexTimedlock_PreDesc_Scheduler[] =
   { "Home", "Other", "NA" };
 
@@ -257,8 +221,6 @@ static const char *const *const CPthreadReqMutexTimedlock_PreDesc[] = {
   CPthreadReqMutexTimedlock_PreDesc_Protocol,
   CPthreadReqMutexTimedlock_PreDesc_Type,
   CPthreadReqMutexTimedlock_PreDesc_Mutex,
-  CPthreadReqMutexTimedlock_PreDesc_Timeout,
-  CPthreadReqMutexTimedlock_PreDesc_Owner,
   CPthreadReqMutexTimedlock_PreDesc_Scheduler,
   NULL
 };
@@ -436,78 +398,6 @@ static void CPthreadReqMutexTimedlock_Pre_Mutex_Prepare(
   }
 }
 
-static void CPthreadReqMutexTimedlock_Pre_Timeout_Prepare(
-  CPthreadReqMutexTimedlock_Context    *ctx,
-  CPthreadReqMutexTimedlock_Pre_Timeout state
-)
-{
-  switch ( state ) {
-    case CPthreadReqMutexTimedlock_Pre_Timeout_Future: {
-      /*
-       * While the `abstime` parameter references a valid time point which is
-       * later than the current time of CLOCK_REALTIME.
-       */
-      T_eq_int( clock_gettime( CLOCK_REALTIME, &ctx->abstime ), 0 );
-      ctx->abstime.tv_sec += 3600;
-      break;
-    }
-
-    case CPthreadReqMutexTimedlock_Pre_Timeout_Past: {
-      /*
-       * While the `abstime` parameter references a valid time point which is
-       * not later than the current time of CLOCK_REALTIME.
-       */
-      T_eq_int( clock_gettime( CLOCK_REALTIME, &ctx->abstime ), 0 );
-      ctx->abstime.tv_sec -= 1;
-      break;
-    }
-
-    case CPthreadReqMutexTimedlock_Pre_Timeout_Invalid: {
-      /*
-       * While the `abstime` parameter references an object which is not a
-       * valid time point.
-       */
-      ctx->abstime.tv_sec = 0;
-      ctx->abstime.tv_nsec = -1;
-      break;
-    }
-
-    case CPthreadReqMutexTimedlock_Pre_Timeout_NA:
-      break;
-  }
-}
-
-static void CPthreadReqMutexTimedlock_Pre_Owner_Prepare(
-  CPthreadReqMutexTimedlock_Context  *ctx,
-  CPthreadReqMutexTimedlock_Pre_Owner state
-)
-{
-  switch ( state ) {
-    case CPthreadReqMutexTimedlock_Pre_Owner_None: {
-      /*
-       * While the mutex has no owner.
-       */
-      ctx->owner_other = false;
-      break;
-    }
-
-    case CPthreadReqMutexTimedlock_Pre_Owner_Other: {
-      /*
-       * While the owner of the mutex is a thread other than the calling
-       * thread.
-       */
-      ctx->owner_other = true;
-      ctx->tq_mtx_ctx.base.thread_queue_object = ctx->mutex;
-      ctx->tq_mtx_ctx.base.wait = TQ_WAIT_FOREVER;
-      TQSend( &ctx->tq_mtx_ctx.base, TQ_BLOCKER_B, TQ_EVENT_ENQUEUE );
-      break;
-    }
-
-    case CPthreadReqMutexTimedlock_Pre_Owner_NA:
-      break;
-  }
-}
-
 static void CPthreadReqMutexTimedlock_Pre_Scheduler_Prepare(
   CPthreadReqMutexTimedlock_Context      *ctx,
   CPthreadReqMutexTimedlock_Pre_Scheduler state
@@ -547,27 +437,11 @@ static void CPthreadReqMutexTimedlock_Post_Status_Check(
 )
 {
   switch ( state ) {
-    case CPthreadReqMutexTimedlock_Post_Status_Ok: {
-      /*
-       * The return value of pthread_mutex_timedlock() shall be zero.
-       */
-      T_eq_int( ctx->status, 0 );
-      break;
-    }
-
     case CPthreadReqMutexTimedlock_Post_Status_Inval: {
       /*
        * The return value of pthread_mutex_timedlock() shall be EINVAL.
        */
       T_eq_int( ctx->status, EINVAL );
-      break;
-    }
-
-    case CPthreadReqMutexTimedlock_Post_Status_TimedOut: {
-      /*
-       * The return value of pthread_mutex_timedlock() shall be ETIMEDOUT.
-       */
-      T_eq_int( ctx->status, ETIMEDOUT );
       break;
     }
 
@@ -582,25 +456,6 @@ static void CPthreadReqMutexTimedlock_Post_Owner_Check(
 )
 {
   switch ( state ) {
-    case CPthreadReqMutexTimedlock_Post_Owner_Caller: {
-      /*
-       * The owner of the mutex shall be the calling thread.
-       */
-      T_eq_ptr( TQGetOwnerPOSIXMutex( &ctx->tq_mtx_ctx.base ), ctx->runner );
-      break;
-    }
-
-    case CPthreadReqMutexTimedlock_Post_Owner_Other: {
-      /*
-       * The owner of the mutex shall be the other thread.
-       */
-      T_eq_ptr(
-        TQGetOwnerPOSIXMutex( &ctx->tq_mtx_ctx.base ),
-        ctx->tq_mtx_ctx.base.worker_tcb[ TQ_BLOCKER_B ]
-      );
-      break;
-    }
-
     case CPthreadReqMutexTimedlock_Post_Owner_None: {
       /*
        * The mutex shall have no owner.
@@ -650,7 +505,6 @@ static void CPthreadReqMutexTimedlock_Setup(
 {
   SetSelfPriority( PRIO_NORMAL );
   memset( ctx, 0, sizeof( *ctx ) );
-  ctx->runner = _Thread_Get_executing();
   ctx->tq_mtx_ctx.base.enqueue_variant = TQ_ENQUEUE_BLOCKS;
   ctx->tq_mtx_ctx.base.deadlock = TQ_DEADLOCK_STATUS;
   ctx->tq_mtx_ctx.base.convert_status = TQConvertStatusPOSIX;
@@ -695,7 +549,6 @@ static void CPthreadReqMutexTimedlock_Prepare(
   ctx->protocol = PTHREAD_PRIO_NONE;
   ctx->type = PTHREAD_MUTEX_DEFAULT;
   ctx->mutex_initialized = false;
-  ctx->owner_other = false;
   ctx->scheduler_other = false;
   ctx->status = -1;
   T_eq_int( clock_gettime( CLOCK_REALTIME, &ctx->abstime ), 0 );
@@ -717,10 +570,6 @@ static void CPthreadReqMutexTimedlock_Cleanup(
     SetSelfScheduler( SCHEDULER_A_ID, PRIO_NORMAL );
   }
 
-  if ( ctx->owner_other ) {
-    TQSend( &ctx->tq_mtx_ctx.base, TQ_BLOCKER_B, TQ_EVENT_SURRENDER );
-  }
-
   if ( ctx->mutex_initialized ) {
     /*
      * The mutex may be still owned by the calling thread, possibly with
@@ -738,75 +587,38 @@ static void CPthreadReqMutexTimedlock_Cleanup(
 
 static const CPthreadReqMutexTimedlock_Entry
 CPthreadReqMutexTimedlock_Entries[] = {
-  { 1, 0, 0, 0, 0, 0, 0, CPthreadReqMutexTimedlock_Post_Status_NA,
+  { 1, 0, 0, 0, 0, CPthreadReqMutexTimedlock_Post_Status_NA,
     CPthreadReqMutexTimedlock_Post_Owner_NA,
     CPthreadReqMutexTimedlock_Post_Action_NA },
-  { 0, 0, 0, 0, 0, 0, 1, CPthreadReqMutexTimedlock_Post_Status_Ok,
-    CPthreadReqMutexTimedlock_Post_Owner_Caller,
-    CPthreadReqMutexTimedlock_Post_Action_NA },
-  { 0, 0, 0, 0, 0, 0, 1, CPthreadReqMutexTimedlock_Post_Status_TimedOut,
-    CPthreadReqMutexTimedlock_Post_Owner_Other,
-    CPthreadReqMutexTimedlock_Post_Action_NA },
-  { 0, 0, 0, 0, 0, 0, 1, CPthreadReqMutexTimedlock_Post_Status_Inval,
-    CPthreadReqMutexTimedlock_Post_Owner_Other,
-    CPthreadReqMutexTimedlock_Post_Action_NA },
-  { 0, 0, 0, 0, 0, 1, 1, CPthreadReqMutexTimedlock_Post_Status_NA,
+  { 0, 0, 0, 0, 1, CPthreadReqMutexTimedlock_Post_Status_NA,
     CPthreadReqMutexTimedlock_Post_Owner_NA,
     CPthreadReqMutexTimedlock_Post_Action_MtxSeizeWait },
-  { 0, 0, 0, 0, 0, 1, 0, CPthreadReqMutexTimedlock_Post_Status_NA,
+  { 0, 0, 0, 0, 0, CPthreadReqMutexTimedlock_Post_Status_NA,
     CPthreadReqMutexTimedlock_Post_Owner_NA,
     CPthreadReqMutexTimedlock_Post_Action_MtxSeizeWait },
 #if defined(RTEMS_SMP)
-  { 0, 0, 0, 0, 0, 1, 0, CPthreadReqMutexTimedlock_Post_Status_Inval,
+  { 0, 0, 0, 0, 0, CPthreadReqMutexTimedlock_Post_Status_Inval,
     CPthreadReqMutexTimedlock_Post_Owner_None,
     CPthreadReqMutexTimedlock_Post_Action_NA },
 #else
-  { 1, 0, 0, 0, 0, 1, 0, CPthreadReqMutexTimedlock_Post_Status_NA,
+  { 1, 0, 0, 0, 0, CPthreadReqMutexTimedlock_Post_Status_NA,
     CPthreadReqMutexTimedlock_Post_Owner_NA,
     CPthreadReqMutexTimedlock_Post_Action_NA },
 #endif
-  { 0, 1, 1, 0, 1, 1, 1, CPthreadReqMutexTimedlock_Post_Status_Inval,
+  { 0, 1, 1, 0, 1, CPthreadReqMutexTimedlock_Post_Status_Inval,
     CPthreadReqMutexTimedlock_Post_Owner_NA,
     CPthreadReqMutexTimedlock_Post_Action_NA },
-  { 0, 1, 1, 0, 0, 0, 1, CPthreadReqMutexTimedlock_Post_Status_Ok,
-    CPthreadReqMutexTimedlock_Post_Owner_Caller,
-    CPthreadReqMutexTimedlock_Post_Action_NA },
-  { 0, 1, 1, 0, 0, 1, 1, CPthreadReqMutexTimedlock_Post_Status_NA,
+  { 0, 1, 1, 0, 1, CPthreadReqMutexTimedlock_Post_Status_NA,
     CPthreadReqMutexTimedlock_Post_Owner_NA,
-    CPthreadReqMutexTimedlock_Post_Action_MtxSeizeWait },
-  { 0, 1, 1, 0, 0, 0, 1, CPthreadReqMutexTimedlock_Post_Status_TimedOut,
-    CPthreadReqMutexTimedlock_Post_Owner_Other,
-    CPthreadReqMutexTimedlock_Post_Action_NA },
-  { 0, 1, 1, 0, 0, 0, 1, CPthreadReqMutexTimedlock_Post_Status_Inval,
-    CPthreadReqMutexTimedlock_Post_Owner_Other,
-    CPthreadReqMutexTimedlock_Post_Action_NA }
+    CPthreadReqMutexTimedlock_Post_Action_MtxSeizeWait }
 };
 
 static const uint8_t
 CPthreadReqMutexTimedlock_Map[] = {
-  7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0,
-  0, 0, 8, 0, 10, 0, 8, 0, 11, 0, 4, 0, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 4, 0, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4,
-  0, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1,
-  0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 2, 0, 1,
-  0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 5, 6, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 5, 6, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 6, 0,
-  0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 6, 0, 0, 1, 0, 2,
-  0, 1, 0, 3, 0
+  4, 0, 4, 0, 5, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+  0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 0, 0,
+  2, 3, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 0, 0, 2, 3
 };
 
 /* clang-format on */
@@ -866,22 +678,10 @@ static void CPthreadReqMutexTimedlock_SetPreConditionStates(
 
   ctx->Map.pcs[ 2 ] = ctx->Map.pci[ 2 ];
 
-  if ( ctx->Map.entry.Pre_Timeout_NA ) {
-    ctx->Map.pcs[ 3 ] = CPthreadReqMutexTimedlock_Pre_Timeout_NA;
+  if ( ctx->Map.entry.Pre_Scheduler_NA ) {
+    ctx->Map.pcs[ 3 ] = CPthreadReqMutexTimedlock_Pre_Scheduler_NA;
   } else {
     ctx->Map.pcs[ 3 ] = ctx->Map.pci[ 3 ];
-  }
-
-  if ( ctx->Map.entry.Pre_Owner_NA ) {
-    ctx->Map.pcs[ 4 ] = CPthreadReqMutexTimedlock_Pre_Owner_NA;
-  } else {
-    ctx->Map.pcs[ 4 ] = ctx->Map.pci[ 4 ];
-  }
-
-  if ( ctx->Map.entry.Pre_Scheduler_NA ) {
-    ctx->Map.pcs[ 5 ] = CPthreadReqMutexTimedlock_Pre_Scheduler_NA;
-  } else {
-    ctx->Map.pcs[ 5 ] = ctx->Map.pci[ 5 ];
   }
 }
 
@@ -892,9 +692,7 @@ static void CPthreadReqMutexTimedlock_TestVariant(
   CPthreadReqMutexTimedlock_Pre_Protocol_Prepare( ctx, ctx->Map.pcs[ 0 ] );
   CPthreadReqMutexTimedlock_Pre_Type_Prepare( ctx, ctx->Map.pcs[ 1 ] );
   CPthreadReqMutexTimedlock_Pre_Mutex_Prepare( ctx, ctx->Map.pcs[ 2 ] );
-  CPthreadReqMutexTimedlock_Pre_Timeout_Prepare( ctx, ctx->Map.pcs[ 3 ] );
-  CPthreadReqMutexTimedlock_Pre_Owner_Prepare( ctx, ctx->Map.pcs[ 4 ] );
-  CPthreadReqMutexTimedlock_Pre_Scheduler_Prepare( ctx, ctx->Map.pcs[ 5 ] );
+  CPthreadReqMutexTimedlock_Pre_Scheduler_Prepare( ctx, ctx->Map.pcs[ 3 ] );
   CPthreadReqMutexTimedlock_Action( ctx );
   CPthreadReqMutexTimedlock_Post_Status_Check(
     ctx,
@@ -937,32 +735,20 @@ T_TEST_CASE_FIXTURE(
         ++ctx->Map.pci[ 2 ]
       ) {
         for (
-          ctx->Map.pci[ 3 ] = CPthreadReqMutexTimedlock_Pre_Timeout_Future;
-          ctx->Map.pci[ 3 ] < CPthreadReqMutexTimedlock_Pre_Timeout_NA;
+          ctx->Map.pci[ 3 ] = CPthreadReqMutexTimedlock_Pre_Scheduler_Home;
+          ctx->Map.pci[ 3 ] < CPthreadReqMutexTimedlock_Pre_Scheduler_NA;
           ++ctx->Map.pci[ 3 ]
         ) {
-          for (
-            ctx->Map.pci[ 4 ] = CPthreadReqMutexTimedlock_Pre_Owner_None;
-            ctx->Map.pci[ 4 ] < CPthreadReqMutexTimedlock_Pre_Owner_NA;
-            ++ctx->Map.pci[ 4 ]
-          ) {
-            for (
-              ctx->Map.pci[ 5 ] = CPthreadReqMutexTimedlock_Pre_Scheduler_Home;
-              ctx->Map.pci[ 5 ] < CPthreadReqMutexTimedlock_Pre_Scheduler_NA;
-              ++ctx->Map.pci[ 5 ]
-            ) {
-              ctx->Map.entry = CPthreadReqMutexTimedlock_PopEntry( ctx );
+          ctx->Map.entry = CPthreadReqMutexTimedlock_PopEntry( ctx );
 
-              if ( ctx->Map.entry.Skip ) {
-                continue;
-              }
-
-              CPthreadReqMutexTimedlock_SetPreConditionStates( ctx );
-              CPthreadReqMutexTimedlock_Prepare( ctx );
-              CPthreadReqMutexTimedlock_TestVariant( ctx );
-              CPthreadReqMutexTimedlock_Cleanup( ctx );
-            }
+          if ( ctx->Map.entry.Skip ) {
+            continue;
           }
+
+          CPthreadReqMutexTimedlock_SetPreConditionStates( ctx );
+          CPthreadReqMutexTimedlock_Prepare( ctx );
+          CPthreadReqMutexTimedlock_TestVariant( ctx );
+          CPthreadReqMutexTimedlock_Cleanup( ctx );
         }
       }
     }

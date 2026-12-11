@@ -530,6 +530,16 @@ typedef uint32_t rtems_event_set;
  * directive except that it operates with a different set of events for each
  * task.
  *
+ * @retval ::RTEMS_SUCCESSFUL The requested operation was successful.
+ *
+ * @retval ::RTEMS_INVALID_ADDRESS The `event_out` parameter was NULL.
+ *
+ * @retval ::RTEMS_UNSATISFIED The events of interest were not immediately
+ *   available.
+ *
+ * @retval ::RTEMS_TIMEOUT The events of interest were not available within the
+ *   specified timeout interval.
+ *
  * @par Constraints
  * @parblock
  * The following constraints apply to this directive:

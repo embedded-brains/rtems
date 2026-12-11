@@ -20,6 +20,7 @@ source:
 - testsuites/validation/tc-posix-sem-trywait.c
 - testsuites/validation/tc-posix-sem-wait.c
 - testsuites/validation/tc-pthread-mutex-lock.c
+- testsuites/validation/tc-pthread-mutex-timedlock-abstime.c
 - testsuites/validation/tc-pthread-mutex-timedlock.c
 - testsuites/validation/tc-sem-obtain.c
 - testsuites/validation/tc-sys-lock.c
