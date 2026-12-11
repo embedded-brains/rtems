@@ -13,6 +13,6 @@ rationale: |
   and branch coverage goals.
 requirement-type: non-functional
 text: |
-  Unit tests may be used to test code which is not testable through the
+  Unit tests can test code which is not testable through the
   ${/glossary/api:/term}.
 type: requirement

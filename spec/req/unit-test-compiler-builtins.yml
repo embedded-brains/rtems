@@ -12,5 +12,5 @@ rationale: |
   implementation.
 requirement-type: non-functional
 text: |
-  Unit tests may be used to test implementations of compiler builtins.
+  Unit tests can test implementations of compiler builtins.
 type: requirement

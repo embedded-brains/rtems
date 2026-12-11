@@ -7,6 +7,6 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  When the directive enables preemption for the calling task, another task may
+  When the directive enables preemption for the calling task, another task can
   preempt the calling task.
 type: constraint

@@ -58,13 +58,11 @@ post-conditions:
       be disabled.
   - name: Maybe
     test-code: |
-      /*
-       * Validation is done by CheckVectorDisable() for each interrupt
-       * vector.
-       */
+      /* This state specifies no requirement. */
     text: |
-      The interrupt vector specified by ${../if/vector-disable:/params[0]/name} may
-      be disabled.
+      This state specifies no enabled status of the interrupt vector specified by the
+      ${../if/vector-disable:/params[0]/name} parameter. The interrupt controller of
+      the target decides whether the call disables the interrupt vector.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -115,8 +113,9 @@ pre-conditions:
        * see CheckVectorDisable().
        */
     text: |
-      While the interrupt vector associated with the
-      ${../if/vector-disable:/params[0]/name} parameter can be disabled.
+      While the ${../if/attributes:/definition[3]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/vector-disable:/params[0]/name} parameter is true.
   - name: Maybe
     test-code: |
       /*
@@ -124,8 +123,10 @@ pre-conditions:
        * see CheckVectorDisable().
        */
     text: |
-      While the interrupt vector associated with the
-      ${../if/vector-disable:/params[0]/name} parameter may be disabled.
+      While the ${../if/attributes:/definition[3]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/vector-disable:/params[0]/name} parameter is false, while the
+      ${../if/attributes:/definition[4]/default/name} member is true.
   - name: 'No'
     test-code: |
       /*
@@ -133,8 +134,9 @@ pre-conditions:
        * see CheckVectorDisable().
        */
     text: |
-      While the interrupt vector associated with the
-      ${../if/vector-disable:/params[0]/name} parameter cannot be disabled.
+      While the ${../if/attributes:/definition[4]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/vector-disable:/params[0]/name} parameter is false.
   test-epilogue: null
   test-prologue: null
 rationale: null

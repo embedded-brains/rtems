@@ -7,7 +7,7 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  While the calling processor owns the lock, a directive which may block the
+  While the calling processor owns the lock, a directive which can block the
   calling thread shall not be called. Calling such a directive under this
   condition is undefined behaviour.
 type: constraint

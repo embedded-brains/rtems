@@ -12,5 +12,5 @@ rationale: |
   impractical.
 requirement-type: non-functional
 text: |
-  Unit tests may be used to test code which implements reusable data structures.
+  Unit tests can test code which implements reusable data structures.
 type: requirement

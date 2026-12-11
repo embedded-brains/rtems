@@ -7,5 +7,5 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  The directive will not cause the calling task to be preempted.
+  The directive does not cause the calling task to be preempted.
 type: constraint

@@ -38,7 +38,7 @@ post-conditions:
 
       T_eq_ptr( GetUnblock( ctx, &i ), &T_scheduler_event_null );
     text: |
-      The enqueued threads of the thread queue may be extracted in
+      The enqueued threads of the thread queue shall be extracted in
       ${/glossary/priority:/term} order for each priority queue associated with a
       scheduler. The priority queues of the thread queue shall be accessed in
       ${/glossary/fifo:/term} order.

@@ -15,6 +15,6 @@ requirement-type: functional
 text: |
   The ${../if/sys-lock-condition-broadcast:/name} directive shall flush every
   enqueued thread of the thread queue of the condition variable as specified by
-  ${/score/tq/req/flush-fifo:/spec} where the flush filter may return
+  ${/score/tq/req/flush-fifo:/spec} where the flush filter can return
   ${/c/if/null:/name}.
 type: requirement

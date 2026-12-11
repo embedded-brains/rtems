@@ -80,17 +80,8 @@ post-conditions:
         T_rsc_success( ctx->receive_status[ i ] );
       }
     text: |
-      The call to the ${../if/broadcast:/name} directive shall
-      ${../glossary/unblock:/term} all ${../glossary/receiver:/plural} waiting for a
-      message at the ${/glossary/messagequeue:/term}.
-
-      Note: Currently, ${../if/broadcast:/name} unblocks
-      ${../glossary/receiver:/plural} in a non-atomic way. Meaning, it will not only
-      ${../glossary/unblock:/term} those ${../glossary/receiver:/plural} it finds
-      waiting at the queue when ${../if/broadcast:/name} is invoked but also any new
-      ${../glossary/receiver:/plural} which start waiting for messages after
-      ${../if/broadcast:/name} is invoked and before it returns. This may lead to
-      infinite unblocking loops.
+      All ${../glossary/receiver:/plural} waiting for a message at the
+      ${/glossary/messagequeue:/term} shall be ${../glossary/unblock:/term}ed.
   - name: Nop
     test-code: |
       for ( i = 0; i < NUMBER_OF_WORKERS; ++i ) {
@@ -287,7 +278,12 @@ pre-conditions:
       is altered only by the ${/glossary/rtems:/term} operating system.
   test-epilogue: null
   test-prologue: null
-rationale: null
+rationale: |
+  The ${../if/broadcast:/name} directive unblocks the
+  ${../glossary/receiver:/plural} in a non-atomic way. It also unblocks each
+  ${../glossary/receiver:/term} which starts to wait after the call starts and
+  before the call returns. A sequence of new ${../glossary/receiver:/plural} can
+  therefore keep the directive in an unblocking loop.
 requirement-type: functional
 skip-reasons:
   NoWait: |

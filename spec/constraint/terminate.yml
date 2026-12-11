@@ -7,5 +7,5 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  The directive may terminate the system.
+  The directive can terminate the system.
 type: constraint

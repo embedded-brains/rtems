@@ -9,6 +9,6 @@ links:
 rationale: null
 requirement-type: functional
 text: |
-  The alignment of thread-local storage objects may be greater than
-  ${../../cpu/if/stack-alignment:/name}.
+  The system shall support thread-local storage objects with an alignment greater
+  than ${../../cpu/if/stack-alignment:/name}.
 type: requirement

@@ -9,6 +9,6 @@ rationale: null
 text: |
   While at least one maskable interrupt is pending, when the directive enables
   maskable interrupts, the pending interrupts are immediately serviced. The
-  interrupt service routines may unblock higher priority tasks which may preempt
+  interrupt service routines can unblock higher priority tasks which can preempt
   the calling task.
 type: constraint

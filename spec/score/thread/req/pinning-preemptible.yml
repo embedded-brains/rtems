@@ -9,6 +9,7 @@ links:
 rationale: null
 requirement-type: functional
 text: |
-  While a thread is pinned, the thread may be preempted by a
-  ${/glossary/scheduler:/term}.
+  While a thread is pinned, when the ${/glossary/scheduler:/term} of the
+  processor of the pinned thread selects another thread for the processor, the
+  scheduler shall preempt the pinned thread.
 type: requirement
