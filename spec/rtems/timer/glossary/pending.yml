@@ -8,12 +8,12 @@ links:
   uid: group
 term: pending
 text: |
-  The timers in ${../glossary/servercontext:/term} have a third
-  ${../glossary/state:/term} "pending". A Timer enters ${../glossary/state:/term}
-  pending when the time at which it is ${../glossary/scheduled:/term} to
-  ${../glossary/fire:/term} as been reached but the
-  ${../glossary/timerserviceroutine:/term} has not been invoked yet (for example
-  because other tasks with higher priority are active).
+  The ${../if/interval-on-task:/name} or ${../if/time-of-day-on-task:/name} class
+  timers have a third ${../glossary/state:/term} "pending". A Timer enters
+  ${../glossary/state:/term} pending when the time at which it is
+  ${../glossary/scheduled:/term} to ${../glossary/fire:/term} as been reached but
+  the ${../glossary/timerserviceroutine:/term} has not been invoked yet (for
+  example because other tasks with higher priority are active).
 
   The pending ${../glossary/state:/term} can be left when
 

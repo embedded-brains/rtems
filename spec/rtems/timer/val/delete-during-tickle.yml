@@ -5,9 +5,9 @@ enabled-by: RTEMS_SMP
 links: []
 test-actions:
 - action-brief: |
-    Let a ${/glossary/task:/term} of the second processor delete a timer in
-    ${../glossary/interruptcontext:/term} while the tickle of the first processor
-    runs the adaptor of the timer.
+    Let a ${/glossary/task:/term} of the second processor delete a
+    ${../if/interval:/name} or ${../if/time-of-day:/name} class timer while the
+    tickle of the first processor runs the adaptor of the timer.
   action-code: |
     rtems_status_code sc;
 
@@ -46,8 +46,9 @@ test-actions:
       uid: ../req/delete-during-tickle
   links: []
 test-brief: |
-  Tests that a delete of a timer in ${../glossary/interruptcontext:/term} ends
-  after the ${../glossary/timerserviceroutine:/term} of the timer returns.
+  Tests that a delete of a ${../if/interval:/name} or ${../if/time-of-day:/name}
+  class timer ends after the ${../glossary/timerserviceroutine:/term} of the
+  timer returns.
 test-context:
 - brief: |
     This member contains the identifier of the worker ${/glossary/task:/term}.

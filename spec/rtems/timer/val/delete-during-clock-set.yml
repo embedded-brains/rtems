@@ -5,8 +5,9 @@ enabled-by: RTEMS_SMP
 links: []
 test-actions:
 - action-brief: |
-    Let a ${/glossary/task:/term} of the second processor delete a timer of the
-    ${../glossary/realtimeclock:/term} while a set of that clock runs the
+    Let a ${/glossary/task:/term} of the second processor delete a
+    ${../if/time-of-day:/name} or ${../if/time-of-day-on-task:/name} class timer
+    while a set of ${/glossary/clock-realtime:/term} runs the
     ${../glossary/timerserviceroutine:/term} of the timer.
   action-code: |
     rtems_status_code sc;
@@ -58,8 +59,9 @@ test-actions:
       uid: ../req/delete-during-clock-set
   links: []
 test-brief: |
-  Tests that a delete of a timer of the ${../glossary/realtimeclock:/term} ends
-  after a set of that clock returns from the
+  Tests that a delete of a ${../if/time-of-day:/name} or
+  ${../if/time-of-day-on-task:/name} class timer ends after a set of
+  ${/glossary/clock-realtime:/term} returns from the
   ${../glossary/timerserviceroutine:/term} of the timer.
 test-context:
 - brief: |

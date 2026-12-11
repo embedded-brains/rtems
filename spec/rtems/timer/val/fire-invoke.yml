@@ -1,0 +1,269 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Set ${/glossary/clock-realtime:/term}, start the timer server, and schedule one
+    timer of each of the classes ${../if/interval:/name},
+    ${../if/interval-on-task:/name}, ${../if/time-of-day:/name} and
+    ${../if/time-of-day-on-task:/name}.
+  action-code: |
+    rtems_status_code sc;
+    size_t            i;
+
+    sc = rtems_clock_set( &tod_now );
+    T_rsc_success( sc );
+
+    (void) DeleteTimerServer();
+    sc = rtems_timer_initiate_server(
+      RTEMS_TIMER_SERVER_DEFAULT_PRIORITY,
+      RTEMS_MINIMUM_STACK_SIZE,
+      RTEMS_DEFAULT_ATTRIBUTES
+    );
+    T_rsc_success( sc );
+
+    for ( i = 0; i < TIMER_COUNT; ++i ) {
+      sc = rtems_timer_create(
+        rtems_build_name( 'F', 'I', 'R', 'E' ),
+        &ctx->timer_ids[ i ]
+      );
+      T_rsc_success( sc );
+    }
+
+    sc = rtems_timer_fire_after(
+      ctx->timer_ids[ INTERVAL ],
+      1,
+      Routine,
+      &ctx->records[ INTERVAL ]
+    );
+    T_rsc_success( sc );
+
+    sc = rtems_timer_server_fire_after(
+      ctx->timer_ids[ INTERVAL_ON_TASK ],
+      1,
+      Routine,
+      &ctx->records[ INTERVAL_ON_TASK ]
+    );
+    T_rsc_success( sc );
+
+    sc = rtems_timer_fire_when(
+      ctx->timer_ids[ TIME_OF_DAY ],
+      &tod_fire,
+      Routine,
+      &ctx->records[ TIME_OF_DAY ]
+    );
+    T_rsc_success( sc );
+
+    sc = rtems_timer_server_fire_when(
+      ctx->timer_ids[ TIME_OF_DAY_ON_TASK ],
+      &tod_fire,
+      Routine,
+      &ctx->records[ TIME_OF_DAY_ON_TASK ]
+    );
+    T_rsc_success( sc );
+
+    T_eq_int( GetTimerClass( ctx->timer_ids[ INTERVAL ] ), TIMER_INTERVAL );
+    T_eq_int(
+      GetTimerClass( ctx->timer_ids[ INTERVAL_ON_TASK ] ),
+      TIMER_INTERVAL_ON_TASK
+    );
+    T_eq_int(
+      GetTimerClass( ctx->timer_ids[ TIME_OF_DAY ] ),
+      TIMER_TIME_OF_DAY
+    );
+    T_eq_int(
+      GetTimerClass( ctx->timer_ids[ TIME_OF_DAY_ON_TASK ] ),
+      TIMER_TIME_OF_DAY_ON_TASK
+    );
+  checks:
+  - brief: |
+      Set ${/glossary/clock-realtime:/term} forward to the
+      ${../glossary/expirationtimepoint:/term} of the time of day timers without a
+      clock tick. Check that only the time of day timers fire.
+    code: |
+      ctx->in_call = true;
+      sc = rtems_clock_set( &tod_fire );
+      ctx->in_call = false;
+      T_rsc_success( sc );
+
+      T_eq_u32( ctx->records[ INTERVAL ].invocations, 0 );
+      T_eq_u32( ctx->records[ INTERVAL_ON_TASK ].invocations, 0 );
+      T_eq_u32( ctx->records[ TIME_OF_DAY ].invocations, 1 );
+      T_eq_u32( ctx->records[ TIME_OF_DAY_ON_TASK ].invocations, 1 );
+    links:
+    - role: validation
+      uid: ../req/class-time-of-day-clock
+    - role: validation
+      uid: ../req/class-time-of-day-on-task-clock
+  - brief: |
+      Check that the ${../glossary/timerserviceroutine:/term} of the
+      ${../if/time-of-day:/name} class timer ran in the clock set of the calling task
+      with thread dispatching disabled.
+    code: |
+      CheckInCall( ctx, TIME_OF_DAY );
+    links:
+    - role: validation
+      uid: ../req/class-time-of-day-context
+  - brief: |
+      Check that the ${/glossary/task:/term} of the timer server invoked the
+      ${../glossary/timerserviceroutine:/term} of the
+      ${../if/time-of-day-on-task:/name} class timer.
+    code: |
+      CheckByServer( ctx, TIME_OF_DAY_ON_TASK );
+    links:
+    - role: validation
+      uid: ../req/class-time-of-day-on-task-context
+  - brief: |
+      Trigger one clock tick. Check that the interval timers fire and that the time
+      of day timers do not fire again.
+    code: |
+      ctx->in_call = true;
+      ClockTick();
+      ctx->in_call = false;
+
+      T_eq_u32( ctx->records[ INTERVAL ].invocations, 1 );
+      T_eq_u32( ctx->records[ INTERVAL_ON_TASK ].invocations, 1 );
+      T_eq_u32( ctx->records[ TIME_OF_DAY ].invocations, 1 );
+      T_eq_u32( ctx->records[ TIME_OF_DAY_ON_TASK ].invocations, 1 );
+    links:
+    - role: validation
+      uid: ../req/class-interval-clock
+    - role: validation
+      uid: ../req/class-interval-on-task-clock
+  - brief: |
+      Check that the ${../glossary/timerserviceroutine:/term} of the
+      ${../if/interval:/name} class timer ran in the clock tick with thread
+      dispatching disabled.
+    code: |
+      CheckInCall( ctx, INTERVAL );
+    links:
+    - role: validation
+      uid: ../req/class-interval-context
+  - brief: |
+      Check that the ${/glossary/task:/term} of the timer server invoked the
+      ${../glossary/timerserviceroutine:/term} of the ${../if/interval-on-task:/name}
+      class timer.
+    code: |
+      CheckByServer( ctx, INTERVAL_ON_TASK );
+    links:
+    - role: validation
+      uid: ../req/class-interval-on-task-context
+  - brief: |
+      Check that each ${../glossary/timerserviceroutine:/term} received the object
+      identifier and the ${../glossary/userdata:/term} of its timer.
+    code: |
+      for ( i = 0; i < TIMER_COUNT; ++i ) {
+        T_eq_u32( ctx->records[ i ].timer_id, ctx->timer_ids[ i ] );
+        T_eq_ptr( ctx->records[ i ].user_data, &ctx->records[ i ] );
+      }
+    links:
+    - role: validation
+      uid: ../req/fire-invoke
+  - brief: |
+      Clean up all used resources.
+    code: |
+      for ( i = 0; i < TIMER_COUNT; ++i ) {
+        sc = rtems_timer_delete( ctx->timer_ids[ i ] );
+        T_rsc_success( sc );
+      }
+
+      (void) DeleteTimerServer();
+      UnsetClock();
+    links: []
+  links: []
+test-brief: |
+  Tests the invocation of the ${../glossary/timerserviceroutine:/term} of a timer
+  of each timer class.
+test-context:
+- brief: |
+    This member contains the identifiers of the timers.
+  description: null
+  member: |
+    rtems_id timer_ids[ TIMER_COUNT ]
+- brief: |
+    This member contains the invocation record of each timer.
+  description: null
+  member: |
+    Record records[ TIMER_COUNT ]
+- brief: |
+    This member is true while the runner task fires timers through a clock set or a
+    clock tick.
+  description: null
+  member: |
+    bool in_call
+- brief: |
+    This member contains the identifier of the runner task.
+  description: null
+  member: |
+    rtems_id runner_id
+test-context-support: |
+  typedef enum {
+    INTERVAL,
+    INTERVAL_ON_TASK,
+    TIME_OF_DAY,
+    TIME_OF_DAY_ON_TASK,
+    TIMER_COUNT
+  } TimerIndex;
+
+  typedef struct {
+    uint32_t invocations;
+    bool     in_call;
+    bool     dispatch_enabled;
+    rtems_id executing;
+    rtems_id timer_id;
+    void    *user_data;
+  } Record;
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/score/threaddispatch.h
+- string.h
+test-local-includes:
+- tx-support.h
+test-setup:
+  brief: null
+  code: |
+    memset( ctx, 0, sizeof( *ctx ) );
+    ctx->runner_id = rtems_task_self();
+  description: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  static const rtems_time_of_day tod_now = { 2000, 1, 1, 0, 0, 0, 0 };
+
+  static const rtems_time_of_day tod_fire = { 2000, 1, 1, 1, 0, 0, 0 };
+
+  static void Routine( rtems_id timer_id, void *user_data )
+  {
+    Context *ctx;
+    Record  *record;
+
+    ctx = T_fixture_context();
+    record = user_data;
+    ++record->invocations;
+    record->in_call = ctx->in_call;
+    record->dispatch_enabled = _Thread_Dispatch_is_enabled();
+    record->executing = rtems_task_self();
+    record->timer_id = timer_id;
+    record->user_data = user_data;
+  }
+
+  static void CheckInCall( const Context *ctx, TimerIndex i )
+  {
+    T_true( ctx->records[ i ].in_call );
+    T_false( ctx->records[ i ].dispatch_enabled );
+    T_eq_u32( ctx->records[ i ].executing, ctx->runner_id );
+  }
+
+  static void CheckByServer( const Context *ctx, TimerIndex i )
+  {
+    T_eq_u32( ctx->records[ i ].executing, GetTimerServerTaskId() );
+    T_true( ctx->records[ i ].dispatch_enabled );
+  }
+test-target: testsuites/validation/tc-timer-fire-invoke.c
+test-teardown: null
+type: test-case
