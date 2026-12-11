@@ -346,6 +346,19 @@ uintptr_t amd64_get_handler_from_idt(uint32_t vector)
   return handler;
 }
 
+static void amd64_install_interrupt_descriptor(
+  uint32_t vector, uintptr_t handler, uint8_t interrupt_stack_table
+)
+{
+  interrupt_descriptor desc = amd64_create_interrupt_descriptor(
+    handler,
+    IDT_INTERRUPT_GATE | IDT_PRESENT
+  );
+
+  desc.interrupt_stack_table = interrupt_stack_table;
+  amd64_idt[vector] = desc;
+}
+
 /*
  * The IF flag does not mask the NMI and the machine check, and a double fault
  * may come from an invalid stack.  These vectors run on a stack of their own.
@@ -369,14 +382,18 @@ void amd64_install_raw_interrupt(
   uint32_t vector, uintptr_t new_handler, uintptr_t *old_handler
 )
 {
-  *old_handler = amd64_get_handler_from_idt(vector);
-  interrupt_descriptor new_desc = amd64_create_interrupt_descriptor(
-    new_handler,
-    IDT_INTERRUPT_GATE | IDT_PRESENT
-  );
+  uint8_t interrupt_stack_table = amd64_exception_stack_index(vector);
 
-  new_desc.interrupt_stack_table = amd64_exception_stack_index(vector);
-  amd64_idt[vector] = new_desc;
+  if (interrupt_stack_table == 0) {
+    interrupt_stack_table = AMD64_IST_INDEX_RAW;
+  }
+
+  *old_handler = amd64_get_handler_from_idt(vector);
+  amd64_install_interrupt_descriptor(
+    vector,
+    new_handler,
+    interrupt_stack_table
+  );
 }
 
 void amd64_dispatch_isr(rtems_vector_number idt_vector)
@@ -436,10 +453,12 @@ bool bsp_interrupt_is_valid_vector(rtems_vector_number vector)
 
 void bsp_interrupt_facility_initialize(void)
 {
-  uintptr_t old;
-
   for (uint32_t i = 0; i < BSP_VECTOR_APIC_FIRST; i++) {
-    amd64_install_raw_interrupt(i, amd64_exceptions[i], &old);
+    amd64_install_interrupt_descriptor(
+      i,
+      amd64_exceptions[i],
+      amd64_exception_stack_index(i)
+    );
   }
 
   for (uint32_t i = 0; i < IDT_SIZE; i++) {
@@ -451,14 +470,20 @@ void bsp_interrupt_facility_initialize(void)
   amd64_interrupt_vectors[AMD64_IDT_VECTOR_SOFTWARE] = BSP_VECTOR_SOFTWARE;
 
   for (uint32_t i = BSP_VECTOR_APIC_FIRST; i < IDT_SIZE; i++) {
-    amd64_install_raw_interrupt(
+    amd64_install_interrupt_descriptor(
       i,
       (uintptr_t) &amd64_interrupt_entries[
         (i - BSP_VECTOR_APIC_FIRST) * AMD64_INTERRUPT_ENTRY_SIZE
       ],
-      &old
+      0
     );
   }
+
+  amd64_install_interrupt_descriptor(
+    BSP_VECTOR_SPURIOUS,
+    (uintptr_t) apic_spurious_handler,
+    0
+  );
 
   /*
    * The Local APIC is not initialized yet.  The boot processor has the index

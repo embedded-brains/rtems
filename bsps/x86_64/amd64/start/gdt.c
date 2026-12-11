@@ -90,6 +90,9 @@ static uint8_t amd64_double_fault_stacks[AMD64_PROCESSOR_COUNT]
 static uint8_t amd64_machine_check_stacks[AMD64_PROCESSOR_COUNT]
     [AMD64_EXCEPTION_STACK_SIZE] RTEMS_ALIGNED(16);
 
+static uint8_t amd64_raw_interrupt_stacks[AMD64_PROCESSOR_COUNT]
+    [AMD64_RAW_INTERRUPT_STACK_SIZE] RTEMS_ALIGNED(16);
+
 /*
  * The processor sets the busy flag of a task state segment descriptor when it
  * loads the task register.
@@ -122,6 +125,8 @@ void amd64_load_task_state_segment(uint32_t cpu_index)
         &amd64_double_fault_stacks[cpu_index][AMD64_EXCEPTION_STACK_SIZE];
     tss->ist[AMD64_IST_INDEX_MACHINE_CHECK - 1] = (uint64_t)
         &amd64_machine_check_stacks[cpu_index][AMD64_EXCEPTION_STACK_SIZE];
+    tss->ist[AMD64_IST_INDEX_RAW - 1] = (uint64_t)
+        &amd64_raw_interrupt_stacks[cpu_index][AMD64_RAW_INTERRUPT_STACK_SIZE];
     tss->io_map_base = sizeof(*tss);
 
     /* The first entry has the layout of a segment descriptor */

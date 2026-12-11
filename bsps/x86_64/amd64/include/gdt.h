@@ -40,6 +40,16 @@
 #define GDT_DATA_SEG_OFFSET 0x10
 
 /**
+ * @brief Interrupt stack table entry used by the raw interrupt handlers.
+ */
+#define AMD64_IST_INDEX_RAW 2
+
+/**
+ * @brief Size in bytes of the raw interrupt stack of each processor.
+ */
+#define AMD64_RAW_INTERRUPT_STACK_SIZE 4096
+
+/**
  * @brief Interrupt stack table entry used by the NMI.
  */
 #define AMD64_IST_INDEX_NMI 3

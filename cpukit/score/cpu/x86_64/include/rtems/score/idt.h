@@ -95,6 +95,34 @@ interrupt_descriptor amd64_create_interrupt_descriptor(
 
 uintptr_t amd64_get_handler_from_idt(uint32_t vector);
 
+/**
+ * @brief Installs a raw interrupt handler for the vector.
+ *
+ * The processor calls the handler directly, without RTEMS.  The handler runs
+ * with interrupts disabled on the raw interrupt stack of the processor, so the
+ * interrupted stack stays untouched.  All raw interrupt handlers of a
+ * processor share this stack, which has AMD64_RAW_INTERRUPT_STACK_SIZE bytes
+ * defined in <gdt.h>.
+ *
+ * The handler shall:
+ *
+ * - keep interrupts disabled, because a nested raw interrupt handler would
+ *   start at the top of the shared stack and overwrite it,
+ *
+ * - save and restore each register which it changes, including x87, MMX and
+ *   SSE registers,
+ *
+ * - not call RTEMS and not raise an exception,
+ *
+ * - return with iretq.  For an exception with an error code, it first removes
+ *   the error code from the stack.
+ *
+ * @param vector is the vector.
+ *
+ * @param new_handler is the address of the raw interrupt handler.
+ *
+ * @param[out] old_handler is the address of the previous handler.
+ */
 void amd64_install_raw_interrupt(
   uint32_t vector, uintptr_t new_handler, uintptr_t *old_handler
 );

@@ -193,6 +193,11 @@ RTEMS_STATIC_ASSERT(
 bool apic_initialize(void);
 
 /**
+ * @brief Handles the spurious interrupt of the Local APIC.
+ */
+void apic_spurious_handler(void);
+
+/**
  * @brief Calculates the number of Local APIC timer ticks which can be used
  *        with lapic_timer_enable to set up a timer of given frequency.
  *
