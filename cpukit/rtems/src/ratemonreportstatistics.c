@@ -56,7 +56,6 @@ void rtems_rate_monotonic_report_statistics_with_plugin(
   const rtems_printer *printer
 )
 {
-  rtems_status_code                      status;
   rtems_id                               maximum_id;
   rtems_id                               id;
   rtems_rate_monotonic_period_statistics the_stats;
@@ -93,6 +92,8 @@ ididididid NNNN ccccc mmmmmm X
    */
   maximum_id = _Rate_monotonic_Information.maximum_id;
   for ( id = _Objects_Get_minimum_id( maximum_id ); id <= maximum_id; ++id ) {
+    rtems_status_code status;
+
     status = rtems_rate_monotonic_get_statistics( id, &the_stats );
     if ( status != RTEMS_SUCCESSFUL ) {
       continue;
@@ -134,10 +135,10 @@ ididididid NNNN ccccc mmmmmm X
      *  print CPU Usage part of statistics
      */
     {
-      struct timespec  cpu_average;
-      struct timespec *min_cpu = &the_stats.min_cpu_time;
-      struct timespec *max_cpu = &the_stats.max_cpu_time;
-      struct timespec *total_cpu = &the_stats.total_cpu_time;
+      struct timespec        cpu_average;
+      struct timespec       *min_cpu = &the_stats.min_cpu_time;
+      struct timespec       *max_cpu = &the_stats.max_cpu_time;
+      const struct timespec *total_cpu = &the_stats.total_cpu_time;
 
       _Timespec_Divide_by_integer( total_cpu, the_stats.count, &cpu_average );
       rtems_printf(
@@ -158,10 +159,10 @@ ididididid NNNN ccccc mmmmmm X
      *  print wall time part of statistics
      */
     {
-      struct timespec  wall_average;
-      struct timespec *min_wall = &the_stats.min_wall_time;
-      struct timespec *max_wall = &the_stats.max_wall_time;
-      struct timespec *total_wall = &the_stats.total_wall_time;
+      struct timespec        wall_average;
+      struct timespec       *min_wall = &the_stats.min_wall_time;
+      struct timespec       *max_wall = &the_stats.max_wall_time;
+      const struct timespec *total_wall = &the_stats.total_wall_time;
 
       _Timespec_Divide_by_integer(
         total_wall,

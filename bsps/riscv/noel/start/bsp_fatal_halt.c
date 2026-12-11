@@ -50,21 +50,21 @@
  * The semihosting exit takes the operation in a0 and the address of the
  * parameter block in a1.  The trap sequence must not cross a page boundary.
  */
-#define SEMIHOSTING_EXIT( block )                                      \
-  do {                                                                 \
-    register uintptr_t  a0 __asm__( "a0" ) = TARGET_SYS_EXIT_EXTENDED; \
-    register uintptr_t *a1 __asm__( "a1" ) = block;                    \
-    __asm__ volatile( ".option push\n\t"                               \
-                      ".option norvc\n\t"                              \
-                      ".align 4\n\t"                                   \
-                      "slli zero, zero, 0x1f\n\t"                      \
-                      "ebreak\n\t"                                     \
-                      "srai zero, zero, 0x7\n\t"                       \
-                      ".option pop"                                    \
-                      :                                                \
-                      : "r"( a0 ), "r"( a1 )                           \
-                      : "memory" );                                    \
-    RTEMS_UNREACHABLE();                                               \
+#define SEMIHOSTING_EXIT( block )                                            \
+  do {                                                                       \
+    register uintptr_t        a0 __asm__( "a0" ) = TARGET_SYS_EXIT_EXTENDED; \
+    register const uintptr_t *a1 __asm__( "a1" ) = block;                    \
+    __asm__ volatile( ".option push\n\t"                                     \
+                      ".option norvc\n\t"                                    \
+                      ".align 4\n\t"                                         \
+                      "slli zero, zero, 0x1f\n\t"                            \
+                      "ebreak\n\t"                                           \
+                      "srai zero, zero, 0x7\n\t"                             \
+                      ".option pop"                                          \
+                      :                                                      \
+                      : "r"( a0 ), "r"( a1 )                                 \
+                      : "memory" );                                          \
+    RTEMS_UNREACHABLE();                                                     \
   } while ( 0 )
 
 void bsp_reset( rtems_fatal_source source, rtems_fatal_code code )

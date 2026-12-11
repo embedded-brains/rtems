@@ -41,9 +41,9 @@
 #include <rtems/score/rbtree.h>
 
 void _RBTree_Replace_node(
-  RBTree_Control *the_rbtree,
-  RBTree_Node    *victim,
-  RBTree_Node    *replacement
+  RBTree_Control    *the_rbtree,
+  const RBTree_Node *victim,
+  RBTree_Node       *replacement
 )
 {
   RBTree_Node  *parent = _RBTree_Parent( victim );

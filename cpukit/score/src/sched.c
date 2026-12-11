@@ -50,7 +50,7 @@ int _Sched_Count( void )
 
 int _Sched_Index( void )
 {
-  Thread_Control *executing = _Thread_Get_executing();
+  const Thread_Control *executing = _Thread_Get_executing();
 
   return (int) _Scheduler_Get_index( _Thread_Scheduler_get_home( executing ) );
 }
@@ -77,9 +77,9 @@ int _Sched_Name_to_index( const char *name, size_t len )
   return -1;
 }
 
-int _Sched_Processor_count( int index )
+int _Sched_Processor_count( int scheduler_index )
 {
-  size_t i = (size_t) index;
+  size_t i = (size_t) scheduler_index;
 
   if ( i < _Scheduler_Count ) {
     return _Scheduler_Get_processor_count( &_Scheduler_Table[ i ] );

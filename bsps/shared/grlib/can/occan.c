@@ -2171,10 +2171,6 @@ static int occan_fifo_empty( occan_fifo *fifo )
 /* Stage 1 - get buffer to fill (never fails if force!=0) */
 static CANMsg *occan_fifo_put_claim( occan_fifo *fifo, int force )
 {
-  if ( !fifo ) {
-    return NULL;
-  }
-
   if ( occan_fifo_full( fifo ) ) {
     if ( !force ) {
       return NULL;

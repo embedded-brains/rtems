@@ -453,7 +453,7 @@ static void _Thread_queue_Priority_do_initialize(
   Scheduler_Node              *scheduler_node;
   Thread_queue_Priority_queue *priority_queue;
 #if defined( RTEMS_SMP )
-  Chain_Node       *wait_node;
+  const Chain_Node *wait_node;
   const Chain_Node *wait_tail;
 #endif
 
@@ -497,7 +497,7 @@ static void _Thread_queue_Priority_do_enqueue(
   (void) queue_context;
 
 #if defined( RTEMS_SMP )
-  Chain_Node       *wait_node;
+  const Chain_Node *wait_node;
   const Chain_Node *wait_tail;
 
   wait_node = _Chain_First( &the_thread->Scheduler.Wait_nodes );
@@ -552,7 +552,7 @@ static void _Thread_queue_Priority_do_extract(
   (void) queue;
 
 #if defined( RTEMS_SMP )
-  Chain_Node       *wait_node;
+  const Chain_Node *wait_node;
   const Chain_Node *wait_tail;
 
   wait_node = _Chain_First( &the_thread->Scheduler.Wait_nodes );
@@ -647,8 +647,8 @@ static Thread_Control *_Thread_queue_Priority_first(
 )
 {
   const Thread_queue_Priority_queue *priority_queue;
-  Priority_Node                     *first;
-  Scheduler_Node                    *scheduler_node;
+  const Priority_Node               *first;
+  const Scheduler_Node              *scheduler_node;
 
 #if defined( RTEMS_SMP )
   _Assert( !_Chain_Is_empty( &heads->Heads.Fifo ) );
@@ -766,7 +766,7 @@ static void _Thread_queue_Priority_inherit_priority_actions(
 )
 {
   Thread_queue_Heads   *heads;
-  Thread_Control       *owner;
+  const Thread_Control *owner;
   Priority_Aggregation *priority_aggregation;
 
   heads = queue->heads;
@@ -870,7 +870,7 @@ static void _Thread_queue_Priority_inherit_do_initialize(
   Thread_Control              *owner;
   Scheduler_Node              *scheduler_node_of_owner;
 #if defined( RTEMS_SMP )
-  Chain_Node       *wait_node;
+  const Chain_Node *wait_node;
   const Chain_Node *wait_tail;
 #endif
 
@@ -995,7 +995,7 @@ static void _Thread_queue_Priority_inherit_do_enqueue(
 {
 #if defined( RTEMS_SMP )
   Thread_Control   *owner;
-  Chain_Node       *wait_node;
+  const Chain_Node *wait_node;
   const Chain_Node *wait_tail;
 
   owner = queue->owner;
@@ -1167,7 +1167,7 @@ static void _Thread_queue_Priority_inherit_do_extract(
   (void) queue;
 
 #if defined( RTEMS_SMP )
-  Chain_Node       *wait_node;
+  const Chain_Node *wait_node;
   const Chain_Node *wait_tail;
 #endif
   Scheduler_Node              *scheduler_node;
@@ -1377,7 +1377,7 @@ static void _Thread_queue_Priority_inherit_do_surrender(
   Chain_Node       *fifo_node;
   const Chain_Node *fifo_head;
   const Chain_Node *fifo_tail;
-  Chain_Node       *wait_node;
+  const Chain_Node *wait_node;
   const Chain_Node *wait_tail;
   ISR_lock_Context  lock_context;
 #endif

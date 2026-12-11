@@ -973,6 +973,9 @@ STATIC int grpci2dma_channel_open( struct grpci2_bd_chan *chan, int cid )
   if ( chan == NULL ) {
     /* User does not provide channel, let's create it */
     chan = grpci2dma_channel_new( 1 );
+    if ( chan == NULL ) {
+      return GRPCI2DMA_ERR_ERROR;
+    }
     allocated = 1;
   } else {
     /* Make sure the pointer is not already on the linked list */

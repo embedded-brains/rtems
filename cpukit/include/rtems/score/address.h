@@ -169,7 +169,10 @@ static inline bool _Addresses_Is_in_range(
  *
  * @return Returns the aligned address.
  */
-static inline void *_Addresses_Align_up( void *address, size_t alignment )
+static inline void *_Addresses_Align_up(
+  const void *address,
+  size_t      alignment
+)
 {
   uintptr_t mask = alignment - (uintptr_t) 1;
   return (void *) ( ( (uintptr_t) address + mask ) & ~mask );
@@ -188,7 +191,10 @@ static inline void *_Addresses_Align_up( void *address, size_t alignment )
  *
  * @return Returns the aligned address.
  */
-static inline void *_Addresses_Align_down( void *address, size_t alignment )
+static inline void *_Addresses_Align_down(
+  const void *address,
+  size_t      alignment
+)
 {
   uintptr_t mask = alignment - (uintptr_t) 1;
   return (void *) ( (uintptr_t) address & ~mask );

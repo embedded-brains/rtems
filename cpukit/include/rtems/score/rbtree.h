@@ -187,9 +187,9 @@ static inline uintptr_t _RBTree_Parent_color(
  * @param color is the color.
  */
 static inline void _RBTree_Set_parent_and_color(
-  RBTree_Node *the_node,
-  RBTree_Node *parent,
-  int          color
+  RBTree_Node       *the_node,
+  const RBTree_Node *parent,
+  int                color
 )
 {
   the_node->rbn_parent_color = _RBTree_Parent_color( parent, color );
@@ -217,8 +217,8 @@ static inline void _RBTree_Set_color( RBTree_Node *the_node, int color )
  * @param parent is the parent.
  */
 static inline void _RBTree_Set_parent(
-  RBTree_Node *the_node,
-  RBTree_Node *parent
+  RBTree_Node       *the_node,
+  const RBTree_Node *parent
 )
 {
   the_node->rbn_parent_color = (uintptr_t) parent |
@@ -345,17 +345,17 @@ static inline void _RBTree_Initialize_node( RBTree_Node *the_node )
  *
  * @param child The child node.
  * @param[out] parent The parent node.
- * @param[out] link The child node link of the parent node.
+ * @param[out] child_link The child node link of the parent node.
  */
 static inline void _RBTree_Add_child(
   RBTree_Node  *child,
   RBTree_Node  *parent,
-  RBTree_Node **link
+  RBTree_Node **child_link
 )
 {
   _Assert( _RBTree_Is_node_off_tree( child ) );
   _RBTree_Set_node( child, parent );
-  *link = child;
+  *child_link = child;
 }
 
 /**
@@ -365,7 +365,7 @@ static inline void _RBTree_Add_child(
  * @param[in, out] the_rbtree The red-black tree control.
  * @param[in, out] the_node The node to insert.
  * @param[out] parent The parent node.
- * @param[out] link The child node link of the parent node.
+ * @param[out] child_link The child node link of the parent node.
  *
  * @code
  * #include <rtems/score/rbtree.h>
@@ -391,20 +391,25 @@ static inline void _RBTree_Add_child(
  *   Some_Node      *the_node
  * )
  * {
- *   RBTree_Node **link = _RBTree_Root_reference( the_rbtree );
+ *   RBTree_Node **child_link = _RBTree_Root_reference( the_rbtree );
  *   RBTree_Node  *parent = NULL;
  *
- *   while ( *link != NULL ) {
- *     parent = *link;
+ *   while ( *child_link != NULL ) {
+ *     parent = *child_link;
  *
  *     if ( _Some_Less( &the_node->Node, parent ) ) {
- *       link = _RBTree_Left_reference( parent );
+ *       child_link = _RBTree_Left_reference( parent );
  *     } else {
- *       link = _RBTree_Right_reference( parent );
+ *       child_link = _RBTree_Right_reference( parent );
  *     }
  *   }
  *
- *   _RBTree_Insert_with_parent( the_rbtree, &the_node->Node, parent, link );
+ *   _RBTree_Insert_with_parent(
+ *     the_rbtree,
+ *     &the_node->Node,
+ *     parent,
+ *     child_link
+ *   );
  * }
  * @endcode
  */
@@ -412,10 +417,10 @@ static inline void _RBTree_Insert_with_parent(
   RBTree_Control *the_rbtree,
   RBTree_Node    *the_node,
   RBTree_Node    *parent,
-  RBTree_Node   **link
+  RBTree_Node   **child_link
 )
 {
-  _RBTree_Add_child( the_node, parent, link );
+  _RBTree_Add_child( the_node, parent, child_link );
   _RBTree_Insert_color( the_rbtree, the_node );
 }
 
@@ -668,9 +673,9 @@ RBTree_Node *_RBTree_Successor( const RBTree_Node *node );
  * @param[out] replacement The replacement node.
  */
 void _RBTree_Replace_node(
-  RBTree_Control *the_rbtree,
-  RBTree_Node    *victim,
-  RBTree_Node    *replacement
+  RBTree_Control    *the_rbtree,
+  const RBTree_Node *victim,
+  RBTree_Node       *replacement
 );
 
 /**
@@ -698,26 +703,26 @@ static inline bool _RBTree_Insert_inline(
   bool ( *less )( const void *, const RBTree_Node * )
 )
 {
-  RBTree_Node **link;
+  RBTree_Node **child_link;
   RBTree_Node  *parent;
   bool          is_new_minimum;
 
-  link = _RBTree_Root_reference( the_rbtree );
+  child_link = _RBTree_Root_reference( the_rbtree );
   parent = NULL;
   is_new_minimum = true;
 
-  while ( *link != NULL ) {
-    parent = *link;
+  while ( *child_link != NULL ) {
+    parent = *child_link;
 
     if ( ( *less )( key, parent ) ) {
-      link = _RBTree_Left_reference( parent );
+      child_link = _RBTree_Left_reference( parent );
     } else {
-      link = _RBTree_Right_reference( parent );
+      child_link = _RBTree_Right_reference( parent );
       is_new_minimum = false;
     }
   }
 
-  _RBTree_Add_child( the_node, parent, link );
+  _RBTree_Add_child( the_node, parent, child_link );
   _RBTree_Insert_color( the_rbtree, the_node );
   return is_new_minimum;
 }
@@ -748,21 +753,21 @@ static inline void *_RBTree_Find_inline(
   void *( *map )(RBTree_Node *)
 )
 {
-  RBTree_Node *const *link;
+  RBTree_Node *const *child_link;
   RBTree_Node        *parent;
 
-  link = _RBTree_Root_const_reference( the_rbtree );
+  child_link = _RBTree_Root_const_reference( the_rbtree );
   parent = NULL;
 
-  while ( *link != NULL ) {
-    parent = *link;
+  while ( *child_link != NULL ) {
+    parent = *child_link;
 
     if ( ( *equal )( key, parent ) ) {
       return ( *map )( parent );
     } else if ( ( *less )( key, parent ) ) {
-      link = _RBTree_Left_reference( parent );
+      child_link = _RBTree_Left_reference( parent );
     } else {
-      link = _RBTree_Right_reference( parent );
+      child_link = _RBTree_Right_reference( parent );
     }
   }
 

@@ -246,12 +246,12 @@ int _Mutex_Acquire_timed(
 
 int _Mutex_Try_acquire( struct _Mutex_Control *_mutex )
 {
-  Mutex_Control       *mutex;
-  Thread_queue_Context queue_context;
-  ISR_Level            level;
-  Thread_Control      *executing;
-  Thread_Control      *owner;
-  int                  eno;
+  Mutex_Control        *mutex;
+  Thread_queue_Context  queue_context;
+  ISR_Level             level;
+  Thread_Control       *executing;
+  const Thread_Control *owner;
+  int                   eno;
 
   mutex = _Mutex_Get( _mutex );
   _Thread_queue_Context_initialize( &queue_context );
@@ -384,7 +384,7 @@ int _Mutex_recursive_Try_acquire( struct _Mutex_recursive_Control *_mutex )
   Thread_queue_Context     queue_context;
   ISR_Level                level;
   Thread_Control          *executing;
-  Thread_Control          *owner;
+  const Thread_Control    *owner;
   int                      eno;
 
   mutex = _Mutex_recursive_Get( _mutex );

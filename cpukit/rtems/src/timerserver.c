@@ -70,11 +70,11 @@ void _Timer_server_Routine_adaptor(
   unsigned int      token
 )
 {
-  Timer_Control        *the_timer;
-  Thread_queue_Context  queue_context;
-  Per_CPU_Control      *cpu;
-  Timer_server_Control *ts;
-  bool                  wakeup;
+  Timer_Control         *the_timer;
+  Thread_queue_Context   queue_context;
+  const Per_CPU_Control *cpu;
+  Timer_server_Control  *ts;
+  bool                   wakeup;
 
   (void) token;
 

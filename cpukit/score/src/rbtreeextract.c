@@ -82,11 +82,11 @@ static void _RBTree_Rotate_set_parents(
  */
 static void _RBTree_Remove_color( RBTree_Control *head, RBTree_Node *parent )
 {
-  RBTree_Node *elm;
-  RBTree_Node *sibling;
-  RBTree_Node *tmp1;
-  RBTree_Node *tmp2;
-  uintptr_t    parent_color;
+  const RBTree_Node *elm;
+  RBTree_Node       *sibling;
+  RBTree_Node       *tmp1;
+  RBTree_Node       *tmp2;
+  uintptr_t          parent_color;
 
   elm = NULL;
 

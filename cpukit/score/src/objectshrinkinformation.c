@@ -76,17 +76,17 @@ void _Objects_Free_objects_block(
 
   while ( node != tail ) {
     Objects_Control *object;
-    uint32_t         index;
+    uint32_t         object_index;
 
     object = (Objects_Control *) node;
-    index = _Objects_Get_index( object->id ) - OBJECTS_INDEX_MINIMUM;
+    object_index = _Objects_Get_index( object->id ) - OBJECTS_INDEX_MINIMUM;
 
     /*
      *  Get the next node before the node is extracted
      */
     node = _Chain_Next( node );
 
-    if ( index >= index_base && index < index_end ) {
+    if ( object_index >= index_base && object_index < index_end ) {
       _Chain_Extract_unprotected( &object->Node );
     }
   }

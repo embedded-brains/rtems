@@ -55,9 +55,9 @@
 #endif
 
 static void _POSIX_Condition_variables_Mutex_unlock(
-  Thread_queue_Queue   *queue,
-  Thread_Control       *the_thread,
-  Thread_queue_Context *queue_context
+  const Thread_queue_Queue *queue,
+  Thread_Control           *the_thread,
+  Thread_queue_Context     *queue_context
 )
 {
   (void) queue_context;

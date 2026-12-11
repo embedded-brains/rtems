@@ -46,17 +46,17 @@ rtems_status_code rtems_scheduler_get_maximum_priority(
   rtems_task_priority *priority
 )
 {
-  uint32_t index;
+  uint32_t scheduler_index;
 
   if ( priority == NULL ) {
     return RTEMS_INVALID_ADDRESS;
   }
 
-  index = _Scheduler_Get_index_by_id( scheduler_id );
-  if ( index >= _Scheduler_Count ) {
+  scheduler_index = _Scheduler_Get_index_by_id( scheduler_id );
+  if ( scheduler_index >= _Scheduler_Count ) {
     return RTEMS_INVALID_ID;
   }
 
-  *priority = _Scheduler_Table[ index ].maximum_priority;
+  *priority = _Scheduler_Table[ scheduler_index ].maximum_priority;
   return RTEMS_SUCCESSFUL;
 }

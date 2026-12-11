@@ -332,7 +332,7 @@ typedef struct {
 
 static void smp_cache_inst_inv(void *arg)
 {
-  smp_cache_area *area = arg;
+  const smp_cache_area *area = arg;
 
   _CPU_cache_invalidate_instruction_range(area->addr, area->size);
 }
@@ -501,20 +501,16 @@ size_t rtems_cache_get_maximal_line_size( void )
 {
 #if defined(CPU_MAXIMAL_CACHE_ALIGNMENT)
   return CPU_MAXIMAL_CACHE_ALIGNMENT;
-#endif
-  size_t data_line_size =
-#if defined(CPU_DATA_CACHE_ALIGNMENT)
-    CPU_DATA_CACHE_ALIGNMENT;
+#elif defined(CPU_DATA_CACHE_ALIGNMENT) && \
+  defined(CPU_INSTRUCTION_CACHE_ALIGNMENT)
+  return MAX( CPU_DATA_CACHE_ALIGNMENT, CPU_INSTRUCTION_CACHE_ALIGNMENT );
+#elif defined(CPU_DATA_CACHE_ALIGNMENT)
+  return CPU_DATA_CACHE_ALIGNMENT;
+#elif defined(CPU_INSTRUCTION_CACHE_ALIGNMENT)
+  return CPU_INSTRUCTION_CACHE_ALIGNMENT;
 #else
-    0;
+  return 0;
 #endif
-  size_t instruction_line_size =
-#if defined(CPU_INSTRUCTION_CACHE_ALIGNMENT)
-    CPU_INSTRUCTION_CACHE_ALIGNMENT;
-#else
-    0;
-#endif
-  return MAX( data_line_size, instruction_line_size );
 }
 
 /*

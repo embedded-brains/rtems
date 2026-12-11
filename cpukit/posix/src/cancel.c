@@ -52,10 +52,10 @@
 
 int pthread_cancel( pthread_t thread )
 {
-  Thread_Control  *the_thread;
-  ISR_lock_Context lock_context;
-  Thread_Control  *executing;
-  Per_CPU_Control *cpu_self;
+  Thread_Control       *the_thread;
+  ISR_lock_Context      lock_context;
+  const Thread_Control *executing;
+  Per_CPU_Control      *cpu_self;
 
   the_thread = _Thread_Get( thread, &lock_context );
 

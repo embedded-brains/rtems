@@ -48,9 +48,9 @@
 
 int pthread_getname_np( pthread_t thread, char *name, size_t len )
 {
-  Thread_Control  *the_thread;
-  ISR_lock_Context lock_context;
-  size_t           actual_len;
+  const Thread_Control *the_thread;
+  ISR_lock_Context      lock_context;
+  size_t                actual_len;
 
   _Objects_Allocator_lock();
   the_thread = _Thread_Get( thread, &lock_context );

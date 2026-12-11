@@ -178,7 +178,7 @@ static inline Scheduler_EDF_SMP_Node *
 _Scheduler_EDF_SMP_Challenge_highest_ready(
   Scheduler_EDF_SMP_Context *self,
   Scheduler_EDF_SMP_Node    *highest_ready,
-  RBTree_Control            *ready_queue
+  const RBTree_Control      *ready_queue
 )
 {
   (void) self;
@@ -200,12 +200,12 @@ static inline Scheduler_Node *_Scheduler_EDF_SMP_Get_highest_ready(
   Scheduler_Node    *filter
 )
 {
-  Scheduler_EDF_SMP_Context *self;
-  Scheduler_EDF_SMP_Node    *highest_ready;
-  Scheduler_EDF_SMP_Node    *node;
-  uint8_t                    rqi;
-  const Chain_Node          *tail;
-  Chain_Node                *next;
+  Scheduler_EDF_SMP_Context    *self;
+  Scheduler_EDF_SMP_Node       *highest_ready;
+  const Scheduler_EDF_SMP_Node *node;
+  uint8_t                       rqi;
+  const Chain_Node             *tail;
+  Chain_Node                   *next;
 
   self = _Scheduler_EDF_SMP_Get_self( context );
   highest_ready = (Scheduler_EDF_SMP_Node *) _RBTree_Minimum(
@@ -271,8 +271,8 @@ static inline Scheduler_Node *_Scheduler_EDF_SMP_Get_lowest_scheduled(
   Scheduler_Node    *filter_base
 )
 {
-  Scheduler_EDF_SMP_Node *filter;
-  uint8_t                 rqi;
+  const Scheduler_EDF_SMP_Node *filter;
+  uint8_t                       rqi;
 
   filter = _Scheduler_EDF_SMP_Node_downcast( filter_base );
   rqi = filter->ready_queue_index;

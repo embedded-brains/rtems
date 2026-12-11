@@ -163,7 +163,7 @@ static inline void _MRSP_Set_priority(
  *      exceeds the ceiling priority.
  */
 static inline Status_Control _MRSP_Raise_priority(
-  MRSP_Control         *mrsp,
+  const MRSP_Control   *mrsp,
   Thread_Control       *thread,
   Priority_Node        *priority_node,
   Thread_queue_Context *queue_context
@@ -445,8 +445,8 @@ static inline Status_Control _MRSP_Seize(
   Thread_queue_Context *queue_context
 )
 {
-  Status_Control  status;
-  Thread_Control *owner;
+  Status_Control        status;
+  const Thread_Control *owner;
 
   _MRSP_Acquire_critical( mrsp, queue_context );
 
@@ -529,7 +529,7 @@ static inline Status_Control _MRSP_Surrender(
  * @retval STATUS_RESOURCE_IN_USE The MrsP control is in use,
  *      it cannot be destroyed.
  */
-static inline Status_Control _MRSP_Can_destroy( MRSP_Control *mrsp )
+static inline Status_Control _MRSP_Can_destroy( const MRSP_Control *mrsp )
 {
   if ( _MRSP_Get_owner( mrsp ) != NULL ) {
     return STATUS_RESOURCE_IN_USE;
