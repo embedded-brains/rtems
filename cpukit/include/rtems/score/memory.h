@@ -124,17 +124,17 @@ static inline size_t _Memory_Get_count( const Memory_Information *information )
  * @brief Get a memory area by index.
  *
  * @param information The memory information.
- * @param index The index of the memory area to return.
+ * @param area_index The index of the memory area to return.
  *
  * @return The memory area of the specified index.
  */
 static inline Memory_Area *_Memory_Get_area(
   const Memory_Information *information,
-  size_t                    index
+  size_t                    area_index
 )
 {
-  _Assert( index < _Memory_Get_count( information ) );
-  return &information->areas[ index ];
+  _Assert( area_index < _Memory_Get_count( information ) );
+  return &information->areas[ area_index ];
 }
 
 /**
@@ -147,7 +147,7 @@ static inline Memory_Area *_Memory_Get_area(
 static inline void _Memory_Initialize(
   Memory_Area *area,
   void        *begin,
-  void        *end
+  const void  *end
 )
 {
   area->begin = begin;

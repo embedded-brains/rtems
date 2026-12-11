@@ -44,17 +44,17 @@
 
 int pthread_condattr_getclock(
   const pthread_condattr_t *__restrict attr,
-  clockid_t *__restrict clock
+  clockid_t *__restrict clock_id
 )
 {
   if ( attr == NULL ) {
     return EINVAL;
   }
 
-  if ( clock == NULL ) {
+  if ( clock_id == NULL ) {
     return EINVAL;
   }
 
-  *clock = attr->clock;
+  *clock_id = attr->clock;
   return 0;
 }

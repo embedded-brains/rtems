@@ -90,18 +90,14 @@ static inline bool Stack_check_Frame_pointer_in_range(
 )
 {
   #if defined( __GNUC__ )
-  void *sp = __builtin_frame_address( 0 );
+  uintptr_t sp = (uintptr_t) __builtin_frame_address( 0 );
+  uintptr_t begin = (uintptr_t) the_stack->area;
 
-  if ( sp < the_stack->area ) {
-    return false;
-  }
-  if ( sp > ( the_stack->area + the_stack->size ) ) {
-    return false;
-  }
+  /* A frame pointer below the stack area wraps to a large difference */
+  return sp - begin <= the_stack->size;
   #else
     #error "How do I check stack bounds on a non-GNU compiler?"
   #endif
-  return true;
 }
 
 /*

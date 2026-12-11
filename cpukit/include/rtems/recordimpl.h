@@ -271,39 +271,39 @@ size_t _Record_Thread_name_to_items(
   rtems_record_item            *items
 );
 
-void _Record_Caller( void *return_address );
+void _Record_Caller( const void *return_address );
 
 void _Record_Caller_3(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data
 );
 
 void _Record_Caller_4(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event_0,
   rtems_record_data  data_0,
   rtems_record_event event_1,
   rtems_record_data  data_1
 );
 
-void _Record_Caller_arg( void *return_address, rtems_record_data data );
+void _Record_Caller_arg( const void *return_address, rtems_record_data data );
 
 void _Record_Caller_arg_2(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1
 );
 
 void _Record_Caller_arg_3(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2
 );
 
 void _Record_Caller_arg_4(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2,
@@ -311,7 +311,7 @@ void _Record_Caller_arg_4(
 );
 
 void _Record_Caller_arg_5(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2,
@@ -320,7 +320,7 @@ void _Record_Caller_arg_5(
 );
 
 void _Record_Caller_arg_6(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2,
@@ -330,7 +330,7 @@ void _Record_Caller_arg_6(
 );
 
 void _Record_Caller_arg_7(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2,
@@ -341,7 +341,7 @@ void _Record_Caller_arg_7(
 );
 
 void _Record_Caller_arg_8(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2,
@@ -353,7 +353,7 @@ void _Record_Caller_arg_8(
 );
 
 void _Record_Caller_arg_9(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2,
@@ -366,7 +366,7 @@ void _Record_Caller_arg_9(
 );
 
 void _Record_Caller_arg_10(
-  void             *return_address,
+  const void       *return_address,
   rtems_record_data data_0,
   rtems_record_data data_1,
   rtems_record_data data_2,
@@ -380,14 +380,14 @@ void _Record_Caller_arg_10(
 );
 
 void _Record_Entry_2(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1
 );
 
 void _Record_Entry_3(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -395,7 +395,7 @@ void _Record_Entry_3(
 );
 
 void _Record_Entry_4(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -404,7 +404,7 @@ void _Record_Entry_4(
 );
 
 void _Record_Entry_5(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -414,7 +414,7 @@ void _Record_Entry_5(
 );
 
 void _Record_Entry_6(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -425,7 +425,7 @@ void _Record_Entry_6(
 );
 
 void _Record_Entry_7(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -437,7 +437,7 @@ void _Record_Entry_7(
 );
 
 void _Record_Entry_8(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -450,7 +450,7 @@ void _Record_Entry_8(
 );
 
 void _Record_Entry_9(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -464,7 +464,7 @@ void _Record_Entry_9(
 );
 
 void _Record_Entry_10(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -479,14 +479,14 @@ void _Record_Entry_10(
 );
 
 void _Record_Exit_2(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1
 );
 
 void _Record_Exit_3(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -494,7 +494,7 @@ void _Record_Exit_3(
 );
 
 void _Record_Exit_4(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -503,7 +503,7 @@ void _Record_Exit_4(
 );
 
 void _Record_Exit_5(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -513,7 +513,7 @@ void _Record_Exit_5(
 );
 
 void _Record_Exit_6(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -524,7 +524,7 @@ void _Record_Exit_6(
 );
 
 void _Record_Exit_7(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -536,7 +536,7 @@ void _Record_Exit_7(
 );
 
 void _Record_Exit_8(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -549,7 +549,7 @@ void _Record_Exit_8(
 );
 
 void _Record_Exit_9(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,
@@ -563,7 +563,7 @@ void _Record_Exit_9(
 );
 
 void _Record_Exit_10(
-  void              *return_address,
+  const void        *return_address,
   rtems_record_event event,
   rtems_record_data  data_0,
   rtems_record_data  data_1,

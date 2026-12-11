@@ -104,42 +104,45 @@ static inline void _Processor_mask_Assign(
  * @brief Sets the specified index bit of the mask.
  *
  * @param[out] mask The mask to set the bit of.
- * @param index The index of the bit that shall be set.
+ * @param cpu_index The index of the bit that shall be set.
  */
-static inline void _Processor_mask_Set( Processor_mask *mask, uint32_t index )
+static inline void _Processor_mask_Set(
+  Processor_mask *mask,
+  uint32_t        cpu_index
+)
 {
-  __BIT_SET( CPU_MAXIMUM_PROCESSORS, index, mask );
+  __BIT_SET( CPU_MAXIMUM_PROCESSORS, cpu_index, mask );
 }
 
 /**
  * @brief Clears the specified index bit of the mask.
  *
  * @param[out] mask The mask to clear the bit of.
- * @param index The index of the bit that shall be cleared.
+ * @param cpu_index The index of the bit that shall be cleared.
  */
 static inline void _Processor_mask_Clear(
   Processor_mask *mask,
-  uint32_t        index
+  uint32_t        cpu_index
 )
 {
-  __BIT_CLR( CPU_MAXIMUM_PROCESSORS, index, mask );
+  __BIT_CLR( CPU_MAXIMUM_PROCESSORS, cpu_index, mask );
 }
 
 /**
  * @brief Checks if the specified index bit of the mask is set.
  *
  * @param mask The mask to check if the specified bit is set.
- * @param index The index of the bit that is checked.
+ * @param cpu_index The index of the bit that is checked.
  *
  * @retval true The specified index bit is set.
  * @retval false The specified index bit is not set.
  */
 static inline bool _Processor_mask_Is_set(
   const Processor_mask *mask,
-  uint32_t              index
+  uint32_t              cpu_index
 )
 {
-  return __BIT_ISSET( CPU_MAXIMUM_PROCESSORS, index, mask );
+  return __BIT_ISSET( CPU_MAXIMUM_PROCESSORS, cpu_index, mask );
 }
 
 /**
@@ -288,18 +291,18 @@ static inline uint32_t _Processor_mask_Find_last_set( const Processor_mask *a )
  * an unsigned 32-bit integer.
  *
  * @param mask The processor mask.
- * @param index The specified index.
+ * @param cpu_index The specified index.
  *
  * @return The subset containing the specified index as an unsigned 32-bit integer.
  */
 static inline uint32_t _Processor_mask_To_uint32_t(
   const Processor_mask *mask,
-  uint32_t              index
+  uint32_t              cpu_index
 )
 {
-  unsigned long bits = mask->__bits[ index / _BITSET_BITS ];
+  unsigned long bits = mask->__bits[ cpu_index / _BITSET_BITS ];
 
-  return (uint32_t) ( bits >> ( 32 * ( ( index % _BITSET_BITS ) / 32 ) ) );
+  return (uint32_t) ( bits >> ( 32 * ( ( cpu_index % _BITSET_BITS ) / 32 ) ) );
 }
 
 /**
@@ -308,33 +311,34 @@ static inline uint32_t _Processor_mask_To_uint32_t(
  *
  * @param[out] mask The mask that is created.
  * @param bits The bits for creating the mask.
- * @param index The index to which the mask is relative.
+ * @param cpu_index The index to which the mask is relative.
  */
 static inline void _Processor_mask_From_uint32_t(
   Processor_mask *mask,
   uint32_t        bits,
-  uint32_t        index
+  uint32_t        cpu_index
 )
 {
   _Processor_mask_Zero( mask );
-  mask->__bits[ __bitset_words( index ) ] = ( (unsigned long) bits )
-                                            << ( 32 *
-                                                 ( index % _BITSET_BITS ) /
-                                                 32 );
+  mask->__bits[ __bitset_words( cpu_index ) ] = ( (unsigned long) bits )
+                                                << ( 32 *
+                                                     ( cpu_index %
+                                                       _BITSET_BITS ) /
+                                                     32 );
 }
 
 /**
  * @brief Creates a processor set from the specified index.
  *
  * @param[out] The mask that is created.
- * @param index The specified index.
+ * @param cpu_index The specified index.
  */
 static inline void _Processor_mask_From_index(
   Processor_mask *mask,
-  uint32_t        index
+  uint32_t        cpu_index
 )
 {
-  __BIT_SETOF( CPU_MAXIMUM_PROCESSORS, (int) index, mask );
+  __BIT_SETOF( CPU_MAXIMUM_PROCESSORS, (int) cpu_index, mask );
 }
 
 typedef enum {

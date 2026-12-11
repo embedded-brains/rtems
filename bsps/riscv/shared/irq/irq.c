@@ -172,11 +172,11 @@ void _RISCV_Interrupt_dispatch(uintptr_t cause, Per_CPU_Control *cpu_self)
 static void riscv_clint_per_cpu_init(
   volatile RISCV_CLINT_regs *clint,
   Per_CPU_Control *cpu,
-  uint32_t index
+  uint32_t hart_index
 )
 {
-  cpu->cpu_per_cpu.clint_msip = &clint->msip[index];
-  cpu->cpu_per_cpu.clint_mtimecmp = &clint->mtimecmp[index];
+  cpu->cpu_per_cpu.clint_msip = &clint->msip[hart_index];
+  cpu->cpu_per_cpu.clint_mtimecmp = &clint->mtimecmp[hart_index];
 }
 
 #endif
@@ -185,17 +185,17 @@ static void riscv_plic_per_cpu_init(
   volatile RISCV_PLIC_regs *plic,
   uint32_t enable_register_count,
   Per_CPU_Control *cpu,
-  uint32_t index
+  uint32_t hart_index
 )
 {
   volatile uint32_t *enable;
   uint32_t i;
 
-  plic->harts[index].priority_threshold = 0;
+  plic->harts[hart_index].priority_threshold = 0;
 
-  enable = &plic->enable[index][0];
+  enable = &plic->enable[hart_index][0];
   cpu->cpu_per_cpu.plic_m_ie = enable;
-  cpu->cpu_per_cpu.plic_hart_regs = &plic->harts[index];
+  cpu->cpu_per_cpu.plic_hart_regs = &plic->harts[hart_index];
 
   for (i = 0; i < enable_register_count; ++i) {
     enable[i] = 0;
@@ -246,7 +246,7 @@ static void riscv_clint_init(void)
   cpu_max = rtems_configuration_get_maximum_processors();
 
   for (cpu_index = 0; cpu_index < cpu_max; ++cpu_index) {
-    uint32_t index;
+    uint32_t hart_index;
 
 #ifdef RTEMS_SMP
     if ( _Scheduler_Initial_assignments[ cpu_index ].scheduler == NULL ) {
@@ -255,15 +255,19 @@ static void riscv_clint_init(void)
     }
 #endif
 
-    index = riscv_clint_get_index(cpu_index);
+    hart_index = riscv_clint_get_index(cpu_index);
 
 #ifdef RISCV_CLINT_INDEX_MAY_BE_INVALID
-    if (index == UINT32_MAX) {
+    if (hart_index == UINT32_MAX) {
       continue;
     }
 #endif
 
-    riscv_clint_per_cpu_init(clint, _Per_CPU_Get_by_index(cpu_index), index);
+    riscv_clint_per_cpu_init(
+      clint,
+      _Per_CPU_Get_by_index(cpu_index),
+      hart_index
+    );
   }
 }
 
@@ -529,7 +533,7 @@ rtems_status_code bsp_interrupt_vector_is_enabled(
     cpu_max = _SMP_Get_processor_maximum();
 
     for (cpu_index = 0; cpu_index < cpu_max; ++cpu_index) {
-      volatile uint32_t *enable;
+      const volatile uint32_t *enable;
 
       cpu = _Per_CPU_Get_by_index(cpu_index);
       enable = cpu->cpu_per_cpu.plic_m_ie;
@@ -600,13 +604,14 @@ rtems_status_code bsp_interrupt_vector_enable(rtems_vector_number vector)
     if (cpu != NULL) {
       cpu->cpu_per_cpu.plic_m_ie[group] |= bit;
     } else {
-      volatile uint32_t *enable;
       uint32_t cpu_max;
       uint32_t cpu_index;
 
       cpu_max = _SMP_Get_processor_maximum();
 
       for (cpu_index = 0; cpu_index < cpu_max; ++cpu_index) {
+        volatile uint32_t *enable;
+
         cpu = _Per_CPU_Get_by_index(cpu_index);
         enable = cpu->cpu_per_cpu.plic_m_ie;
 
@@ -675,13 +680,14 @@ rtems_status_code bsp_interrupt_vector_disable(rtems_vector_number vector)
     if (cpu != NULL) {
       cpu->cpu_per_cpu.plic_m_ie[group] &= ~bit;
     } else {
-      volatile uint32_t *enable;
       uint32_t cpu_max;
       uint32_t cpu_index;
 
       cpu_max = _SMP_Get_processor_maximum();
 
       for (cpu_index = 0; cpu_index < cpu_max; ++cpu_index) {
+        volatile uint32_t *enable;
+
         cpu = _Per_CPU_Get_by_index(cpu_index);
         enable = cpu->cpu_per_cpu.plic_m_ie;
 
@@ -803,7 +809,7 @@ rtems_status_code bsp_interrupt_get_affinity(
 {
   if (RISCV_INTERRUPT_VECTOR_IS_EXTERNAL(vector)) {
     uint32_t interrupt_index;
-    Per_CPU_Control *cpu;
+    const Per_CPU_Control *cpu;
 
     interrupt_index = RISCV_INTERRUPT_VECTOR_EXTERNAL_TO_INDEX(vector);
     cpu = riscv_plic_irq_to_cpu[interrupt_index - 1];

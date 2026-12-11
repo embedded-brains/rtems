@@ -64,8 +64,8 @@ void _Timer_Routine_adaptor(
   unsigned int      token
 )
 {
-  Timer_Control   *the_timer;
-  Per_CPU_Control *cpu;
+  Timer_Control         *the_timer;
+  const Per_CPU_Control *cpu;
 
   (void) token;
 

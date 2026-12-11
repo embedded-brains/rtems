@@ -43,7 +43,7 @@
 #include <rtems/score/todimpl.h>
 
 void _Timespec_Divide_by_integer(
-  const struct timespec *time,
+  const struct timespec *the_time,
   uint32_t               iterations,
   struct timespec       *result
 )
@@ -54,9 +54,9 @@ void _Timespec_Divide_by_integer(
    *  For math simplicity just convert the timespec to nanoseconds
    *  in a 64-bit integer.
    */
-  t = time->tv_sec;
+  t = the_time->tv_sec;
   t *= TOD_NANOSECONDS_PER_SECOND;
-  t += time->tv_nsec;
+  t += the_time->tv_nsec;
 
   /*
    *  Divide to get nanoseconds per iteration

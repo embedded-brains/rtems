@@ -163,6 +163,12 @@ struct timex {
 #if defined(__FreeBSD__) || defined(__rtems__)
 
 #ifdef _KERNEL
+#ifdef __rtems__
+/* Internal NTP status and error estimates. */
+extern int time_status;
+extern long time_esterror;
+#endif /* __rtems__ */
+
 void	ntp_update_second(int64_t *adjustment, time_t *newsec);
 #else /* !_KERNEL */
 #include <sys/cdefs.h>

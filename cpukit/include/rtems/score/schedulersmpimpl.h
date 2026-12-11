@@ -441,7 +441,7 @@ static inline void _Scheduler_SMP_Initialize( Scheduler_SMP_Context *self )
  * @return The scheduler smp node of @a thread.
  */
 static inline Scheduler_SMP_Node *_Scheduler_SMP_Thread_get_node(
-  Thread_Control *thread
+  const Thread_Control *thread
 )
 {
   return (Scheduler_SMP_Node *) _Thread_Scheduler_get_home_node( thread );
@@ -455,7 +455,7 @@ static inline Scheduler_SMP_Node *_Scheduler_SMP_Thread_get_node(
  * @return The scheduler smp node of @a thread.
  */
 static inline Scheduler_SMP_Node *_Scheduler_SMP_Thread_get_own_node(
-  Thread_Control *thread
+  const Thread_Control *thread
 )
 {
   return (Scheduler_SMP_Node *) _Thread_Scheduler_get_home_node( thread );
@@ -833,7 +833,7 @@ static inline void _Scheduler_SMP_Preempt(
   Scheduler_Context               *context,
   Scheduler_Node                  *scheduled,
   Scheduler_Node                  *victim,
-  Thread_Control                  *victim_idle,
+  const Thread_Control            *victim_idle,
   Scheduler_SMP_Allocate_processor allocate_processor
 )
 {
@@ -930,8 +930,8 @@ static inline void _Scheduler_SMP_Enqueue_to_scheduled(
   Scheduler_Release_idle_node      release_idle_node
 )
 {
-  Thread_Control      *lowest_scheduled_idle;
-  Scheduler_SMP_Action action;
+  const Thread_Control *lowest_scheduled_idle;
+  Scheduler_SMP_Action  action;
 
   lowest_scheduled_idle = _Scheduler_Release_idle_thread_if_necessary(
     lowest_scheduled,
@@ -1070,7 +1070,7 @@ static inline void _Scheduler_SMP_Enqueue_scheduled(
   Scheduler_Release_idle_node      release_idle_node
 )
 {
-  Thread_Control *node_idle;
+  const Thread_Control *node_idle;
 
   node_idle = _Scheduler_Release_idle_thread_if_necessary(
     node,
@@ -1197,14 +1197,14 @@ static inline void _Scheduler_SMP_Schedule_highest_ready(
   Scheduler_Get_idle_node          get_idle_node
 )
 {
-  Scheduler_SMP_Action action;
-
   _Scheduler_SMP_Node_change_state( victim, SCHEDULER_SMP_NODE_BLOCKED );
   ( *extract_from_scheduled )( context, victim );
 
   while ( true ) {
-    Scheduler_Node *highest_ready = ( *get_highest_ready )( context, victim );
+    Scheduler_Node      *highest_ready;
+    Scheduler_SMP_Action action;
 
+    highest_ready = ( *get_highest_ready )( context, victim );
     action = _Scheduler_SMP_Try_to_schedule(
       highest_ready,
       get_idle_node,
@@ -1252,8 +1252,7 @@ static inline void _Scheduler_SMP_Preempt_and_schedule_highest_ready(
   Scheduler_Release_idle_node      release_idle_node
 )
 {
-  Thread_Control      *victim_idle;
-  Scheduler_SMP_Action action;
+  const Thread_Control *victim_idle;
 
   _Scheduler_SMP_Node_change_state( victim, SCHEDULER_SMP_NODE_READY );
   victim_idle = _Scheduler_Release_idle_thread_if_necessary(
@@ -1263,8 +1262,10 @@ static inline void _Scheduler_SMP_Preempt_and_schedule_highest_ready(
   );
 
   while ( true ) {
-    Scheduler_Node *highest_ready = ( *get_highest_ready )( context, victim );
+    Scheduler_Node      *highest_ready;
+    Scheduler_SMP_Action action;
 
+    highest_ready = ( *get_highest_ready )( context, victim );
     action = _Scheduler_SMP_Try_to_schedule(
       highest_ready,
       get_idle_node,
@@ -1635,7 +1636,7 @@ static inline bool _Scheduler_SMP_Ask_for_help(
           &lowest_scheduled->Node.Chain
         )
       ) {
-        Thread_Control *lowest_scheduled_idle;
+        const Thread_Control *lowest_scheduled_idle;
 
         _Scheduler_SMP_Cancel_ask_for_help( thread );
         _Scheduler_Thread_change_state( thread, THREAD_SCHEDULER_SCHEDULED );
@@ -1860,7 +1861,7 @@ static inline void _Scheduler_SMP_Clean_sticky(
   node_state = _Scheduler_SMP_Node_state( node );
 
   if ( node_state == SCHEDULER_SMP_NODE_SCHEDULED ) {
-    Thread_Control *idle;
+    const Thread_Control *idle;
 
     idle = _Scheduler_Node_get_idle( node );
 
@@ -1966,7 +1967,7 @@ static inline void _Scheduler_SMP_Add_processor(
  */
 static inline Thread_Control *_Scheduler_SMP_Remove_processor(
   Scheduler_Context          *context,
-  Per_CPU_Control            *cpu,
+  const Per_CPU_Control      *cpu,
   Scheduler_SMP_Extract       extract_from_scheduled,
   Scheduler_SMP_Extract       extract_from_ready,
   Scheduler_SMP_Enqueue       enqueue,
@@ -1979,7 +1980,7 @@ static inline Thread_Control *_Scheduler_SMP_Remove_processor(
   Scheduler_SMP_Context *self;
   Chain_Node            *chain_node;
   Scheduler_Node        *victim_node;
-  Thread_Control        *victim_user;
+  const Thread_Control  *victim_user;
   Thread_Control        *victim_owner;
   Thread_Control        *idle;
 
@@ -1997,9 +1998,9 @@ static inline Thread_Control *_Scheduler_SMP_Remove_processor(
   victim_owner = _Scheduler_Node_get_owner( victim_node );
 
   if ( !victim_owner->is_idle ) {
-    Thread_Control  *victim_idle;
-    Scheduler_Node  *idle_node;
-    Priority_Control insert_priority;
+    const Thread_Control *victim_idle;
+    Scheduler_Node       *idle_node;
+    Priority_Control      insert_priority;
 
     victim_idle = _Scheduler_Release_idle_thread_if_necessary(
       victim_node,

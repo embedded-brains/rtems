@@ -266,11 +266,11 @@ static inline void _TOD_Get( struct timespec *tod )
  *
  * The initial uptime value is undefined.
  *
- * @param[out] time Is a pointer to the uptime after the method call.
+ * @param[out] uptime Is a pointer to the uptime after the method call.
  */
-static inline void _TOD_Get_uptime( Timestamp_Control *time )
+static inline void _TOD_Get_uptime( Timestamp_Control *uptime )
 {
-  *time = _Timecounter_Sbinuptime();
+  *uptime = _Timecounter_Sbinuptime();
 }
 
 /**
@@ -278,11 +278,11 @@ static inline void _TOD_Get_uptime( Timestamp_Control *time )
  *
  * The initial uptime value is zero.
  *
- * @param[out] time Is a pointer to the uptime after the method call.
+ * @param[out] uptime Is a pointer to the uptime after the method call.
  */
-static inline void _TOD_Get_zero_based_uptime( Timestamp_Control *time )
+static inline void _TOD_Get_zero_based_uptime( Timestamp_Control *uptime )
 {
-  *time = _Timecounter_Sbinuptime() - SBT_1S;
+  *uptime = _Timecounter_Sbinuptime() - SBT_1S;
 }
 
 /**
@@ -290,14 +290,14 @@ static inline void _TOD_Get_zero_based_uptime( Timestamp_Control *time )
  *
  * The initial uptime value is zero.
  *
- * @param[out] time Is a pointer to the uptime after the method call.
+ * @param[out] uptime Is a pointer to the uptime after the method call.
  */
 static inline void _TOD_Get_zero_based_uptime_as_timespec(
-  struct timespec *time
+  struct timespec *uptime
 )
 {
-  _Timecounter_Nanouptime( time );
-  --time->tv_sec;
+  _Timecounter_Nanouptime( uptime );
+  --uptime->tv_sec;
 }
 
 /**
@@ -322,11 +322,11 @@ static inline time_t _TOD_Seconds_since_epoch( void )
  * @brief This routine returns a timeval based upon the internal timespec
  *      format TOD.
  *
- * @param[out] time The timeval to be filled in by the method.
+ * @param[out] tv The timeval to be filled in by the method.
  */
-static inline void _TOD_Get_timeval( struct timeval *time )
+static inline void _TOD_Get_timeval( struct timeval *tv )
 {
-  _Timecounter_Microtime( time );
+  _Timecounter_Microtime( tv );
 }
 
 /**

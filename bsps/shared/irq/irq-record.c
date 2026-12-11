@@ -55,8 +55,8 @@ _Record_Interrupt_entry_table[ BSP_INTERRUPT_DISPATCH_TABLE_SIZE ];
 
 static void _Record_Interrupt_handler( void *arg )
 {
-  uintptr_t              vector;
-  rtems_interrupt_entry *entry;
+  uintptr_t                    vector;
+  const rtems_interrupt_entry *entry;
 
   vector = (uintptr_t) arg;
   rtems_record_produce( RTEMS_RECORD_INTERRUPT_ENTRY, vector );
