@@ -24,6 +24,8 @@ links:
   uid: exampleada
 - role: build-dependency
   uid: exampletrace
+- role: build-dependency
+  uid: exampleopenmp
 type: build
 use-after:
 - rtemsbsp
