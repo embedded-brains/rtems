@@ -38,6 +38,8 @@ links:
     is outside the range of the return type.
   role: errno
   uid: /c/errno/if/erange
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: strtoull
 notes: |
   See ${/ref/std/c23/strtol:/name}.

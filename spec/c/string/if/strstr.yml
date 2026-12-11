@@ -24,6 +24,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/c23/strstr
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: strstr
 notes: |
   See ${/ref/std/c23/strstr:/name}.

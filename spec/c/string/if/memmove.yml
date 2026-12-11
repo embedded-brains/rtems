@@ -26,6 +26,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/c23/memmove
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: memmove
 notes: |
   See ${/ref/std/c23/memmove:/name}.

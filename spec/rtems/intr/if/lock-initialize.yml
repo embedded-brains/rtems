@@ -27,6 +27,8 @@ links:
   uid: ../constraint/lock-not-concurrent
 - role: constraint
   uid: ../constraint/lock-uninitialized
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_interrupt_lock_initialize
 notes: |
   ISR locks may also be statically defined by ${lock-define:/name} or statically

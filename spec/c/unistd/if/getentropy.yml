@@ -26,6 +26,8 @@ links:
   uid: /constraint/directive-ctx-sysinit
 - role: constraint
   uid: /constraint/directive-ctx-task
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 - role: reference
   uid: /ref/std/posix-2024/getentropy
 name: getentropy

@@ -38,6 +38,8 @@ links:
   uid: ../constraint/lock-initialized
 - role: constraint
   uid: ../constraint/lock-no-blocking
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_interrupt_lock_acquire
 notes: |
   A caller-specific lock context shall be provided for each acquire/release pair,

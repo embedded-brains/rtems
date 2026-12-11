@@ -71,6 +71,8 @@ links:
   uid: /c/errno/if/etimedout
 - role: reference
   uid: /ref/std/posix-2024/mq-send
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: mq_timedsend
 notes: |
   See ${/ref/std/posix-2024/mq-send:/name}.

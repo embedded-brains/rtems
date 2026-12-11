@@ -34,6 +34,8 @@ links:
   uid: ../constraint/lock-isr-enable-disabled
 - role: constraint
   uid: ../constraint/lock-owner-context-disabled
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_interrupt_lock_interrupt_enable
 notes: null
 params:

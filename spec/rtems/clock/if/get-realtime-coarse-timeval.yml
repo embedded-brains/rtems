@@ -28,6 +28,8 @@ links:
   uid: /constraint/directive-no-preempt
 - role: constraint
   uid: /constraint/clock-driver
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_clock_get_realtime_coarse_timeval
 notes: |
   The directive does not access a device to get the time. It uses a recent
@@ -42,9 +44,7 @@ params:
     is the pointer to a ${/c/if/timeval:/name} object. The time elapsed since the
     ${/glossary/unix-epoch:/term} measured using the
     ${/glossary/clock-realtime:/term} at some time point close to the directive
-    call will be stored in this object. A null pointer causes an acess atempt to an
-    invalid memory address, a trap is raised in some hardware configurations
-    whereas in others garbage is stored at 0x00000000.
+    call will be stored in this object.
   dir: out
   name: time_snapshot
 return: null

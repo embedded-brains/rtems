@@ -40,6 +40,8 @@ links:
   uid: /constraint/obj-unlimited-alloc
 - role: constraint
   uid: /constraint/unblock-may-preempt
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: pthread_create
 notes: |
   See ${/ref/std/posix-2024/pthread-create:/name}.

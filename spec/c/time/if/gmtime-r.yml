@@ -29,6 +29,8 @@ links:
   uid: /c/errno/if/eoverflow
 - role: reference
   uid: /ref/std/posix-2024/gmtime-r
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: gmtime_r
 notes: |
   See ${/ref/std/posix-2024/gmtime-r:/name}.

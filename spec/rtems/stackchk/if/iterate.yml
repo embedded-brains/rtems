@@ -38,6 +38,8 @@ links:
   uid: /constraint/directive-ctx-task
 - role: constraint
   uid: /constraint/object-allocator
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_stack_checker_iterate
 notes: |
   The directive holds the object allocator lock while it invokes the visitor

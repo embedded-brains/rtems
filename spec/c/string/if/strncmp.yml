@@ -25,6 +25,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/posix-2024/strncmp
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: strncmp
 notes: |
   See ${/ref/std/posix-2024/strncmp:/name}.

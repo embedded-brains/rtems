@@ -35,6 +35,8 @@ links:
   uid: /c/errno/if/einval
 - role: reference
   uid: /ref/std/posix-2024/sem-getvalue
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: sem_getvalue
 notes: |
   See ${/ref/std/posix-2024/sem-getvalue:/name}.

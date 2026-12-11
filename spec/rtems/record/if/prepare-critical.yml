@@ -34,6 +34,8 @@ links:
   uid: group
 - role: constraint
   uid: ../constraint/buffer
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_record_prepare_critical
 notes: null
 params:

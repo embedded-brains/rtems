@@ -27,6 +27,8 @@ links:
   uid: /constraint/directive-ctx-any
 - role: constraint
   uid: /constraint/directive-no-preempt
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_version_control_key_is_valid
 notes: |
   This directive is deprecated. Use ${release-label-is-valid:/name} instead.

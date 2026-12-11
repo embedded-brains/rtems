@@ -26,6 +26,8 @@ links:
 - path: man.cgi?query=explicit_bzero&sektion=3
   role: reference
   uid: /ref/man/freebsd
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: explicit_bzero
 notes: |
   See

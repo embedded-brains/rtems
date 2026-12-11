@@ -39,6 +39,8 @@ links:
   uid: ../constraint/lock-interrupts-disabled
 - role: constraint
   uid: ../constraint/lock-initialized
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_interrupt_lock_release
 notes: |
   Where the system was built with SMP support enabled, this directive releases an

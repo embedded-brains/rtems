@@ -31,6 +31,8 @@ links:
   uid: ../constraint/lock-not-concurrent
 - role: constraint
   uid: ../constraint/lock-initialized
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_interrupt_lock_destroy
 notes: null
 params:

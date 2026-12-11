@@ -31,6 +31,8 @@ links:
   uid: irqamp-header-2
 - role: interface-ingroup
   uid: irqamp
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: irqamp_get_timestamp_registers
 notes: null
 params:

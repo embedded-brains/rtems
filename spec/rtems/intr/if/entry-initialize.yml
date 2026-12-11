@@ -31,6 +31,8 @@ links:
   uid: /constraint/directive-ctx-any
 - role: constraint
   uid: /constraint/directive-no-preempt
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_interrupt_entry_initialize
 notes: |
   Alternatively, ${entry-initializer:/name} may be used to statically initialize
