@@ -316,6 +316,12 @@ int putk( const char *s );
  * - The directive will not cause the calling task to be preempted.
  *
  * - Formatting of floating point numbers is not supported.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 RTEMS_PRINTFLIKE( 1, 2 ) int printk( const char *fmt, ... );
@@ -354,6 +360,12 @@ RTEMS_PRINTFLIKE( 1, 2 ) int printk( const char *fmt, ... );
  * - The directive will not cause the calling task to be preempted.
  *
  * - Formatting of floating point numbers is not supported.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 int vprintk( const char *fmt, va_list ap );
@@ -394,6 +406,12 @@ int vprintk( const char *fmt, va_list ap );
  * - The directive will not cause the calling task to be preempted.
  *
  * - Formatting of floating point numbers is not supported.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 int rtems_printk_printer( void *unused, const char *fmt, va_list ap );

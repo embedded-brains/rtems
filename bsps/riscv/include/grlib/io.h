@@ -71,6 +71,17 @@ extern "C" {
  *   to load.
  *
  * @return Returns the loaded register value.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline uint8_t grlib_load_8( const volatile uint8_t *address )
 {
@@ -89,6 +100,17 @@ static inline uint8_t grlib_load_8( const volatile uint8_t *address )
  *   to load.
  *
  * @return Returns the loaded register value.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline uint16_t grlib_load_16( const volatile uint16_t *address )
 {
@@ -107,6 +129,17 @@ static inline uint16_t grlib_load_16( const volatile uint16_t *address )
  *   to load.
  *
  * @return Returns the loaded register value.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline uint32_t grlib_load_32( const volatile uint32_t *address )
 {
@@ -125,6 +158,17 @@ static inline uint32_t grlib_load_32( const volatile uint32_t *address )
  *   to load.
  *
  * @return Returns the loaded register value.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline uint64_t grlib_load_64( const volatile uint64_t *address )
 {
@@ -142,6 +186,17 @@ static inline uint64_t grlib_load_64( const volatile uint64_t *address )
  * @param address is the address of the memory-mapped unsigned 8-bit register.
  *
  * @param value is the value to store.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline void grlib_store_8( volatile uint8_t *address, uint8_t value )
 {
@@ -159,6 +214,17 @@ static inline void grlib_store_8( volatile uint8_t *address, uint8_t value )
  * @param address is the address of the memory-mapped unsigned 16-bit register.
  *
  * @param value is the value to store.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline void grlib_store_16( volatile uint16_t *address, uint16_t value )
 {
@@ -176,6 +242,17 @@ static inline void grlib_store_16( volatile uint16_t *address, uint16_t value )
  * @param address is the address of the memory-mapped unsigned 32-bit register.
  *
  * @param value is the value to store.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline void grlib_store_32( volatile uint32_t *address, uint32_t value )
 {
@@ -193,6 +270,17 @@ static inline void grlib_store_32( volatile uint32_t *address, uint32_t value )
  * @param address is the address of the memory-mapped unsigned 64-bit register.
  *
  * @param value is the value to store.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
+ * @endparblock
  */
 static inline void grlib_store_64( volatile uint64_t *address, uint64_t value )
 {

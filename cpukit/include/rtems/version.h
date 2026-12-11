@@ -148,6 +148,12 @@ const char *rtems_version_control_key( void );
  * - The directive may be called from within any runtime context.
  *
  * - The directive will not cause the calling task to be preempted.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 static inline bool rtems_version_control_key_is_valid( const char *key )

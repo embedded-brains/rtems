@@ -182,6 +182,12 @@ void rtems_print_printer_printf( rtems_printer *printer );
  * - The directive may be called from within any runtime context.
  *
  * - The directive will not cause the calling task to be preempted.
+ *
+ * - The directive dereferences a pointer parameter without a check for NULL,
+ *   unless the parameter description, a return value or an error condition
+ *   states otherwise. A call with such a pointer equal to NULL results in
+ *   undefined behaviour, see NULL Pointer Access of the RTEMS Classic API
+ *   Guide.
  * @endparblock
  */
 void rtems_print_printer_printk( rtems_printer *printer );
