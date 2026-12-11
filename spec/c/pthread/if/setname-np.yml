@@ -33,6 +33,8 @@ links:
   uid: /c/errno/if/esrch
 - role: reference
   uid: /ref/man/linux/pthread-setname-np
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: pthread_setname_np
 notes: |
   See ${/ref/man/linux/pthread-setname-np:/name}.

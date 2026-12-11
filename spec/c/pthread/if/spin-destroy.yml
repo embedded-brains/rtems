@@ -27,6 +27,8 @@ links:
   uid: ../constraint/spin-not-concurrent
 - role: constraint
   uid: ../constraint/spin-not-in-use
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 - role: reference
   uid: /ref/std/posix-2024/pthread-spin-destroy
 name: pthread_spin_destroy

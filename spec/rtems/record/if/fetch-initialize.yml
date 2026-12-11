@@ -24,6 +24,8 @@ links:
   uid: header
 - role: interface-ingroup
   uid: group
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_record_fetch_initialize
 notes: |
   See ${get-item-count-for-fetch:/name}.

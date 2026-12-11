@@ -22,6 +22,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/posix-2024/strlen
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: strlen
 notes: |
   See ${/ref/std/posix-2024/strlen:/name}.

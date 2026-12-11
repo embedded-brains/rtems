@@ -27,6 +27,8 @@ links:
   uid: /constraint/directive-ctx-any
 - role: constraint
   uid: /constraint/directive-no-preempt
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_interrupt_lock_interrupt_disable
 notes: null
 params:

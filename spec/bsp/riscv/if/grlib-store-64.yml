@@ -25,6 +25,8 @@ links:
   uid: grlib-io-group
 - role: proxy-member
   uid: /dev/grlib/if/store-64
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: grlib_store_64
 notes: null
 params:

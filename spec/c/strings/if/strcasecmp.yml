@@ -25,6 +25,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/posix-2024/strcasecmp
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: strcasecmp
 notes: |
   See ${/ref/std/posix-2024/strcasecmp:/name}.

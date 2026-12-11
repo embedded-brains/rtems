@@ -29,6 +29,8 @@ links:
   uid: ../constraint/spin-no-blocking
 - role: constraint
   uid: ../constraint/spin-not-owned
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 - role: reference
   uid: /ref/std/posix-2024/pthread-spin-lock
 name: pthread_spin_lock

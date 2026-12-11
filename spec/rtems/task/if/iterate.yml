@@ -33,6 +33,8 @@ links:
   uid: /constraint/directive-ctx-task
 - role: constraint
   uid: /constraint/object-allocator
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_task_iterate
 notes: |
   The visitor routine is invoked while owning the objects allocator lock. It is

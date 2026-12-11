@@ -59,6 +59,8 @@ links:
   uid: /c/errno/if/eagain
 - role: reference
   uid: /ref/std/posix-2024/mq-send
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: mq_send
 notes: |
   See ${/ref/std/posix-2024/mq-send:/name}.

@@ -25,6 +25,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/c23/memcmp
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: memcmp
 notes: |
   See ${/ref/std/c23/memcmp:/name}.

@@ -24,6 +24,8 @@ links:
   uid: group
 - role: reference
   uid: /ref/std/posix-2024/strrchr
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: strrchr
 notes: |
   See ${/ref/std/posix-2024/strrchr:/name}.

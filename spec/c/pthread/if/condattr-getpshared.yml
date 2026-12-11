@@ -31,6 +31,8 @@ links:
   uid: /c/errno/if/einval
 - role: reference
   uid: /ref/std/posix-2024/pthread-condattr-getpshared
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: pthread_condattr_getpshared
 notes: |
   See ${/ref/std/posix-2024/pthread-condattr-getpshared:/name}.

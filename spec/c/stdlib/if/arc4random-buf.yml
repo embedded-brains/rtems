@@ -26,6 +26,8 @@ links:
   uid: /constraint/directive-ctx-sysinit
 - role: constraint
   uid: /constraint/directive-ctx-task
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 - path: man.cgi?query=arc4random_buf&sektion=3
   role: reference
   uid: /ref/man/freebsd

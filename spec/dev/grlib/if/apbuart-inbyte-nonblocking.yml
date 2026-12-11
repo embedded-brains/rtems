@@ -20,6 +20,8 @@ links:
   uid: apbuart-header-2
 - role: interface-ingroup
   uid: apbuart
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: apbuart_inbyte_nonblocking
 notes: null
 params:

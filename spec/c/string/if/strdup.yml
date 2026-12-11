@@ -39,6 +39,8 @@ links:
   uid: /constraint/directive-ctx-isr
 - role: constraint
   uid: /constraint/directive-ctx-fatal
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: strdup
 notes: |
   See ${/ref/std/c23/strdup:/name}.

@@ -26,6 +26,8 @@ links:
   uid: /constraint/directive-ctx-any
 - role: constraint
   uid: /constraint/directive-no-preempt
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: rtems_print_printer_printk
 notes: null
 params:

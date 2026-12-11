@@ -64,6 +64,8 @@ links:
   uid: /c/errno/if/etimedout
 - role: reference
   uid: /ref/std/posix-2024/mq-receive
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: mq_timedreceive
 notes: |
   See ${/ref/std/posix-2024/mq-receive:/name}.

@@ -26,6 +26,8 @@ links:
   uid: /ref/std/c23/timegm
 - role: reference
   uid: /ref/std/cppreference-c/timegm
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: timegm
 notes: |
   See ${/ref/std/c23/timegm:/name} and ${/ref/std/cppreference-c/timegm:/name}.

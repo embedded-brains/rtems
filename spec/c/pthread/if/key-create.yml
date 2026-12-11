@@ -35,6 +35,8 @@ links:
   uid: /c/errno/if/eagain
 - role: reference
   uid: /ref/std/posix-2024/pthread-key-create
+- role: constraint
+  uid: /constraint/null-pointer-not-checked
 name: pthread_key_create
 notes: |
   See ${/ref/std/posix-2024/pthread-key-create:/name}.
