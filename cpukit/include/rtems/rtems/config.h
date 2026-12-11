@@ -181,7 +181,7 @@ typedef struct {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_barriers( void );
@@ -208,7 +208,7 @@ uint32_t rtems_configuration_get_maximum_barriers( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_message_queues( void );
@@ -235,7 +235,7 @@ uint32_t rtems_configuration_get_maximum_message_queues( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_partitions( void );
@@ -262,7 +262,7 @@ uint32_t rtems_configuration_get_maximum_partitions( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_periods( void );
@@ -289,7 +289,7 @@ uint32_t rtems_configuration_get_maximum_periods( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_ports( void );
@@ -316,7 +316,7 @@ uint32_t rtems_configuration_get_maximum_ports( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_regions( void );
@@ -343,7 +343,7 @@ uint32_t rtems_configuration_get_maximum_regions( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_semaphores( void );
@@ -370,7 +370,7 @@ uint32_t rtems_configuration_get_maximum_semaphores( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_tasks( void );
@@ -397,7 +397,7 @@ uint32_t rtems_configuration_get_maximum_tasks( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint32_t rtems_configuration_get_maximum_timers( void );
@@ -422,7 +422,7 @@ uint32_t rtems_configuration_get_maximum_timers( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 const rtems_api_configuration_table *

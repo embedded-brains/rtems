@@ -129,7 +129,7 @@ typedef CPU_Exception_frame rtems_exception_frame;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not return to the caller.
+ * - The directive does not return to the caller.
  *
  * - The directive invokes the fatal error extensions in extension forward
  *   order.
@@ -174,7 +174,7 @@ RTEMS_NO_RETURN static inline void rtems_fatal(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not return to the caller.
+ * - The directive does not return to the caller.
  *
  * - The directive invokes the fatal error extensions in extension forward
  *   order.
@@ -301,7 +301,7 @@ const char *rtems_internal_error_text( rtems_fatal_code internal_error_code );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not return to the caller.
+ * - The directive does not return to the caller.
  *
  * - The directive invokes the fatal error extensions in extension forward
  *   order.

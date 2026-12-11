@@ -836,7 +836,7 @@ rtems_status_code rtems_task_construct(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_ident(
@@ -865,7 +865,7 @@ rtems_status_code rtems_task_ident(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_id rtems_task_self( void );
@@ -1130,12 +1130,12 @@ rtems_status_code rtems_task_delete( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not return to the caller.
+ * - The directive does not return to the caller.
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 RTEMS_NO_RETURN void rtems_task_exit( void );
@@ -1182,8 +1182,8 @@ RTEMS_NO_RETURN void rtems_task_exit( void );
  *
  * - The directive may be called from within task context.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -1224,8 +1224,8 @@ rtems_status_code rtems_task_suspend( rtems_id id );
  * - The directive may unblock a task. This may cause the calling task to be
  *   preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -1264,7 +1264,7 @@ rtems_status_code rtems_task_resume( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_is_suspended( rtems_id id );
@@ -1332,8 +1332,8 @@ rtems_status_code rtems_task_is_suspended( rtems_id id );
  * - The directive may change the priority of a task. This may cause the
  *   calling task to be preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -1399,7 +1399,7 @@ rtems_status_code rtems_task_set_priority(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_priority(
@@ -1520,8 +1520,8 @@ rtems_status_code rtems_task_get_priority(
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 rtems_status_code rtems_task_mode(
@@ -1569,8 +1569,8 @@ rtems_status_code rtems_task_mode(
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 rtems_status_code rtems_task_wake_after( rtems_interval ticks );
@@ -1611,8 +1611,8 @@ rtems_status_code rtems_task_wake_after( rtems_interval ticks );
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 rtems_status_code rtems_task_wake_when( const rtems_time_of_day *time_buffer );
@@ -1654,7 +1654,7 @@ rtems_status_code rtems_task_wake_when( const rtems_time_of_day *time_buffer );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_scheduler(
@@ -1777,7 +1777,7 @@ rtems_status_code rtems_task_set_scheduler(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_affinity(
@@ -1878,7 +1878,7 @@ rtems_status_code rtems_task_set_affinity(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_cpu_usage( rtems_id id, struct timespec *ts );

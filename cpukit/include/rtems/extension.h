@@ -208,7 +208,7 @@ typedef Internal_errors_Source rtems_fatal_source;
  * - The directive may be called from within device driver initialization
  *   context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_extension_ident( rtems_name name, rtems_id *id );

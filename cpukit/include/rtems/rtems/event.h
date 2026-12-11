@@ -647,7 +647,7 @@ rtems_status_code rtems_event_system_send(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_event_transient_clear( void )

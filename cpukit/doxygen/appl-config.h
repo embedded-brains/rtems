@@ -3516,8 +3516,8 @@
  *   href="https://en.cppreference.com/w/c/types/limits">SIZE_MAX</a>.
  *
  * - The value of the configuration option shall be an integral multiple of
- *   #RTEMS_TASK_STORAGE_ALIGNMENT. Otherwise a compile time error in the
- *   configuration file will occur.
+ *   #RTEMS_TASK_STORAGE_ALIGNMENT. Otherwise, a compile time error occurs in
+ *   the configuration file.
  * @endparblock
  *
  * @par Notes
@@ -3759,8 +3759,8 @@
  *   value defined by the Clock Driver.
  *
  * - The value of the configuration option shall divide 1000000 without a
- *   remainder. Otherwise a compile time error in the configuration file will
- *   occur.
+ *   remainder. Otherwise, a compile time error occurs in the configuration
+ *   file.
  * @endparblock
  *
  * @par Notes
@@ -4812,8 +4812,8 @@
  *
  * - The value of the configuration option shall be zero if the POSIX API is
  *   not enabled (e.g. RTEMS was built without the `RTEMS_POSIX_API = True`
- *   build configuration option). Otherwise a compile time error in the
- *   configuration file will occur.
+ *   build configuration option). Otherwise, a compile time error occurs in the
+ *   configuration file.
  * @endparblock
  *
  * @par Notes
@@ -5024,8 +5024,8 @@
  *
  * - The value of the configuration option shall be zero if the POSIX API is
  *   not enabled (e.g. RTEMS was built without the `RTEMS_POSIX_API = True`
- *   build configuration option). Otherwise a compile time error in the
- *   configuration file will occur.
+ *   build configuration option). Otherwise, a compile time error occurs in the
+ *   configuration file.
  * @endparblock
  *
  * @par Notes
@@ -5366,8 +5366,8 @@
  *   - `RTEMS_SCHEDULER_ASSIGN_PROCESSOR_OPTIONAL`
  *
  * - The value of the configuration option shall be a list of exactly @ref
- *   CONFIGURE_MAXIMUM_PROCESSORS elements. Otherwise a compile time error in
- *   the configuration file will occur.
+ *   CONFIGURE_MAXIMUM_PROCESSORS elements. Otherwise, a compile time error
+ *   occurs in the configuration file.
  * @endparblock
  *
  * @par Notes
@@ -6105,9 +6105,8 @@
  *
  * - The value of the configuration option shall be defined to a macro which
  *   accepts exactly one parameter and returns an unsigned integer. The
- *   parameter will be an allocation size and the macro shall return this size
- *   plus the overhead of the allocator to manage an allocation request for
- *   this size.
+ *   parameter is an allocation size. The macro shall return this size plus the
+ *   overhead of the allocator to manage an allocation request for this size.
  * @endparblock
  *
  * @par Notes

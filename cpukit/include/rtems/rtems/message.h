@@ -454,7 +454,7 @@ rtems_status_code rtems_message_queue_construct(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_message_queue_ident(
@@ -575,8 +575,8 @@ rtems_status_code rtems_message_queue_delete( rtems_id id );
  * - The directive may unblock a task. This may cause the calling task to be
  *   preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -632,8 +632,8 @@ rtems_status_code rtems_message_queue_send(
  * - The directive may unblock a task. This may cause the calling task to be
  *   preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -703,8 +703,8 @@ rtems_status_code rtems_message_queue_urgent(
  * - The directive may unblock a task. This may cause the calling task to be
  *   preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -811,8 +811,8 @@ rtems_status_code rtems_message_queue_broadcast(
  *
  * - The timeout functionality of the directive requires a clock tick.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -856,8 +856,8 @@ rtems_status_code rtems_message_queue_receive(
  *
  * - The directive may be called from within interrupt context.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -905,7 +905,7 @@ rtems_status_code rtems_message_queue_get_number_pending(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_message_queue_flush( rtems_id id, uint32_t *count );

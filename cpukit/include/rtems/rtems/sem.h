@@ -321,7 +321,7 @@ rtems_status_code rtems_semaphore_create(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_semaphore_ident(
@@ -532,8 +532,8 @@ rtems_status_code rtems_semaphore_delete( rtems_id id );
  *
  * - The timeout functionality of the directive requires a clock tick.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -608,8 +608,8 @@ rtems_status_code rtems_semaphore_obtain(
  * - The directive may unblock a task. This may cause the calling task to be
  *   preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -706,8 +706,8 @@ rtems_status_code rtems_semaphore_release( rtems_id id );
  * - The directive may unblock a task. This may cause the calling task to be
  *   preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */

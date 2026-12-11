@@ -100,7 +100,7 @@ extern "C" {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall not be called while another context calls the
  *   rtems_counter_ticks_to_nanoseconds(), the
@@ -135,7 +135,7 @@ typedef CPU_Counter_ticks rtems_counter_ticks;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline uint32_t rtems_counter_frequency( void )
@@ -158,7 +158,7 @@ static inline uint32_t rtems_counter_frequency( void )
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline rtems_counter_ticks rtems_counter_read( void )
@@ -190,7 +190,7 @@ static inline rtems_counter_ticks rtems_counter_read( void )
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline rtems_counter_ticks rtems_counter_difference(
@@ -221,7 +221,7 @@ static inline rtems_counter_ticks rtems_counter_difference(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 uint64_t rtems_counter_ticks_to_nanoseconds( rtems_counter_ticks ticks );
@@ -248,7 +248,7 @@ uint64_t rtems_counter_ticks_to_nanoseconds( rtems_counter_ticks ticks );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_counter_ticks rtems_counter_nanoseconds_to_ticks( uint32_t nanoseconds );
@@ -276,7 +276,7 @@ rtems_counter_ticks rtems_counter_nanoseconds_to_ticks( uint32_t nanoseconds );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int64_t rtems_counter_ticks_to_sbintime( rtems_counter_ticks ticks );
@@ -303,7 +303,7 @@ int64_t rtems_counter_ticks_to_sbintime( rtems_counter_ticks ticks );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_counter_ticks rtems_counter_sbintime_to_ticks( int64_t sbt );
@@ -332,7 +332,7 @@ rtems_counter_ticks rtems_counter_sbintime_to_ticks( int64_t sbt );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_counter_delay_ticks( rtems_counter_ticks ticks );
@@ -358,7 +358,7 @@ void rtems_counter_delay_ticks( rtems_counter_ticks ticks );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_counter_delay_nanoseconds( uint32_t nanoseconds );

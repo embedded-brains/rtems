@@ -90,7 +90,7 @@ extern "C" {
  *
  * - The directive shall be called by boot_card() only.
  *
- * - The directive will not return to the caller.
+ * - The directive does not return to the caller.
  * @endparblock
  */
 RTEMS_NO_RETURN void rtems_initialize_executive( void );
@@ -118,7 +118,7 @@ RTEMS_NO_RETURN void rtems_initialize_executive( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not return to the caller.
+ * - The directive does not return to the caller.
  *
  * - The directive invokes the fatal error extensions in extension forward
  *   order.

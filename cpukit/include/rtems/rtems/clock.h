@@ -174,7 +174,7 @@ rtems_status_code rtems_clock_set( const rtems_time_of_day *time_of_day );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -211,7 +211,7 @@ rtems_status_code rtems_clock_get_tod( rtems_time_of_day *time_of_day );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -250,7 +250,7 @@ rtems_status_code rtems_clock_get_tod_timeval( struct timeval *time_of_day );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -289,7 +289,7 @@ void rtems_clock_get_realtime( struct timespec *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -328,7 +328,7 @@ void rtems_clock_get_realtime_bintime( struct bintime *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -368,7 +368,7 @@ void rtems_clock_get_realtime_timeval( struct timeval *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -408,7 +408,7 @@ void rtems_clock_get_realtime_coarse( struct timespec *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -448,7 +448,7 @@ void rtems_clock_get_realtime_coarse_bintime( struct bintime *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -488,7 +488,7 @@ void rtems_clock_get_realtime_coarse_timeval( struct timeval *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -527,7 +527,7 @@ void rtems_clock_get_monotonic( struct timespec *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -561,7 +561,7 @@ void rtems_clock_get_monotonic_bintime( struct bintime *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -600,7 +600,7 @@ int64_t rtems_clock_get_monotonic_sbintime( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -641,7 +641,7 @@ void rtems_clock_get_monotonic_timeval( struct timeval *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -682,7 +682,7 @@ void rtems_clock_get_monotonic_coarse( struct timespec *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -723,7 +723,7 @@ void rtems_clock_get_monotonic_coarse_bintime( struct bintime *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -755,7 +755,7 @@ void rtems_clock_get_monotonic_coarse_timeval( struct timeval *time_snapshot );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -787,7 +787,7 @@ void rtems_clock_get_boot_time( struct timespec *boot_time );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -819,7 +819,7 @@ void rtems_clock_get_boot_time_bintime( struct bintime *boot_time );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -857,7 +857,7 @@ void rtems_clock_get_boot_time_timeval( struct timeval *boot_time );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -887,7 +887,7 @@ rtems_status_code rtems_clock_get_seconds_since_epoch(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_interval rtems_clock_get_ticks_per_second( void );
@@ -918,7 +918,7 @@ rtems_interval rtems_clock_get_ticks_per_second( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_interval rtems_clock_get_ticks_since_boot( void );
@@ -949,7 +949,7 @@ rtems_interval rtems_clock_get_ticks_since_boot( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -980,7 +980,7 @@ rtems_status_code rtems_clock_get_uptime( struct timespec *uptime );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -1009,7 +1009,7 @@ void rtems_clock_get_uptime_timeval( struct timeval *uptime );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -1038,7 +1038,7 @@ time_t rtems_clock_get_uptime_seconds( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -1068,7 +1068,7 @@ uint64_t rtems_clock_get_uptime_nanoseconds( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -1101,7 +1101,7 @@ static inline rtems_interval rtems_clock_tick_later( rtems_interval delta )
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock
@@ -1166,7 +1166,7 @@ static inline rtems_interval rtems_clock_tick_later_usec(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive requires a Clock Driver.
  * @endparblock

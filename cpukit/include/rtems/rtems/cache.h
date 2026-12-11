@@ -206,7 +206,7 @@ void rtems_cache_coherent_free( void *ptr );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_freeze_data( void );
@@ -222,7 +222,7 @@ void rtems_cache_freeze_data( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_freeze_instruction( void );
@@ -238,7 +238,7 @@ void rtems_cache_freeze_instruction( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_unfreeze_data( void );
@@ -254,7 +254,7 @@ void rtems_cache_unfreeze_data( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_unfreeze_instruction( void );
@@ -279,7 +279,7 @@ void rtems_cache_unfreeze_instruction( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_flush_multiple_data_lines( const void *begin, size_t size );
@@ -312,7 +312,7 @@ void rtems_cache_flush_multiple_data_lines( const void *begin, size_t size );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_invalidate_multiple_data_lines(
@@ -345,7 +345,7 @@ void rtems_cache_invalidate_multiple_data_lines(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_invalidate_multiple_instruction_lines(
@@ -377,7 +377,7 @@ void rtems_cache_invalidate_multiple_instruction_lines(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_instruction_sync_after_code_change(
@@ -404,7 +404,7 @@ void rtems_cache_instruction_sync_after_code_change(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 size_t rtems_cache_get_maximal_line_size( void );
@@ -427,7 +427,7 @@ size_t rtems_cache_get_maximal_line_size( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 size_t rtems_cache_get_data_line_size( void );
@@ -450,7 +450,7 @@ size_t rtems_cache_get_data_line_size( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 size_t rtems_cache_get_instruction_line_size( void );
@@ -475,7 +475,7 @@ size_t rtems_cache_get_instruction_line_size( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 size_t rtems_cache_get_data_cache_size( uint32_t level );
@@ -502,7 +502,7 @@ size_t rtems_cache_get_data_cache_size( uint32_t level );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 size_t rtems_cache_get_instruction_cache_size( uint32_t level );
@@ -520,7 +520,7 @@ size_t rtems_cache_get_instruction_cache_size( uint32_t level );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_flush_entire_data( void );
@@ -538,7 +538,7 @@ void rtems_cache_flush_entire_data( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_invalidate_entire_data( void );
@@ -556,7 +556,7 @@ void rtems_cache_invalidate_entire_data( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_invalidate_entire_instruction( void );
@@ -574,7 +574,7 @@ void rtems_cache_invalidate_entire_instruction( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_enable_data( void );
@@ -600,7 +600,7 @@ void rtems_cache_enable_data( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_disable_data( void );
@@ -618,7 +618,7 @@ void rtems_cache_disable_data( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_enable_instruction( void );
@@ -636,7 +636,7 @@ void rtems_cache_enable_instruction( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 void rtems_cache_disable_instruction( void );

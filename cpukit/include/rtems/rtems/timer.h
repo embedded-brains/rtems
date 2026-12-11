@@ -234,7 +234,7 @@ typedef struct {
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_get_information(
@@ -384,7 +384,7 @@ rtems_status_code rtems_timer_create( rtems_name name, rtems_id *id );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_ident( rtems_name name, rtems_id *id );
@@ -420,7 +420,7 @@ rtems_status_code rtems_timer_ident( rtems_name name, rtems_id *id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_cancel( rtems_id id );
@@ -517,7 +517,7 @@ rtems_status_code rtems_timer_delete( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_fire_after(
@@ -573,7 +573,7 @@ rtems_status_code rtems_timer_fire_after(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_fire_when(
@@ -690,7 +690,7 @@ rtems_status_code rtems_timer_initiate_server(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_server_fire_after(
@@ -748,7 +748,7 @@ rtems_status_code rtems_timer_server_fire_after(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_server_fire_when(
@@ -802,7 +802,7 @@ rtems_status_code rtems_timer_server_fire_when(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_reset( rtems_id id );

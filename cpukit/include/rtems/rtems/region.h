@@ -329,7 +329,7 @@ rtems_status_code rtems_region_create(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_region_ident( rtems_name name, rtems_id *id );

@@ -193,7 +193,7 @@ rtems_status_code rtems_port_create(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_port_ident( rtems_name name, rtems_id *id );
@@ -283,7 +283,7 @@ rtems_status_code rtems_port_delete( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_port_external_to_internal(
@@ -334,7 +334,7 @@ rtems_status_code rtems_port_external_to_internal(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_port_internal_to_external(
