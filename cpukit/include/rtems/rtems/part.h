@@ -137,6 +137,8 @@ extern "C" {
  *
  * @retval ::RTEMS_INVALID_ADDRESS The `id` parameter was NULL.
  *
+ * @retval ::RTEMS_INVALID_ADDRESS The `starting_address` parameter was NULL.
+ *
  * @retval ::RTEMS_INVALID_SIZE The `length` parameter was 0.
  *
  * @retval ::RTEMS_INVALID_SIZE The `buffer_size` parameter was 0.

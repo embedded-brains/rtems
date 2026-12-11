@@ -227,6 +227,8 @@ struct rtems_printer;
  *
  * @retval ::RTEMS_INVALID_NAME The `name` parameter was invalid.
  *
+ * @retval ::RTEMS_INVALID_ADDRESS The `id` parameter was NULL.
+ *
  * @retval ::RTEMS_TOO_MANY There was no inactive object available to create a
  *   period. The number of periods available to the application is configured
  *   through the @ref CONFIGURE_MAXIMUM_PERIODS application configuration
