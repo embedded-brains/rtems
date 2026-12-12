@@ -70,7 +70,7 @@ void _CPU_Context_Initialize(
 
 #if __riscv_flen > 0
   /*
-   * According to C11 section 7.6 "Floating-point environment <fenv.h>" the
+   * According to C23 section 7.6 "Floating-point environment <fenv.h>" the
    * floating-point environment shall be initialized to the current state of
    * the creating thread.
    */
