@@ -9,8 +9,9 @@ links:
 non-functional-type: design-group
 rationale: |
   The system lock condition variables are used by the C++ standard library
-  provided by ${/glossary/gcc:/term}, the C11 threads support, and the
-  self-contained objects ${/glossary/api:/term} provided by RTEMS.
+  provided by ${/glossary/gcc:/term}, the threads support of
+  ${/glossary/c23:/term}, and the self-contained objects ${/glossary/api:/term}
+  provided by RTEMS.
 requirement-type: non-functional
 text: |
   The super core shall have a component containing the system lock condition

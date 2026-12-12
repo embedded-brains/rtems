@@ -12,7 +12,8 @@ links:
 rationale: |
   The F and the D extensions raise no trap, and they provide no mode which
   flushes a denormalised result to zero. The psABI gives fcsr the thread storage
-  duration of C11 section 7.6. That section gives a new thread the floating-point
+  duration. Section 7.6 of ${/glossary/c23:/term} gives the dynamic
+  floating-point environment thread storage duration and gives a new thread the
   environment of the thread which creates it.
 references: []
 requirement-type: functional

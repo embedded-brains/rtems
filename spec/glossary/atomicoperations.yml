@@ -8,5 +8,5 @@ links:
   uid: group
 term: atomic operations
 text: |
-  Atomic operations are defined in terms of ${c11:/term}.
+  Atomic operations are defined in terms of ${c23:/term}.
 type: glossary

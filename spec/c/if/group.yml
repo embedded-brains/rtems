@@ -11,5 +11,5 @@ rationale: null
 requirement-type: non-functional
 text: |
   The ${/glossary/api:/term} shall provide interfaces specified by
-  ${/glossary/c11:/term} or ${/glossary/posix:/term}.
+  ${/glossary/c23:/term} or ${/glossary/posix:/term}.
 type: requirement
