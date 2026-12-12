@@ -264,8 +264,6 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
                               ( new_maximum << OBJECTS_INDEX_START_BIT );
 
     _Workspace_Free( old_tables );
-
-    block_count++;
   }
 
   /*

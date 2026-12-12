@@ -62,7 +62,7 @@
  *
  * The interfaces are defined by Newlib in <sys/lock.h>.  The system lock
  * condition variables are used by the C++ standard library provided by GCC,
- * the C11 threads support, and the self-contained objects API provided by
+ * the C23 threads support, and the self-contained objects API provided by
  * RTEMS (see ::rtems_condition_variable).
  */
 
