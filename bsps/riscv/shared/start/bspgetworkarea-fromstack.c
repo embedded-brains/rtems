@@ -50,7 +50,7 @@ static Memory_Area _Memory_Areas[ 1 ];
 
 static void bsp_memory_initialize( void )
 {
-  void *end;
+  const void *end;
 
   /* top of RAM indicated by initial stack pointer */
   end = (void *) riscv_start_stack_pointer;
