@@ -1,0 +1,12 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+organization: Free Software Foundation
+reference-type: manual
+title: Using the GNU Compiler Collection (GCC), for GCC version 16.2.0
+type: reference
+work-hash: null
+work-url: https://gcc.gnu.org/onlinedocs/gcc-16.2.0/gcc/
+year: '2026'
