@@ -1,0 +1,39 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: xR2KYpizjSYcD0GYBOxgKcfMbiNpLGl8o5jZ2PovRpk=
+    identifier: CPC-GMUJWX
+    message: 'Null pointer dereference: (struct timehands*)((void*)0)'
+    rule: nullPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: eic6Fv-efF8zuT956AwYXxqXb-0PDJFwYWHt8_vNPHY=
+    identifier: CPC-JXHRL6
+    message: 'Null pointer dereference: (struct timehands*)((void*)0)'
+    rule: nullPointer
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The macro checks the type of a member of `struct timehands` in a
+  `_Static_assert`. The expression `((struct timehands *)NULL)->member` is the
+  controlling expression of a generic selection. By ${/ref/std/c23:/cite} section
+  6.5.2.1 paragraph 3, this expression is not evaluated. The file comes from
+  FreeBSD.
+subject: |
+  The member access through a null pointer in the macro `GETTHBINTIME()` of the
+  timecounter.
+type: pkg
+verdict: compliant

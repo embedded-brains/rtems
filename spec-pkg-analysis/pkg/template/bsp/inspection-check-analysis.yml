@@ -1,0 +1,52 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+attribute-actions: []
+attributes:
+  directory: $${.:/component/documentation-directory}/inspection-analysis
+  directory-state-type: inspection-check
+  enabled-by: RTEMS_QUAL
+  files:
+  - file: inspection.json
+    hash: null
+  hash: null
+  license-info: []
+  links:
+  - hash: null
+    name: component
+    role: input
+    uid: component
+  - hash: null
+    name: source
+    role: input
+    uid: rtems-qual-only
+  - hash: null
+    name: source
+    role: input
+    uid: /pkg/source/rtems
+  - hash: null
+    name: clang-analyzer
+    role: input
+    uid: analysis-clang-analyzer-qual-only
+  - hash: null
+    name: cppcheck
+    role: input
+    uid: analysis-cppcheck-qual-only
+  - hash: null
+    name: analysis
+    role: input
+    uid: /pkg/variant/analysis-nopinion
+  - hash: null
+    name: inspection-check
+    role: input-to
+    uid: /pkg/deployment/doc-package-summary
+  pkg-type: directory-state
+  strict: false
+  type: pkg
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: add-package-template
+  uid: component
+pkg-type: template
+template-type: inline-item
+type: pkg

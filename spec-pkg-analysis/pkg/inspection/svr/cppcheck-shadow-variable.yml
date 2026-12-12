@@ -1,0 +1,31 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: bsps/sparc/leon3/include/bsp.h
+    hash: YFzJrikvYz5aWBX5l4DThg8TfTjhyVOm1mEyu6fgeAY=
+    identifier: CPC-X3VLWN
+    message: Argument 'end' shadows outer variable
+    rule: shadowVariable
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  `<bsp.h>` of the leon3 BSPs declares `end` as the linker symbol of the end of
+  the program. `bspgetworkarea.c` uses it. The functions of
+  `<rtems/score/memory.h>` have a parameter `end`, which hides the global symbol
+  in their body. Each of these functions uses only its parameter, so the hidden
+  symbol does no harm.
+subject: |
+  The declaration of `end` in the leon3 `<bsp.h>`.
+type: pkg
+verdict: compliant

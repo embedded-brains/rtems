@@ -1,0 +1,41 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/dev/contrib/iovprintf.c
+    hash: 46vcst7CsFvAKbtti_TxeOdQSQccqGvlNMzVOVVOGaY=
+    identifier: CSA-2EZYXR
+    message: Value stored to 'num' is never read
+    rule: deadcode.DeadStores
+    scope: finding
+    tool: clang
+  - file: cpukit/dev/contrib/iovprintf.c
+    hash: jc307mo6aNGGJonrFC-WJZtviDm9fg-YuWpymGoSdGA=
+    identifier: CSA-G6L6UM
+    message: Value stored to 'lflag' is never read
+    rule: deadcode.DeadStores
+    scope: finding
+    tool: clang
+  uid: /pkg/variant/analysis-clang-analyzer-qual-only
+- role: inspection-member
+  uid: clang-analyzer
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  `_IO_Vprintf()` comes from FreeBSD. It sets `num` to zero before the loop over
+  the format string. Each conversion which reads `num` assigns it before, so the
+  first store only gives the variable a defined value.
+
+  Before each conversion, the function sets its flags to zero. Where `size_t` and
+  `long` have the same size, the macro `zflag` names `lflag`. The store to
+  `zflag` then follows the store to `lflag` with the same value. Both stores give
+  the flag the value zero, so the conversion reads the right value.
+subject: |
+  The stores of `_IO_Vprintf()` which no statement reads.
+type: pkg
+verdict: compliant

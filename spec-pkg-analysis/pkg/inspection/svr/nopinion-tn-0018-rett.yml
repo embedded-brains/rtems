@@ -1,0 +1,81 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+links:
+- role: inspection-subject
+  scopes:
+  - file: '*/librtemscpu.a/syscall.S.*.o'
+    hash: v-tjVZqlhIAQOdHM3W395W4RNC9xNeGlhUWs54oaRSo=
+    logical-location: syscall_irqdis
+    message: TN-0018 rett-without-workaround
+    rule: TN-0018/rett-without-workaround
+    scope: finding-pattern
+    tool: nopinion
+  - file: '*/librtemscpu.a/syscall.S.*.o'
+    hash: v-tjVZqlhIAQOdHM3W395W4RNC9xNeGlhUWs54oaRSo=
+    logical-location: syscall_irqdis_fp
+    message: TN-0018 rett-without-workaround
+    rule: TN-0018/rett-without-workaround
+    scope: finding-pattern
+    tool: nopinion
+  - file: '*/librtemscpu.a/syscall.S.*.o'
+    hash: v-tjVZqlhIAQOdHM3W395W4RNC9xNeGlhUWs54oaRSo=
+    logical-location: syscall_irqen
+    message: TN-0018 rett-without-workaround
+    rule: TN-0018/rett-without-workaround
+    scope: finding-pattern
+    tool: nopinion
+  - file: '*/librtemscpu.a/window.S.*.o'
+    hash: UsGGDB_QQZHg3OlNTmJXXoOMYDquzmInMmQ6QmULTLo=
+    logical-location: window_overflow_trap_handler
+    message: TN-0018 rett-without-workaround
+    rule: TN-0018/rett-without-workaround
+    scope: finding-pattern
+    tool: nopinion
+  - file: '*/librtemscpu.a/window.S.*.o'
+    hash: UsGGDB_QQZHg3OlNTmJXXoOMYDquzmInMmQ6QmULTLo=
+    logical-location: window_underflow_trap_handler
+    message: TN-0018 rett-without-workaround
+    rule: TN-0018/rett-without-workaround
+    scope: finding-pattern
+    tool: nopinion
+  uid: /pkg/variant/analysis-nopinion
+- role: inspection-member
+  uid: nopinion
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  ${/ref/ip/gaisler/grlib-tn-0018-1-1:/cite} describes a restart of a RETT
+  instruction which skips one instruction after the return of a trap handler. The
+  erratum needs a JMPL and RETT pair whose JMPL target is a JMPL instruction, and
+  an ECC error which restarts the RETT instruction.
+
+  The JMPL and RETT pairs of the findings lack workaround #1 of the note. Their
+  trap handlers never return to a JMPL instruction:
+
+  - `syscall_irqdis` and `syscall_irqen` return to the instruction after the trap
+    instruction. With `-mfix-gr712rc`, `sparc_disable_interrupts()` and
+    `sparc_enable_interrupts()` insert a `nop` after it, see
+    ${/bsp/sparc/leon3/val/errata-tn-0018-interrupt-disable-enable:/spec}.
+
+  - `syscall_irqdis_fp` returns to a floating point instruction, see
+    ${/bsp/sparc/leon3/val/errata-tn-0018-fp:/spec}.
+
+  - `window_overflow_trap_handler` returns to a SAVE instruction, see
+    ${/bsp/sparc/leon3/val/errata-tn-0018-window-overflow:/spec}.
+
+  - `window_underflow_trap_handler` returns to a RESTORE instruction, see
+    ${/bsp/sparc/leon3/val/errata-tn-0018-window-underflow:/spec}.
+
+  The machine code agrees with the resolutions. The errata checker reports no
+  trap 9, 10 or 11 whose return target is a JMPL instruction in the libraries of
+  the package.
+subject: |
+  The JMPL and RETT pairs of the trap handlers which lack workaround #1 of
+  GRLIB-TN-0018.
+type: pkg
+verdict: compliant

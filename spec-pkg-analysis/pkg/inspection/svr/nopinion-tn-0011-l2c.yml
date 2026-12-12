@@ -1,0 +1,41 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-11-30'
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+links:
+- role: inspection-subject
+  scopes:
+  - file: EXTRA/librtemsbsp.a/l2c.c.*.o
+    hash: 6bAjosE4fodCyROXwPAvxpae_gDwMlH1TbYFvC3EhrU=
+    logical-location: REG_WRITE_ATOMIC
+    message: TN-0011 atomic-not-aligned possible
+    rule: TN-0011/atomic-not-aligned
+    scope: finding-pattern
+    tool: nopinion
+  uid: /pkg/variant/analysis-nopinion
+- role: inspection-member
+  uid: nopinion
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  ${/ref/ip/gaisler/grlib-tn-0011-1-5:/cite} describes a loss of the bus lock
+  during an atomic instruction. The erratum needs an enabled MMU and a TLB miss
+  of an instruction fetch. The note demands the workaround only for software
+  which runs with the MMU enabled in a multi-master configuration.
+
+  The errata resolution ${/bsp/sparc/leon3/val/errata-gr712rc-15:/spec} states
+  that the software product does not enable the MMU, so the erratum is not
+  applicable. The libraries of the package contain no store to the alternate
+  space 0x19 of the MMU registers, which agrees with it.
+
+  The findings are in the L2 cache driver. The GR712RC has no L2 cache
+  controller, so the driver binds to no device. Its functions return
+  `L2CACHE_ERR_NOINIT` before they access a register.
+subject: |
+  The atomic instructions of the L2 cache driver which lack the alignment of the
+  workaround of GRLIB-TN-0011.
+type: pkg
+verdict: not-applicable

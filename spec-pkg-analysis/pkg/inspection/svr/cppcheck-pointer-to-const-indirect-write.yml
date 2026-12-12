@@ -1,0 +1,43 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-12'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/posix/src/keycreate.c
+    hash: q73B0qwjtEwEJnv0wS17gy5SWihExZ44tjU5aEwMnJ8=
+    identifier: CPC-LSREPN
+    message: Variable 'node' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: QYZIlutXUk88IPmcNnxDiR90VnnqV0vM6qasOAPACDE=
+    identifier: CPC-F3ZPMQ
+    message: Parameter 'control' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The function writes an object which it reaches through the pointer. Cppcheck
+  does not follow the path from the pointer to the object:
+
+  - `_POSIX_Keys_Run_destructors()` gets the key value pair of the node through
+    `RTEMS_CONTAINER_OF()` and extracts the node from the tree.
+
+  - `_RBHeap_Allocate_from_processor()` takes the blocks of the current processor
+    from the heap control and removes a block from a bin.
+
+  A pointer to const would hide that the function changes the object.
+subject: |
+  The pointers through which a function reaches an object which it writes.
+type: pkg
+verdict: compliant

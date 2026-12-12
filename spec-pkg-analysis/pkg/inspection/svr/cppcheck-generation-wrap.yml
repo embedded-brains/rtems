@@ -1,0 +1,38 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: j2egsr8Yq7PA51FUfpNsb1gQb2EMOhu4nSk1sAR5bUU=
+    identifier: CPC-77ILLX
+    message: Condition '++ogen==0' is always false
+    rule: knownConditionTrueFalse
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: GUg10cyxYwGya0YnLrGtKELyEszRcWJWZInns5K3Wto=
+    identifier: CPC-2LHNTB
+    message: Condition '++ogen==0' is always false
+    rule: knownConditionTrueFalse
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The generation counter of the timehands is an unsigned integer, which wraps to
+  zero after `UINT_MAX`. The second timehands starts with the generation
+  `UINT_MAX`, so the condition is true at its first update. The code then skips
+  the generation zero, which marks an update in progress. The file comes from
+  FreeBSD.
+subject: |
+  The condition `++ogen == 0` of the timecounter.
+type: pkg
+verdict: compliant

@@ -1,0 +1,29 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/score/src/futex.c
+    hash: -x3p_vV41bAYQutERRkqWKG1S8fRkM-2PvItLdEXKiM=
+    identifier: CPC-OSERZE
+    message: Parameter 'uaddr' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  Newlib declares the prototype of `_Futex_Wait()` in `<sys/lock.h>` with a
+  pointer to non-const. RTEMS implements the function with this prototype, so a
+  pointer to const would not match it.
+subject: |
+  The parameter `uaddr` of `_Futex_Wait()`.
+type: pkg
+verdict: compliant

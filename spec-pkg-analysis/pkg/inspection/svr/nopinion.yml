@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+- pkg.bsp.sparc.gr740
+links:
+- role: inspection-covered-analysis
+  uid: /pkg/variant/analysis-nopinion
+- role: inspection-method
+  uid: /pkg/citation-group/method-finding-disposition
+name: Dispositions of the errata checker findings
+pkg-type: inspection-group
+text: |
+  The errata checker nopinion checks the machine code of the libraries of each
+  configuration of the BSP and of the libraries of its multilib in the tool suite
+  for the instruction sequences of the hardware errata of the part. A control
+  object with one instruction sequence of each erratum of the part shows that the
+  check finds the sequences. The package build stops if the report of the control
+  object differs from its expected report. The members inspect the findings.
+type: pkg

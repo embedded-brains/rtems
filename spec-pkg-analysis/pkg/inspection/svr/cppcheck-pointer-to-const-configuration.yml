@@ -1,0 +1,148 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: bsps/include/bsp/irq-generic.h
+    hash: OrKqOd-auACUcnabDohF38uxZBvNnvkrEjBNXv34Le4=
+    identifier: CPC-76EC5J
+    message: Parameter 'value' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/posix/keyimpl.h
+    hash: GcK26DITCtV-5mCzCMsFYgESqza0Rd5QHOSYbsw4qeA=
+    identifier: CPC-TXVE2R
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/rtems/partimpl.h
+    hash: d88MN-RsoRKQd46FMb0No1Wf0JwOP5HhSBLrejZBhOg=
+    identifier: CPC-KJQB7L
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/rtems/ratemonimpl.h
+    hash: 0VLU79YF6fIoKVmCkkK2qnXPIC_20KItnVuBhvvDHyQ=
+    identifier: CPC-ZXDZMQ
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/percpu.h
+    hash: taGg8YOYP6TCsgbj7WmjD1VzAllWeQZRAYYQYATAgV8=
+    identifier: CPC-DTE25S
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/rbheapimpl.h
+    hash: IaTTBCmFndQ7oX-2RwhWlEwiNau4Ajcx69oOxWLb2jI=
+    identifier: CPC-DISSNI
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/threadimpl.h
+    hash: pP9vn0CXjDLJOipsGdS0DVr5-QEFpHEeU2OglVJFcag=
+    identifier: CPC-ETKFAF
+    message: Parameter 'executing' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/threadimpl.h
+    hash: yY49n-2saHST5yrbDQz8m17k7x-WjV6ZaV4e4_zEQyM=
+    identifier: CPC-LFUCYS
+    message: Parameter 'executing' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/threadqimpl.h
+    hash: E39821jFQfzh4SA1zkJGHQEc0NGbrzfGKjCJo2w0ZF4=
+    identifier: CPC-EGLHMX
+    message: Parameter 'queue_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/todimpl.h
+    hash: TNx5WvmtvqzftIt-qUjq1N9DbLhhDM58UyNKFHIQuGk=
+    identifier: CPC-VPCIA5
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/userextimpl.h
+    hash: GYapUBcgV4PzGXuALrZHwiSPveSZv7xtnFEOjY-Xang=
+    identifier: CPC-YCRYTD
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/posix/src/pspinunlock.c
+    hash: MYU7ABaO_74fyd0P6EWQF6sXUp5AKyJWhVonOk_TadM=
+    identifier: CPC-YDWEKG
+    message: Variable 'the_spinlock' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: Pwf_xZzbRxtlzLBr5HRwn7_R1EDn9kYQnZGvRDFrbrY=
+    identifier: CPC-3ILQXP
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: 2iS5-Pbd08XcnfVP6R2iomfUfYqsb763SUw-6vfmyTY=
+    identifier: CPC-XDFBIQ
+    message: Parameter 'lock_context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: Elds6Ks-08f16aWvg93U6rQ65RnZwptJmKaY0tDTlVE=
+    identifier: CPC-VDZPBZ
+    message: Parameter 'priority_actions' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  Cppcheck analyses each configuration of the BSP alone. In the configuration of
+  a finding, the function only reads the object or does not use the pointer.
+  Another configuration or another port writes through the pointer:
+
+  - An SMP configuration passes the lock context to the release of the SMP lock.
+    This applies to `_Partition_Release()`, `_Per_CPU_Release_all()`,
+    `_POSIX_Keys_Key_value_release()`, `_Rate_monotonic_Release()`,
+    `_RBHeap_Release()`, `_Thread_queue_Release()`, `_Timecounter_Tick_simple()`,
+    `_Timecounter_Windup()`, `_TOD_Release()`, `_User_extensions_Release()` and
+    `pthread_spin_unlock()`.
+
+  - A uniprocessor configuration of `bsp_interrupt_entry_store_release()` stores
+    the entry through a pointer to non-const.
+
+  - The SPARC port switches the floating point context in a trap, so its
+    `_CPU_Context_save_fp()` and `_CPU_Context_restore_fp()` do nothing. Other
+    ports save and restore the floating point context of `_Thread_Save_fp()` and
+    `_Thread_Restore_fp()` through the pointer.
+
+  - An SMP configuration of `_Thread_queue_Priority_inherit_do_extract_action()`
+    adds the priority action to the actions.
+
+  A pointer to const would not match the use in the other configuration or port.
+subject: |
+  The pointers which only another configuration or another port uses to write the
+  object.
+type: pkg
+verdict: compliant

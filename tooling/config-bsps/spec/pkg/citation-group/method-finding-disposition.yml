@@ -1,0 +1,11 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+name: Finding disposition
+text: |
+  The group cites the definition of the inspection method which inspectors
+  apply to decide for each finding of an analysis tool whether it shows a
+  defect.
+type: citation-group

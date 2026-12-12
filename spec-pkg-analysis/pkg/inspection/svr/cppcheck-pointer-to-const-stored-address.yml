@@ -1,0 +1,139 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-12'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/include/rtems/score/rbtree.h
+    hash: CJOfnzjMPBUHTfBGRGEge4oVX48X1RqsCuJ8Tt0BusQ=
+    identifier: CPC-5NN4UZ
+    message: Parameter 'parent' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/cpu/riscv/riscv-context-initialize.c
+    hash: Bt2Im0BSLKYRjXYTd-8OkE-3o2JHab7xziBIrVP32os=
+    identifier: CPC-R66CCM
+    message: Parameter 'stack_area_begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/cpu/riscv/riscv-context-initialize.c
+    hash: bNJTDOPXBcqmRIZ7ad5DXvwXJrufxPj3piUAsJ7K384=
+    identifier: CPC-DCMLVD
+    message: Variable 'stack' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/cpu/riscv/riscv-context-initialize.c
+    hash: AS9cnsXRN6Ci52PrvF8WSkRLTWOpRg9E0C4Jxjhochc=
+    identifier: CPC-7WWAWQ
+    message: Variable 'tls_block' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/cpu/sparc/cpu.c
+    hash: bUXACEimU2a-4Ge-mLcaIgrgUmQ-3yGTzez518Sc39A=
+    identifier: CPC-FAW7A2
+    message: Parameter 'stack_base' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/cpu/sparc/cpu.c
+    hash: 334gAL2_yHCy5_w-dqqgr-2IGSQ_x-7Q1j9sygEWPIw=
+    identifier: CPC-UGS4SC
+    message: Parameter 'entry_point' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/cpu/sparc/cpu.c
+    hash: BC_tqgIAf1u2Yvvt6-UEqCrEjLbC2CGiRptwnrxj564=
+    identifier: CPC-DVKNTK
+    message: Variable 'tcb' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: aQoNwo2Cobb8UYAHoJjrDFavFgmc6RUzUSa1BXQBy-U=
+    identifier: CPC-C6RAZR
+    message: Parameter 'area_begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: 1BHkFUBz5yXANAphXRfPGXlaOtaFezsQ92biciQwul0=
+    identifier: CPC-3EPJXJ
+    message: Parameter 'area_begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: xKUqTcEk4BLeeyo5wNwJhAcgQATBPYDSFU0LldLVJ5c=
+    identifier: CPC-DNW37F
+    message: Parameter 'area_begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: u4RPC9h2Q0BSLfdw6UrvCpoj0nEsJeexMp0wP9CJqGI=
+    identifier: CPC-5TY3WR
+    message: Parameter 'area_begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: 8Npw7SaMGA6RTTD8eYT-3ilzn-gcTKXKOxmjuTLJ5rw=
+    identifier: CPC-3X3FDK
+    message: Parameter 'begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: q1htLzB_i43upvPYqcHNLC0vmiczOHt_3EpG0z8EC9c=
+    identifier: CPC-NHIEJE
+    message: Parameter 'begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/rbheap.c
+    hash: qPWgsT1jFDGpG2G7SlLGdsSuIXk2fZ4foRl4sqXfiKc=
+    identifier: CPC-RL7U2N
+    message: Parameter 'begin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The function converts the pointer to an integer and stores it, or it gives the
+  memory to the heap. Other code later writes the object through the stored
+  address:
+
+  - `_RBTree_Set_node()` stores the parent in the word of the parent and the
+    color. The tree operations write the parent through this word.
+
+  - `_RBHeap_Add_descriptors()`, `_RBHeap_Extend()`, `_RBHeap_Initialize()` and
+    `_RBHeap_Initialize_with_slab()` give a memory area to the heap. The heap
+    writes its descriptors into the area and allocates blocks from it.
+
+  - `_RBHeap_Free()`, `_RBHeap_Resize()` and `_RBHeap_Do_free_to_heap()` give a
+    block back to the heap. The heap allocates the memory again.
+
+  - `_CPU_Context_Initialize()` stores the stack pointer, the thread pointer and
+    the entry point in the context. The thread writes its stack and its thread
+    local storage. The function pointer of the entry point has the same type on
+    all ports.
+
+  A pointer to const would describe an object which nobody writes. This is false
+  for each of these objects.
+subject: |
+  The pointers which a function stores as an address, so that other code writes
+  the object later.
+type: pkg
+verdict: compliant
