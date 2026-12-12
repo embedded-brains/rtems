@@ -1,0 +1,34 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: sparc/gr712rc
+links:
+- role: validation
+  uid: ../req/errata-gr712rc
+- role: errata-resolution
+  uid: /errata/gaisler/gr712rc/20
+- role: inspection-subject
+  scopes:
+  - anchor: content
+    file: bsps/sparc/shared/start/start.S
+    hash: RYx452l0qLMXhoEL0ZMKx3dLQynR9sGAY8vA6MIi8iIC5tcMLoLEhf-U4pH13c9ErlYZCuqY4GDLUA2Zym-Vaw==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/sparc-bad-trap.S
+    hash: QxzVjRpeBaDEV4C2BxqhX7sEhd5a0FwqRq0hUzLV1GRG8VelQopMuo7VQKtprao7LBGTf1UILb6pBfktDmBJaA==
+    ranges: null
+    scope: file
+  - anchor: content
+    file: cpukit/score/cpu/sparc/sparc-exception-resume.S
+    hash: _dOOnEaIPwlKB3KaxQ_WwZcp3N31OD4RAVOFrJJUvTZ97A8t7KDu80R5yQnmScFaJfRQa-WhILkUhT2AC_-UwQ==
+    ranges: null
+    scope: file
+  uid: /ref/rtems/source
+method: by-inspection
+text: |
+  A trap without a trap handler of RTEMS, such as a software trap, enters the
+  `_SPARC_Bad_trap` trap handler. This handler calls `_Terminate()` and does not
+  return to the trapped context. Only `_CPU_Exception_resume()` continues the
+  trapped context. Its `rett` sequence has the workaround of the erratum.
+type: validation
