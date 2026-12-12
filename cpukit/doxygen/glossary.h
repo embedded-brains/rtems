@@ -180,7 +180,7 @@
  *
  * <dt>@anchor RTEMSGlossaryAtomicOperations atomic operations</dt>
  * <dd>
- * Atomic operations are defined in terms of @ref RTEMSGlossaryC11 "C11".
+ * Atomic operations are defined in terms of @ref RTEMSGlossaryC23 "C23".
  * </dd>
  *
  * <dt>@anchor RTEMSGlossaryAvailableBytes available bytes</dt>
@@ -274,8 +274,8 @@
  *
  * <dt>@anchor RTEMSGlossaryCLanguage C language</dt>
  * <dd>
- * The C language for this project is defined in terms of @ref RTEMSGlossaryC11
- * "C11".
+ * The C language for this project is defined in terms of @ref RTEMSGlossaryC23
+ * "C23".
  * </dd>
  *
  * <dt>@anchor RTEMSGlossaryCProgramHeap C Program Heap</dt>
@@ -2578,7 +2578,7 @@
  * This term is an acronym for Thread-Local Storage [@ref
  * RTEMSGlossaryRefResearchDrepper2013Tls
  * "ELF Handling For Thread-Local Storage"]. TLS is available in @ref
- * RTEMSGlossaryC11 "C11" and @ref RTEMSGlossaryCXX11 "C++11". The support for
+ * RTEMSGlossaryC23 "C23" and @ref RTEMSGlossaryCXX11 "C++11". The support for
  * TLS depends on the CPU port [@ref RTEMSGlossaryRefRtemsCpu
  * "RTEMS CPU Architecture Supplement"].
  * </dd>
