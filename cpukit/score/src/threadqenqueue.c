@@ -141,7 +141,7 @@ static Thread_queue_Deadlock_status _Thread_queue_Link_add(
   _ISR_lock_Acquire( &links->Lock, &lock_context );
 
   while ( true ) {
-    Thread_queue_Link *recursive_link;
+    const Thread_queue_Link *recursive_link;
 
     recursive_link = _Thread_queue_Link_find( links, recursive_target );
 

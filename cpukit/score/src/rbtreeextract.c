@@ -232,7 +232,7 @@ static void _RBTree_Remove_color( RBTree_Control *head, RBTree_Node *parent )
   }
 }
 
-static void _RBTree_Remove( RBTree_Control *head, RBTree_Node *elm )
+static void _RBTree_Remove( RBTree_Control *head, const RBTree_Node *elm )
 {
   RBTree_Node *child;
   RBTree_Node *tmp;
