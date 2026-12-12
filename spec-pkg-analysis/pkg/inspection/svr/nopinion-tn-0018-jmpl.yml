@@ -1,0 +1,171 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+links:
+- role: inspection-subject
+  scopes:
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_absvdi2.o
+    hash: VsOHyZoTe2xag-sVi8nRiZcxRSuJN3PZaqUmUz0fc1o=
+    logical-location: __absvdi2
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_absvsi2.o
+    hash: wtJ7AHh4-dl5bQHpGHjucs5Da_G9s2pU9TWNBivmQEo=
+    logical-location: __absvsi2
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_addvdi3.o
+    hash: PfUqzT0onYpxlCb4B6Ri_sQWUkFgkGlB23PMJTQ4eLc=
+    logical-location: __addvdi3
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_addvsi3.o
+    hash: QZ_bR3VOPiLzoe7S4QJtxNmoGr8LvjWSkjg8ChtGeuQ=
+    logical-location: __addvsi3
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_divsi3.o
+    hash: 08_0cU94gw_ZpyZ0lGmAs9ROqEedhkSLsV2V5XNMvXU=
+    logical-location: ready_to_divide
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_modsi3.o
+    hash: IRkfnewQlCotZzdxhD_mEkhItyVY9nNU8ZgxhY66wgM=
+    logical-location: divide
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_mulvdi3.o
+    hash: TLAn3L3_Hhcx-YB-wUieBfzKegszRQ_PEFCSg6QZUBk=
+    logical-location: __mulvdi3
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_mulvsi3.o
+    hash: CyqbMabqBaWu8euwcX_UA5SPioi3a0EWrbTLGw_OjXw=
+    logical-location: __mulvsi3
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_negvdi2.o
+    hash: ptac2yZB7hXRCReJdEwXJCYFMBMghpV5g7WHoENejIA=
+    logical-location: __negvdi2
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_negvsi2.o
+    hash: z9S8i6fQpEHyqAt7NaBk-RB5yES3tjBAlJjgzH5M8Z8=
+    logical-location: __negvsi2
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_subvdi3.o
+    hash: XR5cHHnk9XspvKDY71LsLW96-qM_BAUwUouKZf-WUMw=
+    logical-location: __subvdi3
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/_subvsi3.o
+    hash: ALSQ1q4k5oIH18I60Wvr-xtOh9QHgiIwfiPXlIAc5k4=
+    logical-location: __subvsi3
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/emutls.o
+    hash: 5d-cige5IACNGsDQHKoo7IGfpEYNqqkJneSdJLjGd-U=
+    logical-location: emutls_init
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/hardcfr.o
+    hash: YD7EVCIaElJD73GW9XyxdODROEc2in3XoFvtM0MVn90=
+    logical-location: __hardcfr_check
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/unwind-c.o
+    hash: MTmbB7GJD6EImxTyA1laszx4dJ5Cfgo348GdPmJ-LJ8=
+    logical-location: base_of_encoded_value
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/unwind-dw2.o
+    hash: ThVX3cttrw2QoQd9I1JIOmzhOziAD0wf4Z1245djUV0=
+    logical-location: _Unwind_GetGR
+    message: TN-0018 trap-returns-to-jmpl
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgcc.a/unwind-dw2.o
+    hash: ThVX3cttrw2QoQd9I1JIOmzhOziAD0wf4Z1245djUV0=
+    logical-location: _Unwind_Backtrace
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgomp.a/env.o
+    hash: REQdmR_tvQ7w5Z-WgBoABuxFCR35GbovHLHT68joAhM=
+    logical-location: initialize_env
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libgomp.a/target-indirect.o
+    hash: 3uZMVv_JeEavduqCqIu27cOlxm-nn8dF6jOFPGbcfP8=
+    logical-location: GOMP_target_map_indirect_ptr
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  - file: GCCLIB/leon3/gr712rc/libstdc++exp.a/debugging.o
+    hash: Oj3mSqT8ZaO-wdqzsNyUfdmXYM7G__OqeGGFRc6HLKc=
+    logical-location: _ZSt10breakpointv
+    message: TN-0018 trap-returns-to-jmpl possible
+    rule: TN-0018/trap-returns-to-jmpl
+    scope: finding-pattern
+    tool: nopinion
+  uid: /pkg/variant/analysis-nopinion
+- role: inspection-member
+  uid: nopinion
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  A trap instruction whose return target is a JMPL instruction meets the second
+  condition of the erratum of ${/ref/ip/gaisler/grlib-tn-0018-1-1:/cite}. The
+  erratum needs a trap handler which returns to this target.
+
+  Each finding is a `ta 2` or a `ta 5` instruction, or one of their conditional
+  forms. GCC emits `ta 5` for `__builtin_trap()` and `ta 2` for a division by
+  zero. The trap table of the BSP has no handler for the traps 0x82 and 0x85, so
+  they enter `_SPARC_Bad_trap`. The validation
+  ${/bsp/sparc/leon3/val/errata-tn-0018-bad-trap:/spec} states that this handler
+  terminates the system and does not return. No RETT instruction returns to the
+  JMPL instruction.
+subject: |
+  The trap instructions whose return target is a JMPL instruction.
+type: pkg
+verdict: compliant

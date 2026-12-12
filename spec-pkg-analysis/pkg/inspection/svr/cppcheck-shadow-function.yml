@@ -1,0 +1,36 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: riscv-rtems7/include/strings.h
+    hash: jCJ8I_RUmOo1A6TiChjPgvAzAVg4lv1fZbzQx-wowJI=
+    identifier: CPC-VYNFMR
+    message: Local variable 'index' shadows outer function
+    rule: shadowFunction
+    scope: finding
+    tool: Cppcheck
+  - file: sparc-rtems7/include/strings.h
+    hash: icpq7U3LFK4cKnJ1pgrZ_JySj_BKMGxrGIbUGEHyWjo=
+    identifier: CPC-5BQDZA
+    message: Local variable 'index' shadows outer function
+    rule: shadowFunction
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  A prototype of `<strings.h>` of Newlib has a parameter `index`, which is also
+  the name of a function. A parameter name in a prototype has prototype scope. It
+  hides no function outside the prototype.
+subject: |
+  The parameter names of the prototypes in the `<strings.h>` of Newlib.
+type: pkg
+verdict: compliant

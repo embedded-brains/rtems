@@ -1,0 +1,96 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by:
+- pkg.bsp.sparc.gr712rc
+- pkg.bsp.sparc.gr740
+links:
+- role: inspection-subject
+  scopes:
+  - file: CONTROL/control.o
+    hash: wAq3RHPF9To9aWUOZRHrHGaJu4zpE2wdP19By0hVBMk=
+    identifier: NOP-32T4AB
+    logical-location: control_tn_0013
+    message: TN-0013 fdiv-fsqrt-sequence
+    rule: TN-0013/fdiv-fsqrt-sequence
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: akchx1XFb0yNJR8kP5_H6ZEUZ81-j52xzjSDbnppWcY=
+    identifier: NOP-5G5YET
+    logical-location: control_tn_0011
+    message: TN-0011 atomic-not-aligned
+    rule: TN-0011/atomic-not-aligned
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: AXTdnRit42OX1WHmoxN8xv4IG_G7WI0dgOo-pe8HvVg=
+    identifier: NOP-5KRL73
+    logical-location: control_tn_0009
+    message: TN-0009 back-to-back-store
+    rule: TN-0009/back-to-back-store
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: tPaQz6DAGVSYCfZvJgqhYPcSo41HsQpOGTQjn-ELbNA=
+    identifier: NOP-6EPIIS
+    logical-location: control_tn_0018
+    message: TN-0018 rett-without-workaround
+    rule: TN-0018/rett-without-workaround
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: Y2lSaEjeNVFCLtcpEw8Fld0n4YM7oubP9YJ53QL7Vbo=
+    identifier: NOP-M7LNUN
+    logical-location: control_power_down
+    message: GR712RC-8 power-down-without-load
+    rule: GR712RC-8/power-down-without-load
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: X8RaKPxMoiBctsHJqWJXl4kuKAd198nTNE3lCp54pq4=
+    identifier: NOP-MKCHL3
+    logical-location: control_asi_0x1c
+    message: GR712RC-19/GR740-20-1 store-asi-0x1c
+    rule: GR712RC-19/GR740-20-1/store-asi-0x1c
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: PL2q4ioSQgrdfeCYhXxQd-VnEil-6hS3Ijcz-d2LRzM=
+    identifier: NOP-UMRGBR
+    logical-location: control_tn_0011
+    message: TN-0011 atomic-in-delay-slot
+    rule: TN-0011/atomic-in-delay-slot
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: VshY04xtQa0ISEPWnc1zKvgSVxBI5XXKIF8c1w1jcbE=
+    identifier: NOP-VZZPOE
+    logical-location: control_tn_0012
+    message: TN-0012 fp-after-icc-branch
+    rule: TN-0012/fp-after-icc-branch
+    scope: finding
+    tool: nopinion
+  - file: CONTROL/control.o
+    hash: 7IMk2cSlSy8rM1W9BE4soTFImaspJ610tBaeeZGsqqs=
+    identifier: NOP-XLE2IO
+    logical-location: control_tn_0016
+    message: TN-0016 stfsr-after-fpop1
+    rule: TN-0016/stfsr-after-fpop1
+    scope: finding
+    tool: nopinion
+  uid: /pkg/variant/analysis-nopinion
+- role: inspection-member
+  uid: nopinion
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The control object contains each instruction sequence on purpose. It is no part
+  of a library of the package. The findings show that the errata checker reports
+  each erratum of the part.
+subject: |
+  The findings of the control object of the errata checker.
+type: pkg
+verdict: compliant

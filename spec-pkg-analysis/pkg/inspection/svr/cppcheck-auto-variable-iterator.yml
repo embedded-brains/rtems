@@ -1,0 +1,32 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/score/src/userextiterate.c
+    hash: XvpRmmoqPecRYFfm2KFe8VZCPYzqqLm1YFsU61IfuO4=
+    identifier: CPC-7GTZQ4
+    message: Address of local auto-variable assigned to a function parameter.
+    rule: autoVariables
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The executing thread references the iterator only while the function iterates.
+  A deletion of an extension during the iteration moves the iterator through this
+  reference. The function restores the previous iterator of the thread before it
+  returns. The validation test ${/rtems/userext/val/userext:/spec} deletes
+  extensions during an iteration.
+subject: |
+  The address of the local iterator which `_User_extensions_Iterate_dynamic()`
+  stores in the executing thread.
+type: pkg
+verdict: compliant

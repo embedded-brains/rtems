@@ -1,0 +1,87 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/dev/contrib/iovprintf.c
+    hash: Gf_2wTTm4FrBv9x3n9aYMdu0LVQHilaF5lv1FIZDj8I=
+    identifier: CPC-IMGWWZ
+    message: Variable 'up' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/arc4random.c
+    hash: g977558ePnLe7btAEXADLBEiBe5GS-j3xr3BSLZgrr4=
+    identifier: CPC-3D5647
+    message: Parameter 'buf' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/arc4random.c
+    hash: LKmZP984VlAIrI2Xo-nminMdrH3feFaO2dmS_vKrgys=
+    identifier: CPC-SK6SDX
+    message: Parameter 'dat' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/strlcpy.c
+    hash: hMJTZjW3qvi-wuLdRbCDpPORbbFQ6aYZtKucjxCw46E=
+    identifier: CPC-EIQ4VA
+    message: Variable 'd0' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: yoYLGVgfZ3FqUwkufJHVKIeFWbRnXm_5DP_VjAMeu_E=
+    identifier: CPC-ORFFHA
+    message: Parameter 'i' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: cKAYCE9Oa3YYHeMFY97_ZYqzX-QDXZAoraS6kP0FY5g=
+    identifier: CPC-7IJBCA
+    message: Parameter 'i' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: 6ofX-XJWH0dMZvJL52TkDBX--6qbxEP8c0qI6zP0CD0=
+    identifier: CPC-PMXVKO
+    message: Parameter 'ptr' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: -_cCkB2vX3GPZMG3V6YPqoF63zOkJmFF5lF7_cZ7bq8=
+    identifier: CPC-27MBTM
+    message: Variable 'btp' can be declared as pointer to const
+    rule: constVariablePointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: zvr5gsyCuzIvvTzeHB8wfpZJJvP0ATXDETZUO98ftQs=
+    identifier: CPC-ZULYSL
+    message: Parameter 'new_boottimebin' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The functions come from FreeBSD, OpenBSD and Newlib. RTEMS keeps an imported
+  file close to its origin, so that a change of the origin applies without a
+  conflict. A pointer to const would only document that the function does not
+  change the object. The machine code would be the same.
+subject: |
+  The pointers of imported code which Cppcheck proposes to declare as pointers to
+  const.
+type: pkg
+verdict: compliant

@@ -1,0 +1,39 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/compiler-rt/lib/builtins/udivmoddi4.c
+    hash: 0bnKRbKs1XymE3ASDPd481PAhndRV_0eW2wbE6IX-0w=
+    identifier: CPC-564ZSP
+    message: Either the condition 'd.s.low==0' is redundant or there is division by
+      zero at line 61.
+    rule: zerodivcond
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/compiler-rt/lib/builtins/udivmoddi4.c
+    hash: DmYMncfV-verBupNVNX--kUHZKKhpV5E1GfyNKdl9Q0=
+    identifier: CPC-JS5XJS
+    message: Either the condition 'd.s.low==0' is redundant or there is division by
+      zero at line 62.
+    rule: zerodivcond
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The branch runs only if both words of the 64-bit divisor are zero. The caller
+  then divided by zero, which ${/ref/std/c23:/cite} section 6.5.6 paragraph 6
+  leaves undefined. The function divides by the zero low word on purpose. The
+  32-bit division of the processor then traps, as a 32-bit division by zero does.
+subject: |
+  The division by the low word of the divisor in `__udivmoddi4()`.
+type: pkg
+verdict: compliant

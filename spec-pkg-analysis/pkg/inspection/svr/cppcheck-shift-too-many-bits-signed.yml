@@ -1,0 +1,83 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/compiler-rt/lib/builtins/int_div_impl.inc
+    hash: 9zNSoHYjYDt1KpDsgikt1hKlGu5zP6knYRHcvnggy_E=
+    identifier: CPC-NCLCM4
+    message: Shifting signed 64-bit value by 63 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/compiler-rt/lib/builtins/int_div_impl.inc
+    hash: p0uLw7wkkSNhlVrkQ9A8ZHUlTy4cCh_klb-P1gE_Pbw=
+    identifier: CPC-ZUMM6B
+    message: Shifting signed 64-bit value by 63 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/compiler-rt/lib/builtins/int_div_impl.inc
+    hash: PLnDz1reQJD1Jq-te_4qAky5MPaV63fZnkaR2lnqbLY=
+    identifier: CPC-SPOAV7
+    message: Shifting signed 64-bit value by 63 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/compiler-rt/lib/builtins/int_div_impl.inc
+    hash: 64tscxf39-dDur5_2W71pGr6l8nJhvI_GoR8EVPph5o=
+    identifier: CPC-QI57HN
+    message: Shifting signed 64-bit value by 63 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/compiler-rt/lib/builtins/int_div_impl.inc
+    hash: MBivKi8gcGUrfHDwzN35h61R66pVFeIFDAVgq_4NaZk=
+    identifier: CPC-IACODL
+    message: Shifting signed 64-bit value by 63 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/compiler-rt/lib/builtins/int_div_impl.inc
+    hash: nw_92KLA58XdRi7OSoiZZHuNUi2l4DCVpEx52iAXiEk=
+    identifier: CPC-MTQSXJ
+    message: Shifting signed 64-bit value by 63 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/compiler-rt/lib/builtins/udivmoddi4.c
+    hash: _KweUsyjPrMfV9e_8fMoL_TWAKr5Ko1oqh0q1oC3EEI=
+    identifier: CPC-L55NMM
+    message: Shifting signed 64-bit value by 63 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  Each finding is a right shift of a signed 64-bit value by 63 bits. The shift
+  gives zero for a value which is not negative and minus one for a negative
+  value.
+
+  The shift count is less than the width of the type. So the shift is no
+  undefined behaviour by ${/ref/std/c23:/cite} section 6.5.8 paragraph 3. Section
+  6.5.8 paragraph 5 makes the result for a negative value implementation-defined.
+  Some shifts apply to the conversion of an unsigned value to the signed type.
+  Section 6.3.1.3 paragraph 3 makes the result implementation-defined.
+
+  The tool suite uses GCC. Section "Integers implementation" of
+  ${/ref/gcc/manual:/cite} defines both. GCC reduces a converted value modulo
+  2^N, and the right shift of a negative value extends the sign. The code relies
+  on these definitions.
+subject: |
+  The right shifts by 63 bits of signed 64-bit values in the integer division of
+  compiler-rt.
+type: pkg
+verdict: compliant

@@ -1,0 +1,31 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/include/rtems/rtems/semimpl.h
+    hash: h5qAZIhyDNJ-U8Cx9tEY_7wdfAZebsptuh5u0NAPAZI=
+    identifier: CPC-23YXSL
+    message: Returning an address value in a function with integer return type is
+      not portable.
+    rule: CastAddressToIntegerAtReturn
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  A semaphore stores its flags in the `previous` pointer of its object node. The
+  node of an active semaphore is on no chain, which the `_Assert()` of
+  `_Semaphore_Get_flags()` checks. The flags are a small integer, which the
+  conversion to a pointer and back keeps.
+subject: |
+  The conversion of the pointer which holds the flags of a semaphore.
+type: pkg
+verdict: compliant

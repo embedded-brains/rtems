@@ -1,0 +1,37 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/libc/misc/init-array.c
+    hash: Gts7F_f2L0PQdobCMRVVGi-tMdz0VBpi93nsRNzg5GY=
+    identifier: CPC-WFCOLH
+    message: Subtracting pointers that point to different objects
+    rule: subtractPointers
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/misc/init-array.c
+    hash: pJBlyvmMg9A6bV8-MAc-omo2EjsTJQCjzGxVNkW9JtM=
+    identifier: CPC-WITZTM
+    message: Subtracting pointers that point to different objects
+    rule: subtractPointers
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The linker places the start symbol and the end symbol around one array of
+  function pointers. The difference of the symbols gives the number of elements
+  of this array. The file comes from Newlib.
+subject: |
+  The differences of the start and end symbols of the initialization arrays in
+  `__libc_init_array()`.
+type: pkg
+verdict: compliant

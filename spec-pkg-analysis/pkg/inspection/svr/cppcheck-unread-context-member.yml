@@ -1,0 +1,46 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/score/src/condition.c
+    hash: ZYUV1KBraiW6aVKab-KAeSER1zM1AR8Ww9uB2rP1qoA=
+    identifier: CPC-3S3P7C
+    message: Variable 'context.count' is assigned a value that is never used.
+    rule: unreadVariable
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/futex.c
+    hash: yHrDJjdyJ8VHKGBaGYcAgvy45FAP5Kcz9akm-e1Se9g=
+    identifier: CPC-L5OYUK
+    message: Variable 'context.count' is assigned a value that is never used.
+    rule: unreadVariable
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadrestart.c
+    hash: WSvveAMquS_St7iISPntmj_EdPGzgFIAvH6gRiXkqBE=
+    identifier: CPC-CNOQAM
+    message: Variable 'join_context.exit_value' is assigned a value that is never
+      used.
+    rule: unreadVariable
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The function stores a value in a member of its context and passes the thread
+  queue context to `_Thread_queue_Flush_critical()`. The thread queue context is
+  the first member of the context. The filter function casts it back to the
+  context and reads the member. Cppcheck does not follow the path through the
+  function pointer of the filter.
+subject: |
+  The members of a thread queue context which a filter function reads.
+type: pkg
+verdict: compliant

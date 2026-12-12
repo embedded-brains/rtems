@@ -1,0 +1,374 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: bsps/shared/cache/cacheimpl.h
+    hash: kTLklTWTX68s_YQ0VUQT6JgwQBdmfusgzfdLVn83FsY=
+    identifier: CPC-2GCXGA
+    message: Parameter 'arg' can be declared as pointer to const. However it seems
+      that 'smp_cache_inst_inv' is a callback function, if 'arg' is declared with
+      const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: bsps/shared/irq/irq-record.c
+    hash: INGvxkWJ4Y4FXYzueYSbrkKp8Vg-cERQ52THokr7n2w=
+    identifier: CPC-SBVJ3B
+    message: Parameter 'arg' can be declared as pointer to const. However it seems
+      that '_Record_Interrupt_handler' is a callback function, if 'arg' is declared
+      with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/posix/keyimpl.h
+    hash: 1gu8QGNDnqB4ngngiUIrYItoKDn-aKS_22aDFJ3ZatY=
+    identifier: CPC-645YDO
+    message: Parameter 'node' can be declared as pointer to const. However it seems
+      that '_POSIX_Keys_Key_value_map' is a callback function, if 'node' is declared
+      with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/schedulersmpimpl.h
+    hash: QuNVQSMZloCTR2Ua7d9Cfobwrw13NZTXASkB-oW5j2Y=
+    identifier: CPC-CXGONF
+    message: Parameter 'context' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/schedulersmpimpl.h
+    hash: aJcAF75AuACb1OtycJV_Jsz0xc0Hx27LS4bhn7NYR5w=
+    identifier: CPC-AKAD3T
+    message: Parameter 'scheduled' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/schedulersmpimpl.h
+    hash: R9Q446-eJhA7VD-IZWB0otYVbB-2t8lx7Mx6Yl1nXAQ=
+    identifier: CPC-PMHXDE
+    message: Parameter 'scheduled' can be declared as pointer to const. However it
+      seems that '_Scheduler_SMP_Allocate_processor_exact' is a callback function,
+      if 'scheduled' is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/include/rtems/score/threadimpl.h
+    hash: ZPay2hstbzXVuftghuF7KVp6B4UiApEJdsT3iLYrXgA=
+    identifier: CPC-6MYEEY
+    message: Parameter 'the_watchdog' can be declared as pointer to const. However
+      it seems that '_Thread_Timeout' is a callback function, if 'the_watchdog' is
+      declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libcsupport/src/rtems_heap_null_extend.c
+    hash: 6NKqz0cGAJ1CI0LRHrQaIA66HgqgwNo7Iwud5Q-UDw8=
+    identifier: CPC-GZZNH5
+    message: Parameter 'heap' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libmisc/stackchk/check.c
+    hash: rJMrmbvFeaUiRAivrY32bNwd7PxPoa67DfqBekyjmS0=
+    identifier: CPC-5I2JUJ
+    message: Parameter 'arg' can be declared as pointer to const. However it seems
+      that 'Stack_check_Print_info' is a callback function, if 'arg' is declared with
+      const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libtrace/record/record-userext.c
+    hash: xVsmRWW-lyK38Lt83vxeEkfvUW67PN2qHvg-40Q3NUM=
+    identifier: CPC-KXBV6N
+    message: Parameter 'started' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libtrace/record/record-userext.c
+    hash: Hd_CaLw6uYXTn-ZarQ9iWDAwNugBVauwy1fUkmiuYuQ=
+    identifier: CPC-3DTVCN
+    message: Parameter 'restarted' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libtrace/record/record-userext.c
+    hash: oNGWNCoI1Fu7Mhuxioym-NiRNsHUj15gJUjSxDwzhkg=
+    identifier: CPC-MA3PCE
+    message: Parameter 'deleted' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libtrace/record/record-userext.c
+    hash: bMeUellATyeT4Q4dNTLhxUh_xRl7sL_LgPhvC75Brf4=
+    identifier: CPC-PKANXF
+    message: Parameter 'executing' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libtrace/record/record-userext.c
+    hash: zw_kPXheKSRbLrSX9sqBht5rT9-U3kSZO84kFIFjzDw=
+    identifier: CPC-SUQXSD
+    message: Parameter 'executing' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libtrace/record/record-userext.c
+    hash: DCTfNETNYfe7_GpBLwOR1fjO10u9bjQvfQ5TEU3Gd-A=
+    identifier: CPC-Z6QM7M
+    message: Parameter 'executing' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libtrace/record/record-userext.c
+    hash: taj3tX9X3RWZnD_KSUJ0oV4frczf-8Oowmsp0RRphhc=
+    identifier: CPC-52RKSF
+    message: Parameter 'executing' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/posix/src/condwaitsupp.c
+    hash: XXcdQA-R3tqGIzKR6lxe9IuMaIY5JWRnaXGVLx_4tjc=
+    identifier: CPC-KJZXF4
+    message: Parameter 'queue' can be declared as pointer to const. However it seems
+      that '_POSIX_Condition_variables_Enqueue_no_timeout' is a callback function,
+      if 'queue' is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/rtems/src/ratemontimeout.c
+    hash: 70A3POQFpvAvFDBsTWNczmS7Ml6osq2jVTHp0wwdYdc=
+    identifier: CPC-EILDRM
+    message: Parameter 'the_watchdog' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/rtems/src/timercreate.c
+    hash: -AiqNXT5YDV5Vz6tEyW8FodsA7DCIAeURn9dXbtjyOY=
+    identifier: CPC-ECRKFO
+    message: Parameter 'the_watchdog' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/rtems/src/timerserver.c
+    hash: n_5JyOZ2W-VppIcrvvy73ytor6-_e7IOwtc75KsOuWQ=
+    identifier: CPC-3G2QOJ
+    message: Parameter 'the_watchdog' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/corebarrierwait.c
+    hash: vxho69N9lcBfBN81sA31bxiGmnDr7Tmo0jHZtPnrtlc=
+    identifier: CPC-MRTBGT
+    message: Parameter 'queue' can be declared as pointer to const. However it seems
+      that '_CORE_barrier_Thread_queue_extract' is a callback function, if 'queue'
+      is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/scheduleredfsmp.c
+    hash: H7Ex6lmRlDzcv65zeNkYUJSYmxJ5W8pDsTJb0467aQc=
+    identifier: CPC-CJWXSY
+    message: Parameter 'cpu' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/scheduleredfsmp.c
+    hash: 81sCsCp99SKpx33tbsq8Fi6ul4iT_2FnTDbPearMqek=
+    identifier: CPC-OGAZP7
+    message: Parameter 'cpu' can be declared as pointer to const. However it seems
+      that '_Scheduler_EDF_SMP_Register_idle' is a callback function, if 'cpu' is
+      declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/scheduleredfsmp.c
+    hash: c7j6trmF-Y0fd5cmCWW8dPv0bWZ-Pvsocj9w_rK-9Cg=
+    identifier: CPC-MIURV4
+    message: Parameter 'cpu' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/scheduleredfsmp.c
+    hash: Nx9s1pr97EmYk3jwBPn4mG3Tziy71J4OTW2NEnBXCdc=
+    identifier: CPC-4ICYL2
+    message: Parameter 'arg' can be declared as pointer to const. However it seems
+      that '_Scheduler_EDF_SMP_Do_set_affinity' is a callback function, if 'arg' is
+      declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: ubY_N-nMGbEIhtRI-B211aLbXSk5DbtOSqnyBMIpCsc=
+    identifier: CPC-A5K2AK
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_FIFO_do_initialize' is a callback function, if 'the_thread'
+      is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: WVeShr_1XziaqeT2rVsdOIO1yqeTauKhCHYf3icQVxk=
+    identifier: CPC-ROK6UE
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_FIFO_do_enqueue' is a callback function, if 'the_thread'
+      is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: LojqjtcyxFec7rR4dba9zYEWpm_dXroLpT_XgBu8NKc=
+    identifier: CPC-H3O3BE
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_FIFO_do_extract' is a callback function, if 'the_thread'
+      is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: -Dfes5t6QMc_khgmi8Hz1DDqwd_EFN4Uh2rrClsYo44=
+    identifier: CPC-6Q6UNE
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_Priority_do_initialize' is a callback function, if
+      'the_thread' is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: fvfJ6bGWvlhSHu5kMst89EOY0TrnjaosiLmUNiNVKvQ=
+    identifier: CPC-DAZGKE
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_Priority_do_enqueue' is a callback function, if 'the_thread'
+      is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: KoSmTgPPp_0zda_6XI13jQ5po0oX5Y0tx8aS_g_q73g=
+    identifier: CPC-VXCNUV
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_Priority_do_extract' is a callback function, if 'the_thread'
+      is declared with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: h4Fe5KOVQ3VtZO0MGYEJD3QvjLK9DXBpZBwyFzpzjPY=
+    identifier: CPC-4QKKMC
+    message: Parameter 'priority_actions' can be declared as pointer to const. However
+      it seems that '_Thread_queue_Priority_inherit_do_enqueue_change' is a callback
+      function, if 'priority_actions' is declared with const you might also need to
+      cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: lWI2gwnUuKHaceOfINc1eGmOUumRpuSylH7yFjREbSE=
+    identifier: CPC-JNSMYX
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_Priority_inherit_do_initialize' is a callback function,
+      if 'the_thread' is declared with const you might also need to cast function
+      pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: OxhVteeSTwWjKdyJbSDmMlq06eGvAQ-evcz5ROKlLEA=
+    identifier: CPC-F23RWW
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_Priority_inherit_do_enqueue' is a callback function,
+      if 'the_thread' is declared with const you might also need to cast function
+      pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: B13_pnPUeWzzGBVeo2IukY8ak8APwOGJbKq7d3XvLcc=
+    identifier: CPC-YKMDYM
+    message: Parameter 'the_thread' can be declared as pointer to const. However it
+      seems that '_Thread_queue_Priority_inherit_do_extract' is a callback function,
+      if 'the_thread' is declared with const you might also need to cast function
+      pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: bacXlZJjnB1JDeRlcAFQ1PY3WjwVCewTmz7uvSRRFik=
+    identifier: CPC-DIG5JN
+    message: Parameter 'priority_aggregation' can be declared as pointer to const.
+      However it seems that '_Thread_queue_Priority_queue_extract' is a callback function,
+      if 'priority_aggregation' is declared with const you might also need to cast
+      function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: o1gkJ32y6exPYKV84ZRqjOJUhx1ahMwDguypqbQxdHs=
+    identifier: CPC-5KQ73J
+    message: Parameter 'priority_aggregation' can be declared as pointer to const.
+      However it seems that '_Thread_queue_Priority_inherit_do_surrender_add' is a
+      callback function, if 'priority_aggregation' is declared with const you might
+      also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: 2Hf8xEj8_uoJT4m4Y4P3_BNlf_LrrvkPfrXzNolfmSk=
+    identifier: CPC-QKL4BS
+    message: Parameter 'priority_aggregation' can be declared as pointer to const.
+      However it seems that '_Thread_queue_Priority_inherit_do_surrender_change_2'
+      is a callback function, if 'priority_aggregation' is declared with const you
+      might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: wTYUnq6NK0hy2giJJ9q7HiTrsFrbTd0mMoO9hbz6lcQ=
+    identifier: CPC-55MC5W
+    message: Parameter 'priority_aggregation' can be declared as pointer to const.
+      However it seems that '_Thread_queue_Priority_inherit_do_surrender_change' is
+      a callback function, if 'priority_aggregation' is declared with const you might
+      also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/threadqops.c
+    hash: XW2Y6BHVI3_GhIGFVY6XfYl4sipAYNxcTk15jRYGPWw=
+    identifier: CPC-JYVFRU
+    message: Parameter 'priority_actions' can be declared as pointer to const. However
+      it seems that '_Thread_queue_Priority_inherit_do_surrender_change' is a callback
+      function, if 'priority_actions' is declared with const you might also need to
+      cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/userextiterate.c
+    hash: ix13V6DjAu1n7Rd1xOf9MgfBu1l-ciAJ6uUZ5mMVBmc=
+    identifier: CPC-L52NO7
+    message: Parameter 'arg' can be declared as pointer to const. However it seems
+      that '_User_extensions_Fatal_visitor' is a callback function, if 'arg' is declared
+      with const you might also need to cast function pointer(s).
+    rule: constParameterCallback
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  Code calls each function through a function pointer. Examples are the thread
+  queue operations, the scheduler operations, the user extensions, the watchdog
+  routines, the heap extend handler and the visitors of an iteration. The
+  function pointer type fixes the type of each parameter for all functions of its
+  kind. A function with a pointer to const would not match the type. For the rule
+  `constParameterCallback`, Cppcheck reports this itself.
+subject: |
+  The pointer parameters of functions which code calls through a function
+  pointer.
+type: pkg
+verdict: compliant

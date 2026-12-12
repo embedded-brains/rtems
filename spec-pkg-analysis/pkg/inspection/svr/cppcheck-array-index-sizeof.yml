@@ -1,0 +1,47 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/libc/stdlib/strtol.c
+    hash: EGLSIHku4WPpVx_RHN__T934_5ZBwO2qRtHohm-uRyw=
+    identifier: CPC-4CDXFF
+    message: Either the condition 'c=='-'' is redundant or the array '""[1]' is accessed
+      at index 45, which is out of bounds.
+    rule: arrayIndexOutOfBoundsCond
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/strtoul.c
+    hash: 5RZn7UaFdWicuIkVPKzmGZ0dhfjj1xwZaxcxZj4-ZDU=
+    identifier: CPC-EELPSD
+    message: Either the condition 'c=='-'' is redundant or the array '""[1]' is accessed
+      at index 45, which is out of bounds.
+    rule: arrayIndexOutOfBoundsCond
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/strtoull.c
+    hash: _g4fO2uRuljJVqZMNxs366mv6RmdWLMI_5dHh_5IhCw=
+    identifier: CPC-36XVDN
+    message: Either the condition 'c=='-'' is redundant or the array '""[1]' is accessed
+      at index 45, which is out of bounds.
+    rule: arrayIndexOutOfBoundsCond
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The macro `__ctype_lookup()` of Newlib computes `sizeof(""[c])`. The index into
+  the empty string is the operand of `sizeof`. By ${/ref/std/c23:/cite} section
+  6.5.4.4 paragraph 2, this operand is not evaluated, so the function does not
+  access the string.
+subject: |
+  The index into the empty string in the `isspace()` macro of Newlib.
+type: pkg
+verdict: compliant

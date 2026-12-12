@@ -1,0 +1,239 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/libc/search/qsort.c
+    hash: on7dYUsUpK6hQj2EstO0vR7bdvfzI1P66-sNfOxzKtI=
+    identifier: CPC-2MZ62N
+    message: The scope of the variable 't' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/arc4random.c
+    hash: DCDq0JI0MoU0nJRF54IeRds_Irpvgc4JaEUQ7JVS-cM=
+    identifier: CPC-MQSVBT
+    message: The scope of the variable 'm' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: MN99gS7iEafNuFIxBsyXs79Gpn98NgatfNfqDhOLTg4=
+    identifier: CPC-62ANY5
+    message: The scope of the variable 'x14' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: QFNjnHrfd0h75copA_HfPAzR9Zm-1ZIBsK6_-5Yzaeo=
+    identifier: CPC-63R65M
+    message: The scope of the variable 'x5' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: T5RP8PcSNpCl207YRp6ujMr_zo0COzy1YwS-OjRXnSQ=
+    identifier: CPC-CDOVQU
+    message: The scope of the variable 'x2' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: S39VjLqaDpgiDYPcR3hAm85LwX2NSlZCYmpdqU4M2yU=
+    identifier: CPC-DAO6YI
+    message: The scope of the variable 'x0' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: AM7domFA8nsmBzkHBUHTp4n6h4fMCHyCNMwT4wISKmk=
+    identifier: CPC-DS6NJE
+    message: The scope of the variable 'x11' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: aSrvoaBvb9krqcAppa4mEG8PA3sRu18spJKWhRQ-s_o=
+    identifier: CPC-EJXFBG
+    message: The scope of the variable 'x13' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: oU4SJVeCP5LaJWBfBJQjq691ijF4n-e6LfITut3QaHQ=
+    identifier: CPC-M3I7PA
+    message: The scope of the variable 'x15' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: 4farOAg14F3wu3OW8tC4R3izaVymoRlO7AQsqOJQ3oQ=
+    identifier: CPC-OEK6TN
+    message: The scope of the variable 'x7' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: TAkmLWLrH0nvszYHYXJEc2un9Wl4udcNx9NzTjiUAw8=
+    identifier: CPC-OP5HJJ
+    message: The scope of the variable 'x4' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: ZTw6jFkDwaiMP7nzFgc-aAdVzusA_EPDY7YaEc0N8yA=
+    identifier: CPC-OTZADI
+    message: The scope of the variable 'x1' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: qJRD9js-lyucuKjPhj_kQf5s-OdFsHZbIc-T4zo7YY4=
+    identifier: CPC-QD7KOG
+    message: The scope of the variable 'x6' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: 01t_z86L59cJ1vp5ra-EJlB3UmprDP5zKV7Q9gYzjRc=
+    identifier: CPC-S7HR35
+    message: The scope of the variable 'x3' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: mY1MSq7eDtoTkr-frvvQ0IRQMf8CN7RwpPKGLz7A4Xo=
+    identifier: CPC-UGDRST
+    message: The scope of the variable 'x8' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: eAqxypw35de1TK4tEusXONwX3ZSoFJC92GMxWIM9yCY=
+    identifier: CPC-UZCLHA
+    message: The scope of the variable 'x10' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: yvuwSrvZJAbIOv8f6-9h6nHdpvkdL1ngFJbYHsVi7NQ=
+    identifier: CPC-Z3C33K
+    message: The scope of the variable 'x12' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/stdlib/chacha_private.h
+    hash: Z_7b1_GjGr6Tjsc7D3KHJBQ1LcxTDtg-3R1_6x_eTc4=
+    identifier: CPC-ZLKYYF
+    message: The scope of the variable 'x9' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/memchr.c
+    hash: 9dAsbSbfNkFIHFOrG7FyeLqAt32NDAENKJ7pxaumgw0=
+    identifier: CPC-ORXMIL
+    message: The scope of the variable 'asrc' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/memchr.c
+    hash: NL_bV8Wz8hdMGZszwGBY0PKdC8_YmySEDzs9H6BEiUw=
+    identifier: CPC-JBKIUS
+    message: The scope of the variable 'mask' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/memchr.c
+    hash: sf9W7wHYXEv-aW8WmtSWMhfB1IYfq3TUEAsXeju2KfM=
+    identifier: CPC-3KA57C
+    message: The scope of the variable 'i' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/memset.c
+    hash: LD9D4BpowLOH8V3C3ZUTO0L6oOHFVMgeELxnNVALeRI=
+    identifier: CPC-GHVRPC
+    message: The scope of the variable 'i' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/memset.c
+    hash: j8J_BvnOk4xUJcNwQqyW7sZmoMt1DG9n5Kbo5XRjH8Y=
+    identifier: CPC-4T7PDW
+    message: The scope of the variable 'buffer' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/memset.c
+    hash: euxPYK_fEcCb4JPVoaXKLosCzll17tqkuBdnncthjNY=
+    identifier: CPC-J66VLW
+    message: The scope of the variable 'aligned_addr' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/stpcpy.c
+    hash: eH2Kd6PlZ9g7TyI8TRHNkfLGaqotzdx07LFvFd68aro=
+    identifier: CPC-PMPLL3
+    message: The scope of the variable 'wd' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/stpcpy.c
+    hash: IDz4ptJroI2cGuwQimE6mBHCL99x4--Lv6szzPwbW4o=
+    identifier: CPC-SRRL5N
+    message: The scope of the variable 'ws' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/libc/string/strlcpy.c
+    hash: ENu1xX379hIX-2RpEq97ZD_-YFvbarMsp7ZeztX42WI=
+    identifier: CPC-UETJDL
+    message: The scope of the variable 'ws' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: cneuBJXXhABiav9guLvAtCmDXTfeaGIlQTHPZf0JzGs=
+    identifier: CPC-BT7BPC
+    message: The scope of the variable 'x' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: TmWdvTo9iPkuNxAZ1lwJEDh8OknrIPTcPXovwETSskA=
+    identifier: CPC-4FKQWJ
+    message: The scope of the variable 'btp' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: eDt1oGNqUVjUrwvF2b4hFNS1XTzFAHkddv4wUgi5ylA=
+    identifier: CPC-JC2R7I
+    message: The scope of the variable 'i' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  - file: cpukit/score/src/contrib/kern_tc.c
+    hash: kUvjXG-ZAdeQ09UzNLORKCF37yuerwbpTiFk1lnUI2M=
+    identifier: CPC-DBMSMI
+    message: The scope of the variable 't' can be reduced.
+    rule: variableScope
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The functions come from FreeBSD, OpenBSD and Newlib. RTEMS keeps an imported
+  file close to its origin, so that a change of the origin applies without a
+  conflict. A declaration in a nested block would not change the machine code.
+subject: |
+  The variables of imported code whose scope Cppcheck proposes to reduce.
+type: pkg
+verdict: compliant

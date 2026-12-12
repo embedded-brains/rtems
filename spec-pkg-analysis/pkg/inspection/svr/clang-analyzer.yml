@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: inspection-covered-analysis
+  uid: /pkg/variant/analysis-clang-analyzer-qual-only
+- role: inspection-method
+  uid: /pkg/citation-group/method-finding-disposition
+name: Dispositions of the Clang Static Analyzer findings
+pkg-type: inspection-group
+text: |
+  The members inspect the findings of the Clang Static Analyzer.
+type: pkg

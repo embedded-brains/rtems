@@ -1,0 +1,29 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-09'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/dev/contrib/iovprintf.c
+    hash: 7sczHYSVGRFzL0wdKUVmKgw4kg7KB8lKyH5OBSG4U_o=
+    identifier: CPC-MQPGKH
+    message: '''continue'' is redundant since it is the last statement in a loop.'
+    rule: redundantContinue
+    scope: finding
+    tool: Cppcheck
+  uid: /pkg/variant/analysis-cppcheck-qual-only
+- role: inspection-member
+  uid: cppcheck
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The loop counts the characters of a string and needs no statement in its body.
+  The `continue` statement makes the empty body visible. The file comes from
+  FreeBSD.
+subject: |
+  The `continue` statement which forms the body of a loop in `_IO_Vprintf()`.
+type: pkg
+verdict: compliant
