@@ -170,6 +170,16 @@ typedef enum {
   RTEMS_FATAL_SOURCE_SPURIOUS_INTERRUPT = 14,
 
   /**
+   * @brief Fatal source of libgomp.
+   *
+   * The fatal code is the reason of the termination.  The value 1 means that
+   * libgomp reported a fatal error.  The value 2 means that the program
+   * encountered an error directive with fatal severity.  The value 3 means
+   * that a consistency check of libgomp failed.
+   */
+  RTEMS_FATAL_SOURCE_LIBGOMP = 15,
+
+  /**
    * @brief The last available fatal source.
    *
    * This enum value ensures that the enum type needs at least 32-bits for
