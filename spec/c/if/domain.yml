@@ -3,7 +3,7 @@ copyrights:
 - Copyright (C) 2020 embedded brains GmbH & Co. KG
 description: |
   This interface domain contains interfaces provided by the
-  ${/glossary/c11:/term} programming language standard library and
+  ${/glossary/c23:/term} programming language standard library and
   ${/glossary/posix:/term}.
 enabled-by: true
 index-entries: []

@@ -9,5 +9,5 @@ links:
 rationale: null
 requirement-type: functional
 text: |
-  The ${../if/errno:/name} object shall be specified by ${/glossary/c11:/term}.
+  The ${../if/errno:/name} object shall be specified by ${/glossary/c23:/term}.
 type: requirement
