@@ -112,8 +112,8 @@ static int _POSIX_Keys_Delete_value(
   Thread_Control *executing
 )
 {
-  POSIX_Keys_Control *the_key;
-  int                 eno;
+  const POSIX_Keys_Control *the_key;
+  int                       eno;
 
   _Objects_Allocator_lock();
 

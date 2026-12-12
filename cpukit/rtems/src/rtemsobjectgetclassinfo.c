@@ -48,7 +48,7 @@ rtems_status_code rtems_object_get_class_information(
   rtems_object_api_class_information *info
 )
 {
-  Objects_Information *obj_info;
+  const Objects_Information *obj_info;
 
   /*
    * Validate parameters and look up information structure.

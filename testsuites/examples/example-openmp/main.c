@@ -244,8 +244,6 @@ int main(void)
 	int threads;
 	int fib;
 
-	threads = 0;
-
 #pragma omp parallel
 	{
 #pragma omp single
