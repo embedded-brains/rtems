@@ -475,7 +475,7 @@ static RBHeap_Descriptor *_RBHeap_Used_find(
   next = NULL;
 
   while ( node != NULL ) {
-    RBHeap_Descriptor *child;
+    const RBHeap_Descriptor *child;
 
     if ( begin < node->begin ) {
       next = node;
