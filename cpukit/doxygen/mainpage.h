@@ -47,7 +47,7 @@
  * <li>The application and RTEMS link into one executable and run in one
  * address space.  The application calls RTEMS directly, without a system
  * call.</li>
- * <li>Applications use the @ref RTEMSAPIClassic, POSIX threads, C11 threads
+ * <li>Applications use the @ref RTEMSAPIClassic, POSIX threads, C23 threads
  * and C++ threads.</li>
  * <li>On SMP systems, @ref RTEMSAPIClassicScheduler "clustered scheduling"
  * and the locking protocols @ref RTEMSScoreMRSP "MrsP" and
@@ -183,7 +183,7 @@
  * | --------- | ------- |
  * | @ref RTEMSAPIClassic | The directives of the RTEMS managers, such as the task, semaphore and message managers. |
  * | [POSIX](@rtemsdocs/posix-users/index.html) | Threads, mutexes, condition variables, semaphores, message queues, timers and signals. |
- * | C11 and C++11 threads | The thread support of [C](https://en.cppreference.com/w/c/thread) and of [C++](https://en.cppreference.com/w/cpp/thread). |
+ * | C23 and C++11 threads | The thread support of [C](https://en.cppreference.com/w/c/thread) and of [C++](https://en.cppreference.com/w/cpp/thread). |
  * | [Self-contained objects](@rtemsdocs/c-user/self_contained_objects.html) | Mutexes, condition variables, semaphores and futexes in the storage of the application, without a configuration limit. |
  * | Newlib | The C library. |
  *
@@ -230,7 +230,7 @@
  * | [Application configuration](@ref RTEMSApplConfig) | The application selects the components and the limits at link time. |
  * | [System initialization](@ref RTEMSAPISystemInit) | Initialization handlers in a linker set, in the order of their keys. |
  * | [Interrupt management](@ref RTEMSAPIClassicIntr) | Interrupt handlers, interrupt vectors and the processor affinity of interrupts. |
- * | [Thread-local storage](@ref RTEMSScoreTLS) | The thread-local storage of C11 and C++11. |
+ * | [Thread-local storage](@ref RTEMSScoreTLS) | The thread-local storage of C23 and C++11. |
  * | [Fine-grained locking](@ref RTEMSScoreSMPLock) | RTEMS protects each object with a lock of its own.  SMP only. |
  * | [First-fit heap](@ref RTEMSScoreHeapFirstFit) | The default allocator of the RTEMS Workspace. |
  * | [Red-black tree heap](@ref RTEMSScoreRBHeap) | The allocator of the C Program Heap.  The RTEMS Workspace may use it. |
