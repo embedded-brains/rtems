@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:29 +0100
+Subject: [PATCH] Seed defect 10: missing NULL check of table entry
+
+Kind: missing NULL check of table entry
+Cppcheck: complete
+Clang: complete
+---
+ cpukit/score/src/objectgetinfo.c | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/cpukit/score/src/objectgetinfo.c b/cpukit/score/src/objectgetinfo.c
+index b06bc300977..c83cddacf31 100644
+--- a/cpukit/score/src/objectgetinfo.c
++++ b/cpukit/score/src/objectgetinfo.c
+@@ -69,9 +69,6 @@ Objects_Information *_Objects_Get_information(
+ 
+   _Assert( _Objects_Information_table[ the_api ] != NULL );
+   info = _Objects_Information_table[ the_api ][ the_class ];
+-  if ( !info ) {
+-    return NULL;
+-  }
+ 
+   /*
+    * In a multiprocessing configuration, we may access remote objects.

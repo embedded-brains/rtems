@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:29 +0100
+Subject: [PATCH] Seed defect 06: division by zero
+
+Kind: division by zero
+Cppcheck: complete
+Clang: complete
+---
+ cpukit/score/src/rbheap.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cpukit/score/src/rbheap.c b/cpukit/score/src/rbheap.c
+index c654d4bb32a..59654fa4e64 100644
+--- a/cpukit/score/src/rbheap.c
++++ b/cpukit/score/src/rbheap.c
+@@ -3118,7 +3118,7 @@ bool _RBHeap_Initialize_processor_blocks(
+   _Assert( ( max_size & ( max_size - 1 ) ) == 0 );
+ 
+   pairs = descriptors / 2;
+-  bin_count = _RBHeap_Processor_Class_up( max_size / RBHEAP_ALIGNMENT ) + 1;
++  bin_count = _RBHeap_Processor_Class_up( max_size / RBHEAP_ALIGNMENT );
+ 
+   /* The application configuration checks the count of descriptors. */
+   _Assert( pairs >= bin_count );

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:29 +0100
+Subject: [PATCH] Seed defect 05: off-by-one loop bound, fixed array
+
+Kind: off-by-one loop bound, fixed array
+Cppcheck: found arrayIndexOutOfBounds
+Clang: found security.ArrayBound
+---
+ cpukit/score/src/rbheap.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cpukit/score/src/rbheap.c b/cpukit/score/src/rbheap.c
+index c654d4bb32a..1ef5affccfe 100644
+--- a/cpukit/score/src/rbheap.c
++++ b/cpukit/score/src/rbheap.c
+@@ -1199,7 +1199,7 @@ static RBHeap_Slab *_RBHeap_Least_slab( const RBHeap_Control *control )
+     return control->empty;
+   }
+ 
+-  for ( i = 0; i < RBHEAP_SLAB_CLASSES; ++i ) {
++  for ( i = 0; i <= RBHEAP_SLAB_CLASSES; ++i ) {
+     if ( control->occupied[ i ] != NULL ) {
+       return control->occupied[ i ];
+     }

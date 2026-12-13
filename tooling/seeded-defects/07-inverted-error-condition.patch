@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:29 +0100
+Subject: [PATCH] Seed defect 07: inverted error condition
+
+Kind: inverted error condition
+Cppcheck: complete
+Clang: found unix.cstring.NullArg
+---
+ cpukit/score/src/rbheap.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cpukit/score/src/rbheap.c b/cpukit/score/src/rbheap.c
+index c654d4bb32a..d64f1cd5678 100644
+--- a/cpukit/score/src/rbheap.c
++++ b/cpukit/score/src/rbheap.c
+@@ -3138,7 +3138,7 @@ bool _RBHeap_Initialize_processor_blocks(
+   );
+   bound = _RBHeap_Allocate( control, total * sizeof( *bound ) );
+ 
+-  if ( cpus == NULL || bound == NULL ) {
++  if ( cpus == NULL && bound == NULL ) {
+     (void) _RBHeap_Free( control, bound );
+     (void) _RBHeap_Free( control, cpus );
+     return false;

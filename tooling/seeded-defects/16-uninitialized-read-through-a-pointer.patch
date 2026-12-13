@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:30 +0100
+Subject: [PATCH] Seed defect 16: uninitialized read through a pointer
+
+Kind: uninitialized read through a pointer
+Cppcheck: found uninitvar
+Clang: complete
+---
+ cpukit/rtems/src/clockset.c | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/cpukit/rtems/src/clockset.c b/cpukit/rtems/src/clockset.c
+index d43c32a2c7b..14a4ca14f2a 100644
+--- a/cpukit/rtems/src/clockset.c
++++ b/cpukit/rtems/src/clockset.c
+@@ -58,10 +58,6 @@ rtems_status_code rtems_clock_set( const rtems_time_of_day *tod )
+     return status;
+   }
+ 
+-  tod_as_timespec.tv_sec = _TOD_To_seconds( tod );
+-  tod_as_timespec.tv_nsec = tod->ticks *
+-                            rtems_configuration_get_nanoseconds_per_tick();
+-
+   _Objects_Allocator_lock();
+   _TOD_Acquire( &lock_context );
+   score_status = _TOD_Set( &tod_as_timespec, &lock_context );
