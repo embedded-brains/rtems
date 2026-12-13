@@ -197,14 +197,6 @@ pre-conditions:
     text: |
       While the ${../if/period:/params[1]/name} parameter is not equal to
       ${../if/period-status-define:/name}.
-
-      Note:
-
-      - ${../if/period-status-define:/name} == 0
-
-      - The ${../if/period:/params[1]/name} parameter of all calls to
-        ${../if/period:/name} must have the same value (see
-        ${../glossary/interval:/term}).
   - name: Status
     test-code: |
       ctx->length_param = RTEMS_PERIOD_STATUS;
