@@ -30,7 +30,7 @@
 # The exit status is 0 if the package version exists, 2 if it does not exist,
 # and 1 on any other error.
 #
-# The command fetch prints the digest of the manifest.
+# The commands digest and fetch print the digest of the manifest.
 #
 # The command wait waits for the job of a push or a manual run of the workflow
 # on eb/main which publishes the package.  It waits for a run with the same
@@ -212,6 +212,9 @@ def main(argv: list[str]) -> int:
     exists = commands.add_parser("exists",
                                  help="check that the package version exists")
     exists.add_argument("reference", help="ghcr.io/OWNER/NAME:TAG")
+    digest = commands.add_parser("digest",
+                                 help="print the digest of the manifest")
+    digest.add_argument("reference", help="ghcr.io/OWNER/NAME:TAG")
     fetch = commands.add_parser(
         "fetch", help="write the layer with the title to the file")
     fetch.add_argument("reference", help="ghcr.io/OWNER/NAME:TAG")
@@ -235,9 +238,10 @@ def main(argv: list[str]) -> int:
         found = _manifest(repository, tag, token)
         if found is None:
             return _MISSING
+        manifest, digest = found
         if args.command == "fetch":
-            manifest, digest = found
             _fetch(repository, manifest, args.title, token, args.path)
+        if args.command in ("digest", "fetch"):
             print(digest)
     except (OSError, http.client.HTTPException, ValueError, KeyError,
             subprocess.CalledProcessError) as error:
