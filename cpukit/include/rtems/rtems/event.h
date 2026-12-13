@@ -579,7 +579,7 @@ rtems_status_code rtems_event_system_receive(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  * @endparblock
  */
@@ -657,7 +657,7 @@ rtems_status_code rtems_event_system_send(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 static inline void rtems_event_transient_clear( void )
@@ -734,7 +734,7 @@ static inline rtems_status_code rtems_event_transient_receive(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  * @endparblock
  */
@@ -808,7 +808,7 @@ static inline rtems_status_code rtems_event_transient_send( rtems_id id )
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  * @endparblock
  */

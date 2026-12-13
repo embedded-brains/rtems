@@ -171,7 +171,7 @@ typedef void ( *rtems_isr_entry )( void * );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive is only available where the target architecture support
  *   enabled simple vectored interrupts.
@@ -249,10 +249,10 @@ rtems_status_code rtems_interrupt_catch(
    *
    * - The directive may be called from within any runtime context.
    *
-   * - The directive will not cause the calling task to be preempted.
+   * - The directive does not cause the calling task to be preempted.
    *
    * - Where the system was built with SMP support enabled, the directive is not
-   *   available. Its use will result in compiler warnings and linker errors. The
+   *   available. Its use results in a compile time error. The
    *   rtems_interrupt_local_disable() and rtems_interrupt_local_enable()
    *   directives are available in all build configurations.
    * @endparblock
@@ -296,15 +296,15 @@ rtems_status_code rtems_interrupt_catch(
    *
    * - The directive may be called from within any runtime context.
    *
-   * - The directive will not cause the calling task to be preempted.
+   * - The directive does not cause the calling task to be preempted.
    *
    * - While at least one maskable interrupt is pending, when the directive
    *   enables maskable interrupts, the pending interrupts are immediately
-   *   serviced. The interrupt service routines may unblock higher priority tasks
-   *   which may preempt the calling task.
+   *   serviced. The interrupt service routines can unblock higher priority tasks
+   *   which can preempt the calling task.
    *
    * - Where the system was built with SMP support enabled, the directive is not
-   *   available. Its use will result in compiler warnings and linker errors. The
+   *   available. Its use results in a compile time error. The
    *   rtems_interrupt_local_disable() and rtems_interrupt_local_enable()
    *   directives are available in all build configurations.
    * @endparblock
@@ -349,10 +349,10 @@ rtems_status_code rtems_interrupt_catch(
    *
    * - The directive may be called from within any runtime context.
    *
-   * - The directive will not cause the calling task to be preempted.
+   * - The directive does not cause the calling task to be preempted.
    *
    * - Where the system was built with SMP support enabled, the directive is not
-   *   available. Its use will result in compiler warnings and linker errors. The
+   *   available. Its use results in a compile time error. The
    *   rtems_interrupt_local_disable() and rtems_interrupt_local_enable()
    *   directives are available in all build configurations.
    * @endparblock
@@ -427,7 +427,7 @@ rtems_status_code rtems_interrupt_catch(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define rtems_interrupt_local_disable( _isr_cookie ) \
@@ -462,12 +462,12 @@ rtems_status_code rtems_interrupt_catch(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - While at least one maskable interrupt is pending, when the directive
  *   enables maskable interrupts, the pending interrupts are immediately
- *   serviced. The interrupt service routines may unblock higher priority tasks
- *   which may preempt the calling task.
+ *   serviced. The interrupt service routines can unblock higher priority tasks
+ *   which can preempt the calling task.
  * @endparblock
  */
 #define rtems_interrupt_local_enable( _isr_cookie ) \
@@ -498,7 +498,7 @@ rtems_status_code rtems_interrupt_catch(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 #define rtems_interrupt_is_in_progress() _ISR_Is_in_progress()
@@ -620,7 +620,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall not be called while a processor owns the lock or waits
  *   for the lock. Calling the directive under this condition is undefined
@@ -697,7 +697,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall not be called by a processor which owns the lock.
  *   Calling the directive under this condition is undefined behaviour.
@@ -710,7 +710,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *   a lock which was not initialized or which was destroyed is undefined
  *   behaviour.
  *
- * - While the calling processor owns the lock, a directive which may block the
+ * - While the calling processor owns the lock, a directive which can block the
  *   calling thread shall not be called. Calling such a directive under this
  *   condition is undefined behaviour.
  *
@@ -751,12 +751,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - While at least one maskable interrupt is pending, when the directive
  *   enables maskable interrupts, the pending interrupts are immediately
- *   serviced. The interrupt service routines may unblock higher priority tasks
- *   which may preempt the calling task.
+ *   serviced. The interrupt service routines can unblock higher priority tasks
+ *   which can preempt the calling task.
  *
  * - The directive shall be called by the processor which owns the lock, with
  *   the lock context which the processor used to acquire the lock. Calling the
@@ -822,7 +822,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall not be called by a processor which owns the lock.
  *   Calling the directive under this condition is undefined behaviour.
@@ -835,7 +835,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *   a lock which was not initialized or which was destroyed is undefined
  *   behaviour.
  *
- * - While the calling processor owns the lock, a directive which may block the
+ * - While the calling processor owns the lock, a directive which can block the
  *   calling thread shall not be called. Calling such a directive under this
  *   condition is undefined behaviour.
  *
@@ -883,7 +883,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive shall be called by the processor which owns the lock, with
  *   the lock context which the processor used to acquire the lock. Calling the
@@ -935,7 +935,7 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive dereferences a pointer parameter without a check for NULL,
  *   unless the parameter description, a return value or an error condition
@@ -968,12 +968,12 @@ typedef ISR_lock_Context rtems_interrupt_lock_context;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - While at least one maskable interrupt is pending, when the directive
  *   enables maskable interrupts, the pending interrupts are immediately
- *   serviced. The interrupt service routines may unblock higher priority tasks
- *   which may preempt the calling task.
+ *   serviced. The interrupt service routines can unblock higher priority tasks
+ *   which can preempt the calling task.
  *
  * - The lock context shall contain the status of maskable interrupts which
  *   rtems_interrupt_lock_acquire() or rtems_interrupt_lock_interrupt_disable()
@@ -1328,7 +1328,7 @@ typedef struct rtems_interrupt_entry {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive dereferences a pointer parameter without a check for NULL,
  *   unless the parameter description, a return value or an error condition
@@ -1440,7 +1440,7 @@ static inline void rtems_interrupt_entry_initialize(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The interrupt entry shall have been initialized by
@@ -1492,7 +1492,7 @@ rtems_status_code rtems_interrupt_entry_install(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The interrupt entry shall have been installed by
@@ -1612,7 +1612,7 @@ rtems_status_code rtems_interrupt_entry_remove(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -1666,7 +1666,7 @@ rtems_status_code rtems_interrupt_handler_install(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -1718,7 +1718,7 @@ rtems_status_code rtems_interrupt_handler_remove(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_vector_is_enabled(
@@ -1765,7 +1765,7 @@ rtems_status_code rtems_interrupt_vector_is_enabled(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_vector_enable( rtems_vector_number vector );
@@ -1809,7 +1809,7 @@ rtems_status_code rtems_interrupt_vector_enable( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_vector_disable( rtems_vector_number vector );
@@ -1860,7 +1860,7 @@ rtems_status_code rtems_interrupt_vector_disable( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_is_pending(
@@ -1900,7 +1900,7 @@ rtems_status_code rtems_interrupt_is_pending(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_raise( rtems_vector_number vector );
@@ -1946,7 +1946,7 @@ rtems_status_code rtems_interrupt_raise( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_raise_on(
@@ -1986,7 +1986,7 @@ rtems_status_code rtems_interrupt_raise_on(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_clear( rtems_vector_number vector );
@@ -2029,7 +2029,7 @@ rtems_status_code rtems_interrupt_clear( rtems_vector_number vector );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_get_priority(
@@ -2137,7 +2137,7 @@ rtems_status_code rtems_interrupt_get_priority(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_set_priority(
@@ -2185,7 +2185,7 @@ rtems_status_code rtems_interrupt_set_priority(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_get_affinity(
@@ -2247,7 +2247,7 @@ rtems_status_code rtems_interrupt_get_affinity(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_set_affinity(
@@ -2478,7 +2478,7 @@ typedef struct {
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_get_attributes(
@@ -2533,7 +2533,7 @@ rtems_status_code rtems_interrupt_get_attributes(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -2747,7 +2747,7 @@ typedef struct {
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -2799,7 +2799,7 @@ rtems_status_code rtems_interrupt_server_initialize(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -2881,7 +2881,7 @@ rtems_status_code rtems_interrupt_server_create(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -2933,11 +2933,11 @@ rtems_status_code rtems_interrupt_server_handler_install(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  *
  * - The directive shall not be called from within the context of an interrupt
  *   server. Calling the directive from within the context of an interrupt
@@ -3006,10 +3006,10 @@ rtems_status_code rtems_interrupt_server_handler_remove(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may change the processor affinity of a task. This may cause
+ * - The directive can change the processor affinity of a task. This can cause
  *   the calling task to be preempted.
  *
- * - The directive may change the priority of a task. This may cause the
+ * - The directive can change the priority of a task. This can cause the
  *   calling task to be preempted.
  * @endparblock
  */
@@ -3058,7 +3058,7 @@ rtems_status_code rtems_interrupt_server_set_affinity(
  *   server is undefined behaviour.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_server_delete( uint32_t server_index );
@@ -3097,7 +3097,7 @@ rtems_status_code rtems_interrupt_server_delete( uint32_t server_index );
  *   server is undefined behaviour.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_server_suspend( uint32_t server_index );
@@ -3136,7 +3136,7 @@ rtems_status_code rtems_interrupt_server_suspend( uint32_t server_index );
  *   server is undefined behaviour.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_server_resume( uint32_t server_index );
@@ -3185,7 +3185,7 @@ rtems_status_code rtems_interrupt_server_resume( uint32_t server_index );
  *   server is undefined behaviour.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  * @endparblock
  */
 rtems_status_code rtems_interrupt_server_move(
@@ -3244,7 +3244,7 @@ rtems_status_code rtems_interrupt_server_move(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -3374,7 +3374,7 @@ typedef struct {
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -3420,7 +3420,7 @@ rtems_status_code rtems_interrupt_server_entry_initialize(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The interrupt server entry shall have been initialized by
  *   rtems_interrupt_server_entry_initialize() and further optional calls to
@@ -3477,7 +3477,7 @@ void rtems_interrupt_server_action_prepend(
  *   server is undefined behaviour.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  *
  * - The interrupt server entry shall have been initialized by
  *   rtems_interrupt_server_entry_initialize() and further optional calls to
@@ -3530,7 +3530,7 @@ void rtems_interrupt_server_entry_destroy(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  *
  * - The interrupt server entry shall have been initialized by
@@ -3581,7 +3581,7 @@ void rtems_interrupt_server_entry_submit(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The interrupt server entry shall have been initialized by
@@ -3688,7 +3688,7 @@ typedef struct {
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -3736,7 +3736,7 @@ rtems_status_code rtems_interrupt_server_request_initialize(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The interrupt server request shall have been initialized by
  *   rtems_interrupt_server_request_initialize().
@@ -3791,7 +3791,7 @@ static inline void rtems_interrupt_server_request_set_vector(
  *   server is undefined behaviour.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  *
  * - The interrupt server request shall have been initialized by
  *   rtems_interrupt_server_request_initialize().
@@ -3846,7 +3846,7 @@ static inline void rtems_interrupt_server_request_destroy(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  *
  * - The interrupt server request shall have been initialized by

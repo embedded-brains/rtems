@@ -234,7 +234,7 @@ typedef struct {
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_get_information(
@@ -327,14 +327,14 @@ typedef rtems_timer_service_routine ( *rtems_timer_service_routine_entry )(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The number of timers available to the application is configured through
  *   the @ref CONFIGURE_MAXIMUM_TIMERS application configuration option.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may allocate memory from the RTEMS
+ *   unlimited objects, the directive can allocate memory from the RTEMS
  *   Workspace.
  * @endparblock
  */
@@ -384,7 +384,7 @@ rtems_status_code rtems_timer_create( rtems_name name, rtems_id *id );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_ident( rtems_name name, rtems_id *id );
@@ -420,7 +420,7 @@ rtems_status_code rtems_timer_ident( rtems_name name, rtems_id *id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_cancel( rtems_id id );
@@ -460,10 +460,10 @@ rtems_status_code rtems_timer_cancel( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
- * - The directive may wait for the end of a Timer Service Routine which the
+ * - The directive can wait for the end of a Timer Service Routine which the
  *   Timer Server task calls. The directive releases the object allocator mutex
  *   while it waits.
  *
@@ -471,7 +471,7 @@ rtems_status_code rtems_timer_cancel( rtems_id id );
  *   local task that knows the object identifier can delete the object.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may free memory to the RTEMS Workspace.
+ *   unlimited objects, the directive can free memory to the RTEMS Workspace.
  * @endparblock
  */
 rtems_status_code rtems_timer_delete( rtems_id id );
@@ -517,7 +517,7 @@ rtems_status_code rtems_timer_delete( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_fire_after(
@@ -573,7 +573,7 @@ rtems_status_code rtems_timer_fire_after(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_fire_when(
@@ -624,7 +624,7 @@ rtems_status_code rtems_timer_fire_when(
  * @parblock
  * The following constraints apply to this directive:
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive may be called from within device driver initialization
@@ -636,7 +636,7 @@ rtems_status_code rtems_timer_fire_when(
  *   the @ref CONFIGURE_MAXIMUM_TIMERS application configuration option.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may allocate memory from the RTEMS
+ *   unlimited objects, the directive can allocate memory from the RTEMS
  *   Workspace.
  * @endparblock
  */
@@ -690,7 +690,7 @@ rtems_status_code rtems_timer_initiate_server(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_server_fire_after(
@@ -748,7 +748,7 @@ rtems_status_code rtems_timer_server_fire_after(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_server_fire_when(
@@ -802,7 +802,7 @@ rtems_status_code rtems_timer_server_fire_when(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_timer_reset( rtems_id id );

@@ -190,7 +190,7 @@ bool rtems_stack_checker_is_blown( void );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -253,7 +253,7 @@ void rtems_stack_checker_report_usage( void );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive dereferences a pointer parameter without a check for NULL,
@@ -396,7 +396,7 @@ typedef void ( *rtems_stack_checker_visitor )(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive dereferences a pointer parameter without a check for NULL,

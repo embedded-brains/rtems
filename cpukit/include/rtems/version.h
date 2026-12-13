@@ -91,7 +91,7 @@ extern "C" {
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 const char *rtems_board_support_package( void );
@@ -117,7 +117,7 @@ const char *rtems_board_support_package( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 const char *rtems_version_control_key( void );
@@ -147,7 +147,7 @@ const char *rtems_version_control_key( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  *
  * - The directive dereferences a pointer parameter without a check for NULL,
  *   unless the parameter description, a return value or an error condition
@@ -176,7 +176,7 @@ static inline bool rtems_version_control_key_is_valid( const char *key )
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int rtems_version_major( void );
@@ -196,7 +196,7 @@ int rtems_version_major( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int rtems_version_minor( void );
@@ -219,7 +219,7 @@ int rtems_version_minor( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 const char *rtems_version_release_label( void );
@@ -243,7 +243,7 @@ const char *rtems_version_release_label( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 bool rtems_version_release_label_is_valid( void );
@@ -263,7 +263,7 @@ bool rtems_version_release_label_is_valid( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int rtems_version_revision( void );
@@ -287,7 +287,7 @@ int rtems_version_revision( void );
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 const char *rtems_version( void );
