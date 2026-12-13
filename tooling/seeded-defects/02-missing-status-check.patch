@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:29 +0100
+Subject: [PATCH] Seed defect 02: missing status check
+
+Kind: missing status check
+Cppcheck: found unreadVariable
+Clang: found deadcode.DeadStores
+---
+ cpukit/rtems/src/clockset.c | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/cpukit/rtems/src/clockset.c b/cpukit/rtems/src/clockset.c
+index d43c32a2c7b..90a0aa0b821 100644
+--- a/cpukit/rtems/src/clockset.c
++++ b/cpukit/rtems/src/clockset.c
+@@ -54,9 +54,6 @@ rtems_status_code rtems_clock_set( const rtems_time_of_day *tod )
+ 
+   status = _TOD_Validate( tod, TOD_ENABLE_TICKS_VALIDATION );
+ 
+-  if ( status != RTEMS_SUCCESSFUL ) {
+-    return status;
+-  }
+ 
+   tod_as_timespec.tv_sec = _TOD_To_seconds( tod );
+   tod_as_timespec.tv_nsec = tod->ticks *

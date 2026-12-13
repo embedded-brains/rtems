@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:30 +0100
+Subject: [PATCH] Seed defect 12: missing NULL check of a same-TU result
+
+Kind: missing NULL check of a same-TU result
+Cppcheck: complete
+Clang: found core.NullDereference
+---
+ cpukit/score/src/rbheap.c | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/cpukit/score/src/rbheap.c b/cpukit/score/src/rbheap.c
+index c654d4bb32a..65430d67561 100644
+--- a/cpukit/score/src/rbheap.c
++++ b/cpukit/score/src/rbheap.c
+@@ -1299,10 +1299,6 @@ static void _RBHeap_Release_slab( RBHeap_Control *control )
+ 
+     slab = _RBHeap_Least_slab( control );
+ 
+-    if ( slab == NULL ) {
+-      return;
+-    }
+-
+     /* The least slab is on a list, so it is not full. */
+     list = _RBHeap_Slab_list( control, slab, slab->live );
+     _Assert( list != NULL );

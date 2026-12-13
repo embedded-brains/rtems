@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:29 +0100
+Subject: [PATCH] Seed defect 03: uninitialized return value
+
+Kind: uninitialized return value
+Cppcheck: found uninitvar
+Clang: found core.CallAndMessage
+---
+ cpukit/rtems/src/clockset.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cpukit/rtems/src/clockset.c b/cpukit/rtems/src/clockset.c
+index d43c32a2c7b..37247ec2920 100644
+--- a/cpukit/rtems/src/clockset.c
++++ b/cpukit/rtems/src/clockset.c
+@@ -64,7 +64,7 @@ rtems_status_code rtems_clock_set( const rtems_time_of_day *tod )
+ 
+   _Objects_Allocator_lock();
+   _TOD_Acquire( &lock_context );
+-  score_status = _TOD_Set( &tod_as_timespec, &lock_context );
++  (void) _TOD_Set( &tod_as_timespec, &lock_context );
+   _Objects_Allocator_unlock();
+ 
+   return _Status_Get( score_status );

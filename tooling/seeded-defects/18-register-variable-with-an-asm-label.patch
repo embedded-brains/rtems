@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 10:30:00 +0100
+Subject: [PATCH] Seed defect 18: register variable with an asm label
+
+Kind: register variable with an asm label and an initializer
+Cppcheck: absent uninitvar
+Clang: complete
+---
+ cpukit/score/cpu/sparc/cpu.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/cpukit/score/cpu/sparc/cpu.c b/cpukit/score/cpu/sparc/cpu.c
+index 2d18892fedc..8c9858d9e49 100644
+--- a/cpukit/score/cpu/sparc/cpu.c
++++ b/cpukit/score/cpu/sparc/cpu.c
+@@ -314,7 +314,12 @@ void _CPU_Context_Initialize(
+     if ( is_fp )
+       tmp_psr |= SPARC_PSR_EF_MASK;
+ #endif
+-    the_context->psr = tmp_psr;
++    {
++      register uint32_t psr __asm__("g1") = tmp_psr;
++
++      __asm__ volatile ( "" : "+r" (psr) );
++      the_context->psr = psr;
++    }
+     the_context->fsr = SPARC_FSR_INITIAL;
+ 
+ #if defined(SPARC_USE_LAZY_FP_SWITCH)

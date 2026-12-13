@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:30 +0100
+Subject: [PATCH] Seed defect 13: leak of a workspace allocation
+
+Kind: leak of a workspace allocation
+Cppcheck: complete
+Clang: complete
+---
+ cpukit/rtems/src/workspace.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/cpukit/rtems/src/workspace.c b/cpukit/rtems/src/workspace.c
+index 1245456e810..5b91c8add9b 100644
+--- a/cpukit/rtems/src/workspace.c
++++ b/cpukit/rtems/src/workspace.c
+@@ -75,7 +75,6 @@ bool rtems_workspace_allocate( size_t bytes, void **pointer )
+     return false;
+   }
+ 
+-  *pointer = ptr;
+   return true;
+ }
+ 

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:29 +0100
+Subject: [PATCH] Seed defect 11: missing NULL check of a cross-TU result
+
+Kind: missing NULL check of a cross-TU result
+Cppcheck: complete
+Clang: complete
+---
+ cpukit/score/src/objectidtoname.c | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/cpukit/score/src/objectidtoname.c b/cpukit/score/src/objectidtoname.c
+index 818266f41d6..56e1862c77d 100644
+--- a/cpukit/score/src/objectidtoname.c
++++ b/cpukit/score/src/objectidtoname.c
+@@ -56,9 +56,6 @@ Status_Control _Objects_Id_to_name( Objects_Id id, Objects_Name *name )
+                                        : id;
+ 
+   information = _Objects_Get_information_id( tmpId );
+-  if ( !information ) {
+-    return STATUS_INVALID_ID;
+-  }
+ 
+   if ( _Objects_Has_string_name( information ) ) {
+     return STATUS_INVALID_ID;

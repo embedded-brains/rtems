@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+Date: Sun, 13 Dec 2026 07:40:30 +0100
+Subject: [PATCH] Seed defect 14: use after free
+
+Kind: use after free
+Cppcheck: complete
+Clang: found unix.Malloc
+---
+ cpukit/libcsupport/src/realloc.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cpukit/libcsupport/src/realloc.c b/cpukit/libcsupport/src/realloc.c
+index 2ef063c26c0..3044428dd57 100644
+--- a/cpukit/libcsupport/src/realloc.c
++++ b/cpukit/libcsupport/src/realloc.c
+@@ -60,8 +60,8 @@ static void *new_alloc( void *old_ptr, size_t new_size, size_t old_size )
+     return NULL;
+   }
+ 
+-  memcpy( new_ptr, old_ptr, ( new_size < old_size ) ? new_size : old_size );
+   free( old_ptr );
++  memcpy( new_ptr, old_ptr, ( new_size < old_size ) ? new_size : old_size );
+ 
+   return new_ptr;
+ }
