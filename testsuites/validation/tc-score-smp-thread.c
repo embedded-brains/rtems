@@ -71,6 +71,7 @@
  *   - Release the mutex.
  *
  *   - Pin the runner thread. Unpin the runner thread while it is suspended.
+ *     Check that the unpin did not unblock the runner thread.
  *
  *   - Make sure the worker released the mutex.
  *
@@ -409,8 +410,12 @@ static T_fixture ScoreThreadValSmp_Fixture = {
  */
 static void ScoreThreadValSmp_Action_0( ScoreThreadValSmp_Context *ctx )
 {
-  Per_CPU_Control *cpu_self;
-  Thread_Control  *executing;
+  Per_CPU_Control         *cpu_self;
+  Thread_Control          *executing;
+  T_scheduler_log_10       scheduler_log;
+  size_t                   index;
+  size_t                   unpin_count;
+  const T_scheduler_event *event;
 
   executing = _Thread_Get_executing();
   ctx->counter = 0;
@@ -476,6 +481,7 @@ static void ScoreThreadValSmp_Action_0( ScoreThreadValSmp_Context *ctx )
 
   /*
    * Pin the runner thread. Unpin the runner thread while it is suspended.
+   * Check that the unpin did not unblock the runner thread.
    */
   _Thread_Pin( executing );
 
@@ -486,7 +492,25 @@ static void ScoreThreadValSmp_Action_0( ScoreThreadValSmp_Context *ctx )
 
   cpu_self = _Thread_Dispatch_disable();
   CallWithinISR( Suspend, executing );
+  T_scheduler_record_10( &scheduler_log );
   _Thread_Unpin( executing, cpu_self );
+  T_scheduler_record( NULL );
+  T_eq_u64( scheduler_log.header.operations, scheduler_log.header.recorded );
+  unpin_count = 0;
+  index = 0;
+  event = T_scheduler_next_any( &scheduler_log.header, &index );
+
+  /* Worker A can produce scheduler events on processor 1 */
+  while ( event != &T_scheduler_event_null ) {
+    if ( event->thread == executing ) {
+      T_eq_int( event->operation, T_SCHEDULER_UNPIN );
+      ++unpin_count;
+    }
+
+    event = T_scheduler_next_any( &scheduler_log.header, &index );
+  }
+
+  T_eq_sz( unpin_count, 1 );
   CallWithinISR( Resume, executing );
   _Thread_Dispatch_direct( cpu_self );
 

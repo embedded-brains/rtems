@@ -732,8 +732,8 @@ static void RtemsIntrReqEntryRemove_Pre_CanDisable_Prepare(
   switch ( state ) {
     case RtemsIntrReqEntryRemove_Pre_CanDisable_Yes: {
       /*
-       * While the interrupt vector associated with the `vector` parameter can
-       * be disabled.
+       * While the can_disable member of the attributes of the interrupt vector
+       * associated with the `vector` parameter is true.
        */
       /*
        * This pre-condition depends on the attributes of an interrupt vector.
@@ -747,8 +747,9 @@ static void RtemsIntrReqEntryRemove_Pre_CanDisable_Prepare(
 
     case RtemsIntrReqEntryRemove_Pre_CanDisable_Maybe: {
       /*
-       * While the interrupt vector associated with the `vector` parameter may
-       * be disabled.
+       * While the can_disable member of the attributes of the interrupt vector
+       * associated with the `vector` parameter is false, while the
+       * maybe_disable member is true.
        */
       /* See comment for `Yes` state */
       break;
@@ -756,8 +757,8 @@ static void RtemsIntrReqEntryRemove_Pre_CanDisable_Prepare(
 
     case RtemsIntrReqEntryRemove_Pre_CanDisable_No: {
       /*
-       * While the interrupt vector associated with the `vector` parameter
-       * cannot be disabled.
+       * While the maybe_disable member of the attributes of the interrupt
+       * vector associated with the `vector` parameter is false.
        */
       /* See comment for `Yes` state */
       break;
@@ -924,12 +925,11 @@ static void RtemsIntrReqEntryRemove_Post_Disabled_Check(
 
     case RtemsIntrReqEntryRemove_Post_Disabled_Maybe: {
       /*
-       * The interrupt vector specified by `vector` may be disabled.
+       * This state specifies no enabled status of the interrupt vector
+       * specified by the `vector` parameter. The interrupt controller of the
+       * target decides whether the call disables the interrupt vector.
        */
-      /* The comment of pre-condition `CanDisable` for the `Yes` state. */
-      if ( ctx->attributes.can_disable ) {
-        T_false( ctx->enabled_after );
-      }
+      /* This state specifies no requirement. */
       break;
     }
 
