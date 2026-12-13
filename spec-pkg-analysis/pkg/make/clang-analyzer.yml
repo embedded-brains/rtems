@@ -64,6 +64,14 @@ actions:
 - action: subprocess
   command:
   - scan-build
+  - -enable-checker
+  - security.ArrayBound
+  - -enable-checker
+  - security.PointerSub
+  - -maxloop
+  - '10'
+  - -analyzer-config
+  - max-nodes=2250000,suppress-null-return-paths=false,crosscheck-with-z3=true
   - -sarif
   - -o
   - ${.:/params/deployment-directory}
@@ -93,6 +101,14 @@ actions:
 - action: subprocess
   command:
   - scan-build
+  - -enable-checker
+  - security.ArrayBound
+  - -enable-checker
+  - security.PointerSub
+  - -maxloop
+  - '10'
+  - -analyzer-config
+  - max-nodes=2250000,suppress-null-return-paths=false,crosscheck-with-z3=true
   - -sarif
   - -o
   - ${.:/params/deployment-directory}

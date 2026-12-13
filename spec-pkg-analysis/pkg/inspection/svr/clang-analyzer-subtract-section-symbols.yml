@@ -1,0 +1,39 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+date: '2026-12-13'
+enabled-by: true
+links:
+- role: inspection-subject
+  scopes:
+  - file: cpukit/libc/misc/init-array.c
+    hash: ljQLw2OB7_PRzBPdIK6z_P2OYS1LC4quWQQc1XfnI9I=
+    identifier: CSA-YQRBZN
+    message: Subtraction of two pointers that do not point into the same array is
+      undefined behavior
+    rule: security.PointerSub
+    scope: finding
+    tool: clang
+  - file: cpukit/libc/misc/init-array.c
+    hash: KlpSBoqifcJMCOPh5v1-tUQ7LBD0hg4vLRlDQgEXLRM=
+    identifier: CSA-FOMUXE
+    message: Subtraction of two pointers that do not point into the same array is
+      undefined behavior
+    rule: security.PointerSub
+    scope: finding
+    tool: clang
+  uid: /pkg/variant/analysis-clang-analyzer-qual-only
+- role: inspection-member
+  uid: clang-analyzer
+- role: inspector
+  uid: /person/sebastian-huber
+pkg-type: inspection
+rationale: |
+  The linker places the start symbol and the end symbol around one array of
+  function pointers. The difference of the symbols gives the number of elements
+  of this array. The file comes from Newlib.
+subject: |
+  The differences of the start and end symbols of the initialization arrays in
+  `__libc_init_array()`.
+type: pkg
+verdict: compliant
