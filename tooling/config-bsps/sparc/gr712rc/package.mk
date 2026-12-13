@@ -17,6 +17,14 @@ pkg-update:
 	  --spec-directory spec --lazy /target/sparc/gr712rc/sis/perf-smp \
 	  workspace/doc/sparc/gr712rc/test-logs/*-simulator.json
 
+metis:
+	. $(VENV)/bin/activate && specbuild $(GIT_OPTIONS) \
+	  --only '/pkg/sparc/gr712rc/smp/deployment-qual-only' \
+	  --only '/pkg/sparc/gr712rc/smp/config-qual-only-analyzer' \
+	  spec tooling/config-bsps/spec spec-pkg-analysis $(LINKHUB_SPEC) tooling/config-bsps/$(PKG_ARCH)/$(PKG_BSP)
+	. $(VENV)/bin/activate && python3 bin/run_metis.py \
+	  --component /pkg/sparc/gr712rc/smp $(METIS_OPTIONS)
+
 specview:
 	. $(VENV)/bin/activate && specwareview --validated=no \
 	  --enabled=sparc/gr712rc,sparc,bsps/sparc/leon3,target/simulator,RTEMS_QUAL,RTEMS_SMP
