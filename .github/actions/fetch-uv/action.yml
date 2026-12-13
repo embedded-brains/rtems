@@ -7,9 +7,10 @@ description: |
   Installs uv and the Python packages of the `uv.lock` of each commit from
   the uv package of ghcr.io.  A package version holds the uv binary and a uv
   cache which `uv sync --frozen --all-groups` filled.  If a version exists for
-  each lock file, uv runs offline.  Otherwise the step sets up uv from Astral,
-  and uv installs the packages of the missing lock files from PyPI.  The job
-  requires the `packages: read` permission.
+  each lock file, uv runs offline.  Otherwise uv installs the packages of the
+  missing lock files from PyPI.  Without any package version, the step uses
+  the uv in `PATH` if it has the version of the input, and otherwise sets up
+  uv from Astral.  The job requires the `packages: read` permission.
 inputs:
   commits:
     description: |
@@ -101,8 +102,13 @@ runs:
         if test "${found}" -gt 0 && test "${missing}" -eq 0; then
           echo "UV_OFFLINE=1" >>"${GITHUB_ENV}"
         fi
+        # The image of the CI provides uv.
+        if test "${found}" -eq 0 && command -v uv >/dev/null &&
+           test "$(uv --version | cut -d' ' -f2)" = "${UV_VERSION}"; then
+          echo "installed=true" >>"${GITHUB_OUTPUT}"
+        fi
     - name: Set up uv from Astral
-      if: ${{ steps.fetch.outputs.found != 'true' }}
+      if: ${{ steps.fetch.outputs.found != 'true' && steps.fetch.outputs.installed != 'true' }}
       uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       with:
         enable-cache: false
