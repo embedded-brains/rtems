@@ -142,6 +142,7 @@ _CATEGORIES: dict[str, str] = {
     "config-analyzers/": CATEGORY_PKG,
     "config-tools/": CATEGORY_PKG,
     "pyproject.toml": CATEGORY_PKG,
+    "spec-pkg-analysis/": CATEGORY_PKG,
     "spec-pkg-analyzers/": CATEGORY_PKG,
     "spec-pkg-bsps/": CATEGORY_PKG,
     "spec-pkg-tools/": CATEGORY_PKG,
