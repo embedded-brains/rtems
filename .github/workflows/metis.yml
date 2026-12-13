@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: BSD-2-Clause
+
+# Copyright (C) 2026 embedded brains GmbH & Co. KG
+
+# Metis checks the static analysers against the seeded defects of
+# tooling/seeded-defects/.  A new analyser changes the expected tool version
+# in a make item of spec-pkg-analysis/, so the path filter covers it.  The
+# weekly run finds a seeded defect whose patch no longer applies to eb/qual.
+# A scheduled run uses the workflow of the default branch, so it checks out
+# eb/qual.
+name: Metis
+on:
+  push:
+    branches:
+    - eb/qual
+    paths:
+    - .github/workflows/metis.yml
+    - bin/run_metis.py
+    - spec-pkg-analysis/pkg/make/**
+    - tooling/seeded-defects/**
+  pull_request:
+    branches:
+    - eb/qual
+    paths:
+    - .github/workflows/metis.yml
+    - bin/run_metis.py
+    - spec-pkg-analysis/pkg/make/**
+    - tooling/seeded-defects/**
+  schedule:
+  - cron: '0 3 * * 1'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  TOOLS_PACKAGE: ghcr.io/${{ github.repository_owner }}/rtems-tools
+  # As in Olympos.
+  TOOLS_OS: ubuntu24
+defaults:
+  run:
+    shell: bash -e {0}
+jobs:
+  Metis:
+    name: Metis (${{ matrix.arch }}/${{ matrix.bsp }})
+    runs-on: ubuntu-24.04
+    # The job runs in the image of the CI with the version tag, as each job
+    # of eb/qual does.
+    container:
+      image: ghcr.io/${{ github.repository_owner }}/rtems-ci:ubuntu${{ matrix.ubuntu }}-rtems7
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: read
+      packages: read
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - arch: sparc
+          bsp: gr712rc
+          ubuntu: "26.04"
+    env:
+      PKG_ARCH: ${{ matrix.arch }}
+      PKG_BSP: ${{ matrix.bsp }}
+      TOOLS_ARCH: ${{ matrix.arch }}
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        ref: ${{ github.event_name == 'schedule' && 'eb/qual' || '' }}
+        persist-credentials: false
+    - name: Trust the checkout
+      # As in Zerberus.
+      run: |
+        git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+    - name: Set up uv
+      uses: ./.github/actions/fetch-uv
+    - name: Identify the tools
+      id: tools
+      run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
+        echo "version-tag=${TOOLS_OS}-${TOOLS_ARCH}-rtems${version}" \
+          >>"${GITHUB_OUTPUT}"
+    - name: Fetch the tools
+      uses: ./.github/actions/fetch-tools
+      with:
+        package: ${{ env.TOOLS_PACKAGE }}
+        tag: ${{ steps.tools.outputs.version-tag }}
+        arch: ${{ env.TOOLS_ARCH }}
+        artifact: "false"
+    - name: Make
+      timeout-minutes: 100
+      run: |
+        status=0
+        make metis METIS_OPTIONS="--report metis-report.md" \
+          >log-metis.txt 2>&1 || status=$?
+        if test -f metis-report.md; then
+          cat metis-report.md >>"${GITHUB_STEP_SUMMARY}"
+        else
+          tail -n 100 log-metis.txt
+        fi
+        exit "${status}"
+    - name: Upload the logs
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: log-metis-${{ matrix.arch }}-${{ matrix.bsp }}
+        path: |
+          log-metis.txt
+          workspace/metis/*/log.txt
+          workspace/metis/*/*/log.txt
+        if-no-files-found: ignore
