@@ -21,6 +21,8 @@ TOOLS_PREFIX ?= $(CURDIR)/tools/$(RTEMS_VERSION)
 TOOLS_OPTIONS ?=
 # Further options of bin/build_analyzers.py.
 ANALYZERS_OPTIONS ?=
+# Further options of bin/run_metis.py.
+METIS_OPTIONS ?=
 # The container tool and the Ubuntu version of the images of the CI and of
 # the package build.
 CONTAINER ?= podman
@@ -105,6 +107,13 @@ pkg-update: | prepare
 specview: | prepare
 	$(MAKE) -f $(PKG_MAKEFILE) specview
 .PHONY: specview
+
+# Check the static analysers against the seeded defects of
+# tooling/seeded-defects/.  Only the BSPs whose package configuration provides
+# the target support it.
+metis: | prepare
+	$(MAKE) -f $(PKG_MAKEFILE) metis
+.PHONY: metis
 
 # Write the compact transition maps of the action requirements UIDS.
 action-maps: | prepare
