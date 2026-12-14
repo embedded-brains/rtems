@@ -1,42 +1,42 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
-date: '2026-12-09'
+date: '2026-12-14'
 enabled-by:
 - pkg.bsp.sparc.gr712rc
 links:
 - role: inspection-subject
   scopes:
   - file: '*/librtemscpu.a/syscall.S.*.o'
-    hash: v-tjVZqlhIAQOdHM3W395W4RNC9xNeGlhUWs54oaRSo=
+    hash: sI4z442lyJfsQXPFwgHU7ojBx194tg_01zaL07TWLdk=
     logical-location: syscall_irqdis
     message: TN-0018 rett-without-workaround
     rule: TN-0018/rett-without-workaround
     scope: finding-pattern
     tool: nopinion
   - file: '*/librtemscpu.a/syscall.S.*.o'
-    hash: v-tjVZqlhIAQOdHM3W395W4RNC9xNeGlhUWs54oaRSo=
-    logical-location: syscall_irqdis_fp
+    hash: sI4z442lyJfsQXPFwgHU7ojBx194tg_01zaL07TWLdk=
+    logical-location: syscall_lazy_fp_switch
     message: TN-0018 rett-without-workaround
     rule: TN-0018/rett-without-workaround
     scope: finding-pattern
     tool: nopinion
   - file: '*/librtemscpu.a/syscall.S.*.o'
-    hash: v-tjVZqlhIAQOdHM3W395W4RNC9xNeGlhUWs54oaRSo=
+    hash: sI4z442lyJfsQXPFwgHU7ojBx194tg_01zaL07TWLdk=
     logical-location: syscall_irqen
     message: TN-0018 rett-without-workaround
     rule: TN-0018/rett-without-workaround
     scope: finding-pattern
     tool: nopinion
   - file: '*/librtemscpu.a/window.S.*.o'
-    hash: UsGGDB_QQZHg3OlNTmJXXoOMYDquzmInMmQ6QmULTLo=
+    hash: zS5t8QWTkcpft07DvG9OgbADZOTtAF54I3u9e6IdAJE=
     logical-location: window_overflow_trap_handler
     message: TN-0018 rett-without-workaround
     rule: TN-0018/rett-without-workaround
     scope: finding-pattern
     tool: nopinion
   - file: '*/librtemscpu.a/window.S.*.o'
-    hash: UsGGDB_QQZHg3OlNTmJXXoOMYDquzmInMmQ6QmULTLo=
+    hash: zS5t8QWTkcpft07DvG9OgbADZOTtAF54I3u9e6IdAJE=
     logical-location: window_underflow_trap_handler
     message: TN-0018 rett-without-workaround
     rule: TN-0018/rett-without-workaround
@@ -62,7 +62,9 @@ rationale: |
     `sparc_enable_interrupts()` insert a `nop` after it, see
     ${/bsp/sparc/leon3/val/errata-tn-0018-interrupt-disable-enable:/spec}.
 
-  - `syscall_irqdis_fp` returns to a floating point instruction, see
+  - `syscall_lazy_fp_switch` returns to the floating point instruction which
+    caused the trap. Its other RETT instruction jumps to `_Internal_error()`,
+    which starts with a SAVE instruction and terminates the system, see
     ${/bsp/sparc/leon3/val/errata-tn-0018-fp:/spec}.
 
   - `window_overflow_trap_handler` returns to a SAVE instruction, see

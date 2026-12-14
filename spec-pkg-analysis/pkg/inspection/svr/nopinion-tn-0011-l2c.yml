@@ -1,15 +1,57 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
-date: '2026-11-30'
+date: '2026-12-14'
 enabled-by:
 - pkg.bsp.sparc.gr712rc
 links:
 - role: inspection-subject
   scopes:
   - file: EXTRA/librtemsbsp.a/l2c.c.*.o
-    hash: 6bAjosE4fodCyROXwPAvxpae_gDwMlH1TbYFvC3EhrU=
-    logical-location: REG_WRITE_ATOMIC
+    hash: T3wfylJ4hRH-lpyC7pCvcbEi639IoSYicFF-xExze9Y=
+    logical-location: l2cache_disable
+    message: TN-0011 atomic-not-aligned possible
+    rule: TN-0011/atomic-not-aligned
+    scope: finding-pattern
+    tool: nopinion
+  - file: EXTRA/librtemsbsp.a/l2c.c.*.o
+    hash: T3wfylJ4hRH-lpyC7pCvcbEi639IoSYicFF-xExze9Y=
+    logical-location: l2cache_fill_way
+    message: TN-0011 atomic-not-aligned possible
+    rule: TN-0011/atomic-not-aligned
+    scope: finding-pattern
+    tool: nopinion
+  - file: EXTRA/librtemsbsp.a/l2c.c.*.o
+    hash: T3wfylJ4hRH-lpyC7pCvcbEi639IoSYicFF-xExze9Y=
+    logical-location: l2cache_flush
+    message: TN-0011 atomic-not-aligned possible
+    rule: TN-0011/atomic-not-aligned
+    scope: finding-pattern
+    tool: nopinion
+  - file: EXTRA/librtemsbsp.a/l2c.c.*.o
+    hash: T3wfylJ4hRH-lpyC7pCvcbEi639IoSYicFF-xExze9Y=
+    logical-location: l2cache_flush_address
+    message: TN-0011 atomic-not-aligned possible
+    rule: TN-0011/atomic-not-aligned
+    scope: finding-pattern
+    tool: nopinion
+  - file: EXTRA/librtemsbsp.a/l2c.c.*.o
+    hash: T3wfylJ4hRH-lpyC7pCvcbEi639IoSYicFF-xExze9Y=
+    logical-location: l2cache_flush_line
+    message: TN-0011 atomic-not-aligned possible
+    rule: TN-0011/atomic-not-aligned
+    scope: finding-pattern
+    tool: nopinion
+  - file: EXTRA/librtemsbsp.a/l2c.c.*.o
+    hash: T3wfylJ4hRH-lpyC7pCvcbEi639IoSYicFF-xExze9Y=
+    logical-location: l2cache_flush_way
+    message: TN-0011 atomic-not-aligned possible
+    rule: TN-0011/atomic-not-aligned
+    scope: finding-pattern
+    tool: nopinion
+  - file: EXTRA/librtemsbsp.a/l2c.c.*.o
+    hash: T3wfylJ4hRH-lpyC7pCvcbEi639IoSYicFF-xExze9Y=
+    logical-location: l2cache_lock_way
     message: TN-0011 atomic-not-aligned possible
     rule: TN-0011/atomic-not-aligned
     scope: finding-pattern
