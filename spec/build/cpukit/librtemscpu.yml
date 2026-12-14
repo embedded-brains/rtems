@@ -729,6 +729,7 @@ source:
 - cpukit/score/src/semaphore.c
 - cpukit/score/src/stackallocator.c
 - cpukit/score/src/stackallocatorforidle.c
+- cpukit/score/src/stackallocatorforidleheap.c
 - cpukit/score/src/stackallocatorfree.c
 - cpukit/score/src/thread.c
 - cpukit/score/src/threadallocateunlimited.c
