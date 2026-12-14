@@ -81,6 +81,9 @@ _TOOLS_FILES = (Path("bin/build_tools.py"), Path("spec-pkg-tools"))
 # The file beside the test log which holds the tools key of the run.
 _TOOLS_KEY_FILE = "tools-key.txt"
 
+# The build writes this record of its outputs into the variant directory.
+_OUTPUT_RECORD = "build-outputs.txt"
+
 
 class Target:
     """
@@ -637,6 +640,29 @@ def _tools_key() -> str:
     return digest.hexdigest()
 
 
+def _remove_unrecorded_executables(directory: Path) -> None:
+    """
+    Remove each test executable of the variant directory which the record of
+    the last build does not list.
+
+    The test runner runs each executable below the test suites directory.  An
+    executable of a test which left the build stays there, for example in a
+    restored build directory of another branch.  A variant directory without
+    a record keeps all executables.
+    """
+    record = directory / _OUTPUT_RECORD
+    if not record.is_file():
+        return
+    outputs = set(record.read_text(encoding="utf-8").splitlines())
+    for path in sorted((directory / "testsuites").rglob("*.exe")):
+        if path.relative_to(directory).as_posix() not in outputs:
+            print(
+                f"note: remove the executable '{path}', which the last "
+                "build did not produce",
+                file=sys.stderr)
+            path.unlink()
+
+
 def _drop_stopped_runs(test_log: Path) -> None:
     """
     Remove the reports of the runs which a timeout or an error of the test
@@ -667,6 +693,7 @@ def _run(args: argparse.Namespace) -> int:
         raise RunTestsError(
             f"there is no build directory '{directory}'; build the tests of "
             f"{bsp} first")
+    _remove_unrecorded_executables(directory)
     output_directory = Path(args.output_directory) / bsp
     output_directory.mkdir(parents=True, exist_ok=True)
     runner = _write_runner(bsp, target, output_directory, args.timeout_seconds,
