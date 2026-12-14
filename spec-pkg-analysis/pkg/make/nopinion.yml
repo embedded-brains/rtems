@@ -160,7 +160,7 @@ params:
   build-directory: ${.:/make-params/build-directory}
   deployment-directory: ${.:/output/deployment/directory}
   pkg-config-file: ${.:/component/deployment-directory}/lib/pkgconfig/${.:/component/arch}-rtems${.:/component/rtems-version}-${.:/make-params/bsp-name}-extra.pc
-  tool-version: 0.5.0
+  tool-version: 0.7.0
   triple-prefix: ${.:/input/tools/directory}/bin/${.:/component/arch}-rtems${.:/component/rtems-version}
 pkg-type: run-actions
 type: pkg

@@ -51,6 +51,6 @@ links:
   role: input
   uid: ../component
 params:
-  tool-version: 0.5.0
+  tool-version: 0.7.0
 pkg-type: directory-state
 type: pkg
