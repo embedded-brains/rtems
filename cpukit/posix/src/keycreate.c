@@ -42,7 +42,7 @@
 
 #include <rtems/posix/keyimpl.h>
 #include <rtems/score/userextimpl.h>
-#include <rtems/score/wkspace.h>
+#include <rtems/score/wkspacedata.h>
 #include <rtems/sysinit.h>
 
 #include <errno.h>
@@ -102,7 +102,7 @@ POSIX_Keys_Key_value_pair *_POSIX_Keys_Key_value_allocate( void )
 {
   return (POSIX_Keys_Key_value_pair *) _Freechain_Get(
     &_POSIX_Keys_Keypool,
-    _Workspace_Allocate,
+    _Malloc_Allocate_unbound,
     _POSIX_Keys_Get_keypool_bump_count(),
     sizeof( POSIX_Keys_Key_value_pair )
   );

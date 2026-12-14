@@ -112,11 +112,12 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
   }
 
   /*
-   * Allocate the name table, and the objects and if it fails either return or
-   * generate a fatal error depending on auto-extending being active.
+   * Only an unlimited object class extends its information.  The C Program
+   * Heap provides each block and each table of such a class.  The workspace
+   * fallback enables _Workspace_Free() to return these areas to the heap.
    */
   object_block_size = extend_count * information->object_size;
-  new_object_block = _Workspace_Allocate( object_block_size );
+  new_object_block = _Malloc_Allocate_unbound( object_block_size );
   if ( new_object_block == NULL ) {
     return 0;
   }
@@ -165,7 +166,7 @@ Objects_Maximum _Objects_Extend_information( Objects_Information *information )
     local_table_size = new_maximum * sizeof( *local_table );
     table_size = object_blocks_size + local_table_size +
                  block_count * sizeof( *inactive_per_block );
-    object_blocks = _Workspace_Allocate( table_size );
+    object_blocks = _Malloc_Allocate_unbound( table_size );
     if ( object_blocks == NULL ) {
       _Workspace_Free( new_object_block );
       return 0;
