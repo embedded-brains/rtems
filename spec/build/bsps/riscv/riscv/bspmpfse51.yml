@@ -4,7 +4,7 @@ bsp: mpfs_e51
 build-type: bsp
 cflags: []
 copyrights:
-- Copyright (C) 2025 embedded brains GmbH & Co. KG
+- Copyright (C) 2025, 2026 embedded brains GmbH & Co. KG
 cppflags: []
 enabled-by: true
 family: riscv
@@ -15,6 +15,8 @@ links:
   uid: ../../opto2
 - role: build-dependency
   uid: grp
+- role: build-dependency
+  uid: objlibatomic
 source:
 - bsps/shared/atomics/__atomic_test_and_set.c
 type: build
