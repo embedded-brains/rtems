@@ -25,17 +25,13 @@ links:
 - role: build-dependency
   uid: ../crtn
 - role: build-dependency
-  uid: ../grp
-- role: build-dependency
-  uid: ../obj
-- role: build-dependency
-  uid: ../objexc
-- role: build-dependency
-  uid: ../objvme
-- role: build-dependency
   uid: abi
 - role: build-dependency
   uid: obj
+- role: build-dependency
+  uid: objextra
+- role: build-dependency
+  uid: objqual
 - role: build-dependency
   uid: objsmp
 - role: build-dependency

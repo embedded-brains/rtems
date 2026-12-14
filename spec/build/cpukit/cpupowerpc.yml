@@ -9,9 +9,6 @@ enabled-by:
 - powerpc
 includes: []
 install:
-- destination: ${BSP_INCLUDEDIR}/machine
-  source:
-  - cpukit/score/cpu/powerpc/include/machine/elf_machdep.h
 - destination: ${BSP_INCLUDEDIR}/rtems
   source:
   - cpukit/score/cpu/powerpc/include/rtems/asm.h
@@ -24,11 +21,13 @@ install:
   - cpukit/score/cpu/powerpc/include/rtems/score/cpuimpl.h
   - cpukit/score/cpu/powerpc/include/rtems/score/paravirt.h
   - cpukit/score/cpu/powerpc/include/rtems/score/powerpc.h
-links: []
+links:
+- role: build-dependency
+  uid: cpupowerpcextra
+- role: build-dependency
+  uid: cpupowerpcqual
 source:
 - cpukit/score/cpu/no_cpu/cpuidle.c
 - cpukit/score/cpu/powerpc/cpu.c
-- cpukit/score/cpu/powerpc/ppc-context-validate.S
-- cpukit/score/cpu/powerpc/ppc-context-volatile-clobber.S
 - cpukit/score/cpu/powerpc/ppc-isr-disable-mask.S
 type: build

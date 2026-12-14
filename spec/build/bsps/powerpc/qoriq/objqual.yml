@@ -1,0 +1,57 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: objects
+cflags: []
+copyrights:
+- Copyright (C) 2023 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: RTEMS_QUAL
+extra-files:
+- bsps/powerpc/shared/doxygen.h
+- bsps/powerpc/shared/exceptions/ppc_exc_asm_macros.h
+- cpukit/dtc/doxygen.h
+- cpukit/dtc/libfdt/libfdt_internal.h
+includes: []
+install:
+- destination: ${BSP_INCLUDEDIR}
+  source:
+  - bsps/powerpc/qoriq/include/tm27.h
+  - cpukit/contrib/include/fdt.h
+  - cpukit/contrib/include/libfdt.h
+  - cpukit/contrib/include/libfdt_env.h
+- destination: ${BSP_INCLUDEDIR}/bsp
+  source:
+  - bsps/include/bsp/fdt.h
+  - bsps/include/bsp/linker-symbols.h
+  - bsps/include/bsp/utility.h
+  - bsps/powerpc/include/bsp/linker-symbols-arch.h
+  - bsps/powerpc/include/bsp/tsec.h
+  - bsps/powerpc/include/bsp/vectors.h
+- destination: ${BSP_INCLUDEDIR}/libchip
+  source:
+  - bsps/include/libchip/ns16550.h
+  - bsps/include/libchip/ns16550_p.h
+  - bsps/include/libchip/serial.h
+- destination: ${BSP_INCLUDEDIR}/libcpu
+  source:
+  - bsps/powerpc/include/libcpu/cpuIdent.h
+  - bsps/powerpc/include/libcpu/powerpc-utility.h
+- destination: ${BSP_INCLUDEDIR}/rtems
+  source:
+  - cpukit/include/rtems/termiosdevice.h
+  - cpukit/include/rtems/termiosdevicemode.h
+- destination: ${BSP_INCLUDEDIR}/rtems/powerpc
+  source:
+  - bsps/powerpc/include/rtems/powerpc/powerpc.h
+links: []
+source:
+- bsps/powerpc/shared/cpu.c
+- bsps/powerpc/shared/cpu_asm.S
+- bsps/powerpc/shared/exceptions/ppc_exc_async_normal.S
+- bsps/powerpc/shared/exceptions/ppc_exc_fatal.S
+- bsps/powerpc/shared/exceptions/ppc_exc_resume.S
+- cpukit/dev/iorelax.c
+- cpukit/dtc/libfdt/fdt.c
+- cpukit/dtc/libfdt/fdt_ro.c
+- cpukit/libcsupport/src/termiosinitialize.c
+type: build

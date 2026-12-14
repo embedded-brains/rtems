@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: objects
+cflags:
+- -Wno-missing-prototypes
+copyrights:
+- Copyright (C) 2025 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: RTEMS_QUAL
+includes: []
+install: []
+links: []
+source:
+- cpukit/compiler-rt/lib/builtins/divdi3.c
+- cpukit/compiler-rt/lib/builtins/moddi3.c
+- cpukit/compiler-rt/lib/builtins/udivdi3.c
+- cpukit/compiler-rt/lib/builtins/udivmoddi4.c
+- cpukit/libc/string/memcmp.c
+type: build
