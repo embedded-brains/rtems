@@ -116,7 +116,7 @@ links:
 - role: validation
   uid: /score/interr/if/no-memory-for-heap
 - role: validation
-  uid: /score/interr/if/no-memory-for-idle-task-stack
+  uid: /score/interr/if/no-memory-for-idle-task-storage
 - role: validation
   uid: /score/interr/if/source
 - role: validation
