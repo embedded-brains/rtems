@@ -103,6 +103,9 @@ void _CPU_Exception_frame_print(const CPU_Exception_frame *excPtr)
   bool synch = (int) excPtr->_EXC_number >= 0;
   unsigned n = excPtr->_EXC_number & 0x7fff;
 
+  /* The register set to print depends on the processor type */
+  (void) get_ppc_cpu_type();
+
   printk("exception vector %d (0x%x)\n", n, n);
   printk("  next PC or address of fault = 0x%08" PRIxPTR "\n", excPtr->EXC_SRR0);
   printk("  saved MSR = 0x%08" PRIxPTR "\n", excPtr->EXC_SRR1);

@@ -124,13 +124,6 @@ static void initialize_frequency_parameters(void)
 
 void bsp_start(void)
 {
-  /*
-   * Get CPU identification dynamically. Note that the get_ppc_cpu_type() function
-   * store the result in global variables so that it can be used latter...
-   */
-  get_ppc_cpu_type();
-  get_ppc_cpu_revision();
-
   initialize_frequency_parameters();
   bsp_interrupt_initialize();
 
