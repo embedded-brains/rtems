@@ -861,6 +861,14 @@ jobs:
       # only for its own git commands.
       run: |
         git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+    - name: Pin the version label
+      # Without a VERSION file, the build takes the commit as the version
+      # label, and every test executable changes with each commit.  The
+      # label of the branch keeps an unchanged executable unchanged, so the
+      # run reuses its report.
+      run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
+        printf '[version]\nrevision = %s.0.0-%s\n' "${version}" "${BRANCH}" >VERSION
     - name: Set up uv
       uses: ./.github/actions/fetch-uv
     - name: Identify the tools
@@ -1028,6 +1036,14 @@ jobs:
       # only for its own git commands.
       run: |
         git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+    - name: Pin the version label
+      # Without a VERSION file, the build takes the commit as the version
+      # label, and every test executable changes with each commit.  The
+      # label of the branch keeps an unchanged executable unchanged, so the
+      # run reuses its report.
+      run: |
+        version="$(sed -n 's/^RTEMS_VERSION ?= //p' Makefile)"
+        printf '[version]\nrevision = %s.0.0-%s\n' "${version}" "${BRANCH}" >VERSION
     - name: Set up uv
       uses: ./.github/actions/fetch-uv
     - name: Identify the tools
