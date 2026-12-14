@@ -135,7 +135,8 @@ RTEMS_SYSINIT_ITEM(
   { .fatal = FatalInitialExtension }, \
   { .fatal = TestSuiteFatalExtension }
 
-#if !defined(CONFIGURE_IDLE_TASK_STORAGE_SIZE)
+#if !defined(CONFIGURE_IDLE_TASK_STORAGE_SIZE) && \
+  !defined(CONFIGURE_TASK_STACK_ALLOCATOR_FOR_IDLE)
 #define CONFIGURE_IDLE_TASK_STORAGE_SIZE \
   ( TEST_MAXIMUM_TLS_SIZE + RTEMS_MINIMUM_STACK_SIZE )
 #endif

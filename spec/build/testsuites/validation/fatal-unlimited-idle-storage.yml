@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: test-program
+cflags: []
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by: true
+features: c cprogram
+includes: []
+ldflags:
+- -Wl,--wrap=_Malloc_Allocate_unbound
+links: []
+source:
+- testsuites/validation/tr-fatal-unlimited-idle-storage.c
+- testsuites/validation/ts-fatal-unlimited-idle-storage.c
+stlib: []
+target: testsuites/validation/ts-fatal-unlimited-idle-storage.exe
+type: build
+use-after: []
+use-before: []

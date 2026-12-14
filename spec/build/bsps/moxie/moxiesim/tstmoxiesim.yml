@@ -80,6 +80,7 @@ actions:
     - validation-tls-0
     - validation-tls-1
     - validation-unlimited-0
+    - validation-unlimited-2
 build-type: option
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
