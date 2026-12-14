@@ -294,8 +294,16 @@ def _get_existing_files(commit: str, files: list[str]) -> list[str]:
 
 def _get_status(worktree: Path) -> list[str]:
     """ Returns the changed and the untracked files which are not ignored. """
+    # The specification tools keep their cache in .specitems/.  The
+    # .gitignore of the rtems.org repository does not name it.
     return _lines(
-        _git("status", "--porcelain", "--untracked-files=all", cwd=worktree))
+        _git("status",
+             "--porcelain",
+             "--untracked-files=all",
+             "--",
+             ".",
+             ":!/.specitems",
+             cwd=worktree))
 
 
 def _format_items(worktree: Path, items: list[str]) -> list[str] | None:
