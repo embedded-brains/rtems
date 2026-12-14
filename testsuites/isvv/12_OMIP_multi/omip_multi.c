@@ -205,7 +205,7 @@ static void task_snr_process_data(rtems_task_argument arg)
       noise = 0.0f;
       for (uint32_t i = 3; i < (FFT_SIZE / 2); i++)
       {
-        if ((i > maxValueIndex - 8) && (i < maxValueIndex + 8))
+        if (((int32_t) i > maxValueIndex - 8) && ((int32_t) i < maxValueIndex + 8))
         {
           sig += (2 * inSensorDataRe[i]);
         }
@@ -248,10 +248,6 @@ static void task_snr_process_data(rtems_task_argument arg)
 static void read_and_output(rtems_task_argument arg)
 {
   test_context *ctx = (test_context *)arg;
-  float result;
-
-  // Luminosity threshold to indicate planet, not e.g. star
-  float luminosity_threshold = 0.005;
 
   while (ctx->iter < MAX_ITER)
   {

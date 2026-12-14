@@ -143,6 +143,8 @@ static void solar_flare_analysis(rtems_task_argument arg)
         if (ctx->m1_data >= SNR_THRESHOLD)
             flare_count++;
 
+        (void) flare_count;
+
         ReleaseMutex(ctx->m1_data_mutex);
 
         end_time = rtems_clock_get_ticks_since_boot();
@@ -236,7 +238,7 @@ static float compute_snr(float scaling_factor, uint32_t iter)
 
     for (uint32_t i = 3; i < (FFT_SIZE / 2); i++)
     {
-        if ((i > maxValueIndex - 8) && (i < maxValueIndex + 8))
+        if (((int32_t) i > maxValueIndex - 8) && ((int32_t) i < maxValueIndex + 8))
         {
             sig += (2 * inSensorDataRe[i]);
         }
