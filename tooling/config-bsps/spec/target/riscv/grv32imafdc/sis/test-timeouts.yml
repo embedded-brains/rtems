@@ -3,7 +3,7 @@ copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 links: []
-time-of-last-update: '2026-10-10T17:34:54.539943+00:00'
+time-of-last-update: '2026-12-14T02:24:26.171821+00:00'
 timeouts:
   smp:
     base_sp.exe:
@@ -1439,7 +1439,7 @@ timeouts:
     ts-fatal-too-large-tls-size.exe:
     - 0.007769947987981141
     ts-performance-no-clock-0.exe:
-    - 8.53535132901743
+    - 16.12184925400652
     ts-terminate.exe:
     - 0.020251065958291292
     ts-unit-no-clock-0.exe:
