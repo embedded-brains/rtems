@@ -189,6 +189,24 @@ void *_Stack_Allocator_allocate_for_idle_workspace(
 );
 
 /**
+ * @brief Allocates the IDLE thread storage area from the C Program Heap.
+ *
+ * If the thread storage area cannot be allocated, then the
+ * ::INTERNAL_ERROR_NO_MEMORY_FOR_IDLE_TASK_STORAGE fatal error will occur.
+ *
+ * @param unused is an unused parameter.
+ *
+ * @param stack_size[in] is pointer to a size_t object.  On function entry, the
+ *   object contains the size of the task storage area to allocate in bytes.
+ *
+ * @return Returns a pointer to the begin of the allocated task storage area.
+ */
+void *_Stack_Allocator_allocate_for_idle_heap(
+  uint32_t unused,
+  size_t  *storage_size
+);
+
+/**
  * @brief The size in bytes of the idle thread storage area used by
  *   _Stack_Allocator_allocate_for_idle_static().
  *
