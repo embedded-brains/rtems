@@ -39,11 +39,8 @@
 
 #include <rtems/bspIo.h>
 
-#include <libchip/ns16550.h>
-
 #include <asm/epapr_hcalls.h>
 
-#include <bsp.h>
 #include <bsp/fdt.h>
 #include <bsp/irq.h>
 #include <bsp/qoriq.h>
@@ -51,9 +48,11 @@
 #include <bsp/uart-bridge.h>
 #include <bsp/console-termios.h>
 
-static int output_char(int c);
+#include "qoriq-console.h"
 
 #ifdef QORIQ_IS_HYPERVISOR_GUEST
+static int output_char(int c);
+
 typedef struct {
   rtems_termios_device_context base;
   uint32_t handle;
@@ -172,42 +171,6 @@ static qoriq_bc_context qoriq_bc_context_0 = {
 
     return ns16550_probe(base);
   }
-
-  static uint8_t get_register(uintptr_t addr, uint8_t i)
-  {
-    volatile uint8_t *reg = (uint8_t *) addr;
-
-    return reg [i];
-  }
-
-  static void set_register(uintptr_t addr, uint8_t i, uint8_t val)
-  {
-    volatile uint8_t *reg = (uint8_t *) addr;
-
-    reg [i] = val;
-  }
-#endif
-
-#if QORIQ_UART_0_ENABLE
-static ns16550_context qoriq_uart_context_0 = {
-  .base = RTEMS_TERMIOS_DEVICE_CONTEXT_INITIALIZER("UART 0"),
-  .get_reg = get_register,
-  .set_reg = set_register,
-  .port = (uintptr_t) &qoriq.uart_0,
-  .irq = QORIQ_IRQ_DUART_1,
-  .initial_baud = BSP_CONSOLE_BAUD
-};
-#endif
-
-#if QORIQ_UART_1_ENABLE
-static ns16550_context qoriq_uart_context_1 = {
-  .base = RTEMS_TERMIOS_DEVICE_CONTEXT_INITIALIZER("UART 1"),
-  .get_reg = get_register,
-  .set_reg = set_register,
-  .port = (uintptr_t) &qoriq.uart_1,
-  .irq = QORIQ_IRQ_DUART_1,
-  .initial_baud = BSP_CONSOLE_BAUD
-};
 #endif
 
 #ifdef BRIDGE_MASTER
@@ -315,10 +278,10 @@ const console_device console_device_table[] = {
 
 const size_t console_device_count = RTEMS_ARRAY_SIZE(console_device_table);
 
+#ifdef QORIQ_IS_HYPERVISOR_GUEST
 static int output_char(int c)
 {
   rtems_termios_device_context *base = console_device_table[0].context;
-#ifdef QORIQ_IS_HYPERVISOR_GUEST
   char ch;
 
   if ( rtems_output_char_is_drain( c ) ) {
@@ -329,12 +292,8 @@ static int output_char(int c)
   qoriq_bc_write_polled(base, &ch, 1);
 
   return 0;
-#else
-  return ns16550_polled_output_char(base, c);
-#endif
 }
 
-#ifdef QORIQ_IS_HYPERVISOR_GUEST
 static int qoriq_bc_output_char_init(int c)
 {
   rtems_termios_device_context *base = console_device_table[0].context;
@@ -344,8 +303,6 @@ static int qoriq_bc_output_char_init(int c)
 }
 
 BSP_output_char_function_type BSP_output_char = qoriq_bc_output_char_init;
-#else
-BSP_output_char_function_type BSP_output_char = output_char;
-#endif
 
 BSP_polling_getchar_function_type BSP_poll_char = NULL;
+#endif

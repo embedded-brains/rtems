@@ -6,6 +6,8 @@ copyrights:
 cppflags: []
 cxxflags: []
 enabled-by: true
+extra-files:
+- bsps/powerpc/qoriq/console/qoriq-console.h
 includes: []
 install:
 - destination: ${BSP_INCLUDEDIR}
@@ -42,6 +44,7 @@ source:
 - bsps/powerpc/qoriq/btimer/btimer.c
 - bsps/powerpc/qoriq/clock/clock-config.c
 - bsps/powerpc/qoriq/console/console-config.c
+- bsps/powerpc/qoriq/console/debug-config.c
 - bsps/powerpc/qoriq/console/uart-bridge-master.c
 - bsps/powerpc/qoriq/console/uart-bridge-slave.c
 - bsps/powerpc/qoriq/gpio/qoriq-gpio.c
@@ -77,6 +80,7 @@ source:
 - bsps/shared/dev/rtc/rtc-support.c
 - bsps/shared/dev/serial/console-termios-init.c
 - bsps/shared/dev/serial/console-termios.c
+- bsps/shared/dev/serial/ns16550-polled.c
 - bsps/shared/irq/irq-default-handler.c
 - bsps/shared/start/bsp-fdt.c
 - bsps/shared/start/mallocinitone.c
