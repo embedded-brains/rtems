@@ -30,6 +30,8 @@ links:
 - role: build-dependency
   uid: objtestqual
 - role: build-dependency
+  uid: objtestqualpowerpc
+- role: build-dependency
   uid: objtestqualsmp
 - role: build-dependency
   uid: objtestqualsparc

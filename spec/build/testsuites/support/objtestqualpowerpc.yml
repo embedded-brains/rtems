@@ -1,0 +1,20 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: objects
+cflags: []
+copyrights:
+- Copyright (C) 2024 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by:
+  and:
+  - powerpc
+  - RTEMS_QUAL
+includes:
+- ${BSP_INCLUDES}
+install: []
+links: []
+source:
+- bsps/powerpc/qoriq/start/gettargethash.c
+- cpukit/dtc/libfdt/fdt_rw.c
+- cpukit/score/cpu/powerpc/setjmp.S
+type: build
