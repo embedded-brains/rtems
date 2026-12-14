@@ -100,7 +100,10 @@ class Target:
         # provides the simulator, so a BSP which gains a second simulator
         # gains a target of its own for it.
         self.simulator = simulator
-        self.options = {"BUILD_TESTS": "True"}
+        self.options = {
+            "BUILD_TESTS": "True",
+            "BUILD_PERFORMANCE_TESTS": "True"
+        }
         self.options.update(options or {})
         self.do_not_run = do_not_run
         # The list command names only the targets of the CI.  The CI tests
