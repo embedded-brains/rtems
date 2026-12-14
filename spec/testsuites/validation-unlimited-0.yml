@@ -17,11 +17,15 @@ test-code: |
 
   #define TEST_UNLIMITED_OBJECTS
 
+  #define CONFIGURE_MESSAGE_BUFFER_MEMORY ( 64 * 1024 )
+
   #include "ts-default.h"
 test-description: |
   The application configuration of the test suite defines the maximum number of
   objects of each Classic API object class which supports the unlimited mode
-  through ${/rtems/config/if/resource-unlimited:/name}.
+  through ${/rtems/config/if/resource-unlimited:/name}. The value of
+  ${/acfg/if/message-buffer-memory:/name} leaves the RTEMS Workspace room for an
+  allocation block of each object class.
 test-includes: []
 test-local-includes: []
 test-target: testsuites/validation/ts-validation-unlimited-0.c
