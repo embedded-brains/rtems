@@ -10,6 +10,7 @@ features: c cprogram
 includes: []
 ldflags:
 - -Wl,--wrap=_RTEMS_Lock_allocator
+- -Wl,--wrap=_Malloc_Allocate_unbound
 - -Wl,--wrap=_Workspace_Allocate
 links: []
 source:

@@ -6,8 +6,8 @@
  * @ingroup RTEMSTestSuitesValidation
  *
  * @brief This source file contains the implementation of
- *   WorkspaceAllocationFailWhen(), SeizeObjects(), SurrenderObjects(), and
- *   __wrap__Workspace_Allocate().
+ *   WorkspaceAllocationFailWhen(), SeizeObjects(), SurrenderObjects(),
+ *   __wrap__Workspace_Allocate(), and __wrap__Malloc_Allocate_unbound().
  */
 
 /*
@@ -46,9 +46,19 @@ void *__real__Workspace_Allocate( size_t );
 
 void *__wrap__Workspace_Allocate( size_t );
 
+void *__real__Malloc_Allocate_unbound( size_t );
+
+void *__wrap__Malloc_Allocate_unbound( size_t );
+
 static uint32_t fail_when_counter;
 
 static bool fail_all;
+
+/*
+ * The fallback of _Workspace_Allocate() calls _Malloc_Allocate_unbound().  The
+ * counter counts this call as part of the workspace allocation.
+ */
+static bool in_workspace_allocate;
 
 void WorkspaceAllocationFailWhen( uint32_t counter )
 {
@@ -79,11 +89,26 @@ static bool IsFail( void )
 
 void *__wrap__Workspace_Allocate( size_t size )
 {
+  void *ptr;
+
   if ( IsFail() ) {
     return NULL;
   }
 
-  return __real__Workspace_Allocate( size );
+  in_workspace_allocate = true;
+  ptr = __real__Workspace_Allocate( size );
+  in_workspace_allocate = false;
+
+  return ptr;
+}
+
+void *__wrap__Malloc_Allocate_unbound( size_t size )
+{
+  if ( !in_workspace_allocate && IsFail() ) {
+    return NULL;
+  }
+
+  return __real__Malloc_Allocate_unbound( size );
 }
 
 void *SeizeObjects(

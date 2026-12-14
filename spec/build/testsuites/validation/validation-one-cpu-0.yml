@@ -10,6 +10,7 @@ features: c cprogram
 includes: []
 ldflags:
 - -Wl,--wrap=_Scheduler_priority_Yield
+- -Wl,--wrap=_Malloc_Allocate_unbound
 - -Wl,--wrap=_Workspace_Allocate
 links: []
 source:
