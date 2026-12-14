@@ -5,7 +5,8 @@ copyrights:
 default-value: |
   This configuration option has no default value.  If it is not specified, then
   the task storage area for each ${/glossary/idletask:/term} will allocated
-  from the RTEMS Workspace or through a custom IDLE task stack allocator.
+  from the RTEMS Workspace, from the C Program Heap, or through a custom IDLE
+  task stack allocator, see ${task-stack-allocator-for-idle:/name}.
 description: |
   If this configuration option is specified, then the task storage areas for the
   ${/glossary/idletask:/plural} are statically allocated by
@@ -24,7 +25,8 @@ links:
   uid: ../constraint/idle-task-min-stack-size
 name: CONFIGURE_IDLE_TASK_STORAGE_SIZE
 notes: |
-  By default, the IDLE task storage areas are allocated from the RTEMS Workspace.
+  By default, the IDLE task storage areas are allocated from the RTEMS Workspace
+  or from the C Program Heap, see ${task-stack-allocator-for-idle:/name}.
   Applications which do not want to use a heap allocator can use this
   configuration option to use statically allocated memory for the IDLE task
   storage areas. The task storage area contains the task stack, the thread-local

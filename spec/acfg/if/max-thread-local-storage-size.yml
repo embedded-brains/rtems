@@ -42,7 +42,12 @@ notes: |
 
   With ${unified-work-areas:/name} or an unlimited object class, the RTEMS
   Workspace allocates an area which exceeds the reserved size from the C Program
-  Heap. The fatal error does not occur in this case.
+  Heap. The fatal error does not occur in this case. If ${max-tasks:/name} or
+  ${max-posix-threads:/name} enables the
+  ${/score/object/glossary/unlimited-mode:/term} and
+  ${task-stack-allocator:/name} is not defined, then the RTEMS Workspace reserves
+  no area. Only the capacity of the C Program Heap then limits the thread-local
+  storage size.
 
   Use ${/rtems/basedefs/if/align-up:/name} and
   ${/rtems/task/if/storage-alignment:/name} to adjust the size to meet the

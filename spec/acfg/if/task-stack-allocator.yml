@@ -4,7 +4,11 @@ copyrights:
 - Copyright (C) 1988, 2008 On-Line Applications Research Corporation (OAR)
 default-value: |
   The default value is `_Workspace_Allocate`, which indicates that task
-  stacks will be allocated from the RTEMS Workspace.
+  stacks will be allocated from the RTEMS Workspace.  If ${max-tasks:/name} or
+  ${max-posix-threads:/name} enables the
+  ${/score/object/glossary/unlimited-mode:/term}, then the default value is
+  `_Malloc_Allocate_unbound`, which indicates that the task stacks are allocated
+  from the C Program Heap.
 description: |
   The value of this configuration option initializes the stack allocator allocate
   handler.

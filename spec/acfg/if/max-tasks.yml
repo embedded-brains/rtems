@@ -36,6 +36,11 @@ notes: |
   enabled. The configuration option ${extra-task-stacks:/name} is used to specify
   task stack requirements *above* the minimum size required.
 
+  If this configuration option or ${max-posix-threads:/name} enables the
+  ${/score/object/glossary/unlimited-mode:/term} and
+  ${task-stack-allocator:/name} is not defined, then the C Program Heap provides
+  the stack of each thread. The RTEMS Workspace reserves no stack in this case.
+
   The maximum number of POSIX threads is specified by ${max-posix-threads:/name}.
 
   A future enhancement to ${header-confdefs:/path} could be to eliminate the
