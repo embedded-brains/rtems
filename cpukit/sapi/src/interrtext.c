@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2012, 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2012, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -88,7 +88,8 @@ static const char *const internal_error_text[] = {
   "INTERNAL_ERROR_NO_MEMORY_FOR_IDLE_TASK_STORAGE",
   "INTERNAL_ERROR_IDLE_THREAD_STACK_TOO_SMALL",
   "INTERNAL_ERROR_CANNOT_DISABLE_DATA_CACHE",
-  "INTERNAL_ERROR_LIBIO_STDIN_FD_OPEN_FAILED"
+  "INTERNAL_ERROR_LIBIO_STDIN_FD_OPEN_FAILED",
+  "INTERNAL_ERROR_SIGNAL_HANDLING_RETURNED"
 };
 
 const char *rtems_internal_error_text( rtems_fatal_code error )

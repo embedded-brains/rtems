@@ -40,6 +40,10 @@
 
 #include <rtems/rtems/asr.h>
 
+#include <rtems/rtems/modes.h>
+#include <rtems/score/cpu.h>
+#include <rtems/score/interr.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -64,6 +68,16 @@ typedef struct {
   /** This field indicates the signal set that is pending. */
   rtems_signal_set signals_pending;
 } ASR_Information;
+
+extern const rtems_signal_set _ASR_Floating_point_exception_signal_set;
+
+#if CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP == TRUE
+void _ASR_Signal_floating_point_exceptions(
+  Internal_errors_Source source,
+  bool                   always_set_to_false,
+  Internal_errors_t      code
+);
+#endif
 
 /** @} */
 

@@ -219,6 +219,45 @@ extern "C" {
 #define CPU_ENABLE_ROBUST_THREAD_DISPATCH FALSE
 
 /**
+ * @brief Defines if the processor raises a floating-point exception trap.
+ *
+ * Use TRUE if the processor raises a trap for a floating-point exception,
+ * otherwise use FALSE.  If the value is FALSE, then
+ * CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS sends no signal set.
+ *
+ * If the value is TRUE, then the CPU port shall define the following in
+ * <rtems/score/cpuimpl.h>:
+ *
+ * @code
+ * void _CPU_Set_floating_point_options( uint32_t options );
+ * @endcode
+ *
+ * This function enables the floating-point exception traps of the executing
+ * thread which the floating-point task options select.
+ *
+ * @code
+ * bool _CPU_Exception_is_floating_point_exception(
+ *   const CPU_Exception_frame *frame
+ * );
+ * @endcode
+ *
+ * This function returns true, if the exception frame belongs to a
+ * floating-point exception trap, otherwise false.
+ *
+ * @code
+ * void _CPU_Exception_clear_floating_point_exception(
+ *   CPU_Exception_frame *frame
+ * );
+ * @endcode
+ *
+ * This function clears the floating-point exception state of the exception
+ * frame which would raise the trap again after the return from the exception.
+ * If the processor needs no such clearing, then the CPU port defines it
+ * without effect and states the reason in a comment.
+ */
+#define CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP FALSE
+
+/**
  * Does the stack grow up (toward higher addresses) or down
  * (toward lower addresses)?
  *

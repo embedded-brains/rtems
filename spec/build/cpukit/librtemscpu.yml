@@ -215,6 +215,7 @@ install:
   - cpukit/include/rtems/score/exception.h
   - cpukit/include/rtems/score/freechain.h
   - cpukit/include/rtems/score/freechainimpl.h
+  - cpukit/include/rtems/score/floating-point-options.h
   - cpukit/include/rtems/score/hash.h
   - cpukit/include/rtems/score/heap.h
   - cpukit/include/rtems/score/heapfirstfitimpl.h
@@ -596,6 +597,8 @@ source:
 - cpukit/rtems/src/semrelease.c
 - cpukit/rtems/src/semsetpriority.c
 - cpukit/rtems/src/signalcatch.c
+- cpukit/rtems/src/signalfpexceptions.c
+- cpukit/rtems/src/signalfpexceptionsdefault.c
 - cpukit/rtems/src/signalsend.c
 - cpukit/rtems/src/statustext.c
 - cpukit/rtems/src/systemeventreceive.c
@@ -605,6 +608,7 @@ source:
 - cpukit/rtems/src/taskcreate.c
 - cpukit/rtems/src/taskdelete.c
 - cpukit/rtems/src/taskexit.c
+- cpukit/rtems/src/taskfpoptions.c
 - cpukit/rtems/src/taskgetaffinity.c
 - cpukit/rtems/src/taskgetcpuusage.c
 - cpukit/rtems/src/taskgetpriority.c

@@ -541,6 +541,8 @@ typedef struct {
 
 #define CPU_ENABLE_ROBUST_THREAD_DISPATCH FALSE
 
+#define CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP FALSE
+
 /*
  *  Processor defined structures required for cpukit/score.
  */

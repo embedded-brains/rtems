@@ -1,0 +1,32 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+build-type: test-program
+cflags: []
+copyrights:
+- Copyright (C) 2025 embedded brains GmbH & Co. KG
+cppflags: []
+cxxflags: []
+enabled-by:
+  or:
+  - aarch64
+  - arm
+  - and:
+    - powerpc
+    - not: bsps/powerpc/ss555
+  - riscv
+  - sparc
+features: c cprogram
+includes: []
+ldflags: []
+links: []
+source:
+- testsuites/validation/tc-acfg-fpu.c
+- testsuites/validation/tc-score-cpu-exception-frame-accessors.c
+- testsuites/validation/tc-task-clear-fp-options.c
+- testsuites/validation/tc-task-set-fp-options.c
+- testsuites/validation/ts-validation-fpu.c
+stlib:
+- m
+target: testsuites/validation/ts-validation-fpu.exe
+type: build
+use-after: []
+use-before: []

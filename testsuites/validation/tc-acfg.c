@@ -136,6 +136,9 @@
  *
  *   - Check the configured CONFIGURE_TICKS_PER_TIMESLICE value.
  *
+ *   - Check the default signal set related to
+ *     CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS.
+ *
  * @{
  */
 
@@ -365,6 +368,12 @@ static void AcfgValAcfg_Action_0( void )
     rtems_configuration_get_ticks_per_timeslice(),
     TEST_TICKS_PER_TIMESLICE
   );
+
+  /*
+   * Check the default signal set related to
+   * CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS.
+   */
+  T_eq_u32( rtems_configuration_get_floating_point_exception_signal_set(), 0 );
 }
 
 /**

@@ -47,6 +47,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <rtems/rtems/asr.h>
 #include <rtems/rtems/config.h>
 #include <rtems/score/cpu.h>
 #include <rtems/score/cpuopts.h>
@@ -117,6 +118,34 @@ extern "C" {
  * Some application configuration settings and other system parameters can be
  * queried by the application.
  */
+
+/* Find related documentation with spec:/rtems/config/if/get-floating-point-exception-signal-set */
+
+/**
+ * @ingroup RTEMSAPIConfig
+ *
+ * @brief Gets the signal set used to signal floating-point exceptions.
+ *
+ * @return Returns the signal set used to signal floating-point exceptions.
+ *
+ * @par Notes
+ * The signal set is defined by the @ref
+ * CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS application configuration option.
+ * If the signal set is zero, then the option is not specified and
+ * floating-point exceptions are not signalled.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive may be called from within any runtime context.
+ *
+ * - The directive will not cause the calling task to be preempted.
+ * @endparblock
+ */
+rtems_signal_set rtems_configuration_get_floating_point_exception_signal_set(
+  void
+);
 
 /* Find related documentation with spec:/rtems/config/if/unlimited-objects */
 
