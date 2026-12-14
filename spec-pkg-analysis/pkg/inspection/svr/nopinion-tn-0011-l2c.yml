@@ -8,7 +8,7 @@ links:
 - role: inspection-subject
   scopes:
   - file: EXTRA/librtemsbsp.a/l2c.c.*.o
-    hash: 6bAjosE4fodCyROXwPAvxpae_gDwMlH1TbYFvC3EhrU=
+    hash: 1-2v6ZqIf_7e7pmZ4vJjUtbo_RUGlbfq867xiTzVP7Q=
     logical-location: REG_WRITE_ATOMIC
     message: TN-0011 atomic-not-aligned possible
     rule: TN-0011/atomic-not-aligned
