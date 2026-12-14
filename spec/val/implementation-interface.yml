@@ -118,6 +118,8 @@ links:
 - role: validation
   uid: /score/interr/if/no-memory-for-idle-task-stack
 - role: validation
+  uid: /score/interr/if/signal-handling-returned
+- role: validation
   uid: /score/interr/if/source
 - role: validation
   uid: /score/interr/if/source-assert

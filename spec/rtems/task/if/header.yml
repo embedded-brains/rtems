@@ -11,6 +11,9 @@ links:
   uid: /if/domain
 - role: interface-ingroup
   uid: ../req/group
+- enabled-by: true
+  role: interface-include
+  uid: /score/thread/if/header-fp-options
 path: rtems/rtems/tasks.h
 prefix: cpukit/include
 type: interface

@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2025 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: /req/fatal-error
+- role: requirement-refinement
+  uid: signal-floating-point-exceptions
+rationale: null
+references: []
+requirement-type: functional
+text: |
+  Where the application configuration option
+  ${../if/signal-floating-point-exceptions:/name} was specified, while maskable
+  interrupts are disabled, if a floating-point exception occurs, then the
+  floating-point signalling fatal extension shall do nothing.
+type: requirement

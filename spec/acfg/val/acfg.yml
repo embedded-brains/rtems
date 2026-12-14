@@ -319,6 +319,14 @@ test-actions:
       uid: ../req/ticks-per-time-slice
     - role: validation
       uid: /rtems/config/req/get-ticks-per-timeslice
+  - brief: |
+      Check the default signal set related to
+      ${/acfg/if/signal-floating-point-exceptions:/name}.
+    code: |
+      T_eq_u32( rtems_configuration_get_floating_point_exception_signal_set(), 0 );
+    links:
+    - role: validation
+      uid: /rtems/config/req/get-floating-point-exception-signal-set
   links:
   - role: validation
     uid: ../req/init

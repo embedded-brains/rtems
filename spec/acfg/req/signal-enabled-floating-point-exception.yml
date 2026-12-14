@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: signal-floating-point-exceptions
+rationale: null
+references: []
+requirement-type: functional
+text: |
+  Where the application configuration option
+  ${../if/signal-floating-point-exceptions:/name} was specified and the processor
+  raises a floating-point exception trap, when a floating-point operation of a
+  task raises a floating-point exception which the floating-point options of the
+  task enable, the system shall send the signal set to the task.
+type: requirement

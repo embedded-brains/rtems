@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: sparc
+links:
+- role: requirement-refinement
+  uid: /req/usage-constraints
+rationale: |
+  The floating-point unit of the SPARC architecture defers a floating-point
+  exception trap. The deferred-trap queue holds the trap-inducing instruction and
+  the floating-point operations which follow it and did not complete.
+text: |
+  Where the architecture is SPARC, the floating-point operations of the
+  deferred-trap queue shall not complete when the system delivers the signal set.
+type: constraint
