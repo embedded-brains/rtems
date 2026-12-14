@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -763,9 +763,8 @@ static void RtemsTimerReqServerFireAfter_Post_Context_Check(
 
     case RtemsTimerReqServerFireAfter_Post_Context_Nop: {
       /*
-       * Objects referenced by the parameters in the past call to
-       * rtems_timer_server_fire_after() shall not be accessed by the
-       * rtems_timer_server_fire_after() call. See also Nop.
+       * The context of the timer shall not be changed by the
+       * rtems_timer_server_fire_after() call.
        */
       T_eq_int( class, ctx->pre_class );
       break;
@@ -814,8 +813,7 @@ static void RtemsTimerReqServerFireAfter_Post_Clock_Check(
 
     case RtemsTimerReqServerFireAfter_Post_Clock_Nop: {
       /*
-       * Objects referenced by the parameters in the past call to
-       * rtems_timer_server_fire_after() shall not be accessed by the
+       * The clock of the timer shall not be changed by the
        * rtems_timer_server_fire_after() call.
        */
       T_eq_int( class, ctx->pre_class );
@@ -844,8 +842,7 @@ static void RtemsTimerReqServerFireAfter_Post_State_Check(
 
     case RtemsTimerReqServerFireAfter_Post_State_Nop: {
       /*
-       * Objects referenced by the parameters in the past call to
-       * rtems_timer_server_fire_after() shall not be accessed by the
+       * The state of the timer shall not be changed by the
        * rtems_timer_server_fire_after() call.
        */
       T_eq_int( ctx->post_state, ctx->pre_state );
@@ -866,8 +863,8 @@ static void RtemsTimerReqServerFireAfter_Post_Interval_Check(
     case RtemsTimerReqServerFireAfter_Post_Interval_Param: {
       /*
        * The Timer Service Routine shall be invoked the number of ticks (see
-       * tick), which are provided by the `ticks` parameter in the past call to
-       * rtems_timer_server_fire_after(), after a point in time during the
+       * tick), which are provided by the `ticks` parameter of the
+       * rtems_timer_server_fire_after() call, after a point in time during the
        * execution of the rtems_timer_server_fire_after() call.
        */
       T_eq_int( ctx->ticks_till_fire, ctx->ticks_param );
@@ -877,7 +874,7 @@ static void RtemsTimerReqServerFireAfter_Post_Interval_Check(
     case RtemsTimerReqServerFireAfter_Post_Interval_Nop: {
       /*
        * If and when the Timer Service Routine will be invoked shall not be
-       * changed by the past call to rtems_timer_server_fire_after().
+       * changed by the rtems_timer_server_fire_after() call.
        */
       /*
        * Whether the timer is scheduled has already been tested by the
@@ -905,7 +902,7 @@ static void RtemsTimerReqServerFireAfter_Post_Routine_Check(
       /*
        * The function reference used to invoke the Timer Service Routine when
        * the timer will fire shall be the one provided by the `routine`
-       * parameter in the past call to rtems_timer_server_fire_after().
+       * parameter of the rtems_timer_server_fire_after() call.
        */
       T_eq_int( ctx->invocations, 1 );
       break;
@@ -914,8 +911,8 @@ static void RtemsTimerReqServerFireAfter_Post_Routine_Check(
     case RtemsTimerReqServerFireAfter_Post_Routine_Nop: {
       /*
        * The function reference used for any invocation of the Timer Service
-       * Routine shall not be changed by the past call to
-       * rtems_timer_server_fire_after().
+       * Routine shall not be changed by the rtems_timer_server_fire_after()
+       * call.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.routine,
@@ -939,7 +936,7 @@ static void RtemsTimerReqServerFireAfter_Post_UserData_Check(
       /*
        * The user data argument for invoking the Timer Service Routine when the
        * timer will fire shall be the one provided by the `user_data` parameter
-       * in the past call to rtems_timer_server_fire_after().
+       * of the rtems_timer_server_fire_after() call.
        */
       T_eq_ptr( ctx->routine_user_data, ctx );
       break;
@@ -948,8 +945,8 @@ static void RtemsTimerReqServerFireAfter_Post_UserData_Check(
     case RtemsTimerReqServerFireAfter_Post_UserData_Nop: {
       /*
        * The user data argument used for any invocation of the Timer Service
-       * Routine shall not be changed by the past call to
-       * rtems_timer_server_fire_after().
+       * Routine shall not be changed by the rtems_timer_server_fire_after()
+       * call.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.user_data,

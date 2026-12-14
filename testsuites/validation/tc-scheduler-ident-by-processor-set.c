@@ -448,9 +448,8 @@ static void RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_Check(
 
     case RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_scheduler_ident_by_processor_set() shall not be accessed by the
-       * rtems_scheduler_ident_by_processor_set() call.
+       * The value of the object referenced by the `id` parameter shall not be
+       * changed by the rtems_scheduler_ident_by_processor_set() call.
        */
       T_eq_u32( ctx->id_value, INVALID_ID );
       break;
@@ -528,6 +527,17 @@ RtemsSchedulerReqIdentByProcessorSet_Entries[] = {
   { 1, 0, 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessorSet_Post_Status_NA,
     RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_NA },
   { 0, 1, 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessorSet_Post_Status_InvAddr,
+    RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_NA },
+  { 0, 0, 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessorSet_Post_Status_InvAddr,
+    RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_NA },
+#if defined(RTEMS_SMP)
+  { 0, 0, 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessorSet_Post_Status_InvAddr,
+    RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_NA },
+#else
+  { 1, 0, 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessorSet_Post_Status_NA,
+    RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_NA },
+#endif
+  { 0, 1, 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessorSet_Post_Status_InvAddr,
     RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_Nop },
   { 0, 0, 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessorSet_Post_Status_InvAddr,
     RtemsSchedulerReqIdentByProcessorSet_Post_IdVar_Nop },
@@ -564,8 +574,8 @@ RtemsSchedulerReqIdentByProcessorSet_Entries[] = {
 
 static const uint8_t
 RtemsSchedulerReqIdentByProcessorSet_Map[] = {
-  4, 1, 1, 1, 5, 1, 1, 1, 6, 2, 2, 2, 7, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 8, 3,
-  3, 3, 9, 3, 3, 3
+  7, 1, 4, 1, 8, 1, 4, 1, 9, 2, 5, 2, 10, 2, 5, 2, 0, 0, 0, 0, 0, 0, 0, 0, 11,
+  3, 6, 3, 12, 3, 6, 3
 };
 
 /* clang-format on */

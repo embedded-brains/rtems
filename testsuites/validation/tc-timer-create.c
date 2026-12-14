@@ -369,9 +369,8 @@ static void RtemsTimerReqCreate_Post_IdVar_Check(
 
     case RtemsTimerReqCreate_Post_IdVar_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_timer_create() shall not be accessed by the rtems_timer_create()
-       * call.
+       * The value of the object referenced by the `id` parameter shall not be
+       * changed by the rtems_timer_create() call.
        */
       T_eq_u32( ctx->id_value, INVALID_ID );
       break;
@@ -420,10 +419,12 @@ static void RtemsTimerReqCreate_Cleanup( RtemsTimerReqCreate_Context *ctx )
 
 static const RtemsTimerReqCreate_Entry
 RtemsTimerReqCreate_Entries[] = {
+  { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_InvAddr,
+    RtemsTimerReqCreate_Post_Name_Invalid, RtemsTimerReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_InvName,
     RtemsTimerReqCreate_Post_Name_Invalid, RtemsTimerReqCreate_Post_IdVar_Nop },
-  { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_InvAddr,
-    RtemsTimerReqCreate_Post_Name_Invalid, RtemsTimerReqCreate_Post_IdVar_Nop },
+  { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_InvName,
+    RtemsTimerReqCreate_Post_Name_Invalid, RtemsTimerReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_Ok,
     RtemsTimerReqCreate_Post_Name_Valid, RtemsTimerReqCreate_Post_IdVar_Set },
   { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_TooMany,
@@ -432,7 +433,7 @@ RtemsTimerReqCreate_Entries[] = {
 
 static const uint8_t
 RtemsTimerReqCreate_Map[] = {
-  2, 3, 1, 1, 0, 0, 0, 0
+  3, 4, 0, 0, 1, 1, 2, 2
 };
 
 /* clang-format on */

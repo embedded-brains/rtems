@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -602,11 +602,9 @@ static void RtemsMessageReqFlushPending_Post_Count_Check(
 
     case RtemsMessageReqFlushPending_Post_Count_Nop: {
       /*
-       * The value of the object referenced by the `count` parameter in past
-       * call to rtems_message_queue_flush() or
-       * rtems_message_queue_get_number_pending() shall not be accessed by the
-       * rtems_message_queue_flush() or
-       * rtems_message_queue_get_number_pending() call (see also Nop).
+       * The value of the object referenced by the `count` parameter shall not
+       * be changed by the rtems_message_queue_flush() or
+       * rtems_message_queue_get_number_pending() call.
        */
       T_eq_u32( ctx->count, UINT8_MAX );
       break;
@@ -634,10 +632,9 @@ static void RtemsMessageReqFlushPending_Post_MsgQueue_Check(
 
     case RtemsMessageReqFlushPending_Post_MsgQueue_Nop: {
       /*
-       * Objects referenced by the `id` parameter in the past call to
+       * The message queue shall not be changed by the
        * rtems_message_queue_flush() or
-       * rtems_message_queue_get_number_pending() shall not be changed by that
-       * call (see also Nop).
+       * rtems_message_queue_get_number_pending() call.
        */
       ctx->check_msgq_unchanged( ctx );
       break;
@@ -762,7 +759,7 @@ RtemsMessageReqFlushPending_Entries[] = {
     RtemsMessageReqFlushPending_Post_MsgQueue_NA,
     RtemsMessageReqFlushPending_Post_Receivers_NA },
   { 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqFlushPending_Post_Status_InvAddr,
-    RtemsMessageReqFlushPending_Post_Count_Nop,
+    RtemsMessageReqFlushPending_Post_Count_NA,
     RtemsMessageReqFlushPending_Post_MsgQueue_Nop,
     RtemsMessageReqFlushPending_Post_Receivers_NA },
   { 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqFlushPending_Post_Status_InvId,
@@ -770,7 +767,7 @@ RtemsMessageReqFlushPending_Entries[] = {
     RtemsMessageReqFlushPending_Post_MsgQueue_Nop,
     RtemsMessageReqFlushPending_Post_Receivers_NA },
   { 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqFlushPending_Post_Status_InvAddr,
-    RtemsMessageReqFlushPending_Post_Count_Nop,
+    RtemsMessageReqFlushPending_Post_Count_NA,
     RtemsMessageReqFlushPending_Post_MsgQueue_Nop,
     RtemsMessageReqFlushPending_Post_Receivers_Nop },
   { 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqFlushPending_Post_Status_InvId,

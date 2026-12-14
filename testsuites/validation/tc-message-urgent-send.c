@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -812,9 +812,8 @@ static void RtemsMessageReqUrgentSend_Post_MsgQueue_Check(
 
     case RtemsMessageReqUrgentSend_Post_MsgQueue_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_message_queue_send() or rtems_message_queue_urgent() shall not
-       * be accessed by that call (see also Nop).
+       * The message queue shall not be changed by the
+       * rtems_message_queue_send() or rtems_message_queue_urgent() call.
        */
       ctx->check_msgq_unchanged( ctx );
       PopMessage( ctx, CheckForNoMessage );

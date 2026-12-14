@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -459,9 +459,8 @@ static void RtemsIntrReqIsPending_Post_IsPending_Check(
   switch ( state ) {
     case RtemsIntrReqIsPending_Post_IsPending_Nop: {
       /*
-       * Objects referenced by the `pending` parameter in past calls to
-       * rtems_interrupt_is_pending() shall not be accessed by the
-       * rtems_interrupt_is_pending() call.
+       * The value of the object referenced by the `pending` parameter shall
+       * not be changed by the rtems_interrupt_is_pending() call.
        */
       memset( &pending, 0xa5, sizeof( pending ) );
       T_eq_mem( &ctx->pending_obj, &pending, sizeof( pending ) );
@@ -533,7 +532,7 @@ static void RtemsIntrReqIsPending_Action( RtemsIntrReqIsPending_Context *ctx )
 static const RtemsIntrReqIsPending_Entry
 RtemsIntrReqIsPending_Entries[] = {
   { 0, 0, 0, 0, RtemsIntrReqIsPending_Post_Status_InvAddr,
-    RtemsIntrReqIsPending_Post_IsPending_Nop },
+    RtemsIntrReqIsPending_Post_IsPending_NA },
   { 1, 0, 0, 0, RtemsIntrReqIsPending_Post_Status_NA,
     RtemsIntrReqIsPending_Post_IsPending_NA },
   { 0, 0, 0, 0, RtemsIntrReqIsPending_Post_Status_Ok,
@@ -543,7 +542,7 @@ RtemsIntrReqIsPending_Entries[] = {
   { 0, 0, 0, 1, RtemsIntrReqIsPending_Post_Status_InvId,
     RtemsIntrReqIsPending_Post_IsPending_Nop },
   { 0, 0, 0, 1, RtemsIntrReqIsPending_Post_Status_InvAddr,
-    RtemsIntrReqIsPending_Post_IsPending_Nop }
+    RtemsIntrReqIsPending_Post_IsPending_NA }
 };
 
 static const uint8_t

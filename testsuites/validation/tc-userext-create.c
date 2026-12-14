@@ -459,9 +459,9 @@ static void RtemsUserextReqCreate_Post_IdVar_Check(
   switch ( state ) {
     case RtemsUserextReqCreate_Post_IdVar_Set: {
       /*
-       * The value of the object referenced by the `extension_table` parameter
-       * shall be set to the object identifier of the created extension set
-       * after the return of the rtems_extension_create() call.
+       * The value of the object referenced by the `id` parameter shall be set
+       * to the object identifier of the created extension set after the return
+       * of the rtems_extension_create() call.
        */
       T_eq_ptr( ctx->id, &ctx->id_value );
       T_ne_u32( ctx->id_value, INVALID_ID );
@@ -470,9 +470,8 @@ static void RtemsUserextReqCreate_Post_IdVar_Check(
 
     case RtemsUserextReqCreate_Post_IdVar_Nop: {
       /*
-       * Objects referenced by the `extension_table` parameter in past calls to
-       * rtems_extension_create() shall not be accessed by the
-       * rtems_extension_create() call.
+       * The value of the object referenced by the `id` parameter shall not be
+       * changed by the rtems_extension_create() call.
        */
       T_eq_u32( ctx->id_value, INVALID_ID );
       break;
@@ -521,23 +520,29 @@ static void RtemsUserextReqCreate_Cleanup( RtemsUserextReqCreate_Context *ctx )
 
 static const RtemsUserextReqCreate_Entry
 RtemsUserextReqCreate_Entries[] = {
+  { 0, 0, 0, 0, 0, RtemsUserextReqCreate_Post_Status_InvAddr,
+    RtemsUserextReqCreate_Post_Name_Invalid,
+    RtemsUserextReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, 0, RtemsUserextReqCreate_Post_Status_InvName,
     RtemsUserextReqCreate_Post_Name_Invalid,
     RtemsUserextReqCreate_Post_IdVar_Nop },
-  { 0, 0, 0, 0, 0, RtemsUserextReqCreate_Post_Status_InvAddr,
+  { 0, 0, 0, 0, 0, RtemsUserextReqCreate_Post_Status_InvName,
     RtemsUserextReqCreate_Post_Name_Invalid,
-    RtemsUserextReqCreate_Post_IdVar_Nop },
+    RtemsUserextReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, 0, RtemsUserextReqCreate_Post_Status_Ok,
     RtemsUserextReqCreate_Post_Name_Valid, RtemsUserextReqCreate_Post_IdVar_Set },
   { 0, 0, 0, 0, 0, RtemsUserextReqCreate_Post_Status_TooMany,
+    RtemsUserextReqCreate_Post_Name_Invalid,
+    RtemsUserextReqCreate_Post_IdVar_Nop },
+  { 0, 0, 0, 0, 0, RtemsUserextReqCreate_Post_Status_InvAddr,
     RtemsUserextReqCreate_Post_Name_Invalid,
     RtemsUserextReqCreate_Post_IdVar_Nop }
 };
 
 static const uint8_t
 RtemsUserextReqCreate_Map[] = {
-  2, 3, 2, 3, 2, 3, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  3, 4, 3, 4, 3, 4, 3, 4, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 };
 
 /* clang-format on */

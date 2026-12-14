@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -364,10 +364,11 @@ static void RtemsTaskReqGetPriority_Post_PriorityObj_Check(
   switch ( state ) {
     case RtemsTaskReqGetPriority_Post_PriorityObj_Set: {
       /*
-       * The value of the object referenced by the `scheduler_id` parameter
-       * shall be set to the object identifier of the home scheduler of the
-       * task specified by the `task_id` parameter at some point during the
-       * call after the return of the rtems_task_get_priority() call.
+       * The value of the object referenced by the `priority` parameter shall
+       * be set to the current priority of the task specified by the `task_id`
+       * parameter with respect to the scheduler specified by the
+       * `scheduler_id` parameter at some point during the call after the
+       * return of the rtems_task_get_priority() call.
        */
       T_eq_u32( ctx->priority_obj, PRIO_DEFAULT );
       break;
@@ -375,9 +376,8 @@ static void RtemsTaskReqGetPriority_Post_PriorityObj_Check(
 
     case RtemsTaskReqGetPriority_Post_PriorityObj_Nop: {
       /*
-       * Objects referenced by the `scheduler_id` parameter in past calls to
-       * rtems_task_get_priority() shall not be accessed by the
-       * rtems_task_get_priority() call.
+       * The value of the object referenced by the `priority` parameter shall
+       * not be changed by the rtems_task_get_priority() call.
        */
       T_eq_u32( ctx->priority_obj, PRIO_INVALID );
       break;
@@ -439,11 +439,11 @@ RtemsTaskReqGetPriority_Entries[] = {
   { 0, 0, 0, 1, 0, RtemsTaskReqGetPriority_Post_Status_InvId,
     RtemsTaskReqGetPriority_Post_PriorityObj_Nop },
   { 0, 0, 0, 1, 0, RtemsTaskReqGetPriority_Post_Status_InvAddr,
-    RtemsTaskReqGetPriority_Post_PriorityObj_Nop },
+    RtemsTaskReqGetPriority_Post_PriorityObj_NA },
   { 0, 0, 0, 0, 0, RtemsTaskReqGetPriority_Post_Status_Ok,
     RtemsTaskReqGetPriority_Post_PriorityObj_Set },
   { 0, 0, 0, 0, 0, RtemsTaskReqGetPriority_Post_Status_InvAddr,
-    RtemsTaskReqGetPriority_Post_PriorityObj_Nop },
+    RtemsTaskReqGetPriority_Post_PriorityObj_NA },
 #if defined(RTEMS_SMP)
   { 0, 0, 0, 0, 0, RtemsTaskReqGetPriority_Post_Status_NotDef,
     RtemsTaskReqGetPriority_Post_PriorityObj_Nop },
@@ -453,7 +453,7 @@ RtemsTaskReqGetPriority_Entries[] = {
 #endif
 #if defined(RTEMS_SMP)
   { 0, 0, 0, 0, 0, RtemsTaskReqGetPriority_Post_Status_InvAddr,
-    RtemsTaskReqGetPriority_Post_PriorityObj_Nop }
+    RtemsTaskReqGetPriority_Post_PriorityObj_NA }
 #else
   { 1, 0, 0, 0, 0, RtemsTaskReqGetPriority_Post_Status_NA,
     RtemsTaskReqGetPriority_Post_PriorityObj_NA }

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -279,9 +279,8 @@ static void RtemsSchedulerReqGetMaximumPriority_Post_PrioObj_Check(
 
     case RtemsSchedulerReqGetMaximumPriority_Post_PrioObj_Nop: {
       /*
-       * Objects referenced by the `priority` parameter in past calls to
-       * rtems_scheduler_get_maximum_priority() shall not be accessed by the
-       * rtems_scheduler_get_maximum_priority() call.
+       * The value of the object referenced by the `priority` parameter shall
+       * not be changed by the rtems_scheduler_get_maximum_priority() call.
        */
       T_eq_u32( ctx->priority_obj, PRIO_INVALID );
       break;
@@ -330,7 +329,7 @@ static void RtemsSchedulerReqGetMaximumPriority_Action(
 static const RtemsSchedulerReqGetMaximumPriority_Entry
 RtemsSchedulerReqGetMaximumPriority_Entries[] = {
   { 0, 0, 0, RtemsSchedulerReqGetMaximumPriority_Post_Status_InvAddr,
-    RtemsSchedulerReqGetMaximumPriority_Post_PrioObj_Nop },
+    RtemsSchedulerReqGetMaximumPriority_Post_PrioObj_NA },
   { 0, 0, 0, RtemsSchedulerReqGetMaximumPriority_Post_Status_InvId,
     RtemsSchedulerReqGetMaximumPriority_Post_PrioObj_Nop },
   { 0, 0, 0, RtemsSchedulerReqGetMaximumPriority_Post_Status_Ok,

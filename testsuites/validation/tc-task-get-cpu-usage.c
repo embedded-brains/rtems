@@ -536,8 +536,8 @@ static void RtemsTaskReqGetCpuUsage_Post_Time_Check(
 
     case RtemsTaskReqGetCpuUsage_Post_Time_Nop: {
       /*
-       * The object referenced by the `ts` parameter shall not be modified by
-       * the rtems_task_get_cpu_usage() call.
+       * The value of the object referenced by the `ts` parameter shall not be
+       * changed by the rtems_task_get_cpu_usage() call.
        */
       T_eq_i64( (int64_t) ctx->ts_obj.tv_sec, -1 );
       T_eq_long( ctx->ts_obj.tv_nsec, -1 );
@@ -623,7 +623,7 @@ static void RtemsTaskReqGetCpuUsage_Cleanup(
 static const RtemsTaskReqGetCpuUsage_Entry
 RtemsTaskReqGetCpuUsage_Entries[] = {
   { 0, 0, 0, 0, 0, 0, RtemsTaskReqGetCpuUsage_Post_Status_InvAddr,
-    RtemsTaskReqGetCpuUsage_Post_Time_Nop },
+    RtemsTaskReqGetCpuUsage_Post_Time_NA },
   { 1, 0, 0, 0, 0, 0, RtemsTaskReqGetCpuUsage_Post_Status_NA,
     RtemsTaskReqGetCpuUsage_Post_Time_NA },
   { 0, 0, 0, 0, 0, 0, RtemsTaskReqGetCpuUsage_Post_Status_InvId,

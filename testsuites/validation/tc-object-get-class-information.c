@@ -980,7 +980,8 @@ static void RtemsObjectReqGetClassInformation_Post_Ids_Check(
     case RtemsObjectReqGetClassInformation_Post_Ids_Nop: {
       /*
        * The minimum_id and maximum_id members of the object referenced by the
-       * `info` parameter shall be unchanged.
+       * `info` parameter shall not be changed by the
+       * rtems_object_get_class_information() call.
        */
       T_eq_u32( ctx->info_obj.minimum_id, 0xffffffff );
       T_eq_u32( ctx->info_obj.maximum_id, 0xffffffff );
@@ -1010,7 +1011,7 @@ static void RtemsObjectReqGetClassInformation_Post_Maximum_Check(
     case RtemsObjectReqGetClassInformation_Post_Maximum_Nop: {
       /*
        * The maximum member of the object referenced by the `info` parameter
-       * shall be unchanged.
+       * shall not be changed by the rtems_object_get_class_information() call.
        */
       T_eq_u32( ctx->info_obj.maximum, 0xffffffff );
       break;
@@ -1048,7 +1049,8 @@ static void RtemsObjectReqGetClassInformation_Post_AutoExtend_Check(
     case RtemsObjectReqGetClassInformation_Post_AutoExtend_Nop: {
       /*
        * The auto_extend member of the object referenced by the `info`
-       * parameter shall be unchanged.
+       * parameter shall not be changed by the
+       * rtems_object_get_class_information() call.
        */
       T_eq_u8( *(uint8_t *) &ctx->info_obj.auto_extend, 0xff );
       break;
@@ -1078,7 +1080,8 @@ static void RtemsObjectReqGetClassInformation_Post_Unallocated_Check(
     case RtemsObjectReqGetClassInformation_Post_Unallocated_Nop: {
       /*
        * The unallocated member of the object referenced by the `info`
-       * parameter shall be unchanged.
+       * parameter shall not be changed by the
+       * rtems_object_get_class_information() call.
        */
       T_eq_u32( ctx->info_obj.unallocated, 0xffffffff );
       break;
@@ -1172,10 +1175,10 @@ static void RtemsObjectReqGetClassInformation_Cleanup(
 static const RtemsObjectReqGetClassInformation_Entry
 RtemsObjectReqGetClassInformation_Entries[] = {
   { 0, 0, 0, 0, 1, 1, RtemsObjectReqGetClassInformation_Post_Status_InvAddr,
-    RtemsObjectReqGetClassInformation_Post_Ids_Nop,
-    RtemsObjectReqGetClassInformation_Post_Maximum_Nop,
-    RtemsObjectReqGetClassInformation_Post_AutoExtend_Nop,
-    RtemsObjectReqGetClassInformation_Post_Unallocated_Nop },
+    RtemsObjectReqGetClassInformation_Post_Ids_NA,
+    RtemsObjectReqGetClassInformation_Post_Maximum_NA,
+    RtemsObjectReqGetClassInformation_Post_AutoExtend_NA,
+    RtemsObjectReqGetClassInformation_Post_Unallocated_NA },
   { 0, 0, 0, 0, 1, 1, RtemsObjectReqGetClassInformation_Post_Status_InvNum,
     RtemsObjectReqGetClassInformation_Post_Ids_Nop,
     RtemsObjectReqGetClassInformation_Post_Maximum_Nop,

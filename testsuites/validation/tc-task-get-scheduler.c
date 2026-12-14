@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -265,9 +265,8 @@ static void RtemsTaskReqGetScheduler_Post_SchedulerIDObj_Check(
 
     case RtemsTaskReqGetScheduler_Post_SchedulerIDObj_Nop: {
       /*
-       * Objects referenced by the `scheduler_id` parameter in past calls to
-       * rtems_task_get_scheduler() shall not be accessed by the
-       * rtems_task_get_scheduler() call.
+       * The value of the object referenced by the `scheduler_id` parameter
+       * shall not be changed by the rtems_task_get_scheduler() call.
        */
       T_eq_u32( ctx->scheduler_id_obj, INVALID_ID );
       break;
@@ -297,7 +296,7 @@ static void RtemsTaskReqGetScheduler_Action(
 static const RtemsTaskReqGetScheduler_Entry
 RtemsTaskReqGetScheduler_Entries[] = {
   { 0, 0, 0, RtemsTaskReqGetScheduler_Post_Status_InvAddr,
-    RtemsTaskReqGetScheduler_Post_SchedulerIDObj_Nop },
+    RtemsTaskReqGetScheduler_Post_SchedulerIDObj_NA },
   { 0, 0, 0, RtemsTaskReqGetScheduler_Post_Status_InvId,
     RtemsTaskReqGetScheduler_Post_SchedulerIDObj_Nop },
   { 0, 0, 0, RtemsTaskReqGetScheduler_Post_Status_Ok,

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -707,9 +707,8 @@ static void RtemsSemReqSetPriority_Post_OldPrioVar_Check(
 
     case RtemsSemReqSetPriority_Post_OldPrioVar_Nop: {
       /*
-       * Objects referenced by the `old_priority` parameter in past calls to
-       * rtems_semaphore_set_priority() shall not be accessed by the
-       * rtems_semaphore_set_priority() call.
+       * The value of the object referenced by the `old_priority` parameter
+       * shall not be changed by the rtems_semaphore_set_priority() call.
        */
       T_eq_u32( ctx->old_priority_value, PRIO_INVALID );
       break;
@@ -822,7 +821,7 @@ RtemsSemReqSetPriority_Entries[] = {
   { 0, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_InvAddr,
     RtemsSemReqSetPriority_Post_OwnerPrio_NA,
     RtemsSemReqSetPriority_Post_SemPrio_Nop,
-    RtemsSemReqSetPriority_Post_OldPrioVar_Nop },
+    RtemsSemReqSetPriority_Post_OldPrioVar_NA },
   { 0, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_InvId,
     RtemsSemReqSetPriority_Post_OwnerPrio_NA,
     RtemsSemReqSetPriority_Post_SemPrio_Nop,
@@ -831,7 +830,7 @@ RtemsSemReqSetPriority_Entries[] = {
   { 0, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_InvAddr,
     RtemsSemReqSetPriority_Post_OwnerPrio_NA,
     RtemsSemReqSetPriority_Post_SemPrio_Nop,
-    RtemsSemReqSetPriority_Post_OldPrioVar_Nop },
+    RtemsSemReqSetPriority_Post_OldPrioVar_NA },
 #else
   { 1, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_NA,
     RtemsSemReqSetPriority_Post_OwnerPrio_NA,
@@ -852,7 +851,7 @@ RtemsSemReqSetPriority_Entries[] = {
   { 0, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_InvAddr,
     RtemsSemReqSetPriority_Post_OwnerPrio_Nop,
     RtemsSemReqSetPriority_Post_SemPrio_Nop,
-    RtemsSemReqSetPriority_Post_OldPrioVar_Nop },
+    RtemsSemReqSetPriority_Post_OldPrioVar_NA },
 #if defined(RTEMS_SMP)
   { 0, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_NotDef,
     RtemsSemReqSetPriority_Post_OwnerPrio_NA,
@@ -891,7 +890,7 @@ RtemsSemReqSetPriority_Entries[] = {
   { 0, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_InvAddr,
     RtemsSemReqSetPriority_Post_OwnerPrio_Nop,
     RtemsSemReqSetPriority_Post_SemPrio_Nop,
-    RtemsSemReqSetPriority_Post_OldPrioVar_Nop },
+    RtemsSemReqSetPriority_Post_OldPrioVar_NA },
 #else
   { 1, 0, 0, 0, 0, 0, RtemsSemReqSetPriority_Post_Status_NA,
     RtemsSemReqSetPriority_Post_OwnerPrio_NA,

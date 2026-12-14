@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -343,9 +343,8 @@ static void RtemsBarrierReqRelease_Post_ReleasedVar_Check(
 
     case RtemsBarrierReqRelease_Post_ReleasedVar_Nop: {
       /*
-       * Objects referenced by the `released` parameter in past calls to
-       * rtems_barrier_release() shall not be accessed by the
-       * rtems_barrier_release() call.
+       * The value of the object referenced by the `released` parameter shall
+       * not be changed by the rtems_barrier_release() call.
        */
       T_eq_u32( ctx->released_value, RELEASED_INVALID_VALUE );
       break;
@@ -437,7 +436,7 @@ RtemsBarrierReqRelease_Entries[] = {
   { 0, 0, 0, 0, RtemsBarrierReqRelease_Post_Status_Ok,
     RtemsBarrierReqRelease_Post_ReleasedVar_Set },
   { 0, 0, 0, 1, RtemsBarrierReqRelease_Post_Status_InvAddr,
-    RtemsBarrierReqRelease_Post_ReleasedVar_Nop },
+    RtemsBarrierReqRelease_Post_ReleasedVar_NA },
   { 0, 0, 0, 1, RtemsBarrierReqRelease_Post_Status_InvId,
     RtemsBarrierReqRelease_Post_ReleasedVar_Nop }
 };

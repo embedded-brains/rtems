@@ -342,9 +342,8 @@ static void RtemsSchedulerReqIdentByProcessor_Post_IdVar_Check(
 
     case RtemsSchedulerReqIdentByProcessor_Post_IdVar_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_scheduler_ident_by_processor() shall not be accessed by the
-       * rtems_scheduler_ident_by_processor() call.
+       * The value of the object referenced by the `id` parameter shall not be
+       * changed by the rtems_scheduler_ident_by_processor() call.
        */
       T_eq_u32( ctx->id_value, INVALID_ID );
       break;
@@ -420,11 +419,11 @@ RtemsSchedulerReqIdentByProcessor_Entries[] = {
   { 0, 1, 0, 0, RtemsSchedulerReqIdentByProcessor_Post_Status_InvName,
     RtemsSchedulerReqIdentByProcessor_Post_IdVar_Nop },
   { 0, 1, 0, 0, RtemsSchedulerReqIdentByProcessor_Post_Status_InvAddr,
-    RtemsSchedulerReqIdentByProcessor_Post_IdVar_Nop },
+    RtemsSchedulerReqIdentByProcessor_Post_IdVar_NA },
   { 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessor_Post_Status_Ok,
     RtemsSchedulerReqIdentByProcessor_Post_IdVar_Set },
   { 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessor_Post_Status_InvAddr,
-    RtemsSchedulerReqIdentByProcessor_Post_IdVar_Nop },
+    RtemsSchedulerReqIdentByProcessor_Post_IdVar_NA },
 #if defined(RTEMS_SMP)
   { 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessor_Post_Status_IncStat,
     RtemsSchedulerReqIdentByProcessor_Post_IdVar_Nop },
@@ -434,7 +433,7 @@ RtemsSchedulerReqIdentByProcessor_Entries[] = {
 #endif
 #if defined(RTEMS_SMP)
   { 0, 0, 0, 0, RtemsSchedulerReqIdentByProcessor_Post_Status_InvAddr,
-    RtemsSchedulerReqIdentByProcessor_Post_IdVar_Nop }
+    RtemsSchedulerReqIdentByProcessor_Post_IdVar_NA }
 #else
   { 1, 0, 0, 0, RtemsSchedulerReqIdentByProcessor_Post_Status_NA,
     RtemsSchedulerReqIdentByProcessor_Post_IdVar_NA }

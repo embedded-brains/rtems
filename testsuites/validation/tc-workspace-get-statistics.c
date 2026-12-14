@@ -70,7 +70,6 @@ typedef enum {
 
 typedef enum {
   RtemsWorkspaceReqGetStatistics_Post_StatsVar_Set,
-  RtemsWorkspaceReqGetStatistics_Post_StatsVar_Nop,
   RtemsWorkspaceReqGetStatistics_Post_StatsVar_NA
 } RtemsWorkspaceReqGetStatistics_Post_StatsVar;
 
@@ -78,7 +77,7 @@ typedef struct {
   uint8_t Skip : 1;
   uint8_t Pre_Stats_NA : 1;
   uint8_t Post_Status : 2;
-  uint8_t Post_StatsVar : 2;
+  uint8_t Post_StatsVar : 1;
 } RtemsWorkspaceReqGetStatistics_Entry;
 
 /**
@@ -236,16 +235,6 @@ static void RtemsWorkspaceReqGetStatistics_Post_StatsVar_Check(
       break;
     }
 
-    case RtemsWorkspaceReqGetStatistics_Post_StatsVar_Nop: {
-      /*
-       * Objects referenced by the `stats` parameter in past calls to
-       * rtems_workspace_get_statistics() shall not be accessed by the
-       * rtems_workspace_get_statistics() call.
-       */
-      T_eq_u32( ctx->stats.allocs, UINT32_MAX );
-      break;
-    }
-
     case RtemsWorkspaceReqGetStatistics_Post_StatsVar_NA:
       break;
   }
@@ -317,7 +306,7 @@ RtemsWorkspaceReqGetStatistics_Entries[] = {
   { 0, 0, RtemsWorkspaceReqGetStatistics_Post_Status_Ok,
     RtemsWorkspaceReqGetStatistics_Post_StatsVar_Set },
   { 0, 0, RtemsWorkspaceReqGetStatistics_Post_Status_Error,
-    RtemsWorkspaceReqGetStatistics_Post_StatsVar_Nop }
+    RtemsWorkspaceReqGetStatistics_Post_StatsVar_NA }
 };
 
 static const uint8_t

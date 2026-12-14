@@ -771,7 +771,7 @@ static void RtemsTimerReqFireWhen_Post_Context_Check(
 
     case RtemsTimerReqFireWhen_Post_Context_Nop: {
       /*
-       * The context of the timer shall not be modified by the
+       * The context of the timer shall not be changed by the
        * rtems_timer_fire_when() call.
        */
       T_eq_int( class, ctx->pre_class );
@@ -821,7 +821,7 @@ static void RtemsTimerReqFireWhen_Post_Clock_Check(
 
     case RtemsTimerReqFireWhen_Post_Clock_Nop: {
       /*
-       * The clock of the timer shall not be modified by the
+       * The clock of the timer shall not be changed by the
        * rtems_timer_fire_when() call.
        */
       T_eq_int( class, ctx->pre_class );
@@ -850,7 +850,7 @@ static void RtemsTimerReqFireWhen_Post_State_Check(
 
     case RtemsTimerReqFireWhen_Post_State_Nop: {
       /*
-       * The state of the timer shall not be modified by the
+       * The state of the timer shall not be changed by the
        * rtems_timer_fire_when() call.
        */
       T_eq_int( ctx->post_state, ctx->pre_state );
@@ -883,7 +883,7 @@ static void RtemsTimerReqFireWhen_Post_Expire_Check(
 
     case RtemsTimerReqFireWhen_Post_Expire_Nop: {
       /*
-       * The time point at which the timer fires shall not be modified by the
+       * The time point at which the timer fires shall not be changed by the
        * rtems_timer_fire_when() call.
        */
       /*
@@ -919,7 +919,7 @@ static void RtemsTimerReqFireWhen_Post_Routine_Check(
 
     case RtemsTimerReqFireWhen_Post_Routine_Nop: {
       /*
-       * The Timer Service Routine of the timer shall not be modified by the
+       * The Timer Service Routine of the timer shall not be changed by the
        * rtems_timer_fire_when() call.
        */
       T_eq_ptr(
@@ -952,7 +952,7 @@ static void RtemsTimerReqFireWhen_Post_UserData_Check(
     case RtemsTimerReqFireWhen_Post_UserData_Nop: {
       /*
        * The user data of the Timer Service Routine of the timer shall not be
-       * modified by the rtems_timer_fire_when() call.
+       * changed by the rtems_timer_fire_when() call.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.user_data,

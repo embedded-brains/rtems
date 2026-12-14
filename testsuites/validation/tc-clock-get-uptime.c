@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -63,7 +63,6 @@ typedef enum {
 
 typedef enum {
   RtemsClockReqGetUptime_Post_Uptime_Set,
-  RtemsClockReqGetUptime_Post_Uptime_Unchanged,
   RtemsClockReqGetUptime_Post_Uptime_NA
 } RtemsClockReqGetUptime_Post_Uptime;
 
@@ -71,7 +70,7 @@ typedef struct {
   uint8_t Skip : 1;
   uint8_t Pre_Uptime_NA : 1;
   uint8_t Post_Status : 2;
-  uint8_t Post_Uptime : 2;
+  uint8_t Post_Uptime : 1;
 } RtemsClockReqGetUptime_Entry;
 
 /**
@@ -201,16 +200,6 @@ static void RtemsClockReqGetUptime_Post_Uptime_Check(
       break;
     }
 
-    case RtemsClockReqGetUptime_Post_Uptime_Unchanged: {
-      /*
-       * Objects referenced by the `uptime` parameter in calls to
-       * rtems_clock_get_uptime() shall not be modified by the
-       * rtems_clock_get_uptime() call.
-       */
-      T_null( ctx->uptime );
-      break;
-    }
-
     case RtemsClockReqGetUptime_Post_Uptime_NA:
       break;
   }
@@ -245,7 +234,7 @@ RtemsClockReqGetUptime_Entries[] = {
   { 0, 0, RtemsClockReqGetUptime_Post_Status_Ok,
     RtemsClockReqGetUptime_Post_Uptime_Set },
   { 0, 0, RtemsClockReqGetUptime_Post_Status_InvAddr,
-    RtemsClockReqGetUptime_Post_Uptime_Unchanged }
+    RtemsClockReqGetUptime_Post_Uptime_NA }
 };
 
 static const uint8_t

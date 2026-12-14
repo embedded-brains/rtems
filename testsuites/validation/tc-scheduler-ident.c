@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -265,9 +265,8 @@ static void RtemsSchedulerReqIdent_Post_IdVar_Check(
 
     case RtemsSchedulerReqIdent_Post_IdVar_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_scheduler_ident() shall not be accessed by the
-       * rtems_scheduler_ident() call.
+       * The value of the object referenced by the `id` parameter shall not be
+       * changed by the rtems_scheduler_ident() call.
        */
       T_eq_u32( ctx->id_value, INVALID_ID );
       break;
@@ -297,7 +296,7 @@ static void RtemsSchedulerReqIdent_Action(
 static const RtemsSchedulerReqIdent_Entry
 RtemsSchedulerReqIdent_Entries[] = {
   { 0, 0, 0, RtemsSchedulerReqIdent_Post_Status_InvAddr,
-    RtemsSchedulerReqIdent_Post_IdVar_Nop },
+    RtemsSchedulerReqIdent_Post_IdVar_NA },
   { 0, 0, 0, RtemsSchedulerReqIdent_Post_Status_InvName,
     RtemsSchedulerReqIdent_Post_IdVar_Nop },
   { 0, 0, 0, RtemsSchedulerReqIdent_Post_Status_Ok,

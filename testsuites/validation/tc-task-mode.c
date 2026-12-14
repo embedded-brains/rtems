@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -1025,9 +1025,8 @@ static void RtemsTaskReqMode_Post_PMVar_Check(
 
     case RtemsTaskReqMode_Post_PMVar_Nop: {
       /*
-       * Objects referenced by the `previous_mode_set` parameter in past calls
-       * to rtems_task_mode() shall not be accessed by the rtems_task_mode()
-       * call.
+       * The value of the object referenced by the `previous_mode_set`
+       * parameter shall not be changed by the rtems_task_mode() call.
        */
       T_eq_u32( ctx->previous_mode_set_value, INVALID_MODE );
       break;
@@ -1179,7 +1178,7 @@ RtemsTaskReqMode_Entries[] = {
     RtemsTaskReqMode_Post_Mode_NA },
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     RtemsTaskReqMode_Post_Status_InvAddr, RtemsTaskReqMode_Post_Preempt_No,
-    RtemsTaskReqMode_Post_ASR_No, RtemsTaskReqMode_Post_PMVar_Nop,
+    RtemsTaskReqMode_Post_ASR_No, RtemsTaskReqMode_Post_PMVar_NA,
     RtemsTaskReqMode_Post_Mode_Nop },
 #if CPU_ENABLE_ROBUST_THREAD_DISPATCH == TRUE
   { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -1189,7 +1188,7 @@ RtemsTaskReqMode_Entries[] = {
 #else
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     RtemsTaskReqMode_Post_Status_InvAddr, RtemsTaskReqMode_Post_Preempt_No,
-    RtemsTaskReqMode_Post_ASR_No, RtemsTaskReqMode_Post_PMVar_Nop,
+    RtemsTaskReqMode_Post_ASR_No, RtemsTaskReqMode_Post_PMVar_NA,
     RtemsTaskReqMode_Post_Mode_Nop },
 #endif
 #if CPU_ENABLE_ROBUST_THREAD_DISPATCH == TRUE

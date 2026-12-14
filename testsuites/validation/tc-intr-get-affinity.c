@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -464,9 +464,8 @@ static void RtemsIntrReqGetAffinity_Post_CPUSetObj_Check(
 
     case RtemsIntrReqGetAffinity_Post_CPUSetObj_Nop: {
       /*
-       * Objects referenced by the `affinity` parameter in past calls to
-       * rtems_interrupt_get_affinity() shall not be accessed by the
-       * rtems_interrupt_get_affinity() call.
+       * The value of the object referenced by the `affinity` parameter shall
+       * not be changed by the rtems_interrupt_get_affinity() call.
        */
       /*
        * Validation done by CheckGetAffinity() for each interrupt vector and in
@@ -564,13 +563,13 @@ static void RtemsIntrReqGetAffinity_Action(
 static const RtemsIntrReqGetAffinity_Entry
 RtemsIntrReqGetAffinity_Entries[] = {
   { 0, 0, 0, 0, 0, RtemsIntrReqGetAffinity_Post_Status_InvAddr,
-    RtemsIntrReqGetAffinity_Post_CPUSetObj_Nop },
+    RtemsIntrReqGetAffinity_Post_CPUSetObj_NA },
   { 1, 0, 0, 0, 0, RtemsIntrReqGetAffinity_Post_Status_NA,
     RtemsIntrReqGetAffinity_Post_CPUSetObj_NA },
   { 0, 0, 0, 0, 1, RtemsIntrReqGetAffinity_Post_Status_InvId,
     RtemsIntrReqGetAffinity_Post_CPUSetObj_Zero },
   { 0, 0, 0, 0, 1, RtemsIntrReqGetAffinity_Post_Status_InvAddr,
-    RtemsIntrReqGetAffinity_Post_CPUSetObj_Nop },
+    RtemsIntrReqGetAffinity_Post_CPUSetObj_NA },
   { 0, 0, 0, 0, 0, RtemsIntrReqGetAffinity_Post_Status_Unsat,
     RtemsIntrReqGetAffinity_Post_CPUSetObj_Zero },
   { 0, 0, 0, 0, 0, RtemsIntrReqGetAffinity_Post_Status_InvSize,
