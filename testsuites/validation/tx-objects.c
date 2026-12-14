@@ -332,18 +332,40 @@ bool TxObjectsIsFreed( const Objects_Information *info, Objects_Id id )
 
 uint64_t TxObjectsGetAllocatedSize( void )
 {
+  return TxObjectsGetWorkspaceAllocatedSize() +
+         TxObjectsGetHeapAllocatedSize();
+}
+
+uint64_t TxObjectsGetWorkspaceAllocatedSize( void )
+{
   rtems_heap_statistics workspace;
-  rtems_heap_statistics malloc_heap;
   bool                  ok;
-  int                   eno;
 
   ok = rtems_workspace_get_statistics( &workspace );
   T_quiet_true( ok );
+
+  return workspace.lifetime_allocated - workspace.lifetime_freed;
+}
+
+uint64_t TxObjectsGetHeapAllocatedSize( void )
+{
+  rtems_heap_statistics malloc_heap;
+  int                   eno;
+
   eno = malloc_get_statistics( &malloc_heap );
   T_quiet_eq_int( eno, 0 );
 
-  return workspace.lifetime_allocated - workspace.lifetime_freed +
-         malloc_heap.lifetime_allocated - malloc_heap.lifetime_freed;
+  return malloc_heap.lifetime_allocated - malloc_heap.lifetime_freed;
+}
+
+uintptr_t TxObjectsGetWorkspaceLargestFreeSize( void )
+{
+  Heap_Statistics stats;
+  uintptr_t       largest_free_size;
+
+  _Workspace_Get_statistics( &stats, &largest_free_size );
+
+  return largest_free_size;
 }
 
 size_t TxObjectsCountFreeHeads( void )

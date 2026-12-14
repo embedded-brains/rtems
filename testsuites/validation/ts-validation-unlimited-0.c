@@ -48,7 +48,9 @@
  *
  * The application configuration of the test suite defines the maximum number
  * of objects of each Classic API object class which supports the unlimited
- * mode through rtems_resource_unlimited().
+ * mode through rtems_resource_unlimited(). The value of
+ * CONFIGURE_MESSAGE_BUFFER_MEMORY leaves the RTEMS Workspace room for an
+ * allocation block of each object class.
  *
  * @{
  */
@@ -60,6 +62,8 @@ const char rtems_test_name[] = "TestsuitesValidationUnlimited0";
 #define CONFIGURE_APPLICATION_DOES_NOT_NEED_CLOCK_DRIVER
 
 #define TEST_UNLIMITED_OBJECTS
+
+#define CONFIGURE_MESSAGE_BUFFER_MEMORY ( 64 * 1024 )
 
 #include "ts-default.h"
 
