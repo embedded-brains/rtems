@@ -535,6 +535,65 @@ archive-patches:
      
      
   type: inline
+- enabled-by: true
+  patch: |
+    From: Sebastian Huber <sebastian.huber@embedded-brains.de>
+    Date: Mon, 14 Dec 2026 13:30:00 +0100
+    Subject: sim/ppc: Raise the FP exceptions of host operations
+
+    The arithmetic instructions such as fadd, fmul and fdiv compute with
+    host floating-point operations.  The FPSCR got no inexact, overflow,
+    underflow or zero divide exception from them.  A program which tested
+    for example FE_INEXACT after 0.1 * 0.1 found the flag clear.
+
+    Clear the host exceptions in FPSCR_BEGIN.  In FPSCR_END, set the sticky
+    FPSCR bit and FX for each exception which the host raised.
+
+    Assisted-by: Claude:claude-opus-5-5 claude-code
+    Signed-off-by: Sebastian Huber <sebastian.huber@embedded-brains.de>
+    ---
+     sim/ppc/idecode_expression.h | 16 +++++++++++++++-
+     1 file changed, 15 insertions(+), 1 deletion(-)
+
+    diff --git a/sim/ppc/idecode_expression.h b/sim/ppc/idecode_expression.h
+    index bcfcd3d..96c81c5 100644
+    --- a/sim/ppc/idecode_expression.h
+    +++ b/sim/ppc/idecode_expression.h
+    @@ -18,6 +18,7 @@
+         */
+     
+     #include "ansidecl.h"
+    +#include <fenv.h>
+     
+     /* Additional, and optional expressions.  */
+     #ifdef WITH_ALTIVEC
+    @@ -314,11 +315,24 @@ do { \
+     
+     /* some FPSCR update macros. */
+     
+    +/* Set the sticky FPSCR bit if the host raised the exception. */
+    +#define FPSCR_RAISE(BIT, EXCEPT) \
+    +do { \
+    +  if (fetestexcept(EXCEPT) && !(FPSCR & (BIT))) \
+    +    FPSCR |= (BIT) | fpscr_fx; \
+    +} while (0)
+    +
+     #define FPSCR_BEGIN \
+     { \
+    -  fpscreg old_fpscr ATTRIBUTE_UNUSED = FPSCR
+    +  fpscreg old_fpscr ATTRIBUTE_UNUSED = FPSCR; \
+    +  feclearexcept(FE_ALL_EXCEPT)
+     
+     #define FPSCR_END(Rc) { \
+    +  /* the arithmetic instructions compute with host operations */ \
+    +  FPSCR_RAISE(fpscr_ox, FE_OVERFLOW); \
+    +  FPSCR_RAISE(fpscr_ux, FE_UNDERFLOW); \
+    +  FPSCR_RAISE(fpscr_zx, FE_DIVBYZERO); \
+    +  FPSCR_RAISE(fpscr_xx, FE_INEXACT); \
+       /* always update VX */ \
+       if ((FPSCR & fpscr_vx_bits)) \
+         FPSCR |= fpscr_vx; \
+  type: inline
 archive-url:
 - https://ftp.gwdg.de/pub/gnu/ftp/gnu/gdb/gdb-17.1.tar.xz
 - https://ftp.gnu.org/gnu/gdb/gdb-17.1.tar.xz
