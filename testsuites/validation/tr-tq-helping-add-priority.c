@@ -402,6 +402,22 @@ static const rtems_tcb *GetTCB( const Context *ctx, TQWorkerKind worker )
   return ctx->tq_ctx->worker_tcb[ worker ];
 }
 
+/*
+ * A restart of a worker which executes on no processor takes effect when the
+ * worker runs.  The restart clears the pending events of the worker.  The
+ * worker then blocks in its receive of events again.
+ */
+static void WaitForRestart( const Context *ctx, TQWorkerKind worker )
+{
+  while (
+    ( _Thread_Wait_flags_get_acquire( GetTCB( ctx, worker ) ) &
+      THREAD_WAIT_MASK ) !=
+    ( THREAD_WAIT_CLASS_EVENT | THREAD_WAIT_STATE_BLOCKED )
+  ) {
+    /* Wait */
+  }
+}
+
 #if defined( RTEMS_SMP )
 static void Setup( Context *ctx )
 {
@@ -816,6 +832,7 @@ static void ScoreTqReqHelpingAddPriority_Action(
     (rtems_task_argument) ctx->tq_ctx
   );
   T_rsc_success( sc );
+  WaitForRestart( ctx, TQ_BLOCKER_E );
   TQWaitForExecutionStop( ctx->tq_ctx, TQ_BLOCKER_E );
 
   TQClearDone( ctx->tq_ctx, TQ_BLOCKER_A );
