@@ -48,6 +48,9 @@
 #include <rtems/console.h>
 #include <rtems/rtems/status.h>
 #include <rtems/termiosdevice.h>
+#include <rtems/termiostypes.h>
+
+#include <unistd.h>
 #include <stdint.h>
 
 #define CONSOLE_DEVICE_CONTEXT_NAME(port_no) uart##port_no##_context

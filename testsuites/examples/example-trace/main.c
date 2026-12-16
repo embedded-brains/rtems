@@ -55,6 +55,11 @@
 static rtems_id barrier_id;
 
 /*
+ * The timer wakes up the initialization task through this identifier.
+ */
+static rtems_id init_task_id;
+
+/*
  * The worker task identifiers are stored to let the timer suspend the worker
  * tasks.
  */
@@ -101,9 +106,11 @@ static void worker_task(rtems_task_argument arg)
 }
 
 /*
- * The timer fires after three seconds.  It suspends all worker tasks, prints
- * some statistics, and terminates the program.  The record fatal handler dumps
- * the event records (see CONFIGURE_RECORD_FATAL_DUMP_BASE64).
+ * The timer fires after three seconds.  It suspends all worker tasks and wakes
+ * up the initialization task.  The initialization task prints some statistics
+ * and terminates the program.  The record fatal handler dumps the event records
+ * on the stack of the initialization task (see
+ * CONFIGURE_RECORD_FATAL_DUMP_BASE64).
  */
 static void timer(rtems_id id, void *arg)
 {
@@ -123,21 +130,21 @@ static void timer(rtems_id id, void *arg)
 		}
 	}
 
-	rtems_cpu_usage_report();
-	rtems_rate_monotonic_report_statistics();
-	(void)printk("\n*** END OF TEST " APPL_NAME " ***\n\n");
-	rtems_fatal(RTEMS_FATAL_SOURCE_EXIT, 0);
+	(void)rtems_event_send(init_task_id, RTEMS_EVENT_0);
 }
 
 int main(void)
 {
 	rtems_task_config task_config = {.initial_priority = 2,
-					 .storage_size = CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE,
+					 .storage_size = RTEMS_TASK_STORAGE_SIZE(
+						 2 * CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE + RTEMS_MINIMUM_STACK_SIZE,
+						 CONFIGURE_INIT_TASK_ATTRIBUTES),
 					 .maximum_thread_local_storage_size = CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE,
 					 .initial_modes = RTEMS_DEFAULT_MODES,
 					 .attributes = CONFIGURE_INIT_TASK_ATTRIBUTES};
 	rtems_id id;
 	rtems_status_code sc;
+	rtems_event_set events;
 	uint32_t cpu_count;
 	uint32_t cpu;
 	void *storage_area;
@@ -189,6 +196,7 @@ int main(void)
 	sc = rtems_timer_create(rtems_build_name('S', 'T', 'O', 'P'), &id);
 	assert(sc == RTEMS_SUCCESSFUL);
 
+	init_task_id = rtems_task_self();
 	sc = rtems_timer_fire_after(id, 3000, timer, NULL);
 	assert(sc == RTEMS_SUCCESSFUL);
 
@@ -199,5 +207,11 @@ int main(void)
 	sc = rtems_barrier_wait(barrier_id, RTEMS_NO_TIMEOUT);
 	assert(sc == RTEMS_SUCCESSFUL);
 
-	rtems_task_exit();
+	sc = rtems_event_receive(RTEMS_EVENT_0, RTEMS_EVENT_ALL | RTEMS_WAIT,
+				 RTEMS_NO_TIMEOUT, &events);
+	assert(sc == RTEMS_SUCCESSFUL);
+
+	rtems_cpu_usage_report();
+	rtems_rate_monotonic_report_statistics();
+	return 0;
 }

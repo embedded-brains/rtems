@@ -26,6 +26,7 @@
  */
 
 #include <dev/serial/arm-pl011.h>
+#include <rtems/termiostypes.h>
 #include <bspopts.h>
 #include <rtems/bspIo.h>
 

@@ -83,7 +83,7 @@ typedef struct {
     bool needs_sw_triggered_tx_irq;
 
     int tx_queued_chars;
-    rtems_termios_tty* tty;
+    struct rtems_termios_tty *tty;
 #endif
 } arm_pl011_context;
 

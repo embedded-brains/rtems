@@ -124,8 +124,14 @@ int main(void);
 
 #define CONFIGURE_INIT_TASK_INITIAL_MODES RTEMS_DEFAULT_MODES
 
+/*
+ * The initialization task terminates the program.  The record fatal handler
+ * then dumps the event records on the stack of the initialization task.  The
+ * record dump needs a buffer on the stack, so the stack size is twice the
+ * minimum stack size.
+ */
 #define CONFIGURE_INIT_TASK_CONSTRUCT_STORAGE_SIZE \
-	RTEMS_TASK_STORAGE_SIZE(2 * CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE + RTEMS_MINIMUM_STACK_SIZE,                  \
+	RTEMS_TASK_STORAGE_SIZE(2 * CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE + 2 * RTEMS_MINIMUM_STACK_SIZE,              \
 				CONFIGURE_INIT_TASK_ATTRIBUTES)
 
 #define CONFIGURE_IDLE_TASK_STORAGE_SIZE (CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE + RTEMS_MINIMUM_STACK_SIZE)

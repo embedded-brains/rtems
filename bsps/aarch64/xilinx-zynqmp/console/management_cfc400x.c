@@ -42,6 +42,7 @@
 
 #include <rtems/endian.h>
 #include <rtems/sysinit.h>
+#include <rtems/termiostypes.h>
 
 uint32_t mgmt_uart_reg_shift = 0;
 
