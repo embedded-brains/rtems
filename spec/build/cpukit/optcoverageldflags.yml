@@ -5,8 +5,20 @@ actions:
 - env-assign: null
 build-type: option
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 default:
+- enabled-by: riscv/mpfs_e51
+  value:
+  - -Wl,--wrap=bsp_reset
+  - -Wl,--start-group
+  - -lrtemsbsp
+  - -lrtemscpu
+  - -lrtemstest
+  - -lgcov
+  - -latomic
+  - -lrtemscpu
+  - -lgcc
+  - -Wl,--end-group
 - enabled-by: true
   value:
   - -Wl,--wrap=bsp_reset
