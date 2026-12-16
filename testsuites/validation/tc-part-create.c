@@ -394,7 +394,7 @@ static void RtemsPartReqCreate_Pre_Size_Prepare(
 
     case RtemsPartReqCreate_Pre_Size_Skew: {
       /*
-       * The `buffer_size` parameter shall not an integral multiple of the
+       * While the `buffer_size` parameter is not an integral multiple of the
        * pointer size.
        */
       ctx->buffer_size = 1;
@@ -403,8 +403,9 @@ static void RtemsPartReqCreate_Pre_Size_Prepare(
 
     case RtemsPartReqCreate_Pre_Size_Small: {
       /*
-       * The `buffer_size` parameter shall greater than zero and an integral
-       * multiple of the pointer size and less than the size of two pointers.
+       * While the `buffer_size` parameter is greater than zero, is an integral
+       * multiple of the pointer size, and is less than the size of two
+       * pointers.
        */
       ctx->buffer_size = sizeof( uintptr_t );
       break;

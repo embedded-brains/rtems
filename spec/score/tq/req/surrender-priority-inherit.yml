@@ -176,7 +176,7 @@ post-conditions:
       T_eq_u32( priority, PRIO_HIGH );
       #endif
     text: |
-      No ${/glossary/scheduler-helping:/term} shall added to the new owner.
+      No ${/glossary/scheduler-helping:/term} shall be added to the new owner.
   test-epilogue: null
   test-prologue: |
     rtems_id            scheduler_id;

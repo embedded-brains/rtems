@@ -137,7 +137,7 @@ static void RtemsTaskReqIdent_Pre_Name_Prepare(
   switch ( state ) {
     case RtemsTaskReqIdent_Pre_Name_WhoAmI: {
       /*
-       * While the `name` parameter is equal to RTEMS_WHO_AM_I, while `id`
+       * While the `name` parameter is equal to RTEMS_WHO_AM_I and the `id`
        * parameter is not equal to NULL.
        */
       ctx->id_value = 0xffffffff;
@@ -147,9 +147,8 @@ static void RtemsTaskReqIdent_Pre_Name_Prepare(
 
     case RtemsTaskReqIdent_Pre_Name_NotWhoAmI: {
       /*
-       * While the `name` is not equal to RTEMS_WHO_AM_I or `id` parameter is
-       * equal to NULL, the behaviour of rtems_task_ident() shall be specified
-       * by spec:/rtems/req/ident.
+       * While the `name` parameter is not equal to RTEMS_WHO_AM_I or the `id`
+       * parameter is equal to NULL.
        */
       ctx->id = NULL;
       /* Preparation performed by RtemsReqIdent_Run() */
@@ -181,7 +180,8 @@ static void RtemsTaskReqIdent_Post_Status_Check(
 
     case RtemsTaskReqIdent_Post_Status_Skip: {
       /*
-       * There is no status to validate.
+       * The rtems_task_ident() directive shall identify a task by its name as
+       * specified by spec:/rtems/req/ident.
        */
       /* Checks performed by RtemsReqIdent_Run() */
       break;

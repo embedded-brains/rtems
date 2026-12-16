@@ -695,7 +695,7 @@ static void RtemsEventReqSendReceive_Pre_ReceiverState_Prepare(
     case RtemsEventReqSendReceive_Pre_ReceiverState_Lower: {
       /*
        * While the receiver task is blocked waiting for events and the receiver
-       * task shall have a lower priority than the sender task.
+       * task has a lower priority than the sender task.
        */
       ctx->sender_type = SENDER_WORKER;
       ctx->sender_prio = PRIO_HIGH;
@@ -706,7 +706,7 @@ static void RtemsEventReqSendReceive_Pre_ReceiverState_Prepare(
     case RtemsEventReqSendReceive_Pre_ReceiverState_Equal: {
       /*
        * While the receiver task is blocked waiting for events and the receiver
-       * task shall have a priority equal to the sender task.
+       * task has a priority equal to the sender task.
        */
       ctx->sender_type = SENDER_WORKER;
       ctx->sender_prio = PRIO_NORMAL;
@@ -717,7 +717,7 @@ static void RtemsEventReqSendReceive_Pre_ReceiverState_Prepare(
     case RtemsEventReqSendReceive_Pre_ReceiverState_Higher: {
       /*
        * While the receiver task is blocked waiting for events and the receiver
-       * task shall have a higher priority than the sender task.
+       * task has a higher priority than the sender task.
        */
       ctx->sender_type = SENDER_WORKER;
       ctx->sender_prio = PRIO_LOW;
@@ -728,7 +728,8 @@ static void RtemsEventReqSendReceive_Pre_ReceiverState_Prepare(
     case RtemsEventReqSendReceive_Pre_ReceiverState_Other: {
       /*
        * While the receiver task is blocked waiting for events and the receiver
-       * task shall be on another scheduler instance than the sender task.
+       * task uses a scheduler instance other than the scheduler instance of
+       * the sender task.
        */
       ctx->sender_type = SENDER_WORKER;
       ctx->sender_prio = PRIO_OTHER;

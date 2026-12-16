@@ -45,7 +45,7 @@ post-conditions:
       T_eq_mem( &ctx->attributes_obj, &attr, sizeof( attr ) );
     text: |
       The object referenced by the ${../if/get-attributes:/params[1]/name} parameter
-      shall cleared to zero.
+      shall be cleared to zero.
   - name: Set
     test-code: |
       memset( &attr, 0xa5, sizeof( attr ) );

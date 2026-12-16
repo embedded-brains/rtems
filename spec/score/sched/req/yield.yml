@@ -101,17 +101,17 @@ pre-conditions:
     test-code: |
       ctx->ready = false;
     text: |
-      The thread shall be blocked in its ${/glossary/scheduler-home:/term}.
+      While the thread is blocked in its ${/glossary/scheduler-home:/term}.
   - name: Scheduled
     test-code: |
       ctx->ready = false;
     text: |
-      The thread shall be scheduled in its ${/glossary/scheduler-home:/term}.
+      While the thread is scheduled in its ${/glossary/scheduler-home:/term}.
   - name: Ready
     test-code: |
       ctx->ready = true;
     text: |
-      The thread shall be ready in its ${/glossary/scheduler-home:/term}.
+      While the thread is ready in its ${/glossary/scheduler-home:/term}.
   test-epilogue: null
   test-prologue: null
 - name: Sticky
@@ -125,7 +125,7 @@ pre-conditions:
     test-code: |
       ctx->sticky = false;
     text: |
-      While the thread not sticky.
+      While the thread is not sticky.
   test-epilogue: null
   test-prologue: null
 - name: Other

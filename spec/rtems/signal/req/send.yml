@@ -43,7 +43,7 @@ post-conditions:
       T_eq_sz( ctx->calls_after_dispatch, ctx->nested );
       T_eq_sz( ctx->calls_after_enable, ctx->nested );
     text: |
-      While the ASR processing is disabled, the ASR handler shall not be called.
+      The ASR handler shall not be called.
   - name: DuringSend
     test-code: |
       ++expected_calls;

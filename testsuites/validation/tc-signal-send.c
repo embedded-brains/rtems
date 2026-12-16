@@ -535,8 +535,7 @@ static void RtemsSignalReqSend_Post_Handler_Check(
   switch ( state ) {
     case RtemsSignalReqSend_Post_Handler_NoCall: {
       /*
-       * While the ASR processing is disabled, the ASR handler shall not be
-       * called.
+       * The ASR handler shall not be called.
        */
       T_eq_sz( ctx->calls_after_send, ctx->nested );
       T_eq_sz( ctx->calls_after_dispatch, ctx->nested );

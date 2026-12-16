@@ -191,14 +191,15 @@ pre-conditions:
     test-code: |
       ctx->buffer_size = 1;
     text: |
-      The ${../if/create:/params[3]/name} parameter shall not an integral multiple of
-      the pointer size.
+      While the ${../if/create:/params[3]/name} parameter is not an integral multiple
+      of the pointer size.
   - name: Small
     test-code: |
       ctx->buffer_size = sizeof( uintptr_t );
     text: |
-      The ${../if/create:/params[3]/name} parameter shall greater than zero and an
-      integral multiple of the pointer size and less than the size of two pointers.
+      While the ${../if/create:/params[3]/name} parameter is greater than zero, is an
+      integral multiple of the pointer size, and is less than the size of two
+      pointers.
   test-epilogue: null
   test-prologue: null
 - name: Free

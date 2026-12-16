@@ -268,8 +268,8 @@ static void RtemsIntrReqGetAttributes_Post_Attributes_Check(
 
     case RtemsIntrReqGetAttributes_Post_Attributes_Zero: {
       /*
-       * The object referenced by the `attributes` parameter shall cleared to
-       * zero.
+       * The object referenced by the `attributes` parameter shall be cleared
+       * to zero.
        */
       memset( &attr, 0, sizeof( attr ) );
       T_eq_mem( &ctx->attributes_obj, &attr, sizeof( attr ) );
