@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021, 2024 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -36,7 +36,6 @@
 #endif
 
 #include <rtems.h>
-#include <setjmp.h>
 #include <string.h>
 #include <rtems/score/atomic.h>
 #include <rtems/score/isrlevel.h>
@@ -200,8 +199,6 @@ static void BadLevelThreadDispatchTask( rtems_task_argument arg )
   rtems_task_exit();
 }
 
-static jmp_buf before_fatal;
-
 static rtems_id deadlock_mutex;
 
 static bool ThreadCreateDeadlock( rtems_tcb *executing, rtems_tcb *created )
@@ -215,15 +212,25 @@ static bool ThreadCreateDeadlock( rtems_tcb *executing, rtems_tcb *created )
   return true;
 }
 
-static void FatalJumpBack(
+static void RecordFatal(
   rtems_fatal_source source,
   rtems_fatal_code   code,
   void              *arg
 )
 {
-  SetFatalHandler( NULL, NULL );
   Fatal( source, code, arg );
-  longjmp( before_fatal, 1 );
+}
+
+static void CreateDeadlockTask( void *arg )
+{
+  (void) arg;
+  (void) CreateTask( "DLCK", PRIO_NORMAL );
+}
+
+static void CallFatal( void *arg )
+{
+  (void) arg;
+  rtems_fatal( 123, 4567890 );
 }
 
 static void ThreadQueueDeadlockTask( rtems_task_argument arg )
@@ -378,7 +385,6 @@ static void ScoreValFatal_Action_4( ScoreValFatal_Context *ctx )
 
   deadlock_mutex = CreateMutex();
 
-  SetFatalHandler( FatalJumpBack, ctx );
   SetSelfPriority( PRIO_NORMAL );
   counter = ResetFatalInfo( ctx );
 
@@ -387,9 +393,7 @@ static void ScoreValFatal_Action_4( ScoreValFatal_Context *ctx )
   task_id = CreateTask( "WORK", PRIO_HIGH );
   StartTask( task_id, ThreadQueueDeadlockTask, NULL );
 
-  if ( setjmp( before_fatal ) == 0 ) {
-    (void) CreateTask( "DLCK", PRIO_NORMAL );
-  }
+  ProduceAndCheckFatalError( CreateDeadlockTask, RecordFatal, ctx );
 
   ReleaseMutex( deadlock_mutex );
 
@@ -414,12 +418,8 @@ static void ScoreValFatal_Action_5( ScoreValFatal_Context *ctx )
 {
   unsigned int counter;
 
-  SetFatalHandler( FatalJumpBack, ctx );
   counter = ResetFatalInfo( ctx );
-
-  if ( setjmp( before_fatal ) == 0 ) {
-    rtems_fatal( 123, 4567890 );
-  }
+  ProduceAndCheckFatalError( CallFatal, RecordFatal, ctx );
 
   T_eq_uint( GetFatalCounter( ctx ), counter + 1 );
   T_eq_int( ctx->source, 123 );
