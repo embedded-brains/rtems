@@ -1,7 +1,7 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 branch: ${.:/component/ident}
-clone-depth: 132
-commit: 905e24218a43b72bc56b3e0eb92518a219a7e5c1
+clone-depth: 133
+commit: 9fc7531c4d261993b442c2fbc9a082d398cc98a9
 copyrights:
 - Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
 description: |
@@ -48,7 +48,7 @@ links:
   role: input-to
   uid: ../deployment/archive
 origin-branch: releases/gcc-16
-origin-commit: 3f02ce6938e2430520a81e3f68895a4cfad59e4e
+origin-commit: 13a7b5e671203cb7743c49e6b2fd6265b8464732
 origin-commit-url: https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=${.:/origin-commit}
 origin-fetch: []
 origin-url: https://gcc.gnu.org/git/gcc.git
