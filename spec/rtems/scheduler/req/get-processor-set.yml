@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -53,9 +53,9 @@ post-conditions:
       CPU_FILL( &set );
       T_eq_int( CPU_CMP( &ctx->cpuset_value, &set ), 0 );
     text: |
-      Objects referenced by the ${../if/get-processor-set:/params[2]/name} parameter
-      in past calls to ${../if/get-processor-set:/name} shall not be accessed by the
-      ${../if/get-processor-set:/name} call.
+      The value of the object referenced by the
+      ${../if/get-processor-set:/params[2]/name} parameter shall not be changed by
+      the ${../if/get-processor-set:/name} call.
   test-epilogue: null
   test-prologue: |
     cpu_set_t set;
@@ -204,7 +204,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    CPUSetVar: Nop
+    CPUSetVar: N/A
   pre-conditions:
     Id: all
     CPUSetSize: all

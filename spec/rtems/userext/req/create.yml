@@ -63,16 +63,15 @@ post-conditions:
       T_eq_ptr( ctx->id, &ctx->id_value );
       T_ne_u32( ctx->id_value, INVALID_ID );
     text: |
-      The value of the object referenced by the ${../if/create:/params[1]/name}
+      The value of the object referenced by the ${../if/create:/params[2]/name}
       parameter shall be set to the object identifier of the created extension set
       after the return of the ${../if/create:/name} call.
   - name: Nop
     test-code: |
       T_eq_u32( ctx->id_value, INVALID_ID );
     text: |
-      Objects referenced by the ${../if/create:/params[1]/name} parameter in past
-      calls to ${../if/create:/name} shall not be accessed by the
-      ${../if/create:/name} call.
+      The value of the object referenced by the ${../if/create:/params[2]/name}
+      parameter shall not be changed by the ${../if/create:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -276,7 +275,12 @@ transition-map:
   post-conditions:
     Status: InvName
     Name: Invalid
-    IdVar: Nop
+    IdVar:
+    - if:
+        pre-conditions:
+          Id: 'Null'
+      then: N/A
+    - else: Nop
   pre-conditions:
     Name:
     - Invalid
@@ -287,7 +291,12 @@ transition-map:
   post-conditions:
     Status: InvAddr
     Name: Invalid
-    IdVar: Nop
+    IdVar:
+    - if:
+        pre-conditions:
+          Id: 'Null'
+      then: N/A
+    - else: Nop
   pre-conditions:
     Name:
     - Valid
@@ -299,7 +308,7 @@ transition-map:
   post-conditions:
     Status: InvAddr
     Name: Invalid
-    IdVar: Nop
+    IdVar: N/A
   pre-conditions:
     Name:
     - Valid

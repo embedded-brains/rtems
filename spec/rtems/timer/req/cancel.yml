@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -45,9 +45,8 @@ post-conditions:
     test-code: |
       T_eq_int( class, ctx->pre_class );
     text: |
-      Objects referenced by the ${../if/cancel:/params[0]/name} parameter in past
-      call to ${../if/cancel:/name} shall not be accessed by the
-      ${../if/cancel:/name} call. See also ${../glossary/nop:/term}.
+      The ${../glossary/context:/term} of the timer shall not be changed by the
+      ${../if/cancel:/name} call.
   test-epilogue: null
   test-prologue: |
     Timer_Classes class;
@@ -73,8 +72,7 @@ post-conditions:
     test-code: |
       T_eq_int( class, ctx->pre_class );
     text: |
-      Objects referenced by the ${../if/cancel:/params[0]/name} parameter in past
-      call to ${../if/cancel:/name} shall not be accessed by the
+      The ${../glossary/clock:/term} of the timer shall not be changed by the
       ${../if/cancel:/name} call.
   test-epilogue: null
   test-prologue: |
@@ -93,8 +91,7 @@ post-conditions:
     test-code: |
       T_eq_int( ctx->post_state, ctx->pre_state );
     text: |
-      Objects referenced by the ${../if/cancel:/params[0]/name} parameter in past
-      call to ${../if/cancel:/name} shall not be accessed by the
+      The ${../glossary/state:/term} of the timer shall not be changed by the
       ${../if/cancel:/name} call.
   test-epilogue: null
   test-prologue: null

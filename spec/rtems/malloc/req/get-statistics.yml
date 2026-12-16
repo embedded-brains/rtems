@@ -43,13 +43,6 @@ post-conditions:
     text: |
       The object referenced by the `stats` parameter shall contain the statistics of
       the ${/score/heap/glossary/c-program-heap:/term}.
-  - name: Nop
-    test-code: |
-      T_eq_u32( ctx->stats.allocs, UINT32_MAX );
-    text: |
-      Objects referenced by the `stats` parameter in past calls to
-      ${../if/get-statistics:/name} shall not be accessed by the
-      ${../if/get-statistics:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -211,7 +204,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: Inval
-    StatsVar: Nop
+    StatsVar: N/A
   pre-conditions:
     Stats:
     - 'Null'

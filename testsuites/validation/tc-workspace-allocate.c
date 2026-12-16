@@ -652,9 +652,8 @@ static void RtemsWorkspaceReqAllocate_Post_PointerVar_Check(
 
     case RtemsWorkspaceReqAllocate_Post_PointerVar_Nop: {
       /*
-       * Objects referenced by the `pointer` parameter in past calls to
-       * rtems_workspace_allocate() shall not be accessed by the
-       * rtems_workspace_allocate() call.
+       * The value of the object referenced by the `pointer` parameter shall
+       * not be changed by the rtems_workspace_allocate() call.
        */
       T_eq_ptr( ctx->ptr, &ctx->ptr );
       break;
@@ -749,6 +748,9 @@ static void RtemsWorkspaceReqAllocate_Action(
 static const RtemsWorkspaceReqAllocate_Entry
 RtemsWorkspaceReqAllocate_Entries[] = {
   { 0, 0, 0, 0, RtemsWorkspaceReqAllocate_Post_Status_False,
+    RtemsWorkspaceReqAllocate_Post_PointerVar_NA,
+    RtemsWorkspaceReqAllocate_Post_Heap_Nop },
+  { 0, 0, 0, 0, RtemsWorkspaceReqAllocate_Post_Status_False,
     RtemsWorkspaceReqAllocate_Post_PointerVar_Nop,
     RtemsWorkspaceReqAllocate_Post_Heap_Nop },
   { 0, 0, 0, 0, RtemsWorkspaceReqAllocate_Post_Status_True,
@@ -758,7 +760,7 @@ RtemsWorkspaceReqAllocate_Entries[] = {
 
 static const uint8_t
 RtemsWorkspaceReqAllocate_Map[] = {
-  0, 0, 1, 0, 0, 0, 0, 0
+  1, 1, 2, 1, 0, 0, 0, 0
 };
 
 /* clang-format on */

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -31,14 +31,6 @@ post-conditions:
   test-prologue: null
 - name: Attributes
   states:
-  - name: Nop
-    test-code: |
-      memset( &attr, 0xa5, sizeof( attr ) );
-      T_eq_mem( &ctx->attributes_obj, &attr, sizeof( attr ) );
-    text: |
-      Objects referenced by the ${../if/get-attributes:/params[1]/name} parameter in
-      past calls to ${../if/get-attributes:/name} shall not be accessed by the
-      ${../if/get-attributes:/name} call.
   - name: Zero
     test-code: |
       memset( &attr, 0, sizeof( attr ) );
@@ -189,7 +181,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Attributes: Nop
+    Attributes: N/A
   pre-conditions:
     Vector: all
     Attributes:

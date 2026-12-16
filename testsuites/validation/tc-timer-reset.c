@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -616,9 +616,8 @@ static void RtemsTimerReqReset_Post_Context_Check(
 
     case RtemsTimerReqReset_Post_Context_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_reset() shall not be accessed by the rtems_timer_reset()
-       * call. See also Nop.
+       * The context of the timer shall not be changed by the
+       * rtems_timer_reset() call.
        */
       T_eq_int( class, ctx->pre_class );
       break;
@@ -667,8 +666,7 @@ static void RtemsTimerReqReset_Post_Clock_Check(
 
     case RtemsTimerReqReset_Post_Clock_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_reset() shall not be accessed by the rtems_timer_reset()
+       * The clock of the timer shall not be changed by the rtems_timer_reset()
        * call.
        */
       T_eq_int( class, ctx->pre_class );
@@ -697,8 +695,7 @@ static void RtemsTimerReqReset_Post_State_Check(
 
     case RtemsTimerReqReset_Post_State_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_reset() shall not be accessed by the rtems_timer_reset()
+       * The state of the timer shall not be changed by the rtems_timer_reset()
        * call.
        */
       T_eq_int( ctx->post_state, ctx->pre_state );
@@ -729,7 +726,7 @@ static void RtemsTimerReqReset_Post_Interval_Check(
     case RtemsTimerReqReset_Post_Interval_Nop: {
       /*
        * If and when the Timer Service Routine will be invoked shall not be
-       * changed by the past call to rtems_timer_reset().
+       * changed by the rtems_timer_reset() call.
        */
       /*
        * Whether the timer is scheduled has already been tested by the
@@ -766,7 +763,7 @@ static void RtemsTimerReqReset_Post_Routine_Check(
     case RtemsTimerReqReset_Post_Routine_Nop: {
       /*
        * The function reference used for any invocation of the Timer Service
-       * Routine shall not be changed by the past call to rtems_timer_reset().
+       * Routine shall not be changed by the rtems_timer_reset() call.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.routine,
@@ -799,7 +796,7 @@ static void RtemsTimerReqReset_Post_UserData_Check(
     case RtemsTimerReqReset_Post_UserData_Nop: {
       /*
        * The user data argument used for any invocation of the Timer Service
-       * Routine shall not be changed by the past call to rtems_timer_reset().
+       * Routine shall not be changed by the rtems_timer_reset() call.
        */
       T_eq_ptr(
         ctx->post_scheduling_data.user_data,

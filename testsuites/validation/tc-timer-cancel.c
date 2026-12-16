@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -488,9 +488,8 @@ static void RtemsTimerReqCancel_Post_Context_Check(
 
     case RtemsTimerReqCancel_Post_Context_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_cancel() shall not be accessed by the rtems_timer_cancel()
-       * call. See also Nop.
+       * The context of the timer shall not be changed by the
+       * rtems_timer_cancel() call.
        */
       T_eq_int( class, ctx->pre_class );
       break;
@@ -539,9 +538,8 @@ static void RtemsTimerReqCancel_Post_Clock_Check(
 
     case RtemsTimerReqCancel_Post_Clock_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_cancel() shall not be accessed by the rtems_timer_cancel()
-       * call.
+       * The clock of the timer shall not be changed by the
+       * rtems_timer_cancel() call.
        */
       T_eq_int( class, ctx->pre_class );
       break;
@@ -570,9 +568,8 @@ static void RtemsTimerReqCancel_Post_State_Check(
 
     case RtemsTimerReqCancel_Post_State_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past call to
-       * rtems_timer_cancel() shall not be accessed by the rtems_timer_cancel()
-       * call.
+       * The state of the timer shall not be changed by the
+       * rtems_timer_cancel() call.
        */
       T_eq_int( ctx->post_state, ctx->pre_state );
       break;

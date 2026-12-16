@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -89,9 +89,8 @@ post-conditions:
     test-code: |
       T_eq_sz( ctx->receive_size, SIZE_MAX );
     text: |
-      Objects referenced by the ${../if/receive:/params[2]/name} parameter in past
-      calls to ${../if/receive:/name} shall not be accessed by the
-      ${../if/receive:/name} call (see also ${../glossary/nop:/term}).
+      The value of the object referenced by the ${../if/receive:/params[2]/name}
+      parameter shall not be changed by the ${../if/receive:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Msg
@@ -101,7 +100,7 @@ post-conditions:
       CheckForFirstMessage( ctx->status, ctx->receive_buffer, ctx->receive_size );
     text: |
       The bytes 0 till ${../if/receive:/params[2]/name} - 1 of the object referenced
-      by the ${../if/receive:/params[3]/name} parameter shall contain a copy of the
+      by the ${../if/receive:/params[1]/name} parameter shall contain a copy of the
       content of the ${../glossary/firstmessage:/term} (all bytes unchanged and in
       the same order as provided by parameter ${../if/send:/params[1]/name} of the
       ${../if/send:/name} or ${../if/urgent:/name} directive which added the message
@@ -113,9 +112,8 @@ post-conditions:
         T_eq_u8( ctx->receive_buffer[ i ], UINT8_MAX );
       }
     text: |
-      Objects referenced by the ${../if/receive:/params[3]/name} parameter in past
-      calls to ${../if/receive:/name} shall not be accessed by the
-      ${../if/receive:/name} call (see also ${../glossary/nop:/term}).
+      The value of the object referenced by the ${../if/receive:/params[1]/name}
+      parameter shall not be changed by the ${../if/receive:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: MsgQueue
@@ -139,9 +137,8 @@ post-conditions:
     test-code: |
       ctx->check_msgq_unchanged( ctx );
     text: |
-      Objects referenced by the ${../if/receive:/params[0]/name} parameter in past
-      calls to ${../if/receive:/name} shall not be accessed by the
-      ${../if/receive:/name} call (see also ${../glossary/nop:/term}).
+      The ${/glossary/messagequeue:/term} shall not be changed by the
+      ${../if/receive:/name} call.
   test-epilogue: |
     MessageQueueTeardown( ctx );
   test-prologue: null
@@ -883,8 +880,13 @@ transition-map:
   post-conditions:
     Status: InvAddr
     Delay: None
-    Size: Nop
-    Msg: Nop
+    Size:
+    - if:
+        pre-conditions:
+          Size: 'Null'
+      then: N/A
+    - else: Nop
+    Msg: N/A
     MsgQueue:
     - if:
         pre-conditions:
@@ -906,7 +908,7 @@ transition-map:
   post-conditions:
     Status: InvAddr
     Delay: None
-    Size: Nop
+    Size: N/A
     Msg: Nop
     MsgQueue:
     - if:

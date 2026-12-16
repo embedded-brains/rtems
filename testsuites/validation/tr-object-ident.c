@@ -358,13 +358,6 @@ static void RtemsReqIdent_Post_Id_Check(
       break;
     }
 
-    case RtemsReqIdent_Post_Id_Null: {
-      /*
-       * The `id` parameter shall be NULL.
-       */
-      T_null( ctx->id ) break;
-    }
-
     case RtemsReqIdent_Post_Id_LocalObj: {
       /*
        * The value of the object identifier referenced by the `id` parameter
@@ -396,8 +389,7 @@ RtemsReqIdent_Entries[] = {
 #else
   { 1, 0, 0, 0, 0, RtemsReqIdent_Post_Status_NA, RtemsReqIdent_Post_Id_NA },
 #endif
-  { 0, 0, 0, 0, 0, RtemsReqIdent_Post_Status_InvAddr,
-    RtemsReqIdent_Post_Id_Null },
+  { 0, 0, 0, 0, 0, RtemsReqIdent_Post_Status_InvAddr, RtemsReqIdent_Post_Id_NA },
   { 0, 0, 0, 0, 0, RtemsReqIdent_Post_Status_InvName, RtemsReqIdent_Post_Id_Nop },
   { 0, 0, 0, 0, 0, RtemsReqIdent_Post_Status_Ok, RtemsReqIdent_Post_Id_LocalObj },
 #if defined(RTEMS_MULTIPROCESSING)

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -51,9 +51,8 @@ post-conditions:
     test-code: |
       T_eq_int( class, ctx->pre_class );
     text: |
-      Objects referenced by the ${../if/reset:/params[0]/name} parameter in past call
-      to ${../if/reset:/name} shall not be accessed by the ${../if/reset:/name} call.
-      See also ${../glossary/nop:/term}.
+      The ${../glossary/context:/term} of the timer shall not be changed by the
+      ${../if/reset:/name} call.
   test-epilogue: null
   test-prologue: |
     Timer_Classes class;
@@ -79,8 +78,8 @@ post-conditions:
     test-code: |
       T_eq_int( class, ctx->pre_class );
     text: |
-      Objects referenced by the ${../if/reset:/params[0]/name} parameter in past call
-      to ${../if/reset:/name} shall not be accessed by the ${../if/reset:/name} call.
+      The ${../glossary/clock:/term} of the timer shall not be changed by the
+      ${../if/reset:/name} call.
   test-epilogue: null
   test-prologue: |
     Timer_Classes class;
@@ -98,8 +97,8 @@ post-conditions:
     test-code: |
       T_eq_int( ctx->post_state, ctx->pre_state );
     text: |
-      Objects referenced by the ${../if/reset:/params[0]/name} parameter in past call
-      to ${../if/reset:/name} shall not be accessed by the ${../if/reset:/name} call.
+      The ${../glossary/state:/term} of the timer shall not be changed by the
+      ${../if/reset:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Interval
@@ -124,7 +123,7 @@ post-conditions:
       );
     text: |
       If and when the ${../glossary/timerserviceroutine:/term} will be invoked shall
-      not be changed by the past call to ${../if/reset:/name}.
+      not be changed by the ${../if/reset:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: Routine
@@ -146,8 +145,8 @@ post-conditions:
       );
     text: |
       The function reference used for any invocation of the
-      ${../glossary/timerserviceroutine:/term} shall not be changed by the past call
-      to ${../if/reset:/name}.
+      ${../glossary/timerserviceroutine:/term} shall not be changed by the
+      ${../if/reset:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: UserData
@@ -168,8 +167,8 @@ post-conditions:
       );
     text: |
       The user data argument used for any invocation of the
-      ${../glossary/timerserviceroutine:/term} shall not be changed by the past call
-      to ${../if/reset:/name}.
+      ${../glossary/timerserviceroutine:/term} shall not be changed by the
+      ${../if/reset:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:

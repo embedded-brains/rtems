@@ -84,7 +84,6 @@ typedef enum {
 
 typedef enum {
   RtemsReqIdent_Post_Id_Nop,
-  RtemsReqIdent_Post_Id_Null,
   RtemsReqIdent_Post_Id_LocalObj,
   RtemsReqIdent_Post_Id_NA
 } RtemsReqIdent_Post_Id;

@@ -68,7 +68,7 @@ post-conditions:
     test-code: |
       T_eq_int( class, ctx->pre_class );
     text: |
-      The ${../glossary/context:/term} of the timer shall not be modified by the
+      The ${../glossary/context:/term} of the timer shall not be changed by the
       ${../if/server-fire-when:/name} call.
   test-epilogue: null
   test-prologue: |
@@ -95,7 +95,7 @@ post-conditions:
     test-code: |
       T_eq_int( class, ctx->pre_class );
     text: |
-      The ${../glossary/clock:/term} of the timer shall not be modified by the
+      The ${../glossary/clock:/term} of the timer shall not be changed by the
       ${../if/server-fire-when:/name} call.
   test-epilogue: null
   test-prologue: |
@@ -114,7 +114,7 @@ post-conditions:
     test-code: |
       T_eq_int( ctx->post_state, ctx->pre_state );
     text: |
-      The ${../glossary/state:/term} of the timer shall not be modified by the
+      The ${../glossary/state:/term} of the timer shall not be changed by the
       ${../if/server-fire-when:/name} call.
   test-epilogue: null
   test-prologue: null
@@ -141,7 +141,7 @@ post-conditions:
         ctx->pre_scheduling_data.interval
       );
     text: |
-      The time point at which the timer fires shall not be modified by the
+      The time point at which the timer fires shall not be changed by the
       ${../if/server-fire-when:/name} call.
   test-epilogue: null
   test-prologue: null
@@ -161,7 +161,7 @@ post-conditions:
         ctx->pre_scheduling_data.routine
       );
     text: |
-      The ${../glossary/timerserviceroutine:/term} of the timer shall not be modified
+      The ${../glossary/timerserviceroutine:/term} of the timer shall not be changed
       by the ${../if/server-fire-when:/name} call.
   test-epilogue: null
   test-prologue: null
@@ -181,7 +181,7 @@ post-conditions:
       );
     text: |
       The user data of the ${../glossary/timerserviceroutine:/term} of the timer
-      shall not be modified by the ${../if/server-fire-when:/name} call.
+      shall not be changed by the ${../if/server-fire-when:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:

@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -44,8 +44,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->scheduler_id_obj, INVALID_ID );
     text: |
-      Objects referenced by the ${../if/get-scheduler:/params[1]/name} parameter in
-      past calls to ${../if/get-scheduler:/name} shall not be accessed by the
+      The value of the object referenced by the
+      ${../if/get-scheduler:/params[1]/name} parameter shall not be changed by the
       ${../if/get-scheduler:/name} call.
   test-epilogue: null
   test-prologue: null
@@ -142,7 +142,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    SchedulerIDObj: Nop
+    SchedulerIDObj: N/A
   pre-conditions:
     Id: all
     SchedulerID:

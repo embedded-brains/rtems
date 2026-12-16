@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -44,9 +44,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->id_value, INVALID_ID );
     text: |
-      Objects referenced by the ${../if/ident:/params[1]/name} parameter in past
-      calls to ${../if/ident:/name} shall not be accessed by the ${../if/ident:/name}
-      call.
+      The value of the object referenced by the ${../if/ident:/params[1]/name}
+      parameter shall not be changed by the ${../if/ident:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -141,7 +140,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    IdVar: Nop
+    IdVar: N/A
   pre-conditions:
     Name: all
     Id:

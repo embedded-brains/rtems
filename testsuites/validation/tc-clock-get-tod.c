@@ -681,8 +681,8 @@ static void RtemsClockReqGetTod_Post_Value_Check(
 
     case RtemsClockReqGetTod_Post_Value_Unchanged: {
       /*
-       * The object referenced by the `time_of_day` parameter shall not be
-       * modified by the rtems_clock_get_tod() call.
+       * The value of the object referenced by the `time_of_day` parameter
+       * shall not be changed by the rtems_clock_get_tod() call.
        */
       T_eq_u32( ctx->tod.year, 1 );
       T_eq_u32( ctx->tod.month, 1 );
@@ -735,7 +735,7 @@ RtemsClockReqGetTod_Entries[] = {
   { 1, 0, 0, 0, 0, 0, 0, 0, RtemsClockReqGetTod_Post_Status_NA,
     RtemsClockReqGetTod_Post_Value_NA },
   { 0, 0, 0, 0, 0, 0, 0, 0, RtemsClockReqGetTod_Post_Status_InvAddr,
-    RtemsClockReqGetTod_Post_Value_Unchanged },
+    RtemsClockReqGetTod_Post_Value_NA },
   { 0, 0, 0, 0, 0, 0, 0, 0, RtemsClockReqGetTod_Post_Status_Ok,
     RtemsClockReqGetTod_Post_Value_TimeOfDay },
   { 0, 0, 0, 0, 0, 0, 0, 0, RtemsClockReqGetTod_Post_Status_NotDef,

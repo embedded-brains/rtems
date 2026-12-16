@@ -94,8 +94,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->id_obj, INVALID_ID );
     text: |
-      Objects referenced by the identifier parameter in past calls to the directive
-      shall not be accessed by the directive call.
+      The value of the object referenced by the identifier parameter shall not be
+      changed by the directive call.
   test-epilogue: null
   test-prologue: null
 - name: Priority
@@ -929,6 +929,10 @@ transition-map:
       then: Valid
     - else: Invalid
     IdObj:
+    - if:
+        pre-conditions:
+          Id: 'Null'
+      then: N/A
     - if:
         post-conditions:
           Status: Ok

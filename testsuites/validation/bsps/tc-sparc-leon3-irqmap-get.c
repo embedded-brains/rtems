@@ -92,7 +92,6 @@ typedef enum {
   BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_Entry,
   BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_BusLine,
   BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_Invalid,
-  BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_Nop,
   BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_NA
 } BspSparcLeon3ReqIrqmapGet_Post_ControllerLine;
 
@@ -113,7 +112,7 @@ typedef struct {
   uint16_t Pre_BusLine_NA : 1;
   uint16_t Pre_MapEntry_NA : 1;
   uint16_t Post_Status : 2;
-  uint16_t Post_ControllerLine : 3;
+  uint16_t Post_ControllerLine : 2;
   uint16_t Post_Map : 1;
   uint16_t Post_MapRegisters : 1;
 } BspSparcLeon3ReqIrqmapGet_Entry;
@@ -489,15 +488,6 @@ static void BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_Check(
       break;
     }
 
-    case BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_Nop: {
-      /*
-       * The object referenced by the `controller_line` parameter shall not be
-       * modified by the function call.
-       */
-      T_eq_u32( ctx->controller_line, CONTROLLER_LINE_INITIAL );
-      break;
-    }
-
     case BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_NA:
       break;
   }
@@ -605,11 +595,11 @@ BspSparcLeon3ReqIrqmapGet_Entries[] = {
     BspSparcLeon3ReqIrqmapGet_Post_Map_Nop,
     BspSparcLeon3ReqIrqmapGet_Post_MapRegisters_Nop },
   { 0, 0, 0, 0, 1, BspSparcLeon3ReqIrqmapGet_Post_Status_InvAddr,
-    BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_Nop,
+    BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_NA,
     BspSparcLeon3ReqIrqmapGet_Post_Map_Nop,
     BspSparcLeon3ReqIrqmapGet_Post_MapRegisters_Nop },
   { 0, 0, 0, 0, 1, BspSparcLeon3ReqIrqmapGet_Post_Status_InvAddr,
-    BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_Nop,
+    BspSparcLeon3ReqIrqmapGet_Post_ControllerLine_NA,
     BspSparcLeon3ReqIrqmapGet_Post_Map_NA,
     BspSparcLeon3ReqIrqmapGet_Post_MapRegisters_NA },
   { 0, 0, 0, 0, 1, BspSparcLeon3ReqIrqmapGet_Post_Status_Ok,

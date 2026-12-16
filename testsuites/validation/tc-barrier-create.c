@@ -531,9 +531,8 @@ static void RtemsBarrierReqCreate_Post_IdVar_Check(
 
     case RtemsBarrierReqCreate_Post_IdVar_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_barrier_create() shall not be accessed by the
-       * rtems_barrier_create() call.
+       * The value of the object referenced by the `id` parameter shall not be
+       * changed by the rtems_barrier_create() call.
        */
       T_eq_u32( ctx->id_value, INVALID_ID );
       break;
@@ -605,12 +604,15 @@ static void RtemsBarrierReqCreate_Cleanup( RtemsBarrierReqCreate_Context *ctx )
 
 static const RtemsBarrierReqCreate_Entry
 RtemsBarrierReqCreate_Entries[] = {
+  { 0, 0, 0, 0, 0, 0, RtemsBarrierReqCreate_Post_Status_InvAddr,
+    RtemsBarrierReqCreate_Post_Name_Invalid,
+    RtemsBarrierReqCreate_Post_Class_NA, RtemsBarrierReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, 0, 0, RtemsBarrierReqCreate_Post_Status_InvName,
     RtemsBarrierReqCreate_Post_Name_Invalid,
     RtemsBarrierReqCreate_Post_Class_NA, RtemsBarrierReqCreate_Post_IdVar_Nop },
-  { 0, 0, 0, 0, 0, 0, RtemsBarrierReqCreate_Post_Status_InvAddr,
+  { 0, 0, 0, 0, 0, 0, RtemsBarrierReqCreate_Post_Status_InvName,
     RtemsBarrierReqCreate_Post_Name_Invalid,
-    RtemsBarrierReqCreate_Post_Class_NA, RtemsBarrierReqCreate_Post_IdVar_Nop },
+    RtemsBarrierReqCreate_Post_Class_NA, RtemsBarrierReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, 0, 0, RtemsBarrierReqCreate_Post_Status_TooMany,
     RtemsBarrierReqCreate_Post_Name_Invalid,
     RtemsBarrierReqCreate_Post_Class_NA, RtemsBarrierReqCreate_Post_IdVar_Nop },
@@ -628,8 +630,8 @@ RtemsBarrierReqCreate_Entries[] = {
 
 static const uint8_t
 RtemsBarrierReqCreate_Map[] = {
-  3, 2, 3, 2, 3, 2, 3, 2, 4, 4, 5, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  4, 3, 4, 3, 4, 3, 4, 3, 5, 5, 6, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 };
 
 /* clang-format on */

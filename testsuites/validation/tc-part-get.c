@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -303,9 +303,9 @@ static void RtemsPartReqGetBuffer_Post_BufVar_Check(
   switch ( state ) {
     case RtemsPartReqGetBuffer_Post_BufVar_Set: {
       /*
-       * The value of the object referenced by the `starting_address` parameter
-       * shall be set to the object identifier of the begin address of the
-       * returned buffer after the return of the rtems_partition_create() call.
+       * The value of the object referenced by the `buffer` parameter shall be
+       * set to the begin address of the returned buffer after the return of
+       * the rtems_partition_get_buffer() call.
        */
       T_eq_ptr( ctx->buffer, &ctx->buffer_pointer );
       T_eq_ptr( ctx->buffer_pointer, buffers );
@@ -314,9 +314,8 @@ static void RtemsPartReqGetBuffer_Post_BufVar_Check(
 
     case RtemsPartReqGetBuffer_Post_BufVar_Nop: {
       /*
-       * Objects referenced by the `buffer` parameter in past calls to
-       * rtems_partition_get_buffer() shall not be accessed by the
-       * rtems_partition_get_buffer() call.
+       * The value of the object referenced by the `buffer` parameter shall not
+       * be changed by the rtems_partition_get_buffer() call.
        */
       T_eq_ptr( ctx->buffer_pointer, (void *) (uintptr_t) 1 );
       break;
@@ -404,7 +403,7 @@ static void RtemsPartReqGetBuffer_Cleanup( RtemsPartReqGetBuffer_Context *ctx )
 static const RtemsPartReqGetBuffer_Entry
 RtemsPartReqGetBuffer_Entries[] = {
   { 0, 0, 0, 0, RtemsPartReqGetBuffer_Post_Status_InvAddr,
-    RtemsPartReqGetBuffer_Post_BufVar_Nop },
+    RtemsPartReqGetBuffer_Post_BufVar_NA },
   { 0, 0, 0, 0, RtemsPartReqGetBuffer_Post_Status_InvId,
     RtemsPartReqGetBuffer_Post_BufVar_Nop },
   { 0, 0, 0, 0, RtemsPartReqGetBuffer_Post_Status_Ok,

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -71,7 +71,6 @@ typedef enum {
 } RtemsIntrReqGetAttributes_Post_Status;
 
 typedef enum {
-  RtemsIntrReqGetAttributes_Post_Attributes_Nop,
   RtemsIntrReqGetAttributes_Post_Attributes_Zero,
   RtemsIntrReqGetAttributes_Post_Attributes_Set,
   RtemsIntrReqGetAttributes_Post_Attributes_NA
@@ -255,17 +254,6 @@ static void RtemsIntrReqGetAttributes_Post_Attributes_Check(
   rtems_interrupt_attributes attr;
 
   switch ( state ) {
-    case RtemsIntrReqGetAttributes_Post_Attributes_Nop: {
-      /*
-       * Objects referenced by the `attributes` parameter in past calls to
-       * rtems_interrupt_get_attributes() shall not be accessed by the
-       * rtems_interrupt_get_attributes() call.
-       */
-      memset( &attr, 0xa5, sizeof( attr ) );
-      T_eq_mem( &ctx->attributes_obj, &attr, sizeof( attr ) );
-      break;
-    }
-
     case RtemsIntrReqGetAttributes_Post_Attributes_Zero: {
       /*
        * The object referenced by the `attributes` parameter shall cleared to
@@ -348,7 +336,7 @@ static void RtemsIntrReqGetAttributes_Action(
 static const RtemsIntrReqGetAttributes_Entry
 RtemsIntrReqGetAttributes_Entries[] = {
   { 0, 0, 0, RtemsIntrReqGetAttributes_Post_Status_InvAddr,
-    RtemsIntrReqGetAttributes_Post_Attributes_Nop },
+    RtemsIntrReqGetAttributes_Post_Attributes_NA },
   { 0, 0, 0, RtemsIntrReqGetAttributes_Post_Status_Ok,
     RtemsIntrReqGetAttributes_Post_Attributes_Set },
   { 0, 0, 0, RtemsIntrReqGetAttributes_Post_Status_InvId,

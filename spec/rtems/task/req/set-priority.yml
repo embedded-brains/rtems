@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -71,9 +71,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->old_priority_obj, PRIO_INVALID );
     text: |
-      Objects referenced by the ${../if/set-priority:/params[2]/name} parameter in
-      past calls to ${../if/set-priority:/name} shall not be accessed by the
-      ${../if/set-priority:/name} call.
+      The value of the object referenced by the ${../if/set-priority:/params[2]/name}
+      parameter shall not be changed by the ${../if/set-priority:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -355,7 +354,7 @@ transition-map:
   post-conditions:
     Status: InvAddr
     Priority: Nop
-    OldPriorityObj: Nop
+    OldPriorityObj: N/A
   pre-conditions:
     Id:
     - Task
@@ -369,7 +368,7 @@ transition-map:
   post-conditions:
     Status: InvAddr
     Priority: Nop
-    OldPriorityObj: Nop
+    OldPriorityObj: N/A
   pre-conditions:
     Id:
     - Task
@@ -383,7 +382,7 @@ transition-map:
   post-conditions:
     Status: InvAddr
     Priority: Nop
-    OldPriorityObj: Nop
+    OldPriorityObj: N/A
   pre-conditions:
     Id:
     - Invalid

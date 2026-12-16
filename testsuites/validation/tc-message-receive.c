@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -1009,9 +1009,8 @@ static void RtemsMessageReqReceive_Post_Size_Check(
 
     case RtemsMessageReqReceive_Post_Size_Nop: {
       /*
-       * Objects referenced by the `size` parameter in past calls to
-       * rtems_message_queue_receive() shall not be accessed by the
-       * rtems_message_queue_receive() call (see also Nop).
+       * The value of the object referenced by the `size` parameter shall not
+       * be changed by the rtems_message_queue_receive() call.
        */
       T_eq_sz( ctx->receive_size, SIZE_MAX );
       break;
@@ -1030,10 +1029,10 @@ static void RtemsMessageReqReceive_Post_Msg_Check(
   switch ( state ) {
     case RtemsMessageReqReceive_Post_Msg_First: {
       /*
-       * The bytes 0 till `size` - 1 of the object referenced by the
-       * `option_set` parameter shall contain a copy of the content of the
-       * first message (all bytes unchanged and in the same order as provided
-       * by parameter `buffer` of the rtems_message_queue_send() or
+       * The bytes 0 till `size` - 1 of the object referenced by the `buffer`
+       * parameter shall contain a copy of the content of the first message
+       * (all bytes unchanged and in the same order as provided by parameter
+       * `buffer` of the rtems_message_queue_send() or
        * rtems_message_queue_urgent() directive which added the message to the
        * queue) after the return of the rtems_message_queue_receive() call.
        */
@@ -1047,9 +1046,8 @@ static void RtemsMessageReqReceive_Post_Msg_Check(
 
     case RtemsMessageReqReceive_Post_Msg_Nop: {
       /*
-       * Objects referenced by the `option_set` parameter in past calls to
-       * rtems_message_queue_receive() shall not be accessed by the
-       * rtems_message_queue_receive() call (see also Nop).
+       * The value of the object referenced by the `buffer` parameter shall not
+       * be changed by the rtems_message_queue_receive() call.
        */
       int i;
       for ( i = 0; i < MAXIMUM_MESSAGE_SIZE; ++i ) {
@@ -1091,9 +1089,8 @@ static void RtemsMessageReqReceive_Post_MsgQueue_Check(
 
     case RtemsMessageReqReceive_Post_MsgQueue_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_message_queue_receive() shall not be accessed by the
-       * rtems_message_queue_receive() call (see also Nop).
+       * The message queue shall not be changed by the
+       * rtems_message_queue_receive() call.
        */
       ctx->check_msgq_unchanged( ctx );
       break;
@@ -1227,12 +1224,32 @@ static const RtemsMessageReqReceive_Entry
 RtemsMessageReqReceive_Entries[] = {
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqReceive_Post_Status_InvAddr,
     RtemsMessageReqReceive_Post_Delay_None,
-    RtemsMessageReqReceive_Post_Size_Nop, RtemsMessageReqReceive_Post_Msg_Nop,
+    RtemsMessageReqReceive_Post_Size_NA, RtemsMessageReqReceive_Post_Msg_Nop,
     RtemsMessageReqReceive_Post_MsgQueue_Nop,
     RtemsMessageReqReceive_Post_Tasks_NA },
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqReceive_Post_Status_InvAddr,
     RtemsMessageReqReceive_Post_Delay_None,
-    RtemsMessageReqReceive_Post_Size_Nop, RtemsMessageReqReceive_Post_Msg_Nop,
+    RtemsMessageReqReceive_Post_Size_NA, RtemsMessageReqReceive_Post_Msg_Nop,
+    RtemsMessageReqReceive_Post_MsgQueue_NA,
+    RtemsMessageReqReceive_Post_Tasks_NA },
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqReceive_Post_Status_InvAddr,
+    RtemsMessageReqReceive_Post_Delay_None,
+    RtemsMessageReqReceive_Post_Size_Nop, RtemsMessageReqReceive_Post_Msg_NA,
+    RtemsMessageReqReceive_Post_MsgQueue_Nop,
+    RtemsMessageReqReceive_Post_Tasks_NA },
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqReceive_Post_Status_InvAddr,
+    RtemsMessageReqReceive_Post_Delay_None,
+    RtemsMessageReqReceive_Post_Size_Nop, RtemsMessageReqReceive_Post_Msg_NA,
+    RtemsMessageReqReceive_Post_MsgQueue_NA,
+    RtemsMessageReqReceive_Post_Tasks_NA },
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqReceive_Post_Status_InvAddr,
+    RtemsMessageReqReceive_Post_Delay_None,
+    RtemsMessageReqReceive_Post_Size_NA, RtemsMessageReqReceive_Post_Msg_NA,
+    RtemsMessageReqReceive_Post_MsgQueue_Nop,
+    RtemsMessageReqReceive_Post_Tasks_NA },
+  { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqReceive_Post_Status_InvAddr,
+    RtemsMessageReqReceive_Post_Delay_None,
+    RtemsMessageReqReceive_Post_Size_NA, RtemsMessageReqReceive_Post_Msg_NA,
     RtemsMessageReqReceive_Post_MsgQueue_NA,
     RtemsMessageReqReceive_Post_Tasks_NA },
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, RtemsMessageReqReceive_Post_Status_InvId,
@@ -1296,18 +1313,18 @@ RtemsMessageReqReceive_Entries[] = {
 
 static const uint8_t
 RtemsMessageReqReceive_Map[] = {
-  8, 5, 6, 9, 5, 6, 10, 5, 6, 8, 5, 6, 11, 5, 6, 12, 5, 6, 4, 4, 4, 7, 4, 4, 7,
-  4, 4, 4, 4, 4, 7, 4, 4, 7, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-  2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1,
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-  1, 1, 1
+  12, 9, 10, 13, 9, 10, 14, 9, 10, 12, 9, 10, 15, 9, 10, 16, 9, 10, 8, 8, 8,
+  11, 8, 8, 11, 8, 8, 8, 8, 8, 11, 8, 8, 11, 8, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+  6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+  7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+  3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3,
+  3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+  4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4,
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+  5, 5, 5, 5, 5, 5, 5, 5, 5
 };
 
 /* clang-format on */

@@ -55,12 +55,6 @@ post-conditions:
     text: |
       The object referenced by the `controller_line` parameter shall be set to
       ${/c/if/uint32_max:/name}.
-  - name: Nop
-    test-code: |
-      T_eq_u32( ctx->controller_line, CONTROLLER_LINE_INITIAL );
-    text: |
-      The object referenced by the `controller_line` parameter shall not be modified
-      by the function call.
   test-epilogue: null
   test-prologue: null
 - name: Map
@@ -356,7 +350,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    ControllerLine: Nop
+    ControllerLine: N/A
     Map: Nop
     MapRegisters: Nop
   pre-conditions:
@@ -399,7 +393,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    ControllerLine: Nop
+    ControllerLine: N/A
     Map: N/A
     MapRegisters: N/A
   pre-conditions:

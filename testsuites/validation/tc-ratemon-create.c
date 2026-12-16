@@ -358,9 +358,8 @@ static void RtemsRatemonReqCreate_Post_IdVar_Check(
 
     case RtemsRatemonReqCreate_Post_IdVar_Nop: {
       /*
-       * Objects referenced by the `id` parameter in past calls to
-       * rtems_rate_monotonic_create() shall not be accessed by the
-       * rtems_rate_monotonic_create() call.
+       * The value of the object referenced by the `id` parameter shall not be
+       * changed by the rtems_rate_monotonic_create() call.
        */
       T_eq_u32( ctx->id_value, INVALID_ID );
       break;
@@ -409,12 +408,15 @@ static void RtemsRatemonReqCreate_Cleanup( RtemsRatemonReqCreate_Context *ctx )
 
 static const RtemsRatemonReqCreate_Entry
 RtemsRatemonReqCreate_Entries[] = {
+  { 0, 0, 0, 0, RtemsRatemonReqCreate_Post_Status_InvAddr,
+    RtemsRatemonReqCreate_Post_Name_Invalid,
+    RtemsRatemonReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, RtemsRatemonReqCreate_Post_Status_InvName,
     RtemsRatemonReqCreate_Post_Name_Invalid,
     RtemsRatemonReqCreate_Post_IdVar_Nop },
-  { 0, 0, 0, 0, RtemsRatemonReqCreate_Post_Status_InvAddr,
+  { 0, 0, 0, 0, RtemsRatemonReqCreate_Post_Status_InvName,
     RtemsRatemonReqCreate_Post_Name_Invalid,
-    RtemsRatemonReqCreate_Post_IdVar_Nop },
+    RtemsRatemonReqCreate_Post_IdVar_NA },
   { 0, 0, 0, 0, RtemsRatemonReqCreate_Post_Status_Ok,
     RtemsRatemonReqCreate_Post_Name_Valid, RtemsRatemonReqCreate_Post_IdVar_Set },
   { 0, 0, 0, 0, RtemsRatemonReqCreate_Post_Status_TooMany,
@@ -424,7 +426,7 @@ RtemsRatemonReqCreate_Entries[] = {
 
 static const uint8_t
 RtemsRatemonReqCreate_Map[] = {
-  2, 3, 1, 1, 0, 0, 0, 0
+  3, 4, 0, 0, 1, 1, 2, 2
 };
 
 /* clang-format on */

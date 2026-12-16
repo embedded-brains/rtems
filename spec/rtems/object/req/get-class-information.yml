@@ -55,7 +55,8 @@ post-conditions:
       The ${../if/api-class-information:/definition[0]/default/name} and
       ${../if/api-class-information:/definition[1]/default/name} members of the
       object referenced by the ${../if/get-class-information:/params[2]/name}
-      parameter shall be unchanged.
+      parameter shall not be changed by the ${../if/get-class-information:/name}
+      call.
   test-epilogue: null
   test-prologue: null
 - name: Maximum
@@ -75,7 +76,8 @@ post-conditions:
     text: |
       The ${../if/api-class-information:/definition[2]/default/name} member of the
       object referenced by the ${../if/get-class-information:/params[2]/name}
-      parameter shall be unchanged.
+      parameter shall not be changed by the ${../if/get-class-information:/name}
+      call.
   test-epilogue: null
   test-prologue: null
 - name: AutoExtend
@@ -100,7 +102,8 @@ post-conditions:
     text: |
       The ${../if/api-class-information:/definition[3]/default/name} member of the
       object referenced by the ${../if/get-class-information:/params[2]/name}
-      parameter shall be unchanged.
+      parameter shall not be changed by the ${../if/get-class-information:/name}
+      call.
   test-epilogue: null
   test-prologue: null
 - name: Unallocated
@@ -120,7 +123,8 @@ post-conditions:
     text: |
       The ${../if/api-class-information:/definition[4]/default/name} member of the
       object referenced by the ${../if/get-class-information:/params[2]/name}
-      parameter shall be unchanged.
+      parameter shall not be changed by the ${../if/get-class-information:/name}
+      call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -643,10 +647,10 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Ids: Nop
-    Maximum: Nop
-    AutoExtend: Nop
-    Unallocated: Nop
+    Ids: N/A
+    Maximum: N/A
+    AutoExtend: N/A
+    Unallocated: N/A
   pre-conditions:
     Api:
     - Invalid
@@ -660,10 +664,10 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    Ids: Nop
-    Maximum: Nop
-    AutoExtend: Nop
-    Unallocated: Nop
+    Ids: N/A
+    Maximum: N/A
+    AutoExtend: N/A
+    Unallocated: N/A
   pre-conditions:
     Api:
     - Internal

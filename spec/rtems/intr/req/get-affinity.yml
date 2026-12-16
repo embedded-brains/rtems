@@ -1,6 +1,6 @@
 SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 copyrights:
-- Copyright (C) 2021 embedded brains GmbH & Co. KG
+- Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 enabled-by: true
 functional-type: action
 links:
@@ -76,9 +76,8 @@ post-conditions:
        * the action code.
        */
     text: |
-      Objects referenced by the ${../if/get-affinity:/params[2]/name} parameter in
-      past calls to ${../if/get-affinity:/name} shall not be accessed by the
-      ${../if/get-affinity:/name} call.
+      The value of the object referenced by the ${../if/get-affinity:/params[2]/name}
+      parameter shall not be changed by the ${../if/get-affinity:/name} call.
   test-epilogue: null
   test-prologue: null
 pre-conditions:
@@ -336,7 +335,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    CPUSetObj: Nop
+    CPUSetObj: N/A
   pre-conditions:
     Vector:
     - Valid
@@ -347,7 +346,7 @@ transition-map:
 - enabled-by: true
   post-conditions:
     Status: InvAddr
-    CPUSetObj: Nop
+    CPUSetObj: N/A
   pre-conditions:
     Vector:
     - Invalid

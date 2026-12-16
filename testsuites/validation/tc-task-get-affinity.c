@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -350,9 +350,8 @@ static void RtemsTaskReqGetAffinity_Post_CPUSetObj_Check(
 
     case RtemsTaskReqGetAffinity_Post_CPUSetObj_Nop: {
       /*
-       * Objects referenced by the `cpuset` parameter in past calls to
-       * rtems_task_get_affinity() shall not be accessed by the
-       * rtems_task_get_affinity() call.
+       * The value of the object referenced by the `cpuset` parameter shall not
+       * be changed by the rtems_task_get_affinity() call.
        */
       CPU_ZERO( &set );
       T_eq_int( CPU_CMP( &ctx->cpuset_obj, &set ), 0 );
@@ -387,7 +386,7 @@ static void RtemsTaskReqGetAffinity_Action(
 static const RtemsTaskReqGetAffinity_Entry
 RtemsTaskReqGetAffinity_Entries[] = {
   { 0, 0, 0, 0, RtemsTaskReqGetAffinity_Post_Status_InvAddr,
-    RtemsTaskReqGetAffinity_Post_CPUSetObj_Nop },
+    RtemsTaskReqGetAffinity_Post_CPUSetObj_NA },
   { 0, 0, 0, 0, RtemsTaskReqGetAffinity_Post_Status_InvId,
     RtemsTaskReqGetAffinity_Post_CPUSetObj_Nop },
   { 0, 0, 0, 0, RtemsTaskReqGetAffinity_Post_Status_InvSize,

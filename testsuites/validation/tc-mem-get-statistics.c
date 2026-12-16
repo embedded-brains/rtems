@@ -78,7 +78,6 @@ typedef enum {
 
 typedef enum {
   RtemsMallocReqGetStatistics_Post_StatsVar_Set,
-  RtemsMallocReqGetStatistics_Post_StatsVar_Nop,
   RtemsMallocReqGetStatistics_Post_StatsVar_NA
 } RtemsMallocReqGetStatistics_Post_StatsVar;
 
@@ -87,7 +86,7 @@ typedef struct {
   uint8_t Pre_Stats_NA : 1;
   uint8_t Pre_Context_NA : 1;
   uint8_t Post_Status : 2;
-  uint8_t Post_StatsVar : 2;
+  uint8_t Post_StatsVar : 1;
 } RtemsMallocReqGetStatistics_Entry;
 
 /**
@@ -329,16 +328,6 @@ static void RtemsMallocReqGetStatistics_Post_StatsVar_Check(
       break;
     }
 
-    case RtemsMallocReqGetStatistics_Post_StatsVar_Nop: {
-      /*
-       * Objects referenced by the `stats` parameter in past calls to
-       * malloc_get_statistics() shall not be accessed by the
-       * malloc_get_statistics() call.
-       */
-      T_eq_u32( ctx->stats.allocs, UINT32_MAX );
-      break;
-    }
-
     case RtemsMallocReqGetStatistics_Post_StatsVar_NA:
       break;
   }
@@ -410,7 +399,7 @@ RtemsMallocReqGetStatistics_Entries[] = {
   { 0, 0, 0, RtemsMallocReqGetStatistics_Post_Status_Ok,
     RtemsMallocReqGetStatistics_Post_StatsVar_Set },
   { 0, 0, 0, RtemsMallocReqGetStatistics_Post_Status_Inval,
-    RtemsMallocReqGetStatistics_Post_StatsVar_Nop }
+    RtemsMallocReqGetStatistics_Post_StatsVar_NA }
 };
 
 static const uint8_t

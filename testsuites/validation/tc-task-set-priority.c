@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -521,9 +521,8 @@ static void RtemsTaskReqSetPriority_Post_OldPriorityObj_Check(
 
     case RtemsTaskReqSetPriority_Post_OldPriorityObj_Nop: {
       /*
-       * Objects referenced by the `old_priority` parameter in past calls to
-       * rtems_task_set_priority() shall not be accessed by the
-       * rtems_task_set_priority() call.
+       * The value of the object referenced by the `old_priority` parameter
+       * shall not be changed by the rtems_task_set_priority() call.
        */
       T_eq_u32( ctx->old_priority_obj, PRIO_INVALID );
       break;
@@ -621,7 +620,7 @@ RtemsTaskReqSetPriority_Entries[] = {
     RtemsTaskReqSetPriority_Post_OldPriorityObj_NA },
   { 0, 0, 0, 0, 0, 0, RtemsTaskReqSetPriority_Post_Status_InvAddr,
     RtemsTaskReqSetPriority_Post_Priority_Nop,
-    RtemsTaskReqSetPriority_Post_OldPriorityObj_Nop },
+    RtemsTaskReqSetPriority_Post_OldPriorityObj_NA },
   { 0, 0, 0, 0, 0, 0, RtemsTaskReqSetPriority_Post_Status_Ok,
     RtemsTaskReqSetPriority_Post_Priority_Set,
     RtemsTaskReqSetPriority_Post_OldPriorityObj_Set },
@@ -630,7 +629,7 @@ RtemsTaskReqSetPriority_Entries[] = {
     RtemsTaskReqSetPriority_Post_OldPriorityObj_Set },
   { 0, 0, 0, 0, 1, 0, RtemsTaskReqSetPriority_Post_Status_InvAddr,
     RtemsTaskReqSetPriority_Post_Priority_Nop,
-    RtemsTaskReqSetPriority_Post_OldPriorityObj_Nop },
+    RtemsTaskReqSetPriority_Post_OldPriorityObj_NA },
   { 0, 0, 0, 0, 0, 0, RtemsTaskReqSetPriority_Post_Status_InvPrio,
     RtemsTaskReqSetPriority_Post_Priority_Nop,
     RtemsTaskReqSetPriority_Post_OldPriorityObj_Set },
@@ -639,7 +638,7 @@ RtemsTaskReqSetPriority_Entries[] = {
     RtemsTaskReqSetPriority_Post_OldPriorityObj_Nop },
   { 0, 0, 1, 0, 1, 0, RtemsTaskReqSetPriority_Post_Status_InvAddr,
     RtemsTaskReqSetPriority_Post_Priority_Nop,
-    RtemsTaskReqSetPriority_Post_OldPriorityObj_Nop }
+    RtemsTaskReqSetPriority_Post_OldPriorityObj_NA }
 };
 
 static const uint8_t

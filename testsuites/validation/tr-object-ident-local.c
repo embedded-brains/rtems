@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -236,13 +236,6 @@ static void RtemsReqIdentLocal_Post_Id_Check(
       break;
     }
 
-    case RtemsReqIdentLocal_Post_Id_Null: {
-      /*
-       * While the id is NULL.
-       */
-      T_null( ctx->id ) break;
-    }
-
     case RtemsReqIdentLocal_Post_Id_Id: {
       /*
        * The value of the object identifier referenced by the id parameter
@@ -271,7 +264,7 @@ static void RtemsReqIdentLocal_Action( RtemsReqIdentLocal_Context *ctx )
 static const RtemsReqIdentLocal_Entry
 RtemsReqIdentLocal_Entries[] = {
   { 0, 0, 0, RtemsReqIdentLocal_Post_Status_InvAddr,
-    RtemsReqIdentLocal_Post_Id_Null },
+    RtemsReqIdentLocal_Post_Id_NA },
   { 0, 0, 0, RtemsReqIdentLocal_Post_Status_InvName,
     RtemsReqIdentLocal_Post_Id_Nop },
   { 0, 0, 0, RtemsReqIdentLocal_Post_Status_Ok, RtemsReqIdentLocal_Post_Id_Id }

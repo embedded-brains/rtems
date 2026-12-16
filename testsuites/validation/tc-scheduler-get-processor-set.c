@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -346,9 +346,8 @@ static void RtemsSchedulerReqGetProcessorSet_Post_CPUSetVar_Check(
 
     case RtemsSchedulerReqGetProcessorSet_Post_CPUSetVar_Nop: {
       /*
-       * Objects referenced by the `cpuset` parameter in past calls to
-       * rtems_scheduler_get_processor_set() shall not be accessed by the
-       * rtems_scheduler_get_processor_set() call.
+       * The value of the object referenced by the `cpuset` parameter shall not
+       * be changed by the rtems_scheduler_get_processor_set() call.
        */
       CPU_FILL( &set );
       T_eq_int( CPU_CMP( &ctx->cpuset_value, &set ), 0 );
@@ -402,7 +401,7 @@ static void RtemsSchedulerReqGetProcessorSet_Action(
 static const RtemsSchedulerReqGetProcessorSet_Entry
 RtemsSchedulerReqGetProcessorSet_Entries[] = {
   { 0, 0, 0, 0, RtemsSchedulerReqGetProcessorSet_Post_Status_InvAddr,
-    RtemsSchedulerReqGetProcessorSet_Post_CPUSetVar_Nop },
+    RtemsSchedulerReqGetProcessorSet_Post_CPUSetVar_NA },
   { 0, 0, 0, 0, RtemsSchedulerReqGetProcessorSet_Post_Status_InvId,
     RtemsSchedulerReqGetProcessorSet_Post_CPUSetVar_Nop },
   { 0, 0, 0, 0, RtemsSchedulerReqGetProcessorSet_Post_Status_InvSize,

@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2021 embedded brains GmbH & Co. KG
+ * Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -474,9 +474,8 @@ static void RtemsIntrReqVectorIsEnabled_Post_IsEnabled_Check(
   switch ( state ) {
     case RtemsIntrReqVectorIsEnabled_Post_IsEnabled_Nop: {
       /*
-       * Objects referenced by the `enabled` parameter in past calls to
-       * rtems_interrupt_vector_is_enabled() shall not be accessed by the
-       * rtems_interrupt_vector_is_enabled() call.
+       * The value of the object referenced by the `enabled` parameter shall
+       * not be changed by the rtems_interrupt_vector_is_enabled() call.
        */
       T_eq( ctx->is_enabled, !ctx->enabled_obj );
       break;
@@ -555,7 +554,7 @@ static void RtemsIntrReqVectorIsEnabled_Action(
 static const RtemsIntrReqVectorIsEnabled_Entry
 RtemsIntrReqVectorIsEnabled_Entries[] = {
   { 0, 0, 0, 0, RtemsIntrReqVectorIsEnabled_Post_Status_InvAddr,
-    RtemsIntrReqVectorIsEnabled_Post_IsEnabled_Nop },
+    RtemsIntrReqVectorIsEnabled_Post_IsEnabled_NA },
   { 1, 0, 0, 0, RtemsIntrReqVectorIsEnabled_Post_Status_NA,
     RtemsIntrReqVectorIsEnabled_Post_IsEnabled_NA },
   { 0, 0, 0, 0, RtemsIntrReqVectorIsEnabled_Post_Status_Ok,
@@ -565,7 +564,7 @@ RtemsIntrReqVectorIsEnabled_Entries[] = {
   { 0, 0, 0, 1, RtemsIntrReqVectorIsEnabled_Post_Status_InvId,
     RtemsIntrReqVectorIsEnabled_Post_IsEnabled_Nop },
   { 0, 0, 0, 1, RtemsIntrReqVectorIsEnabled_Post_Status_InvAddr,
-    RtemsIntrReqVectorIsEnabled_Post_IsEnabled_Nop }
+    RtemsIntrReqVectorIsEnabled_Post_IsEnabled_NA }
 };
 
 static const uint8_t

@@ -90,9 +90,8 @@ post-conditions:
     test-code: |
       T_eq_u32( ctx->id_obj, INVALID_ID );
     text: |
-      Objects referenced by the ${../if/construct:/params[1]/name} parameter in past
-      calls to ${../if/construct:/name} shall not be accessed by the
-      ${../if/construct:/name} call.
+      The value of the object referenced by the ${../if/construct:/params[1]/name}
+      parameter shall not be changed by the ${../if/construct:/name} call.
   test-epilogue: null
   test-prologue: null
 - name: StorageFree
@@ -447,6 +446,10 @@ transition-map:
       then: Valid
     - else: Invalid
     IdObj:
+    - if:
+        pre-conditions:
+          Id: 'Null'
+      then: N/A
     - if:
         post-conditions:
           Status: Ok
