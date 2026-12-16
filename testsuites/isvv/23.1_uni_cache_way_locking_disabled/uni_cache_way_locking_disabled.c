@@ -397,8 +397,7 @@ static void Init(rtems_task_argument arg){
   start_time = rtems_clock_get_ticks_since_boot();
   ctx.accxL2 = function_calc_filter_simulation(&ctx);
   
-  uint32_t start_idx = 0;
-  for (uint32_t iter=0; iter<MAX_ITER; iter++, start_idx += FFT_SIZE) {
+  for (uint32_t iter=0; iter<MAX_ITER; iter++) {
     function_snr_read_sensor_data(iter);
     function_snr_process_data(&ctx, iter) ;
   }

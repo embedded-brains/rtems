@@ -135,7 +135,7 @@ static void Init(rtems_task_argument arg)
   uint32_t start_time, end_time, elapsed_time;
   char ch;
   char str[ITOA_STR_SIZE];
-  int total_events = 0;
+  rtems_event_set total_events = 0;
   bool correctly_processed = true;
 
   rtems_event_set received = 0;
