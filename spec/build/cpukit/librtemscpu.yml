@@ -99,6 +99,7 @@ install:
   - cpukit/include/rtems/linkersets.h
   - cpukit/include/rtems/malloc.h
   - cpukit/include/rtems/mallocinitone.h
+  - cpukit/include/rtems/mallocinitmulti.h
   - cpukit/include/rtems/print.h
   - cpukit/include/rtems/printer.h
   - cpukit/include/rtems/record.h
