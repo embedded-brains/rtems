@@ -6,6 +6,13 @@ enabled-by: true
 links:
 - role: inspection-subject
   scopes:
+  - file: cpukit/compiler-rt/lib/builtins/ashrdi3.c
+    hash: null
+    identifier: CPC-ALXYHX
+    message: Shifting signed 32-bit value by 31 bits is undefined behaviour
+    rule: shiftTooManyBitsSigned
+    scope: finding
+    tool: Cppcheck
   - file: cpukit/compiler-rt/lib/builtins/int_div_impl.inc
     hash: 9zNSoHYjYDt1KpDsgikt1hKlGu5zP6knYRHcvnggy_E=
     identifier: CPC-NCLCM4
@@ -62,9 +69,9 @@ links:
   uid: /person/sebastian-huber
 pkg-type: inspection
 rationale: |
-  Each finding is a right shift of a signed 64-bit value by 63 bits. The shift
-  gives zero for a value which is not negative and minus one for a negative
-  value.
+  Each finding is a right shift of a signed value by the width of its type minus
+  one. The shift gives zero for a value which is not negative and minus one for a
+  negative value.
 
   The shift count is less than the width of the type. So the shift is no
   undefined behaviour by ${/ref/std/c23:/cite} section 6.5.8 paragraph 3. Section
@@ -77,7 +84,7 @@ rationale: |
   2^N, and the right shift of a negative value extends the sign. The code relies
   on these definitions.
 subject: |
-  The right shifts by 63 bits of signed 64-bit values in the integer division of
-  compiler-rt.
+  The right shifts of signed values by the width of their type minus one in the
+  integer division and in the arithmetic right shift of compiler-rt.
 type: pkg
 verdict: compliant

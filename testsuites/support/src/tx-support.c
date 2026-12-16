@@ -1007,8 +1007,8 @@ void SetFatalHandler( FatalHandler fatal, void *arg )
   fatal_arg = arg;
 }
 
-#if defined(ARM_MULTILIB_ARCH_V7M)
-static void ExceptionLongJumpInThreadMode( jmp_buf env )
+#if defined( ARM_MULTILIB_ARCH_V7M ) || defined( __riscv )
+static void ExceptionLongJumpAfterResume( jmp_buf env )
 {
   longjmp( env, 1 );
 }
@@ -1026,11 +1026,29 @@ void ExceptionLongJump( rtems_fatal_code code, jmp_buf env )
    */
   frame = (CPU_Exception_frame *) code;
   frame->register_r0 = (uintptr_t) env;
-  frame->register_pc = (void *) ExceptionLongJumpInThreadMode;
+  frame->register_pc = (void *) ExceptionLongJumpAfterResume;
   frame->register_basepri = 0;
 
   /* The IT state of the xPSR belongs to the interrupted instruction */
   frame->register_xpsr &= ~UINT32_C( 0x0600fc00 );
+  _CPU_Exception_resume( frame );
+#elif defined( __riscv )
+  CPU_Exception_frame *frame;
+
+  /*
+   * With the Smdbltrp extension, the trap entry sets the MDT bit and only
+   * the return from the trap clears it.  A trap while the MDT bit is set is
+   * a double trap.  The resume returns from the trap with interrupts enabled
+   * and performs the long jump.
+   */
+  frame = (CPU_Exception_frame *) code;
+  frame->Interrupt_frame.a0 = (uintptr_t) env;
+  frame->Interrupt_frame.epc = (uintptr_t) ExceptionLongJumpAfterResume;
+#if defined( RISCV_USE_S_MODE )
+  frame->Interrupt_frame.status |= SSTATUS_SPIE;
+#else
+  frame->Interrupt_frame.status |= MSTATUS_MPIE;
+#endif
   _CPU_Exception_resume( frame );
 #else
   (void) code;
@@ -1085,6 +1103,30 @@ void ProduceAndCheckFatalError(
   }
 
   SetFatalHandler( NULL, NULL );
+}
+
+bool MaybeProduceAndCheckFatalError(
+  void ( *produce )( void * ),
+  FatalHandler check,
+  void        *arg
+)
+{
+  produce_and_check_fatal_context ctx;
+  bool                            fatal_error;
+
+  ctx.check = check;
+  ctx.arg = arg;
+  SetFatalHandler( CheckFatalError, &ctx );
+
+  if ( setjmp( ctx.before_fatal ) == 0 ) {
+    ( *produce )( arg );
+    fatal_error = false;
+  } else {
+    fatal_error = true;
+  }
+
+  SetFatalHandler( NULL, NULL );
+  return fatal_error;
 }
 
 static rtems_id task_switch_id;

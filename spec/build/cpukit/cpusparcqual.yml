@@ -2,6 +2,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
 build-type: objects
 cflags:
 - -Wno-error
+- -Wno-missing-prototypes
 copyrights:
 - Copyright (C) 2021, 2026 embedded brains GmbH & Co. KG
 cppflags: []
@@ -20,6 +21,7 @@ install: []
 links: []
 source:
 - cpukit/compiler-rt/lib/builtins/ashldi3.c
+- cpukit/compiler-rt/lib/builtins/ashrdi3.c
 - cpukit/compiler-rt/lib/builtins/bswapdi2.c
 - cpukit/compiler-rt/lib/builtins/bswapsi2.c
 - cpukit/compiler-rt/lib/builtins/clzdi2.c
@@ -30,6 +32,7 @@ source:
 - cpukit/compiler-rt/lib/builtins/ffsdi2.c
 - cpukit/compiler-rt/lib/builtins/ffssi2.c
 - cpukit/compiler-rt/lib/builtins/floatdidf.c
+- cpukit/compiler-rt/lib/builtins/lshrdi3.c
 - cpukit/compiler-rt/lib/builtins/moddi3.c
 - cpukit/compiler-rt/lib/builtins/paritydi2.c
 - cpukit/compiler-rt/lib/builtins/paritysi2.c

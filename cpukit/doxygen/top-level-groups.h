@@ -552,6 +552,14 @@
  */
 
 /**
+ * @file cpukit/compiler-rt/lib/builtins/ashrdi3.c
+ *
+ * @ingroup RTEMSImplCompilerBuiltins
+ *
+ * @brief This source file contains the implemention of a compiler builtin.
+ */
+
+/**
  * @file cpukit/compiler-rt/lib/builtins/bswapdi2.c
  *
  * @ingroup RTEMSImplCompilerBuiltins
@@ -685,6 +693,14 @@
  * @ingroup RTEMSImplCompilerBuiltins
  *
  * @brief This header file provides interfaces for compiler builtins.
+ */
+
+/**
+ * @file cpukit/compiler-rt/lib/builtins/lshrdi3.c
+ *
+ * @ingroup RTEMSImplCompilerBuiltins
+ *
+ * @brief This source file contains the implemention of a compiler builtin.
  */
 
 /**
