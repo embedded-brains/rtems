@@ -7,7 +7,7 @@
  */
 
 /*
- * Copyright (C) 2024 embedded brains GmbH & Co. KG
+ * Copyright (C) 2024, 2026 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -36,7 +36,6 @@
 #endif
 
 #include <rtems.h>
-#include <setjmp.h>
 
 #include "tx-support.h"
 
@@ -64,15 +63,13 @@
  * @{
  */
 
-static jmp_buf fatal_before;
-
-static Atomic_Uint fatal_counter;
+static unsigned int fatal_counter;
 
 static rtems_fatal_source fatal_source;
 
 static rtems_fatal_code fatal_code;
 
-static void FatalRecordAndJump(
+static void RecordFatal(
   rtems_fatal_source source,
   rtems_fatal_code   code,
   void              *arg
@@ -82,9 +79,13 @@ static void FatalRecordAndJump(
 
   fatal_source = source;
   fatal_code = code;
-  _Atomic_Fetch_add_uint( &fatal_counter, 1, ATOMIC_ORDER_RELAXED );
-  _ISR_Set_level( 0 );
-  longjmp( fatal_before, 1 );
+  ++fatal_counter;
+}
+
+static void DisableData( void *arg )
+{
+  (void) arg;
+  rtems_cache_disable_data();
 }
 
 /**
@@ -92,18 +93,12 @@ static void FatalRecordAndJump(
  */
 static void RtemsCacheValCacheNoDisableData_Action_0( void )
 {
-  SetFatalHandler( FatalRecordAndJump, NULL );
-
-  if ( setjmp( fatal_before ) == 0 ) {
-    rtems_cache_disable_data();
-  }
-
-  SetFatalHandler( NULL, NULL );
+  ProduceAndCheckFatalError( DisableData, RecordFatal, NULL );
 
   /*
    * Check that the right fatal error occurred.
    */
-  T_eq_uint( _Atomic_Load_uint( &fatal_counter, ATOMIC_ORDER_RELAXED ), 1 );
+  T_eq_uint( fatal_counter, 1 );
   T_eq_int( fatal_source, INTERNAL_ERROR_CORE );
   T_eq_ulong( fatal_code, INTERNAL_ERROR_CANNOT_DISABLE_DATA_CACHE );
 }

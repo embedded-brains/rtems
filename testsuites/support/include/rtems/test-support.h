@@ -1930,7 +1930,7 @@ RTEMS_NO_RETURN void ExceptionLongJump( rtems_fatal_code code, jmp_buf env );
  *
  * Use this function to validate a fatal error in a test case which continues
  * afterwards.  The test suite shall use FatalInitialExtension() as its fatal
- * extension.  See tc-fatal.c and tc-random.c.
+ * extension.  See tc-score-fatal.c and tc-cache-no-disable-data.c.
  *
  * @param produce is the handler which produces the fatal error.
  * @param check is the handler which checks the fatal source and code.
