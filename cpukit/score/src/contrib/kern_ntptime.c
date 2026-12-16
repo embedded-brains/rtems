@@ -243,7 +243,7 @@ MTX_SYSINIT(ntp, &ntp_lock, "ntp", MTX_SPIN);
         _Timecounter_Release(&lock_context);		\
     } while (0)
 #define	NTP_ASSERT_LOCKED()				\
-    _Assert(_ISR_lock_Is_owner(&_Timecounter_Lock))
+    _Assert_debug(_ISR_lock_Is_owner(&_Timecounter_Lock))
 #endif /* __rtems__ */
 
 #ifdef PPS_SYNC
