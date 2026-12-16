@@ -7,6 +7,9 @@ build-type: option
 copyrights:
 - Copyright (C) 2020 On-Line Applications Research (OAR)
 default:
+- enabled-by: RTEMS_CLANG_STATIC_ANALYZER
+  value:
+  - -mcpu=cortex-a72
 - enabled-by: aarch64/a72_ilp32_qemu
   value:
   - -mcpu=cortex-a72
@@ -17,7 +20,8 @@ default:
   value:
   - -mcpu=cortex-a72
 description: |
-  ABI flags
+  ABI flags.  Clang does not support the ILP32 ABI, so the Clang Static
+  Analyzer analyses an ILP32 BSP with the LP64 ABI.
 enabled-by: true
 links: []
 name: ABI_FLAGS

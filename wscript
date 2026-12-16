@@ -1364,14 +1364,10 @@ try:
 except ImportError:
     #
     # Fall back to the Python implementation provided by the project.  This
-    # reduces the host system requirements to a simple Python 2.7 or 3
-    # installation without extra modules.
+    # reduces the host system requirements to a simple Python 3 installation
+    # without extra modules.
     #
-    if sys.version_info[0] == 2:
-        yaml_path = "yaml/lib"
-    else:
-        yaml_path = "yaml/lib3"
-    sys.path += [yaml_path]
+    sys.path.append("yaml/lib3")
     from yaml import load, SafeLoader
 
     def is_one_item_newer(ctx, path, mtime):
