@@ -1,0 +1,83 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+attribute-actions: []
+attributes:
+  content: |
+    The package contains an OpenMP example application.  It multiplies two
+    matrices in a parallel loop and computes a Fibonacci number with OpenMP
+    tasks.  On a target with more than one processor, libgomp runs the work on
+    one thread for each processor.  The source of the example is
+    :file:`src/example-openmp/main.c`.
+
+    Build the example application.  The compiler option ``-fopenmp`` translates
+    the OpenMP directives into calls of libgomp.
+
+    $${.:/subprocess:args=make RTEMS_CPU=%(.:/component/arch) RTEMS_BSP=%(.:/component/bsp)%(.:/component/config:dash)%(.:/component/bsp-qual-only:dash) clean,cwd=%(/pkg/source/example-openmp:/directory),hide=1}
+    $${.:/subprocess:args=make RTEMS_CPU=%(.:/component/arch) RTEMS_BSP=%(.:/component/bsp)%(.:/component/config:dash)%(.:/component/bsp-qual-only:dash),cwd=%(/pkg/source/example-openmp:/directory)}
+
+    If you get a different output, then there is something wrong with the
+    unpacked archive or your host computer setup.
+
+    Run the example application
+    :file:`b-$${.:/component/bsp}$${.:/component/config:dash}$${.:/component/bsp-qual-only:dash}/example-openmp.exe`
+    on a simulator or a target platform.
+
+    $${.:/subprocess:args=make RTEMS_CPU=%(.:/component/arch) RTEMS_BSP=%(.:/component/bsp)%(.:/component/config:dash)%(.:/component/bsp-qual-only:dash) run,cwd=%(/pkg/source/example-openmp:/directory)}
+
+    If you get a different output, then there is something wrong with the
+    unpacked archive or your host computer setup.
+  enabled-by: true
+  label: null
+  links:
+  - hash: null
+    name: component
+    role: input
+    uid: component
+  - hash: null
+    name: source
+    role: input
+    uid: /pkg/source/example-openmp
+  - exclude-patterns: []
+    hash: null
+    include-path: []
+    input:
+    - enabled-by: true
+      path:
+      - $${/pkg/source/example-openmp:/directory}
+    name: doxygen
+    role: input-to
+    strip-from-path:
+    - enabled-by: true
+      path: $${/pkg/component:/deployment-directory}
+    uid: doc-ddf-sdd-doxyfile
+  - hash: null
+    header: Build an OpenMP example application
+    header-is-optional: false
+    name: document-section
+    role: input-to
+    section-key: example
+    uid: doc-package-manual-examples-by-component
+  - hash: null
+    name: run-actions-member
+    params:
+      bsp: $${.:/component/bsp}$${.:/component/config:dash}$${.:/component/bsp-extra:dash}
+      working-directory: $${/pkg/source/example-openmp:/directory}
+    role: input-to
+    uid: build-examples-extra
+  - hash: null
+    name: run-actions-member
+    params:
+      bsp: $${.:/component/bsp}$${.:/component/config:dash}$${.:/component/bsp-qual-only:dash}
+      working-directory: $${/pkg/source/example-openmp:/directory}
+    role: input-to
+    uid: build-examples-qual-only
+  pkg-type: sphinx-section
+  type: pkg
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: add-package-template
+  uid: component
+pkg-type: template
+template-type: inline-item
+type: pkg

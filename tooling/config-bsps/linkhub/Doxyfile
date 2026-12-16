@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: BSD-2-Clause
+
+# Copyright (C) 2020, 2026 embedded brains GmbH & Co. KG
+
+# The Doxyfile of the BSP build lists the inputs, the include path and the
+# preprocessor definitions.  Doxygen runs in the deployment directory, since
+# each path of both files is relative to it.
+
+@INCLUDE               = ${.:/doxyfile-include}
+OUTPUT_DIRECTORY       = "${.:/output-directory}"
+GENERATE_HTML          = ${.:/generate-html}
+GENERATE_LATEX         = ${.:/generate-latex}
+GENERATE_TAGFILE       = "${.:/tagfile}"
