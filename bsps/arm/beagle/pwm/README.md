@@ -116,14 +116,12 @@ AQCTLB registers.
  
 List of pins for that can be used for different PWM instance :
 
-  ------------------------------------------------ 
-  |  EPWM2        | EPWM1         | EPWM0        |
-  ------------------------------------------------
-  |  BBB_P8_13_2B | BBB_P8_34_1B  | BBB_P9_21_0B |  
-  |  BBB_P8_19_2A | BBB_P8_36_1A  | BBB_P9_22_0A |
-  |  BBB_P8_45_2A | BBB_P9_14_1A  | BBB_P9_29_0B |
-  |  BBB_P8_46_2B | BBB_P9_16_1B  | BBB_P9_31_0A |
-  ------------------------------------------------
+|  EPWM2        | EPWM1         | EPWM0        |
+| ------------- | ------------- | ------------ |
+|  BBB_P8_13_2B | BBB_P8_34_1B  | BBB_P9_21_0B |
+|  BBB_P8_19_2A | BBB_P8_36_1A  | BBB_P9_22_0A |
+|  BBB_P8_45_2A | BBB_P9_14_1A  | BBB_P9_29_0B |
+|  BBB_P8_46_2B | BBB_P9_16_1B  | BBB_P9_31_0A |
 
 BBB_P8_13_2B represents P8 Header , pin number 13 , 2nd PWM instance and B channel. 
 
