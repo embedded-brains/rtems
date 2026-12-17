@@ -129,7 +129,12 @@ static int grcan_hw_read_try(
       } else {
         dest->id = ( tmp.head[ 0 ] >> 18 ) & 0xfff;
       }
+
+      /* A classic frame with a DLC of 9 to 15 carries 8 data bytes */
       dest->len = tmp.head[ 1 ] >> 28;
+      if ( dest->len > 8 ) {
+        dest->len = 8;
+      }
       for ( j = 0; j < dest->len; j++ ) {
         dest->data[ j ] = READ_DMA_BYTE( &source->data[ j ] );
       }
