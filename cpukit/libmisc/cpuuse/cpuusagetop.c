@@ -154,16 +154,17 @@ static int print_time(
   const int                length
 )
 {
-  uint32_t secs = _Timestamp_Get_seconds( time );
+  /* The seconds part of an sbintime_t fits into 32 bits. */
+  uint32_t secs = (uint32_t) _Timestamp_Get_seconds( time );
   uint32_t usecs = _Timestamp_Get_nanoseconds( time ) /
                    TOD_NANOSECONDS_PER_MICROSECOND;
   int      len = 0;
 
-  if ( secs > 60 ) {
+  if ( secs >= 60 ) {
     uint32_t mins = secs / 60;
-    if ( mins > 60 ) {
+    if ( mins >= 60 ) {
       uint32_t hours = mins / 60;
-      if ( hours > 24 ) {
+      if ( hours >= 24 ) {
         len += rtems_printf( data->printer, "%" PRIu32 "d", hours / 24 );
         hours %= 24;
       }

@@ -16,7 +16,7 @@
  *
  * The license and distribution terms for this file may be
  * found in the file LICENSE in this distribution or at
- * http://www.rtems.org/license/LICENSE.
+ * https://www.rtems.org/license/
  */
 
 #ifndef LIBBSP_M68K_UC5282_BSP_H
@@ -85,6 +85,7 @@ int bsp_sysReset(int flags);
 int bsp_program(bsp_mnode_t *chain, int flags);
 unsigned const char *bsp_gethwaddr(int a);
 const char *bsp_getbenv(const char *a);
+int bsp_setbenv(const char *a);
 int bsp_flash_erase_range(volatile unsigned short *flashptr, int start, int end);
 int bsp_flash_write_range(volatile unsigned short *flashptr, bsp_mnode_t *chain, int offset);
 
