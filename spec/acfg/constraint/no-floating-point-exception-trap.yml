@@ -1,0 +1,16 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: /req/usage-constraints
+rationale: |
+  The Cortex-A53, the Cortex-A72, the Cortex-A9, the Cortex-M7 and the processors
+  of the RISC-V architecture implement no floating-point exception trap. The
+  validation test checks the MVFR0 register of each processor with the VFP of the
+  arm architecture.
+text: |
+  Where the processor raises no floating-point exception trap, the application
+  configuration option shall send no signal set.
+type: constraint

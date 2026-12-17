@@ -34,6 +34,7 @@ actions:
     - validation-bsp-no-clock-0
     - validation-cache
     - validation-cxx-0
+    - validation-fpu
     - validation-heap-0
     - validation-heap-2
     - validation-intr

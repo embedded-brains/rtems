@@ -948,6 +948,54 @@
  */
 #define CONFIGURE_MINIMUM_TASKS_WITH_USER_PROVIDED_STORAGE
 
+/* Find related documentation with spec:/acfg/if/signal-floating-point-exceptions */
+
+/**
+ * @brief This configuration option is an integer define.
+ *
+ * @anchor CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS
+ *
+ * The value of this configuration option defines the signal set sent to tasks
+ * causing a floating-point exception.
+ *
+ * @par Default Value
+ * There is no default value.  If the configuration option is not specified,
+ * then floating-point exceptions result in a fatal error with a fatal source
+ * of #RTEMS_FATAL_SOURCE_EXCEPTION.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this configuration option:
+ *
+ * - The value of the configuration option shall be a valid Classic API signal
+ *   set.
+ *
+ * - Where the processor raises no floating-point exception trap, the
+ *   application configuration option shall send no signal set.
+ * @endparblock
+ *
+ * @par Notes
+ * @parblock
+ * If the configuration option is specified, then floating-point exceptions are
+ * signalled to the executing task through the specified signal set.
+ *
+ * Floating-point exceptions within sections of disabled interrupts or disabled
+ * thread dispatching still result in a fatal error with a fatal source of
+ * #RTEMS_FATAL_SOURCE_EXCEPTION. If the signal set cannot be delivered to the
+ * executing task or the handling of this signal set returns, then a fatal
+ * error with a fatal source of <a
+ * href="@rtemsdocs/c-user/fatal-error/background.html#fatal-sources">INTERNAL_ERROR_CORE</a>
+ * and a fatal code of #INTERNAL_ERROR_SIGNAL_HANDLING_RETURNED takes place.
+ * The signal handler should restart or terminate the task.
+ *
+ * For more control over the floating-point exception behaviour, a fatal error
+ * extension may be used to directly service floating-point exceptions. For a
+ * fatal source of #RTEMS_FATAL_SOURCE_EXCEPTION, the fatal error extension has
+ * access to an exception frame of the target architecture.
+ * @endparblock
+ */
+#define CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS
+
 /** @} */
 
 /* Find related documentation with spec:/acfg/if/group-classicinit */

@@ -1,0 +1,44 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  Clears the specified floating-point options of the current task.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default:
+    attributes: null
+    body: null
+    params:
+    - ${/c/if/uint32_t:/name} ${.:/params[0]/name}
+    return: ${/c/if/uint32_t:/name}
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: function
+links:
+- role: interface-placement
+  uid: header
+- role: interface-ingroup
+  uid: group
+- role: constraint
+  uid: /constraint/directive-ctx-task
+- role: constraint
+  uid: /constraint/directive-no-preempt
+- role: constraint
+  uid: ../constraint/floating-point-task
+name: rtems_task_clear_floating_point_options
+notes: |
+  The directive stores each option of the set, also an option which the processor
+  does not support. An option which the processor does not support has no effect
+  on the processor.
+params:
+- description: |
+    is the set of floating-point options which should be cleared for the current
+    task.
+  dir: null
+  name: options
+return:
+  return: |
+    Returns the previous set of floating-point options set for the current task.
+  return-values: []
+type: interface

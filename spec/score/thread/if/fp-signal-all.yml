@@ -1,0 +1,22 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  This floating-point option set contains every floating-point option which
+  enables a floating-point exception trap.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default: ( ${fp-signal-inexact:/name} | ${fp-signal-invalid:/name} | ${fp-signal-div-by-zero:/name}
+    | ${fp-signal-underflow:/name} | ${fp-signal-overflow:/name} )
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: define
+links:
+- role: interface-placement
+  uid: header-fp-options
+- role: interface-ingroup
+  uid: group
+name: RTEMS_FLOATING_POINT_SIGNAL_ALL
+notes: null
+type: interface

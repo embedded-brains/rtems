@@ -1,0 +1,187 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links: []
+test-actions:
+- action-brief: |
+    Execute an illegal instruction while maskable interrupts are enabled. Let the
+    fatal error handler read the program counter and the interrupt state of the
+    exception frame. Let it set the program counter to a function and resume the
+    exception.
+  action-code: |
+    Trap( ctx );
+  checks:
+  - brief: |
+      Check that the program counter of the exception frame lies in the function
+      which executed the illegal instruction.
+    code: |
+      T_ge_uptr( (uintptr_t) ctx->program_counter, IllegalBegin() );
+      T_lt_uptr( (uintptr_t) ctx->program_counter, IllegalBegin() + 64 );
+    links:
+    - role: validation
+      uid: ../req/exc-get-program-counter
+  - brief: |
+      Check that the program counter of the exception frame is the address of the
+      function after the set. Check that the exception resume continued in the
+      function.
+    code: |
+      T_eq_uptr( (uintptr_t) ctx->new_program_counter, ContinueAddress() );
+      T_true( ctx->continued );
+    links:
+    - role: validation
+      uid: ../req/exc-get-program-counter
+    - role: validation
+      uid: ../req/exc-set-program-counter
+  - brief: |
+      Check that the exception frame states that maskable interrupts were enabled.
+    code: |
+      T_true( ctx->interrupts_enabled );
+    links:
+    - role: validation
+      uid: ../req/exc-interrupts-enabled
+  links: []
+- action-brief: |
+    Execute an illegal instruction while maskable interrupts are disabled. Let the
+    fatal error handler read the interrupt state of the exception frame. Let it set
+    the program counter to a function and resume the exception.
+  action-code: |
+    rtems_interrupt_level level;
+
+    rtems_interrupt_local_disable( level );
+    Trap( ctx );
+    rtems_interrupt_local_enable( level );
+  checks:
+  - brief: |
+      Check that the exception resume continued in the function.
+    code: |
+      T_true( ctx->continued );
+    links:
+    - role: validation
+      uid: ../req/exc-set-program-counter
+  - brief: |
+      Check that the exception frame states that maskable interrupts were disabled.
+    code: |
+      T_false( ctx->interrupts_enabled );
+    links:
+    - role: validation
+      uid: ../req/exc-interrupts-enabled
+  links: []
+test-brief: |
+  Tests the accessors of the exception frame.
+test-context:
+- brief: |
+    This member contains the context to jump back.
+  description: null
+  member: |
+    jmp_buf before_trap
+- brief: |
+    This member contains the program counter which the fatal error handler read
+    from the exception frame.
+  description: null
+  member: |
+    const void *program_counter
+- brief: |
+    This member contains the program counter which the fatal error handler read
+    from the exception frame after the set.
+  description: null
+  member: |
+    const void *new_program_counter
+- brief: |
+    This member contains the interrupt state which the fatal error handler read
+    from the exception frame.
+  description: null
+  member: |
+    bool interrupts_enabled
+- brief: |
+    This member is true, if the exception resume continued in the function.
+  description: null
+  member: |
+    volatile bool continued
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- rtems.h
+- rtems/score/cpuimpl.h
+- setjmp.h
+test-local-includes:
+- tx-support.h
+test-setup: null
+test-stop: null
+test-support: |
+  typedef ${.:/test-context-type} Context;
+
+  static RTEMS_NO_INLINE void IllegalInstruction( void )
+  {
+    _CPU_Instruction_illegal();
+  }
+
+  /* Bit 0 of a function address selects the Thumb instruction set on arm */
+  static uintptr_t FunctionAddress( const void *function )
+  {
+  #if defined(__arm__)
+    return (uintptr_t) function & ~(uintptr_t) 1;
+  #else
+    return (uintptr_t) function;
+  #endif
+  }
+
+  static uintptr_t IllegalBegin( void )
+  {
+    return FunctionAddress( (const void *) (uintptr_t) IllegalInstruction );
+  }
+
+  static Context *trap_context;
+
+  static void Continue( void )
+  {
+    trap_context->continued = true;
+    longjmp( trap_context->before_trap, 1 );
+  }
+
+  static uintptr_t ContinueAddress( void )
+  {
+    return FunctionAddress( (const void *) (uintptr_t) Continue );
+  }
+
+  static void Fatal(
+    rtems_fatal_source source,
+    rtems_fatal_code   code,
+    void              *arg
+  )
+  {
+    Context             *ctx;
+    CPU_Exception_frame *frame;
+
+    SetFatalHandler( NULL, NULL );
+    ctx = arg;
+
+    if ( source != RTEMS_FATAL_SOURCE_EXCEPTION ) {
+      return;
+    }
+
+    frame = (CPU_Exception_frame *) code;
+    ctx->program_counter = _CPU_Exception_get_program_counter( frame );
+    ctx->interrupts_enabled = _CPU_Exception_are_interrupts_enabled( frame );
+    _CPU_Exception_set_program_counter( frame, (const void *) (uintptr_t) Continue );
+    ctx->new_program_counter = _CPU_Exception_get_program_counter( frame );
+    _CPU_Exception_resume( frame );
+  }
+
+  static void Trap( Context *ctx )
+  {
+    ctx->program_counter = NULL;
+    ctx->new_program_counter = NULL;
+    ctx->interrupts_enabled = false;
+    ctx->continued = false;
+    trap_context = ctx;
+    SetFatalHandler( Fatal, ctx );
+
+    if ( setjmp( ctx->before_trap ) == 0 ) {
+      IllegalInstruction();
+    }
+  }
+test-target: testsuites/validation/tc-score-cpu-exception-frame-accessors.c
+test-teardown: null
+type: test-case

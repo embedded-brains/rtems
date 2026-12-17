@@ -1,0 +1,16 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: /req/usage-constraints
+rationale: |
+  On the SPARC architecture, the directive accesses the floating-point unit. In a
+  task without the ${../../attr/if/floating-point:/name} attribute, this access
+  terminates the system with the
+  ${/score/interr/if/illegal-use-of-floating-point-unit:/name} fatal code.
+text: |
+  The directive shall be called by a task which has the
+  ${../../attr/if/floating-point:/name} attribute.
+type: constraint

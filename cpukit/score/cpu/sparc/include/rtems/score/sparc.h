@@ -160,6 +160,36 @@ extern "C" {
 /** @brief This constant defines the NS bit of the FSR. */
 #define SPARC_FSR_NS_MASK 0x00400000
 
+/** @brief This constant defines the qne bit of the FSR. */
+#define SPARC_FSR_QNE_MASK 0x00002000
+
+/** @brief This constant defines the shift of the ftt field of the FSR. */
+#define SPARC_FSR_FTT_SHIFT 14
+
+/** @brief This constant defines the ftt field of the FSR. */
+#define SPARC_FSR_FTT_MASK 0x0001c000
+
+/** @brief This constant defines the IEEE_754_exception value of the ftt. */
+#define SPARC_FSR_FTT_IEEE_754_EXCEPTION 1
+
+/** @brief This constant defines the NXM bit of the TEM field of the FSR. */
+#define SPARC_FSR_TEM_NXM 0x00800000
+
+/** @brief This constant defines the DZM bit of the TEM field of the FSR. */
+#define SPARC_FSR_TEM_DZM 0x01000000
+
+/** @brief This constant defines the UFM bit of the TEM field of the FSR. */
+#define SPARC_FSR_TEM_UFM 0x02000000
+
+/** @brief This constant defines the OFM bit of the TEM field of the FSR. */
+#define SPARC_FSR_TEM_OFM 0x04000000
+
+/** @brief This constant defines the NVM bit of the TEM field of the FSR. */
+#define SPARC_FSR_TEM_NVM 0x08000000
+
+/** @brief This constant defines the TEM field of the FSR. */
+#define SPARC_FSR_TEM_MASK 0x0f800000
+
 /**
  * @brief This constant defines the initial FSR of a floating-point context.
  *

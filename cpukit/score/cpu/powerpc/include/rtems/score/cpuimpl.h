@@ -15,7 +15,7 @@
  *
  * Copyright (C) 2007 Till Straumann <strauman@slac.stanford.edu>
  *
- * Copyright (C) 2009, 2017 embedded brains GmbH & Co. KG
+ * Copyright (C) 2009, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -170,6 +170,8 @@
 
 #ifndef ASM
 
+#include <rtems/score/floating-point-options.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -315,6 +317,233 @@ static inline void *_CPU_Get_TLS_thread_pointer(
 }
 
 RTEMS_NO_RETURN void _CPU_Exception_resume( const CPU_Exception_frame *frame );
+
+static inline void *_CPU_Exception_get_program_counter(
+  const CPU_Exception_frame *frame
+)
+{
+  return (void *) frame->EXC_SRR0;
+}
+
+static inline void _CPU_Exception_set_program_counter(
+  CPU_Exception_frame *frame,
+  const void *program_counter
+)
+{
+  frame->EXC_SRR0 = (uintptr_t) program_counter;
+}
+
+static inline bool _CPU_Exception_are_interrupts_enabled(
+  const CPU_Exception_frame *frame
+)
+{
+  return ( frame->EXC_SRR1 & MSR_EE ) != 0;
+}
+
+#define PPC_FPSCR_FX 0x80000000U
+#define PPC_FPSCR_FEX 0x40000000U
+#define PPC_FPSCR_VE 0x00000080U
+#define PPC_FPSCR_OE 0x00000040U
+#define PPC_FPSCR_UE 0x00000020U
+#define PPC_FPSCR_ZE 0x00000010U
+#define PPC_FPSCR_XE 0x00000008U
+#define PPC_FPSCR_OX 0x10000000U
+#define PPC_FPSCR_UX 0x08000000U
+#define PPC_FPSCR_ZX 0x04000000U
+#define PPC_FPSCR_XX 0x02000000U
+
+/* This mask contains the invalid operation exception bits of the FPSCR */
+#define PPC_FPSCR_VX_ALL 0x01f80700U
+
+/*
+ * This mask contains the exception summary bits and the exception bits of
+ * the FPSCR.
+ */
+#define PPC_FPSCR_EXCEPTIONS 0xfff80700U
+
+#if defined(__SPE__)
+#define PPC_SPE_FLOATING_POINT_VECTORS \
+  ( ( UINT64_C( 1 ) << 0x19 ) | ( UINT64_C( 1 ) << 0x1a ) | \
+    ( UINT64_C( 1 ) << 33 ) | ( UINT64_C( 1 ) << 34 ) )
+#endif
+
+#if CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP == TRUE
+static inline bool _CPU_Exception_is_floating_point_exception(
+  const CPU_Exception_frame *frame
+)
+{
+#if defined(__SPE__)
+  /*
+   * The QorIQ prologues store the IVOR number 33 or 34 of the embedded
+   * floating-point data and round interrupts.  The generic prologues store
+   * the vector index 0x19 or 0x1a of these interrupts.  No other interrupt
+   * uses one of these four numbers.
+   */
+  return ( ( PPC_SPE_FLOATING_POINT_VECTORS >>
+    ( frame->_EXC_number & 63 ) ) & 1 ) != 0;
+#elif defined(PPC_MULTILIB_FPU)
+  /*
+   * A floating-point enabled exception raises the program interrupt, which
+   * has the IVOR number 6.  The program interrupt also serves illegal
+   * instructions, privileged instructions and traps.  An enabled exception
+   * raises it only while MSR[FE0, FE1] is set.
+   */
+  return frame->_EXC_number == 6 &&
+    ( frame->EXC_SRR1 & ( MSR_FE0 | MSR_FE1 ) ) != 0 &&
+    ( frame->FPSCR & PPC_FPSCR_FEX ) != 0;
+#endif
+}
+#endif
+
+#if defined(PPC_MULTILIB_FPU) && !defined(__SPE__)
+
+static inline void _PPC_Set_floating_point_options( uint32_t options )
+{
+  union {
+    double   value;
+    uint64_t bits;
+  } fpscr;
+  uint32_t enable;
+  uint32_t exception;
+  uint32_t msr;
+
+  enable = 0;
+  exception = 0;
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_INEXACT ) != 0 ) {
+    enable |= PPC_FPSCR_XE;
+    exception |= PPC_FPSCR_XX;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_INVALID ) != 0 ) {
+    enable |= PPC_FPSCR_VE;
+    exception |= PPC_FPSCR_VX_ALL;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO ) != 0 ) {
+    enable |= PPC_FPSCR_ZE;
+    exception |= PPC_FPSCR_ZX;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW ) != 0 ) {
+    enable |= PPC_FPSCR_UE;
+    exception |= PPC_FPSCR_UX;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW ) != 0 ) {
+    enable |= PPC_FPSCR_OE;
+    exception |= PPC_FPSCR_OX;
+  }
+
+  /*
+   * An enabled exception bit which is already set would raise the interrupt
+   * at once.
+   */
+  __asm__ volatile ( "mffs %0" : "=f" ( fpscr.value ) );
+  fpscr.bits &= ~(uint64_t) ( PPC_FPSCR_VE | PPC_FPSCR_OE | PPC_FPSCR_UE |
+    PPC_FPSCR_ZE | PPC_FPSCR_XE | exception );
+  fpscr.bits |= enable;
+  __asm__ volatile ( "mtfsf 0xff, %0" : : "f" ( fpscr.value ) );
+
+  /* The precise mode raises the interrupt at the trapping instruction */
+  _CPU_MSR_GET( msr );
+
+  if ( enable != 0 ) {
+    msr |= MSR_FE0 | MSR_FE1;
+  } else {
+    msr &= ~( MSR_FE0 | MSR_FE1 );
+  }
+
+  _CPU_MSR_SET( msr );
+}
+
+#define _CPU_Set_floating_point_options( options ) \
+  _PPC_Set_floating_point_options( options )
+
+/*
+ * The interrupt clears MSR[FE0, FE1].  An FPSCR with FEX set raises the
+ * interrupt again, when the return from the interrupt sets these bits.
+ */
+#define _CPU_Exception_clear_floating_point_exception( frame ) \
+  do { \
+    ( frame )->FPSCR &= ~(uint64_t) PPC_FPSCR_EXCEPTIONS; \
+  } while ( 0 )
+
+#endif
+
+#ifdef __SPE__
+
+/*
+ * Only an arithmetic instruction which sets an enabled SPEFSCR status bit
+ * raises the interrupt, see section 5.7.15 of the e500 Core Family Reference
+ * Manual.  The return from the interrupt raises no interrupt.
+ */
+#define _CPU_Exception_clear_floating_point_exception( frame ) \
+  ( (void) ( frame ) )
+
+#define SPEFSCR_FINXE 0x00000040U
+#define SPEFSCR_FINVE 0x00000020U
+#define SPEFSCR_FDBZE 0x00000010U
+#define SPEFSCR_FUNFE 0x00000008U
+#define SPEFSCR_FOVFE 0x00000004U
+
+#define PPC_SPEFSCR_ENABLES ( SPEFSCR_FINXE | SPEFSCR_FINVE | SPEFSCR_FDBZE | \
+  SPEFSCR_FUNFE | SPEFSCR_FOVFE )
+
+static inline void _PPC_Set_FPSCR( uint32_t fpscr )
+{
+  __asm__ volatile( "mtspr 512, %0; isync" : : "r" ( fpscr ) );
+}
+
+static inline uint32_t _PPC_Get_FPSCR( void )
+{
+  uint32_t fpscr;
+
+  __asm__ volatile( "mfspr %0, 512" : "=r" ( fpscr ) );
+  return fpscr;
+}
+
+static inline uint32_t _PPC_Options_to_FPSCR( uint32_t options )
+{
+  uint32_t fpscr = 0;
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_INEXACT ) != 0 ) {
+    fpscr |= SPEFSCR_FINXE;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_INVALID ) != 0 ) {
+    fpscr |= SPEFSCR_FINVE;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO ) != 0 ) {
+    fpscr |= SPEFSCR_FDBZE;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW ) != 0 ) {
+    fpscr |= SPEFSCR_FUNFE;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW ) != 0 ) {
+    fpscr |= SPEFSCR_FOVFE;
+  }
+
+  return fpscr;
+}
+
+static inline void _PPC_Set_floating_point_options( uint32_t options )
+{
+  uint32_t fpscr;
+
+  fpscr = _PPC_Get_FPSCR();
+  fpscr &= ~PPC_SPEFSCR_ENABLES;
+  fpscr |= _PPC_Options_to_FPSCR( options );
+  _PPC_Set_FPSCR( fpscr );
+}
+
+#define _CPU_Set_floating_point_options( options ) \
+  _PPC_Set_floating_point_options( options )
+
+#endif
 
 #ifdef __cplusplus
 }

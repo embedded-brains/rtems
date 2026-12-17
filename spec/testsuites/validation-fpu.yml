@@ -1,0 +1,26 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2025 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: requirement-refinement
+  uid: validation
+test-brief: |
+  This validation test suite provides enough resources to run tests related to
+  the floating-point unit and to the exception frame accessors which the
+  signalling of floating-point exceptions uses.
+test-code: |
+  const char rtems_test_name[] = "${.:/test-suite-name}";
+
+  #define CONFIGURE_MAXIMUM_PROCESSORS 1
+
+  #define CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS \
+    ( RTEMS_SIGNAL_13 | RTEMS_SIGNAL_31 )
+
+  #include "ts-default.h"
+test-description: |
+  The test suite uses one processor.
+test-includes: []
+test-local-includes: []
+test-target: testsuites/validation/ts-validation-fpu.c
+type: test-suite

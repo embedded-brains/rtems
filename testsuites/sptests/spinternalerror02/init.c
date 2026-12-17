@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 
 /*
- * Copyright (C) 2012, 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2012, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -48,7 +48,9 @@ static void test_internal_error_text( void )
     puts( text );
   } while ( text != text_last );
 
-  rtems_test_assert( error - 3 == INTERNAL_ERROR_LIBIO_STDIN_FD_OPEN_FAILED );
+  rtems_test_assert(
+    error - 3 == INTERNAL_ERROR_SIGNAL_HANDLING_RETURNED
+  );
 }
 
 static void test_fatal_source_text( void )

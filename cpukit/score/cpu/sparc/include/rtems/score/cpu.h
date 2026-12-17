@@ -153,6 +153,12 @@ extern "C" {
 
 #define CPU_ENABLE_ROBUST_THREAD_DISPATCH FALSE
 
+#if SPARC_HAS_FPU == 1
+#define CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP TRUE
+#else
+#define CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP FALSE
+#endif
+
 /**
  * Does the stack grow up (toward higher addresses) or down
  * (toward lower addresses)?

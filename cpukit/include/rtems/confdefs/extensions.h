@@ -104,17 +104,36 @@
   #include <rtems/score/exception.h>
 #endif
 
+#ifdef CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS
+  #include <rtems/rtems/asrdata.h>
+#endif
+
+#if defined( CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS ) && \
+  CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP == TRUE
+  #define _CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#if defined( _CONFIGURE_RECORD_NEED_EXTENSION ) ||  \
-  defined( _CONFIGURE_ENABLE_NEWLIB_REENTRANCY ) || \
-  defined( CONFIGURE_STACK_CHECKER_ENABLED ) ||     \
-  defined( CONFIGURE_INITIAL_EXTENSIONS ) || defined( BSP_INITIAL_EXTENSION )
+#ifdef CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS
+const rtems_signal_set _ASR_Floating_point_exception_signal_set =
+  CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS;
+#endif
+
+#if defined( _CONFIGURE_RECORD_NEED_EXTENSION ) ||          \
+  defined( _CONFIGURE_ENABLE_NEWLIB_REENTRANCY ) ||         \
+  defined( CONFIGURE_STACK_CHECKER_ENABLED ) ||             \
+  defined( CONFIGURE_INITIAL_EXTENSIONS ) ||                \
+  defined( _CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS ) || \
+  defined( BSP_INITIAL_EXTENSION )
 const User_extensions_Table _User_extensions_Initial_extensions[] = {
     #ifdef CONFIGURE_EXCEPTION_TO_SIGNAL_MAPPING
   { .fatal = _Exception_Raise_signal },
+    #endif
+    #ifdef _CONFIGURE_SIGNAL_FLOATING_POINT_EXCEPTIONS
+  { .fatal = _ASR_Signal_floating_point_exceptions },
     #endif
     #ifdef _CONFIGURE_RECORD_NEED_EXTENSION
   {

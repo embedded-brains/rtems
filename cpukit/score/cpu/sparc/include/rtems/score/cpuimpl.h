@@ -11,7 +11,7 @@
 
 /*
  * Copyright (c) 1989, 2007 On-Line Applications Research Corporation (OAR)
- * Copyright (C) 2013, 2016 embedded brains GmbH & Co. KG
+ * Copyright (C) 2013, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -186,6 +186,8 @@
 
 #ifndef ASM
 
+#include <rtems/score/floating-point-options.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -264,6 +266,89 @@ static inline void *_CPU_Get_TLS_thread_pointer(
 {
   return (void *) context->g7;
 }
+
+static inline void *_CPU_Exception_get_program_counter(
+  const CPU_Exception_frame *frame
+)
+{
+  return (void *) frame->pc;
+}
+
+static inline void _CPU_Exception_set_program_counter(
+  CPU_Exception_frame *frame,
+  const void *program_counter
+)
+{
+  /* The resume continues at the nPC after the instruction at the PC */
+  frame->pc = (uint32_t) program_counter;
+  frame->npc = (uint32_t) program_counter + 4;
+}
+
+static inline bool _CPU_Exception_are_interrupts_enabled(
+  const CPU_Exception_frame *frame
+)
+{
+  return ( frame->psr & SPARC_PSR_PIL_MASK ) == 0;
+}
+
+#if CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP == TRUE
+static inline bool _CPU_Exception_is_floating_point_exception(
+  const CPU_Exception_frame *frame
+)
+{
+  return frame->trap == 0x08 &&
+    ( ( frame->fsr & SPARC_FSR_FTT_MASK ) >> SPARC_FSR_FTT_SHIFT ) ==
+      SPARC_FSR_FTT_IEEE_754_EXCEPTION;
+}
+
+/*
+ * Only an FPop which sets a current exception bit enabled by FSR.TEM raises
+ * the trap, see section 4.4 of The SPARC Architecture Manual Version 8.  The
+ * exception handler empties the floating-point deferred-trap queue, so the
+ * FPU returns to the fp_execute state, see appendix L.
+ */
+#define _CPU_Exception_clear_floating_point_exception( frame ) \
+  ( (void) ( frame ) )
+#endif
+
+static inline void _SPARC_Set_floating_point_options( uint32_t options )
+{
+#if SPARC_HAS_FPU == 1
+  uint32_t fsr;
+  uint32_t tem;
+
+  tem = 0;
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_INEXACT ) != 0 ) {
+    tem |= SPARC_FSR_TEM_NXM;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_INVALID ) != 0 ) {
+    tem |= SPARC_FSR_TEM_NVM;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO ) != 0 ) {
+    tem |= SPARC_FSR_TEM_DZM;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW ) != 0 ) {
+    tem |= SPARC_FSR_TEM_UFM;
+  }
+
+  if ( ( options & RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW ) != 0 ) {
+    tem |= SPARC_FSR_TEM_OFM;
+  }
+
+  __asm__ volatile ( "st %%fsr, %0" : "=m" ( fsr ) );
+  fsr = ( fsr & ~SPARC_FSR_TEM_MASK ) | tem;
+  __asm__ volatile ( "ld %0, %%fsr" : : "m" ( fsr ) );
+#else
+  (void) options;
+#endif
+}
+
+#define _CPU_Set_floating_point_options( options ) \
+  _SPARC_Set_floating_point_options( options )
 
 #if defined(RTEMS_PROFILING)
 /**

@@ -57,6 +57,7 @@
 #include <rtems/score/basedefs.h>
 #include <rtems/score/context.h>
 #include <rtems/score/cpu.h>
+#include <rtems/score/floating-point-options.h>
 #include <rtems/score/object.h>
 #include <rtems/score/stack.h>
 #include <rtems/score/watchdogticks.h>
@@ -88,6 +89,38 @@ extern "C" {
  * enough to represent pointer values and 32-bit unsigned integers.
  */
 typedef CPU_Uint32ptr rtems_task_argument;
+
+/* Find related documentation with spec:/rtems/task/if/clear-fp-options */
+
+/**
+ * @ingroup RTEMSAPIClassicTasks
+ *
+ * @brief Clears the specified floating-point options of the current task.
+ *
+ * @param options is the set of floating-point options which should be cleared
+ *   for the current task.
+ *
+ * @return Returns the previous set of floating-point options set for the
+ *   current task.
+ *
+ * @par Notes
+ * The directive stores each option of the set, also an option which the
+ * processor does not support. An option which the processor does not support
+ * has no effect on the processor.
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive may be called from within task context.
+ *
+ * - The directive will not cause the calling task to be preempted.
+ *
+ * - The directive shall be called by a task which has the
+ *   #RTEMS_FLOATING_POINT attribute.
+ * @endparblock
+ */
+uint32_t rtems_task_clear_floating_point_options( uint32_t options );
 
 /* Find related documentation with spec:/rtems/task/if/config */
 
@@ -339,6 +372,43 @@ rtems_task_priority _RTEMS_Maximum_priority( void );
  *   in task related directives.
  */
 #define RTEMS_SELF OBJECTS_ID_OF_SELF
+
+/* Find related documentation with spec:/rtems/task/if/set-fp-options */
+
+/**
+ * @ingroup RTEMSAPIClassicTasks
+ *
+ * @brief Sets the specified floating-point options of the current task.
+ *
+ * @param options is the set of floating-point options which should be set for
+ *   the current task.
+ *
+ * @return Returns the previous set of floating-point options set for the
+ *   current task.
+ *
+ * @par Notes
+ * @parblock
+ * The directive stores each option of the set, also an option which the
+ * processor does not support. An option which the processor does not support
+ * has no effect on the processor.
+ *
+ * An exception flag which is set when the directive enables the trap of its
+ * floating-point exception does not raise the trap.
+ * @endparblock
+ *
+ * @par Constraints
+ * @parblock
+ * The following constraints apply to this directive:
+ *
+ * - The directive may be called from within task context.
+ *
+ * - The directive will not cause the calling task to be preempted.
+ *
+ * - The directive shall be called by a task which has the
+ *   #RTEMS_FLOATING_POINT attribute.
+ * @endparblock
+ */
+uint32_t rtems_task_set_floating_point_options( uint32_t options );
 
 /* Find related documentation with spec:/rtems/task/if/storage-alignment */
 

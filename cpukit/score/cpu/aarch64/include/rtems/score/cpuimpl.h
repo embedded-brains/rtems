@@ -10,6 +10,8 @@
  */
 
 /*
+ * Copyright (C) 2025 embedded brains GmbH & Co. KG
+ *
  * Copyright (C) 2020 On-Line Applications Research Corporation (OAR)
  * Written by Kinsey Moore <kinsey.moore@oarcorp.com>
  *
@@ -191,6 +193,28 @@ static inline void *_CPU_Get_TLS_thread_pointer(
 )
 {
   return (void *)(uintptr_t) context->thread_id;
+}
+
+static inline void *_CPU_Exception_get_program_counter(
+  const CPU_Exception_frame *frame
+)
+{
+  return frame->register_pc;
+}
+
+static inline void _CPU_Exception_set_program_counter(
+  CPU_Exception_frame *frame,
+  const void *program_counter
+)
+{
+  frame->register_pc = (void *) (uintptr_t) program_counter;
+}
+
+static inline bool _CPU_Exception_are_interrupts_enabled(
+  const CPU_Exception_frame *frame
+)
+{
+  return ( frame->register_cpsr & AARCH64_PSTATE_I ) == 0;
 }
 
 #ifdef __cplusplus

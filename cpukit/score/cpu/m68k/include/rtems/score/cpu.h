@@ -105,6 +105,8 @@ extern "C" {
 #define CPU_USE_DEFERRED_FP_SWITCH       TRUE
 #define CPU_ENABLE_ROBUST_THREAD_DISPATCH FALSE
 
+#define CPU_HAS_FLOATING_POINT_EXCEPTION_TRAP FALSE
+
 #define CPU_STACK_GROWS_UP               FALSE
 
 /* FIXME: Is this the right value? */

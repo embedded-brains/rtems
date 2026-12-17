@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+brief: |
+  This floating-point option enables the floating-point exception trap of an
+  invalid operation.
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+definition:
+  default: UINT32_C( 0x2 )
+  variants: []
+description: null
+enabled-by: true
+index-entries: []
+interface-type: define
+links:
+- role: interface-placement
+  uid: header-fp-options
+- role: interface-ingroup
+  uid: group
+name: RTEMS_FLOATING_POINT_SIGNAL_INVALID
+notes: null
+type: interface

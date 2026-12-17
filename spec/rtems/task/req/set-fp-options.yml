@@ -1,0 +1,435 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: action
+links:
+- role: interface-function
+  uid: ../if/set-fp-options
+post-conditions:
+- name: DivByZero
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option shall be set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option shall be cleared for the
+      current task.
+  test-epilogue: null
+  test-prologue: null
+- name: PrevDivByZero
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option shall be set in the return
+      value of ${../if/set-fp-options:/name}.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option shall be cleared in the
+      return value of ${../if/set-fp-options:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Inexact
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_INEXACT, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INEXACT option shall be set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_INEXACT, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INEXACT option shall be cleared for the current
+      task.
+  test-epilogue: null
+  test-prologue: null
+- name: PrevInexact
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_INEXACT, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INEXACT option shall be set in the return value
+      of ${../if/set-fp-options:/name}.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_INEXACT, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INEXACT option shall be cleared in the return
+      value of ${../if/set-fp-options:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Invalid
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_INVALID, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INVALID option shall be set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_INVALID, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INVALID option shall be cleared for the current
+      task.
+  test-epilogue: null
+  test-prologue: null
+- name: PrevInvalid
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_INVALID, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INVALID option shall be set in the return value
+      of ${../if/set-fp-options:/name}.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_INVALID, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_INVALID option shall be cleared in the return
+      value of ${../if/set-fp-options:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Overflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option shall be set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option shall be cleared for the
+      current task.
+  test-epilogue: null
+  test-prologue: null
+- name: PrevOverflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option shall be set in the return
+      value of ${../if/set-fp-options:/name}.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option shall be cleared in the return
+      value of ${../if/set-fp-options:/name}.
+  test-epilogue: null
+  test-prologue: null
+- name: Underflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option shall be set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->new_options & RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option shall be cleared for the
+      current task.
+  test-epilogue: null
+  test-prologue: null
+- name: PrevUnderflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      T_ne_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option shall be set in the return
+      value of ${../if/set-fp-options:/name}.
+  - name: 'No'
+    test-code: |
+      T_eq_u32( ctx->status & RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW, 0 );
+    text: |
+      The RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option shall be cleared in the return
+      value of ${../if/set-fp-options:/name}.
+  test-epilogue: null
+  test-prologue: null
+pre-conditions:
+- name: CurrentDivByZero
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->current_options |= RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option is set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      ctx->current_options &= ~RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option is cleared for the
+      current task.
+  test-epilogue: null
+  test-prologue: null
+- name: SetDivByZero
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->options |= RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option is set in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  - name: 'No'
+    test-code: |
+      ctx->options &= ~RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_DIV_BY_ZERO option is cleared in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: CurrentInexact
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->current_options |= RTEMS_FLOATING_POINT_SIGNAL_INEXACT;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INEXACT option is set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      ctx->current_options &= ~RTEMS_FLOATING_POINT_SIGNAL_INEXACT;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INEXACT option is cleared for the current
+      task.
+  test-epilogue: null
+  test-prologue: null
+- name: SetInexact
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->options |= RTEMS_FLOATING_POINT_SIGNAL_INEXACT;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INEXACT option is set in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  - name: 'No'
+    test-code: |
+      ctx->options &= ~RTEMS_FLOATING_POINT_SIGNAL_INEXACT;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INEXACT option is cleared in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: CurrentInvalid
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->current_options |= RTEMS_FLOATING_POINT_SIGNAL_INVALID;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INVALID option is set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      ctx->current_options &= ~RTEMS_FLOATING_POINT_SIGNAL_INVALID;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INVALID option is cleared for the current
+      task.
+  test-epilogue: null
+  test-prologue: null
+- name: SetInvalid
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->options |= RTEMS_FLOATING_POINT_SIGNAL_INVALID;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INVALID option is set in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  - name: 'No'
+    test-code: |
+      ctx->options &= ~RTEMS_FLOATING_POINT_SIGNAL_INVALID;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_INVALID option is cleared in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: CurrentOverflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->current_options |= RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option is set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      ctx->current_options &= ~RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option is cleared for the
+      current task.
+  test-epilogue: null
+  test-prologue: null
+- name: SetOverflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->options |= RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option is set in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  - name: 'No'
+    test-code: |
+      ctx->options &= ~RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_OVERFLOW option is cleared in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+- name: CurrentUnderflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->current_options |= RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option is set for the current
+      task.
+  - name: 'No'
+    test-code: |
+      ctx->current_options &= ~RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option is cleared for the
+      current task.
+  test-epilogue: null
+  test-prologue: null
+- name: SetUnderflow
+  states:
+  - name: 'Yes'
+    test-code: |
+      ctx->options |= RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option is set in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  - name: 'No'
+    test-code: |
+      ctx->options &= ~RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW;
+    text: |
+      While the RTEMS_FLOATING_POINT_SIGNAL_UNDERFLOW option is cleared in the
+      ${../if/set-fp-options:/params[0]/name} parameter.
+  test-epilogue: null
+  test-prologue: null
+rationale: null
+references: []
+requirement-type: functional
+skip-reasons: {}
+test-action: |
+  (void) rtems_task_clear_floating_point_options(
+    RTEMS_FLOATING_POINT_SIGNAL_ALL
+  );
+  (void) rtems_task_set_floating_point_options( ctx->current_options );
+  ctx->status = rtems_task_set_floating_point_options( ctx->options );
+  ctx->new_options = rtems_task_set_floating_point_options( 0 );
+test-brief: null
+test-cleanup: null
+test-context:
+- brief: |
+    This member specifies the current set of floating-point options set for the
+    current task.
+  description: null
+  member: |
+    uint32_t current_options
+- brief: |
+    This member provides the ${../if/set-fp-options:/params[0]/name} parameter
+    value.
+  description: null
+  member: |
+    uint32_t options
+- brief: |
+    This member contains the return value of ${../if/set-fp-options:/name}.
+  description: null
+  member: |
+    uint32_t status
+- brief: |
+    This member provides the new set of floating-point options set for the current
+    task.
+  description: null
+  member: |
+    uint32_t new_options
+test-context-support: null
+test-description: null
+test-header: null
+test-includes:
+- fenv.h
+- rtems.h
+test-local-includes: []
+test-prepare: |
+  ctx->current_options = 0;
+  ctx->options = 0;
+test-setup: null
+test-stop: null
+test-support: null
+test-target: testsuites/validation/tc-task-set-fp-options.c
+test-teardown:
+  brief: null
+  code: |
+    (void) rtems_task_clear_floating_point_options(
+      RTEMS_FLOATING_POINT_SIGNAL_ALL
+    );
+  description: null
+text: |
+  ${.:text-template}
+transition-map:
+- enabled-by: true
+  post-conditions:
+    DivByZero:
+    - if:
+        pre-conditions:
+          SetDivByZero: 'Yes'
+      then: 'Yes'
+    - specified-by: CurrentDivByZero
+    PrevDivByZero:
+    - specified-by: CurrentDivByZero
+    Inexact:
+    - if:
+        pre-conditions:
+          SetInexact: 'Yes'
+      then: 'Yes'
+    - specified-by: CurrentInexact
+    PrevInexact:
+    - specified-by: CurrentInexact
+    Invalid:
+    - if:
+        pre-conditions:
+          SetInvalid: 'Yes'
+      then: 'Yes'
+    - specified-by: CurrentInvalid
+    PrevInvalid:
+    - specified-by: CurrentInvalid
+    Overflow:
+    - if:
+        pre-conditions:
+          SetOverflow: 'Yes'
+      then: 'Yes'
+    - specified-by: CurrentOverflow
+    PrevOverflow:
+    - specified-by: CurrentOverflow
+    Underflow:
+    - if:
+        pre-conditions:
+          SetUnderflow: 'Yes'
+      then: 'Yes'
+    - specified-by: CurrentUnderflow
+    PrevUnderflow:
+    - specified-by: CurrentUnderflow
+  pre-conditions: default
+type: requirement

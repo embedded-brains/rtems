@@ -292,6 +292,28 @@ TEST_LOCK_crit_done_\_FLVR:
 	.endm
 
 /*
+ * ON EXIT: SCRATCH_REGISTER_0 contains the exception type of the frame
+ */
+
+	.macro	LOAD_EXC_TYPE_std
+
+	li	SCRATCH_REGISTER_0, 0
+
+	.endm
+
+	.macro	LOAD_EXC_TYPE_crit
+
+	li	SCRATCH_REGISTER_0, 1
+
+	.endm
+
+	.macro	LOAD_EXC_TYPE_mchk
+
+	li	SCRATCH_REGISTER_0, 2
+
+	.endm
+
+/*
  ******************************************************************************
  * MACRO: RECOVER_CHECK_\PRI
  ******************************************************************************
@@ -567,6 +589,10 @@ wrap_disable_thread_dispatching_done_\_FLVR:
 
 	/* Save vector number and exception type */
 	stw	VECTOR_REGISTER, EXCEPTION_NUMBER_OFFSET(FRAME_REGISTER)
+
+	/* Save the exception type which selects the return of a resume */
+	LOAD_EXC_TYPE_\_PRI
+	stw	SCRATCH_REGISTER_0, EXC_TYPE_OFFSET(FRAME_REGISTER)
 
 #ifndef PPC_EXC_CONFIG_BOOKE_ONLY
 
