@@ -4,7 +4,8 @@ cflags: []
 copyrights:
 - Copyright (C) 2026 embedded brains GmbH & Co. KG
 cppflags: []
-cxxflags: []
+cxxflags:
+- -fno-exceptions
 enabled-by: true
 features: c cxx cxxprogram
 includes: []

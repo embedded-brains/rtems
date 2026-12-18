@@ -55,8 +55,8 @@
  * This test case performs the following actions:
  *
  * - Install an interrupt entry for a testable interrupt vector. The handler
- *   produces an item. Enable the vector and raise it. Remove the interrupt
- *   entry.
+ *   produces an item. Enable the vector, raise it, and wait until the handler
+ *   ran. Remove the interrupt entry.
  *
  *   - Check that the system produced an interrupt entry item with the vector
  *     number before the item of the handler and an interrupt exit item with
@@ -64,7 +64,9 @@
  *
  * - Enable the testable interrupt vector, which has no interrupt entry, and
  *   raise it. The default interrupt handler of the test replaces the spurious
- *   interrupt fatal error.
+ *   interrupt fatal error. If the BSP handles the interrupt as spurious, wait
+ *   until the default interrupt handler ran. Otherwise, wait until the system
+ *   produced the interrupt exit item of the vector.
  *
  *   - Check that the system produced an interrupt entry item and an interrupt
  *     exit item with the vector number. Check that the default interrupt
@@ -137,7 +139,7 @@ typedef struct {
    * @brief This member counts the calls of the default interrupt handler for
    *   the testable interrupt vector.
    */
-  uint32_t default_handler_counter;
+  Atomic_Uint default_handler_counter;
 
   /**
    * @brief This member contains the interrupt vector for which the default
@@ -150,9 +152,12 @@ static RtemsRecordValInterrupts_Context RtemsRecordValInterrupts_Instance;
 
 typedef RtemsRecordValInterrupts_Context Context;
 
-static void ClearRecords( void )
+static void ClearRecords( Context *ctx )
 {
   uint32_t cpu_index;
+
+  ctx->item_count = 0;
+  ctx->overflow = 0;
 
   for (
     cpu_index = 0; cpu_index < rtems_scheduler_get_processor_maximum();
@@ -165,12 +170,11 @@ static void ClearRecords( void )
   }
 }
 
+/* The function appends the fetched items to the items of the context */
 static void CollectRecords( Context *ctx )
 {
   rtems_record_fetch_status status;
 
-  ctx->item_count = 0;
-  ctx->overflow = 0;
   rtems_record_fetch_initialize(
     &ctx->fetch,
     ctx->fetch_storage,
@@ -323,7 +327,11 @@ void __wrap_bsp_interrupt_handler_default( rtems_vector_number vector )
   }
 
   (void) ClearSoftwareInterrupt( vector );
-  ++ctx->default_handler_counter;
+  (void) _Atomic_Fetch_add_uint(
+    &ctx->default_handler_counter,
+    1,
+    ATOMIC_ORDER_RELAXED
+  );
 }
 
 /*
@@ -453,8 +461,8 @@ static T_fixture RtemsRecordValInterrupts_Fixture = {
 
 /**
  * @brief Install an interrupt entry for a testable interrupt vector. The
- *   handler produces an item. Enable the vector and raise it. Remove the
- *   interrupt entry.
+ *   handler produces an item. Enable the vector, raise it, and wait until the
+ *   handler ran. Remove the interrupt entry.
  */
 static void RtemsRecordValInterrupts_Action_0(
   RtemsRecordValInterrupts_Context *ctx
@@ -470,10 +478,17 @@ static void RtemsRecordValInterrupts_Action_0(
     &entry
   );
   T_rsc_success( sc );
-  ClearRecords();
+  ClearRecords( ctx );
   (void) rtems_interrupt_vector_enable( ctx->vector );
   sc = RaiseSoftwareInterrupt( ctx->vector );
   T_rsc_success( sc );
+
+  while (
+    _Atomic_Load_uint( &ctx->handler_counter, ATOMIC_ORDER_RELAXED ) == 0
+  ) {
+    /* Wait */
+  }
+
   (void) rtems_interrupt_vector_disable( ctx->vector );
   CollectRecords( ctx );
   KeepTestItems( ctx, ctx->vector );
@@ -505,7 +520,9 @@ static void RtemsRecordValInterrupts_Action_0(
 /**
  * @brief Enable the testable interrupt vector, which has no interrupt entry,
  *   and raise it. The default interrupt handler of the test replaces the
- *   spurious interrupt fatal error.
+ *   spurious interrupt fatal error. If the BSP handles the interrupt as
+ *   spurious, wait until the default interrupt handler ran. Otherwise, wait
+ *   until the system produced the interrupt exit item of the vector.
  */
 static void RtemsRecordValInterrupts_Action_1(
   RtemsRecordValInterrupts_Context *ctx
@@ -513,13 +530,33 @@ static void RtemsRecordValInterrupts_Action_1(
 {
   rtems_status_code sc;
 
-  ClearRecords();
-  ctx->default_handler_counter = 0;
+  ClearRecords( ctx );
+  _Atomic_Store_uint( &ctx->default_handler_counter, 0, ATOMIC_ORDER_RELAXED );
   ctx->default_vector = ctx->vector;
   default_handler_context = ctx;
   (void) rtems_interrupt_vector_enable( ctx->vector );
   sc = RaiseSoftwareInterrupt( ctx->vector );
   T_rsc_success( sc );
+
+  if ( IsSpurious( ctx->vector ) ) {
+    while (
+      _Atomic_Load_uint(
+        &ctx->default_handler_counter,
+        ATOMIC_ORDER_RELAXED
+      ) == 0
+    ) {
+      /* Wait */
+    }
+  } else {
+    /* No handler runs for the interrupt */
+    do {
+      CollectRecords( ctx );
+      KeepTestItems( ctx, ctx->vector );
+    } while (
+      FindItem( ctx, 0, RTEMS_RECORD_INTERRUPT_EXIT, ctx->vector ) == SIZE_MAX
+    );
+  }
+
   (void) rtems_interrupt_vector_disable( ctx->vector );
   default_handler_context = NULL;
   CollectRecords( ctx );
@@ -532,7 +569,10 @@ static void RtemsRecordValInterrupts_Action_1(
    */
   size_t i;
 
-  T_eq_u32( ctx->default_handler_counter, IsSpurious( ctx->vector ) ? 1 : 0 );
+  T_eq_uint(
+    _Atomic_Load_uint( &ctx->default_handler_counter, ATOMIC_ORDER_RELAXED ),
+    IsSpurious( ctx->vector ) ? 1 : 0
+  );
   T_eq_ulong( ctx->overflow, 0 );
   i = FindItem( ctx, 0, RTEMS_RECORD_INTERRUPT_ENTRY, ctx->vector );
   T_ne_sz( i, SIZE_MAX );
@@ -553,8 +593,8 @@ static void RtemsRecordValInterrupts_Action_2(
 
   vector = GetSpuriousVector();
   T_assert_ne_u32( vector, UINT32_MAX );
-  ClearRecords();
-  ctx->default_handler_counter = 0;
+  ClearRecords( ctx );
+  _Atomic_Store_uint( &ctx->default_handler_counter, 0, ATOMIC_ORDER_RELAXED );
   ctx->default_vector = vector;
   default_handler_context = ctx;
   rtems_interrupt_local_disable( level );
@@ -571,7 +611,10 @@ static void RtemsRecordValInterrupts_Action_2(
    */
   size_t i;
 
-  T_eq_u32( ctx->default_handler_counter, 1 );
+  T_eq_uint(
+    _Atomic_Load_uint( &ctx->default_handler_counter, ATOMIC_ORDER_RELAXED ),
+    1
+  );
   T_eq_ulong( ctx->overflow, 0 );
   i = FindItem( ctx, 0, RTEMS_RECORD_INTERRUPT_ENTRY, vector );
   T_ne_sz( i, SIZE_MAX );
@@ -607,7 +650,7 @@ static void RtemsRecordValInterrupts_Action_3(
     &ctx->handler_counter,
     ATOMIC_ORDER_RELAXED
   );
-  ClearRecords();
+  ClearRecords( ctx );
   (void) rtems_interrupt_vector_enable( ctx->vector );
   level = rtems_record_interrupt_disable();
   cpu_index = rtems_scheduler_get_processor();

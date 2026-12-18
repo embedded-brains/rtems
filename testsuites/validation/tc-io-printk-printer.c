@@ -82,10 +82,14 @@ static int PutChar( int c )
 {
   Output *output;
 
+  if ( rtems_output_char_is_drain( c ) ) {
+    return 0;
+  }
+
   output = current_output;
 
   if ( output->size < sizeof( output->buf ) ) {
-    output->buf[ output->size ] = (char) c;
+    output->buf[ output->size ] = (char) ( c & RTEMS_OUTPUT_CHAR_MASK );
     ++output->size;
   }
 
