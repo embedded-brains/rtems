@@ -42,6 +42,7 @@
 #include <string.h>
 
 #include <rtems.h>
+#include <rtems/counter.h>
 #include <rtems/score/assert.h>
 
 #define WAKEUP_EVENT RTEMS_EVENT_0
@@ -50,6 +51,18 @@ typedef struct {
   struct T_measure_runtime_context *master;
   rtems_id                          id;
   volatile unsigned int            *chunk;
+
+  /*
+   * The load worker sets this member while it waits for the end of a pause
+   * of the data bus load.
+   */
+  volatile bool paused;
+
+  /*
+   * The runner sets this member if it waits for the load worker to leave the
+   * pause.
+   */
+  bool wait_for_resume;
 } load_context;
 
 struct T_measure_runtime_context {
@@ -61,6 +74,12 @@ struct T_measure_runtime_context {
   rtems_id               runner;
   uint32_t               load_count;
   load_context          *load_contexts;
+
+  /*
+   * While this member is set, the load workers produce no data bus load.  The
+   * runner sets it while it prepares the caches for a sample.
+   */
+  volatile bool pause_load;
 #ifdef RTEMS_SMP
   cpu_set_t cpus;
 #endif
@@ -132,25 +151,95 @@ static void restart_worker( const load_context *lctx )
 
 static void load_worker( rtems_task_argument arg )
 {
-  const load_context        *lctx;
-  T_measure_runtime_context *ctx;
-  unsigned int               token;
-  volatile unsigned int     *chunk;
-  size_t                     chunk_size;
-  size_t                     cache_line_size;
+  load_context                       *lctx;
+  volatile T_measure_runtime_context *ctx;
+  unsigned int                        token;
+  volatile unsigned int              *chunk;
+  size_t                              m;
+  size_t                              k;
 
-  lctx = (const load_context *) arg;
+  lctx = (load_context *) arg;
+  lctx->paused = false;
   ctx = lctx->master;
   chunk = lctx->chunk;
-  chunk_size = ctx->chunk_size;
-  cache_line_size = ctx->cache_line_size;
+  m = ctx->chunk_size / sizeof( chunk[ 0 ] );
+  k = ctx->cache_line_size / sizeof( chunk[ 0 ] );
   token = (unsigned int) rtems_scheduler_get_processor();
 
-  token = dirty_data_cache( chunk, chunk_size, cache_line_size, token );
-  wakeup_master( ctx );
+  token = dirty_data_cache(
+    chunk,
+    ctx->chunk_size,
+    ctx->cache_line_size,
+    token
+  );
+  wakeup_master( lctx->master );
 
   while ( true ) {
-    token = dirty_data_cache( chunk, chunk_size, cache_line_size, token );
+    size_t i;
+
+    for ( i = 0; i < m; i += k ) {
+      if ( ctx->pause_load ) {
+        lctx->paused = true;
+
+        while ( ctx->pause_load ) {
+          /* Wait for the end of the pause */
+        }
+
+        lctx->paused = false;
+      }
+
+      chunk[ i ] = i + token;
+    }
+
+    token += i;
+  }
+}
+
+static void pause_load( T_measure_runtime_context *ctx )
+{
+  ctx->pause_load = true;
+}
+
+#define RESUME_TIMEOUT_NS 100000
+
+/*
+ * A load worker which was paused and which executes is back in its load loop
+ * when this function returns.  The function does not wait for a load worker
+ * which did not enter the pause, for example the load worker of the processor
+ * of the runner.  A task of higher priority may preempt a load worker in the
+ * pause.  Such a load worker cannot leave the pause, so the wait ends after
+ * RESUME_TIMEOUT_NS nanoseconds.
+ */
+static void resume_load( T_measure_runtime_context *ctx )
+{
+  uint32_t            load;
+  rtems_counter_ticks begin;
+  rtems_counter_ticks timeout;
+
+  for ( load = 0; load < ctx->load_count; ++load ) {
+    load_context *lctx;
+
+    lctx = &ctx->load_contexts[ load ];
+    lctx->wait_for_resume = lctx->paused;
+  }
+
+  timeout = rtems_counter_nanoseconds_to_ticks( RESUME_TIMEOUT_NS );
+  begin = rtems_counter_read();
+  ctx->pause_load = false;
+
+  for ( load = 0; load < ctx->load_count; ++load ) {
+    load_context *lctx;
+
+    lctx = &ctx->load_contexts[ load ];
+
+    if ( lctx->wait_for_resume ) {
+      while (
+        lctx->paused &&
+        rtems_counter_difference( rtems_counter_read(), begin ) < timeout
+      ) {
+        /* Wait for the load worker */
+      }
+    }
   }
 }
 
@@ -791,6 +880,7 @@ static void measure_load_variant(
       rtems_interval toc;
       T_ticks        delta;
 
+      pause_load( ctx );
       setup( req, arg );
       token = dirty_data_cache(
         ctx->chunk,
@@ -799,6 +889,7 @@ static void measure_load_variant(
         token
       );
       rtems_cache_invalidate_entire_instruction();
+      resume_load( ctx );
 
       tic = rtems_clock_get_ticks_since_boot();
 #ifdef __sparc__
