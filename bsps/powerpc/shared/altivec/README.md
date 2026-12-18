@@ -1,13 +1,11 @@
-altivec
-=======
+# altivec
 
 Altivec support was developed and maintained as a user-extension
 outside of RTEMS. This extension is still available (unbundled)
 from Till Straumann <strauman@slac.stanford.edu>; it is useful
 if an application desires 'lazy switching' of the altivec context.
 
-Modes
------
+## Modes
 
 Altivec support -- the unbundled extension, that is -- can be used
 in two ways:
@@ -15,16 +13,15 @@ in two ways:
 a. All tasks are implicitly AltiVec-enabled.
 
 b. Only designated tasks are AltiVec-enabled. 'Lazy-context switching'
-   is implemented to switch AltiVec the context.
+is implemented to switch AltiVec the context.
 
 Note that the code implemented in this directory supports mode 'a'
 and mode 'a' ONLY. For mode 'b' you need the unbundled extension
 (which is completely independent of this code).
 
-Mode 'a' (All tasks are AltiVec-enabled)
-----------------------------------------
+## Mode 'a' (All tasks are AltiVec-enabled)
 
-The major disadvantage of this mode is that additional overhead is 
+The major disadvantage of this mode is that additional overhead is
 involved: tasks that never use the vector unit still save/restore
 the volatile vector registers (20 registers * 16bytes each) across
 every interrupt and all non-volatile registers (12 registers * 16b each)
@@ -37,8 +34,7 @@ takes only about 1us or even less (if there are cache hits).
 The advantage is complete transparency to the user and full ABI
 compatibility (except for ISRs and exception handlers), see below.
 
-Mode 'b' (Only dedicated tasks are AltiVec-enabled)
----------------------------------------------------
+## Mode 'b' (Only dedicated tasks are AltiVec-enabled)
 
 The advantage of this mode of operation is that the vector-registers
 are only saved/restored when a different, altivec-enabled task becomes
@@ -49,8 +45,8 @@ Note that this mode of operation is not supported by the code
 in this directory -- you need the unbundled altivec extension
 mentioned above.
 
-Compiler Options
------------------ 
+## Compiler Options
+
 ```
 Three compiler options affect AltiVec: -maltivec, -mabi=altivec and
 -mvrsave=yes/no.
@@ -80,28 +76,29 @@ Three compiler options affect AltiVec: -maltivec, -mabi=altivec and
              not execute noticeably faster.
 ```
 
-IMPORTANT NOTES
----------------
+## IMPORTANT NOTES
 
 AFAIK, RTEMS uses the EABI which requires a stack alignment of only 8 bytes
 which is NOT enough for AltiVec (which requires 16-byte alignment).
 
 There are two ways for obtaining 16-byte alignment:
 
-I)  Compile with -mno-eabi (ordinary SYSV ABI has 16-byte alignment)
+I) Compile with -mno-eabi (ordinary SYSV ABI has 16-byte alignment)
 II) Compile with -mabi=altivec (extension to EABI; maintains 16-byte alignment
-    but also allows for passing vector arguments in vector registers)
+but also allows for passing vector arguments in vector registers)
 
 Note that it is crucial to compile ***absolutely everything*** with the same
 ABI options (or a linker error may occur). In particular, this includes
 
- - newlibc multilib variant
- - RTEMS proper 
- - application + third-party code
+- newlibc multilib variant
+- RTEMS proper
+- application + third-party code
 
 IMO the proper compiler options for Mode 'a' would be
 
-    -maltivec -mabi=altivec -mvrsave=no
+```
+-maltivec -mabi=altivec -mvrsave=no
+```
 
 Note that the -mcpu=7400 option also enables -maltivec and -mabi=altivec
 but leaves -mvrsave at some 'default' which is probably 'no'.
@@ -109,16 +106,13 @@ Compiling with -mvrsave=yes does not produce incompatible code but
 may have a performance impact (since extra code is produced to maintain
 VRSAVE).
 
-
-Multilib Variants
------------------
+## Multilib Variants
 
 The default GCC configuration for RTEMS contains a -mcpu=7400 multilib
 variant which is the correct one to choose.
 
+## BSP 'custom' file.
 
-BSP 'custom' file.
-------------------
 Now that you have the necessary newlib and libgcc etc. variants
 you also need to build RTEMS accordingly.
 
@@ -131,29 +125,26 @@ for mode 'a':
    CPU_CFLAGS = ... -mcpu=7400
 ```
 
-Note that since -maltivec globally defines __ALTIVEC__ RTEMS automatically
-enables code that takes care of switching the AltiVec context as necessary.
-This is transparent to application code.
-6. BSP support
---------------
+## Note that since -maltivec globally defines __ALTIVEC__ RTEMS automatically enables code that takes care of switching the AltiVec context as necessary. This is transparent to application code. 6. BSP support
+
 It is the BSP's responsibility to initialize MSR_VE, VSCR and VRSAVE
 during early boot, ideally before any C-code is executed (because it
 may, theoretically, use vector instructions).
 
 The BSP must
 
- - set MSR_VE
- - clear VRSAVE; note that the probing algorithm for detecting
-   whether -mvrsave=yes or 'no' was used relies on the BSP
-   clearing VRSAVE during early start. Since no interrupts or
-   context switches happen before the AltiVec support is initialized
-   clearing VRSAVE is no problem even if it turns out that -mvrsave=no
-   was in effect (eventually a value of all-ones will be stored
-   in VRSAVE in this case).
- - clear VSCR
+- set MSR_VE
+- clear VRSAVE; note that the probing algorithm for detecting
+  whether -mvrsave=yes or 'no' was used relies on the BSP
+  clearing VRSAVE during early start. Since no interrupts or
+  context switches happen before the AltiVec support is initialized
+  clearing VRSAVE is no problem even if it turns out that -mvrsave=no
+  was in effect (eventually a value of all-ones will be stored
+  in VRSAVE in this case).
+- clear VSCR
 
-PSIM note
----------
+## PSIM note
+
 PSIM supports the AltiVec instruction set with the exception of
 the 'data stream' instructions for cache prefetching. The RTEMS
 altivec support includes run-time checks to skip these instruction
@@ -173,13 +164,13 @@ prior to building PSIM.
 The CPU type and corresponding multilib must be changed when
 building RTEMS/psim:
 
-  edit make/custom/psim.cfg and change
+edit make/custom/psim.cfg and change
 
 ```shell
     CPU_CFLAGS = ... -mcpu=603e
 ```
 
-  to
+to
 
 ```shell
     CPU_CFLAGS = ... -mcpu=7400

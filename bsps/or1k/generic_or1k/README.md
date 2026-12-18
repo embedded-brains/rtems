@@ -1,5 +1,4 @@
-Generic or1k
-============
+# Generic or1k
 
 This BSP can run on or1ksim, QEMU, jor1k [1] and OpenRISC supported FPGA boards.
 
@@ -16,7 +15,7 @@ $ export PATH=/opt/or1ksim/bin:$PATH
 
 Configuration file "sim.cfg" should be provided for complex board
 configurations at the current directory (which you run or1ksim from) or at
-~/.or1k/
+\~/.or1k/
 
 The current sim.cfg file that configures or1ksim emulator to RTEMS/or1ksim BSP
 is at the same directory as this README. You can also use or1ksim script from
@@ -27,6 +26,7 @@ From command line type:
 ```shell
 $ or1k-elf-sim -f sim.cfg $PATH_TO_RTEMS_EXE
 ```
+
 From QEMU:
 
 ```shell

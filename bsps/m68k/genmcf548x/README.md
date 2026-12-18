@@ -1,5 +1,5 @@
-mcf548x
-=======
+# mcf548x
+
 Copyright (C) 2007 embedded brains GmbH & Co. KG
 
 Parts of the code has been derived from the "dBUG source code"
@@ -10,7 +10,7 @@ license terms.
 
 The Freescale license terms can be reviewed in the file
 
-   LICENSE.Freescale
+LICENSE.Freescale
 
 The generic mcf548x BSP has been developed on the basic
 structures and modules of the av5282 BSP. The license text follows:
@@ -18,6 +18,7 @@ structures and modules of the av5282 BSP. The license text follows:
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions
 are met:
+
 1. Redistributions of source code must retain the above copyright
    notice, this list of conditions and the following disclaimer.
 2. Redistributions in binary form must reproduce the above copyright
@@ -36,15 +37,13 @@ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
-
 Description: Generic mcf548x BSP
 
 The genmcf548x supports several boards based on the Freescale MCF547x/8x
 ColdFire microcontrollers
 
+## Supported Hardware: mcf5484FireEngine
 
-Supported Hardware: mcf5484FireEngine
------------------------------
 ```
 CPU:         MCF548x, 200MHz
 XLB:         100 MHz, which is the main clock for all onchip peripherals
@@ -56,9 +55,8 @@ Core-SysRAM: 32K
 Boot-Monitor:None
 ```
 
+## Supported Hardware: COBRA5475
 
-Supported Hardware: COBRA5475
------------------------------
 ```
 CPU:         MCF5475, 266MHz
 XLB:         132 MHz, which is the main clock for all onchip peripherals
@@ -69,23 +67,22 @@ Core-SysRAM: 32K
 Boot-Monitor:DBug
 ```
 
-ACKNOWLEDGEMENTS:
------------------
-This BSP is based on the 
+## ACKNOWLEDGEMENTS:
 
-  av5282 BSP
+This BSP is based on the
+
+av5282 BSP
 
 and the work of
 
-  D. Peter Siddons
-  Brett Swimley
-  Jay Monkman
-  Eric Norum
-  Mike Bertosh
+D. Peter Siddons
+Brett Swimley
+Jay Monkman
+Eric Norum
+Mike Bertosh
 
+## BSP INFO:
 
-BSP INFO:
----------
 ```
 BSP NAME:           genmcf548x
 BOARD:              various MCF547x/8x based boards
@@ -95,9 +92,8 @@ FPU:                MCF548x FPU, context switch supported by RTEMS multitasking
 EMAC:               MCF548x EMAC context switch supported by RTEMS multitasking (handeld together with FPU context)
 ```
 
+## PERIPHERALS
 
-PERIPHERALS
------------
 ```
 TIMERS:             2 slice timers, 4 general purpose timers  (SLT0 is used for RTEMS clock, SLT1 is used for diagnostic pupose)
 RESOLUTION:         System tick 10 millieconds (via SLT0) 
@@ -105,18 +101,16 @@ SERIAL PORTS:       Internal PSC 0-3
 NETWORKING:         Internal 10/100MHz FEC on two channels
 ```
 
+## DRIVER INFORMATION
 
-DRIVER INFORMATION
-------------------
 ```
 CLOCK DRIVER:       SLT0
 TIMER DRIVER:       SLT1 (diagnostics)
 TTY DRIVER:         PSC0-3
 ```
 
+## STDIO
 
-STDIO
------
 ```
 PORT:               PSC0 (UART mode) terminal
 ELECTRICAL:         RS-232
@@ -127,9 +121,8 @@ STOP BITS:          1
 MODES:              Interrupt driven (polled mode alternatively)
 ```
 
+# Memory map
 
-Memory map
-==========
 ```
       Memory map of m5484FireEngine as set up by BSP initialization:
 
@@ -208,9 +201,8 @@ FF00 0000 |    8K core SRAM (internal)                       |
           +--------------------------------------------------+
 ```
 
+# Interrupt map
 
-Interrupt map
-=============
 ```
 +-----+-----------------------------------------------------------------------+
 |     |                                PRIORITY                               |
@@ -233,8 +225,6 @@ Interrupt map
 +-----+--------+--------+--------+--------+--------+--------+--------+--------+
 ```
 
-
-TIMING TESTS
-------------
+## TIMING TESTS
 
 tbd.

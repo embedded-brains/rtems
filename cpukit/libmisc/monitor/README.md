@@ -1,5 +1,4 @@
-Monitor task
-============
+# Monitor task
 
 The monitor task is an optional task that knows about RTEMS
 data structures and can print out information about them.
@@ -10,37 +9,39 @@ The monitor works best when it is the highest priority task,
 so all your other tasks should ideally be at some priority
 greater than 1.
 
-To use the monitor:
--------------------
+## To use the monitor:
 
-    ```c
-    #include <rtems/monitor.h>
+````
+```c
+#include <rtems/monitor.h>
 
-        ...
+    ...
 
-    rtems_monitor_init(0);
-    ```
+rtems_monitor_init(0);
+```
 
-    The parameter to rtems_monitor_init() tells the monitor whether
-    to suspend itself on startup.  A value of 0 causes the monitor
-    to immediately enter command mode; a non-zero value causes the
-    monitor to suspend itself after creation and wait for explicit
-    wakeup.
+The parameter to rtems_monitor_init() tells the monitor whether
+to suspend itself on startup.  A value of 0 causes the monitor
+to immediately enter command mode; a non-zero value causes the
+monitor to suspend itself after creation and wait for explicit
+wakeup.
 
 
-    rtems_monitor_wakeup();
-    
-    wakes up a suspended monitor and causes it to reenter command mode.
+rtems_monitor_wakeup();
 
-Monitor commands
-----------------
+wakes up a suspended monitor and causes it to reenter command mode.
+````
 
-    The monitor prompt is 'rtems> '.
-    Can abbreviate commands to "uniquity"
-    There is a 'help' command.  Here is the output from various
-    help commands:
+## Monitor commands
 
-        Commands (may be abbreviated)
+```
+The monitor prompt is 'rtems> '.
+Can abbreviate commands to "uniquity"
+There is a 'help' command.  Here is the output from various
+help commands:
+
+    Commands (may be abbreviated)
+```
 
 ```
           help      -- get this message or command specific help
@@ -75,9 +76,7 @@ Monitor commands
           program running.
 ```
 
-
-Sample output from 'task' command
----------------------------------
+## Sample output from 'task' command
 
 ```
     rtems> task

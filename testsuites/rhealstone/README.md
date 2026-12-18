@@ -1,5 +1,5 @@
-Rhealstone
-==========
+# Rhealstone
+
 Rhealstone Benchmark For RTEMS
 
 This is an implementation of the Rhealstone benchmarks for RTEMS.
@@ -10,12 +10,12 @@ different systems. The Rhealstone metric is composed of six independent
 benchmarks, each of which measure an activity that is critical in real
 time systems:
 
-* Task switch time
-* Task preemption time
-* Interrupt latency time
-* Semaphore shuffle time
-* Deadlock breaking time
-* Intertask message latency
+- Task switch time
+- Task preemption time
+- Interrupt latency time
+- Semaphore shuffle time
+- Deadlock breaking time
+- Intertask message latency
 
 An implementation of the Rhealstone metric allows for RTEMS performance to be
 compared with other real-time systems.

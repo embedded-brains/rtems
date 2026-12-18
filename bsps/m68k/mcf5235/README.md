@@ -1,31 +1,30 @@
-Motorola MCF5235EVB
-===================
+# Motorola MCF5235EVB
+
 CPU: MCF5235, 150MHz
 RAM: 16M
 ROM: 2M
 
-This is a Motorola evaluation board that uses the MCF5235 Coldfire CPU. 
+This is a Motorola evaluation board that uses the MCF5235 Coldfire CPU.
 This board is running at 150MHz scaled from a 25MHz oscillator.
 
 By default the BSP creates an image file for use when loaded into the
-RAM of the evaluation board.  To create an image file to boot from flash
+RAM of the evaluation board. To create an image file to boot from flash
 add the following command to the applications Makefile:
 LDFLAGS += -qnolinkcmds -T linkcmdsflash
 
 Note: This BSP has also been tested with the Freescale / Axiom Manufacturing
 (M5235BCC Business Card Controller) evaluation board.
 
+## ACKNOWLEDGEMENTS:
 
-ACKNOWLEDGEMENTS:
------------------
 This BSP is heavily based on the work of:
-    D. Peter Siddons
-    Brett Swimley
-    Jay Monkman
-    Eric Norum
-    Mike Bertosh
+D. Peter Siddons
+Brett Swimley
+Jay Monkman
+Eric Norum
+Mike Bertosh
 
-```     
+```
 BSP NAME:           mcf5235
 BOARD:              Motorola MCF5235EVB
 CPU FAMILY:         ColdFire 5235
@@ -35,8 +34,8 @@ COPROCESSORS:       N/A
 DEBUG MONITOR:      dBUG
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             Four PIT (RTEMS clock is PIT3), Four Timers
 RESOLUTION:         10 microsecond 
@@ -48,8 +47,8 @@ SCSI:               none
 NETWORKING:         Internal 10/100MHz FEC
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       PIT3
 IOSUPP DRIVER:      none
@@ -58,8 +57,8 @@ TIMER DRIVER:       TIMER3
 TTY DRIVER:         UART1, 2 and 3
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               UART0 Terminal
 ELECTRICAL:         RS-232
@@ -69,9 +68,11 @@ PARITY:             None
 STOP BITS:          1
 ```
 
-Memory map
-----------
-      Memory map as set up by dBUG bootstrap and BSP initialization
+## Memory map
+
+```
+  Memory map as set up by dBUG bootstrap and BSP initialization
+```
 
 ```
           +--------------------------------------------------+
@@ -122,8 +123,8 @@ FFE0 0000 | External 4 MByte Flash                           |
           +--------------------------------------------------+
 ```
 
-Interrupt map
--------------
+## Interrupt map
+
 ```
 +-----+-----------------------------------------------------------------------+
 |     |                                PRIORITY                               |
@@ -146,8 +147,8 @@ Interrupt map
 +-----+--------+--------+--------+--------+--------+--------+--------+--------+
 ```
 
-Timing tests
-------------
+## Timing tests
+
 ```
 ************************************
 *** TIME TEST 1 ***

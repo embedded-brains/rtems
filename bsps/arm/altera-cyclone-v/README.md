@@ -1,11 +1,12 @@
-Overview
-========
-Evaluation board for this BSP: 
+# Overview
+
+Evaluation board for this BSP:
+
 - Cyclone V SoC FPGA Development Kit
 - DK-DEV-5CSXC6N/ES-0L
 
-RTC
----
+## RTC
+
 The evaluation board contains a DS1339C RTC connected to I2C0. To use it you
 have to set the following options:
 
@@ -17,9 +18,8 @@ have to set the following options:
 Additional there has to be one free file descriptor to access the i2c. Set the
 `CONFIGURE_MAXIMUM_FILE_DESCRIPTORS` accordingly.
 
+## Network
 
-Network
--------
 The default PHY address can be overwritten by the application. To do this, the
 drv_ctrl pointer of the rtems_bsdnet_ifconfig structure should point to a
 dwmac_ifconfig_drv_ctrl object with the appropriate settings before the
@@ -34,7 +34,7 @@ rtems_bsdnet_initialize_network() is called. E.g.:
   };
 ```
 
-  ...
+...
 
 ```c
   static struct rtems_bsdnet_ifconfig some_ifconfig = {
@@ -43,7 +43,8 @@ rtems_bsdnet_initialize_network() is called. E.g.:
     .drv_ctrl = &drv_ctrl
   };
 ```
-  ...
+
+...
 
 ```c
   rtems_bsdnet_initialize_network();

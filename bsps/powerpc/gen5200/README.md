@@ -1,5 +1,5 @@
-gen5200
-=======
+# gen5200
+
 ```
 BSP NAME:           gen5200
 BOARD:              various boards based on MPC5200 Controller:
@@ -12,8 +12,8 @@ MODE:               32 bit mode, I and D cache enabled
 DEBUG MONITOR:      None
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             GPT
 SERIAL PORTS:       3 PSCs                     
@@ -27,8 +27,8 @@ IDE:                1 CompactFlash Slot supported
 NETWORKING:         1 FEC Fast Ethernet
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       using one GPT
 IOSUPP DRIVER:      none
@@ -36,8 +36,8 @@ SHMSUPP:            none
 TIMER DRIVER:       Timebase register (lower 32 bits only)
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               PSC1
 ELECTRICAL:         RS-232
@@ -47,8 +47,8 @@ PARITY:             None
 STOP BITS:          1
 ```
 
-NOTES
------
+## NOTES
+
 ```
 On-chip resources:
 	PSC1		/dev/console /dev/tty00
@@ -56,8 +56,8 @@ On-chip resources:
 	PSC3		/dev/tty02
 ```
 
-Board description
------------------
+## Board description
+
 ```
 Clock rate:	external clock: 33MHz 
 Bus width:	32 bit Flash, 32 bit SDRAM
@@ -65,20 +65,19 @@ FLASH:		8MByte
 RAM:		64MByte SDRAM 
 ```
 
-Debugging/ Code loading:
-------------------------
+## Debugging/ Code loading:
+
 Tested using the Lauterbach TRACE32 ICD debugger.
 
+## IceCube
 
-IceCube
--------
 IceCube is the nickname for the FreeScale MPC5200LITE evaluation board
 which seems to be the basis for boards from a number of other vendors.
 The most complete and up to date information will be found on the
-RTEMS Wiki.  We know of the following boards which are the IceCube:
+RTEMS Wiki. We know of the following boards which are the IceCube:
 
- + FreeScale MPC5200LITE
- + Embedded Planets EP52000 (does not ship with U-Boot)
+- FreeScale MPC5200LITE
+- Embedded Planets EP52000 (does not ship with U-Boot)
 
 U-Boot supports this board very well. When using U-Boot the following
 command sequence is used to transform an ELF file into a U-Boot image.
@@ -86,11 +85,11 @@ command sequence is used to transform an ELF file into a U-Boot image.
 powerpc-rtems4.8-objcopy -R -S -O binary hello.exe hello.bin
 cat hello.bin | gzip -9 >hello.gz
 /opt/embedded/tools/usr/bin/mkimage \
-  -A ppc -O rtems -T kernel -a 0x10000 -e 0x10000 -n "RTEMS" \
-  -d hello.gz hello.img 
+-A ppc -O rtems -T kernel -a 0x10000 -e 0x10000 -n "RTEMS" \
+-d hello.gz hello.img
 
 These ttcp results were between an EP5200 and Dell Insprion 9400
-running Fedora 7.  A private network was used.
+running Fedora 7. A private network was used.
 
 ```shell
 >>> ttcp -t -s 192.168.1.210

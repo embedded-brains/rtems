@@ -1,9 +1,9 @@
-HWLIB
-=====
+# HWLIB
+
 Hwlib is a collection of sources provided by Altera for the Cyclone-V.
 
-As hwlib is third party software, please keep modifications and additions 
-to the sources to a minimum for easy maintenance. Otherwise updating to a 
+As hwlib is third party software, please keep modifications and additions
+to the sources to a minimum for easy maintenance. Otherwise updating to a
 new version of hwlib released by Altera can become difficult.
 
 The hwlib directory contains only those files from Alteras hwlib which are
@@ -14,6 +14,6 @@ left out.
 
 Altera provides the hwlib with their SoC Embedded Design Suite (EDS).
 
-HWLIB Version:
---------------
+## HWLIB Version:
+
 All files are from hwlib 13.1 distributed with SoC EDS 14.0.0.200.

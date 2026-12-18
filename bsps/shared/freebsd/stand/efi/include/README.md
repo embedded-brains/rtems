@@ -1,5 +1,5 @@
-EFI
-===
+# EFI
+
 Files in this directory and subdirectories are subject to the following
 copyright unless superceded or supplemented by additional specific license
 terms found in the file headers of individual files.
@@ -18,7 +18,7 @@ notice, this list of conditions and the following disclaimer in
 the documentation and/or other materials provided with the
 distribution.
 
-THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESS OR IMPLIED
+THIS SOFTWARE IS PROVIDED \`\`AS IS'' AND ANY EXPRESS OR IMPLIED
 WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
 OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
 DISCLAIMED. IN NO EVENT SHALL INTEL BE LIABLE FOR ANY DIRECT,

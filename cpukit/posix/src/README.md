@@ -1,6 +1,6 @@
-mqueue
-======
-This program should print out the default attribute settings for a 
+# mqueue
+
+This program should print out the default attribute settings for a
 POSIX message queue.
 
 ```c

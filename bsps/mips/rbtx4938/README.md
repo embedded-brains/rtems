@@ -1,5 +1,5 @@
-rbtx4938
-========
+# rbtx4938
+
 ```
 BSP NAME:           rbtx4938
 BOARD:              Toshiba RBTX4938 SBC
@@ -12,8 +12,8 @@ MODE:               32 bit mode
 DEBUG MONITOR:      PMON
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             TX4938 internal
 SERIAL PORTS:       PMON controlled
@@ -24,8 +24,8 @@ SCSI:               none
 NETWORKING:         none
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       TX4938 internal
 IOSUPP DRIVER:      N/A
@@ -34,8 +34,8 @@ TIMER DRIVER:       TX4938 internal
 TTY DRIVER:         uses PMON
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               Console port 0
 ELECTRICAL:         RS-232

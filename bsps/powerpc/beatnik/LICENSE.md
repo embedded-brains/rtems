@@ -1,5 +1,5 @@
-License
-=======
+# License
+
 ```
 /* NOTE: The terms described in this LICENSE file apply only to the
  *       files created by the author (see below). Consult individual

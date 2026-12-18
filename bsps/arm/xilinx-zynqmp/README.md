@@ -1,5 +1,4 @@
-xilinx-zynqmp
-=============
+# xilinx-zynqmp
 
 Tested on an Ultra96 board with JTAG boot.
 
@@ -19,12 +18,15 @@ rst -processor
 dow ticker.exe
 
 # Set generic timer frequency
+
 rwr sys 14 cntfrq_el0 100000000
 
 # Switch to AArch32 Supervisor mode
+
 rwr cpsr 0x2001d3
 
 # Boot arguments
+
 rwr r0 0
 rwr r1 0
 rwr r2 0

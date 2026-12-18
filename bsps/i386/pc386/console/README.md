@@ -1,5 +1,4 @@
-i386/pc386 GDB Stub
-===================
+# i386/pc386 GDB Stub
 
 The i386 GDB stub has been updated to use the libchip drivers for the
 NS16550. Make sure you have detect the device and you have added a console

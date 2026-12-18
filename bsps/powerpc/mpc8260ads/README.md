@@ -1,5 +1,5 @@
-mpc8260ads
-==========
+# mpc8260ads
+
 ```
 BSP NAME:           mpc8260ads
 BOARD:              Motorola MPC8260 ADS Evaluation board
@@ -11,8 +11,8 @@ MODE:               32 bit mode, I and D cache disabled
 DEBUG MONITOR:      None
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             Decrementer
 RESOLUTION:         0.1 microsecond
@@ -26,8 +26,8 @@ SCSI:               none
 NETWORKING:         IP over HDLC (8 Mbps) on SCC3 (MPC8260)
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       Decrementer
 IOSUPP DRIVER:      SCC1, SCC2
@@ -35,8 +35,8 @@ SHMSUPP:            none
 TIMER DRIVER:       Timebase register (lower 32 bits only)
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               SCC2
 ELECTRICAL:         RS-232
@@ -46,8 +46,8 @@ PARITY:             None
 STOP BITS:          1
 ```
 
-NOTES
------
+## NOTES
+
 ```
 On-chip resources:
 	SCC1		console
@@ -95,20 +95,19 @@ On-chip resources:
 	IRQ7
 ```
 
-Board description
------------------
-Clock rate:	40MHz (board can run up 66MHz with alternate OSC)
-Bus width:	32 bit Flash, 64 bit SDRAM
-FLASH:		8M SIMM
-RAM:		16M SDRAM DIMM
+## Board description
+
+Clock rate: 40MHz (board can run up 66MHz with alternate OSC)
+Bus width: 32 bit Flash, 64 bit SDRAM
+FLASH: 8M SIMM
+RAM: 16M SDRAM DIMM
 
 The board is marked with "Rev PILOT"
 U17 is marked with "MPC8260ADS Pilot 00"
 The processor is marked with "XPC8260ZU166 166/133/66 MHz"
 
+## Board Configuration:
 
-Board Configuration:
---------------------
 The evaluation board has a number of configurable options:
 
 DIP switch settings used:
@@ -118,36 +117,32 @@ DS3: all "on"
 
 A 40MHz oscillator is fitted to U16.
 
+## Board Connections:
 
-Board Connections:
-------------------
 Connect a serial terminal to PA3 (SCC2) configured for 9600,n,8,1 to
-get console I/O. A 9way male-female straight-through cable is required to 
+get console I/O. A 9way male-female straight-through cable is required to
 connect to a PC.
 
 If you require the network connections (see README in network directory)
-you need to connect 3VTTL - RS422 level convertors to the CPM expansion 
+you need to connect 3VTTL - RS422 level convertors to the CPM expansion
 connector, P4. The signals, as numbered on the connector itself
 (beware: the numbering on the PCB does not agree):
 
-TX Data  (SCC3 TXD) (output) Pin a25
-TX Clock (BRG4O)    (output) Pin a11
-Rx Data  (SCC3 RXD) (input)  Pin c15
-Rx Clock (CLK5)     (input)  Pin d28
-Ground   (GND)      (n/a)    Pin c1
+TX Data (SCC3 TXD) (output) Pin a25
+TX Clock (BRG4O) (output) Pin a11
+Rx Data (SCC3 RXD) (input) Pin c15
+Rx Clock (CLK5) (input) Pin d28
+Ground (GND) (n/a) Pin c1
 
+## Debugging/ Code loading:
 
-Debugging/ Code loading:
-------------------------
-Tested using the Metrowerks debugger and Macraigor OCDemon (Raven).  
-The OCD connects via the parallel port and allows you to download code 
-to the board.  It may be possible to use some other debugger if you
+Tested using the Metrowerks debugger and Macraigor OCDemon (Raven).
+The OCD connects via the parallel port and allows you to download code
+to the board. It may be possible to use some other debugger if you
 don't already have Metrowerks CodeWarrior.
 
+## Timing tests
 
-
-Timing tests
-------------
 ```
 *** TESTING IN PROGRESS - DO NOT BELIEVE THESE RESULTS ***
 

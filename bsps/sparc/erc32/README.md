@@ -1,7 +1,6 @@
-erc32
-=====
-Description of SIS as related to this BSP
+# erc32
 
+Description of SIS as related to this BSP
 
 ```
 BSP NAME:           sis
@@ -16,8 +15,8 @@ MODE:               32 bit mode
 DEBUG MONITOR:      none
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:
   NAME:             General Purpose Timer  
@@ -34,8 +33,8 @@ SCSI:               none
 NETWORKING:         none
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       ERC32 internal Real Time Clock Timer
 IOSUPP DRIVER:      N/A
@@ -44,8 +43,8 @@ TIMER DRIVER:       ERC32 internal General Purpose Timer
 CONSOLE DRIVER:     ERC32 internal UART 
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               Channel A
 ELECTRICAL:         na since using simulator
@@ -55,23 +54,22 @@ PARITY:             na
 STOP BITS:          na
 ```
 
-Notes
------
+## Notes
+
 ERC32 BSP only supports single processor operations.
 
-A nice feature of this BSP is that the RAM and PROM size are set in the 
+A nice feature of this BSP is that the RAM and PROM size are set in the
 linkcmds file and the startup code programs the Memory Configuration
 Register based on those sizes.
 
 The Watchdog Timer is disabled.
 
-This code was developed and tested entirely using the SPARC Instruction 
-Simulator (SIS) for the ERC32.  All tests were known to run correctly
+This code was developed and tested entirely using the SPARC Instruction
+Simulator (SIS) for the ERC32. All tests were known to run correctly
 against sis v1.7.
 
+## Memory Map
 
-Memory Map
-----------
 ```
 0x00000000 - 0x00000000 + _PROM_SIZE      code and initialized data
 0x01f80000                                on chip peripherals
@@ -84,4 +82,3 @@ The C heap is assigned all memory between the end of the BSS and the
 RTEMS Workspace.  The size of the RTEMS Workspace is based on that 
 specified in the application's configuration table.
 ```
-  

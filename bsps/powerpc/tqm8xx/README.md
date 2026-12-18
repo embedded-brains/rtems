@@ -1,8 +1,7 @@
-tqm8xx
-======
+# tqm8xx
 
-Summary
--------
+## Summary
+
 ```
 BSP NAME:           tqm8xx
 BOARD:              various boards based on TQ Components TQM8xx modules
@@ -15,8 +14,8 @@ MODE:               32 bit mode
 BOOT MONITOR:       TQMon 
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             PIT / Timebase
   RESOLUTION:       1 microsecond / frequency = clock-speed / 16
@@ -28,10 +27,9 @@ SCSI:               <none>
 NETWORKING:         Ethernet 10 Mbps on SCC1 and/or 
                     10/100Mbps on FEC (for MPC866T)		    
 ```
-	   
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       yes
 CONSOLE DRIVER:     yes
@@ -40,8 +38,8 @@ TIMER DRIVER:       yes
 NETWORK DRIVER:	    yes
 ```
 
-NOTES
------
+## NOTES
+
 ```
 On-chip resources:
 	SCC1		network or serial port
@@ -87,8 +85,8 @@ On-chip resources:
 	IRQ_LVL7
 ```
 
-Board description
------------------
+## Board description
+
 ```
 Clock rate:     50MHz - 133MHz.
 Bus width:      32 bit Flash, 32 bit DRAM
@@ -96,33 +94,30 @@ FLASH:	        2-8MB
 RAM:            32-256MB SDRAM
 ```
 
-Console driver
----------------
+## Console driver
+
 This BSP contains a console driver for polled and interrupt-driven
 operation. It supports SCCs and SMCs.
 During BSP configuration, various variables can be set to activate a
 certain channels and to specify the console channel:
 
-CONS_SMC1_MODE, CONS_SMC2_MODE, CONS_SCC[1-4]_MODE can be set to
+CONS_SMC1_MODE, CONS_SMC2_MODE, CONS_SCC[1-4]\_MODE can be set to
 CONS_MODE_UNUSED, CONS_MODE_POLLED or CONS_MODE_IRQ
 
-The driver always uses termios. 
+The driver always uses termios.
 
+## Floating-point
 
-Floating-point
---------------
 The MPC8xx do not have floating-point units. All code should
 get compiled with the appropriate -mcpu flag. The nof variants of the gcc
 runtime libraries should be used for linking.
 
+## Miscellaneous
 
-
-Miscellaneous
--------------
 All development was based on the mbx8xx and gen68360 port.
 
-Test Configuration
-------------------
+## Test Configuration
+
 ```
 Board:                pghplus
 CPU:                  Motorola MPC866T
@@ -130,4 +125,3 @@ Clock Speed:          133MHz
 RAM:                  64MByte
 Cache Configuration:  Instruction cache on; data cache on, copyback mode.
 ```
-
