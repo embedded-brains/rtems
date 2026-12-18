@@ -20,25 +20,6 @@
 static uint32_t cacr_mode = MCF_CACR_ESB |
                               MCF_CACR_DCM(3);
 
-/*
- * Cannot be frozen
- */
-static void _CPU_cache_freeze_data(void)
-{
-}
-
-static void _CPU_cache_unfreeze_data(void)
-{
-}
-
-static void _CPU_cache_freeze_instruction(void)
-{
-}
-
-static void _CPU_cache_unfreeze_instruction(void)
-{
-}
-
 static void _CPU_cache_flush_1_data_line(const void *d_addr)
 {
   register unsigned long adr = (((unsigned long) d_addr >> 4) & 0xff) << 4;

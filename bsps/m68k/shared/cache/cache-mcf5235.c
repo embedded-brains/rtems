@@ -36,14 +36,6 @@
 extern uint32_t cacr_mode;
 
 /*
- * Cannot be frozen
- */
-static void _CPU_cache_freeze_data(void) {}
-static void _CPU_cache_unfreeze_data(void) {}
-static void _CPU_cache_freeze_instruction(void) {}
-static void _CPU_cache_unfreeze_instruction(void) {}
-
-/*
  * Write-through data cache -- flushes are unnecessary
  */
 static void _CPU_cache_flush_1_data_line(const void *d_addr)

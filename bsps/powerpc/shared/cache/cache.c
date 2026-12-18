@@ -152,7 +152,7 @@ static inline void _CPU_cache_invalidate_entire_data(void)
   PPC_Set_HID0( value );
 }
 
-static inline void _CPU_cache_freeze_data(void)
+static inline void ppc_cache_freeze_data(void)
 {
   uint32_t  value;
   PPC_Get_HID0( value );
@@ -160,13 +160,17 @@ static inline void _CPU_cache_freeze_data(void)
   PPC_Set_HID0( value );
 }
 
-static inline void _CPU_cache_unfreeze_data(void)
+#define _CPU_cache_freeze_data ppc_cache_freeze_data
+
+static inline void ppc_cache_unfreeze_data(void)
 {
   uint32_t  value;
   PPC_Get_HID0( value );
   value &= ~HID0_DLOCK;        /* set data cache lock bit */
   PPC_Set_HID0( value );
 }
+
+#define _CPU_cache_unfreeze_data ppc_cache_unfreeze_data
 
 static inline void _CPU_cache_flush_entire_data(void)
 {
@@ -201,7 +205,7 @@ static inline void _CPU_cache_invalidate_entire_instruction(void)
   PPC_Set_HID0( value );
 }
 
-static inline void _CPU_cache_freeze_instruction(void)
+static inline void ppc_cache_freeze_instruction(void)
 {
   uint32_t  value;
   PPC_Get_HID0( value );
@@ -209,13 +213,17 @@ static inline void _CPU_cache_freeze_instruction(void)
   PPC_Set_HID0( value );
 }
 
-static inline void _CPU_cache_unfreeze_instruction(void)
+#define _CPU_cache_freeze_instruction ppc_cache_freeze_instruction
+
+static inline void ppc_cache_unfreeze_instruction(void)
 {
   uint32_t  value;
   PPC_Get_HID0( value );
   value &= ~HID0_ILOCK;        /* set instruction cache lock bit */
   PPC_Set_HID0( value );
 }
+
+#define _CPU_cache_unfreeze_instruction ppc_cache_unfreeze_instruction
 
 #elif ( defined(mpx8xx) || defined(mpc860) || defined(mpc821) )
 
@@ -226,8 +234,6 @@ static inline void _CPU_cache_unfreeze_instruction(void)
 
 static inline void _CPU_cache_flush_entire_data(void) {}
 static inline void _CPU_cache_invalidate_entire_data(void) {}
-static inline void _CPU_cache_freeze_data(void) {}
-static inline void _CPU_cache_unfreeze_data(void) {}
 
 static inline void _CPU_cache_enable_data(void)
 {
@@ -246,8 +252,6 @@ static inline void _CPU_cache_disable_data(void)
 }
 
 static inline void _CPU_cache_invalidate_entire_instruction(void) {}
-static inline void _CPU_cache_freeze_instruction(void) {}
-static inline void _CPU_cache_unfreeze_instruction(void) {}
 
 static inline void _CPU_cache_enable_instruction(void)
 {
@@ -277,16 +281,6 @@ static inline void _CPU_cache_invalidate_entire_data(void)
 	/* Void */
 }
 
-static inline void _CPU_cache_freeze_data(void)
-{
-	/* Void */
-}
-
-static inline void _CPU_cache_unfreeze_data(void)
-{
-	/* Void */
-}
-
 static inline void _CPU_cache_enable_data(void)
 {
 	/* Void */
@@ -298,16 +292,6 @@ static inline void _CPU_cache_disable_data(void)
 }
 
 static inline void _CPU_cache_invalidate_entire_instruction(void)
-{
-	/* Void */
-}
-
-static inline void _CPU_cache_freeze_instruction(void)
-{
-	/* Void */
-}
-
-static inline void _CPU_cache_unfreeze_instruction(void)
 {
 	/* Void */
 }

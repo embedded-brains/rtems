@@ -98,26 +98,6 @@ static inline void _CPU_OR1K_Cache_instruction_block_lock
 
 /* Implement RTEMS cache manager functions */
 
-static void _CPU_cache_freeze_data(void)
-{
-  /* Do nothing */
-}
-
-static void _CPU_cache_unfreeze_data(void)
-{
-  /* Do nothing */
-}
-
-static void _CPU_cache_freeze_instruction(void)
-{
-  /* Do nothing */
-}
-
-static void _CPU_cache_unfreeze_instruction(void)
-{
-  /* Do nothing */
-}
-
 static void _CPU_cache_flush_entire_data(void)
 {
   size_t addr;

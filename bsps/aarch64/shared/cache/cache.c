@@ -118,16 +118,6 @@ _CPU_cache_invalidate_data_range(
   }
 }
 
-static inline void _CPU_cache_freeze_data(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_data(void)
-{
-  /* TODO */
-}
-
 static inline void AArch64_instruction_cache_invalidate_line(const void *i_addr)
 {
   /* __builtin___clear_cache is explicitly only for instruction cacche */
@@ -141,16 +131,6 @@ _CPU_cache_invalidate_instruction_range( const void *i_addr, size_t n_bytes)
     __builtin___clear_cache((void *)i_addr, ((char *)i_addr) + n_bytes - 1);
   }
   _AARCH64_Instruction_synchronization_barrier();
-}
-
-static inline void _CPU_cache_freeze_instruction(void)
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_instruction(void)
-{
-  /* TODO */
 }
 
 static inline uint64_t AArch64_get_ccsidr_for_level(

@@ -188,16 +188,6 @@ static inline void _CPU_cache_invalidate_data_range(
   /* TODO */
 }
 
-static inline void _CPU_cache_freeze_data( void )
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_data( void )
-{
-  /* TODO */
-}
-
 static inline void _CPU_cache_invalidate_entire_instruction( void )
 {
   uint32_t cache_reg = leon3_get_cache_control_register();
@@ -215,16 +205,6 @@ static inline void _CPU_cache_invalidate_instruction_range(
   (void) n_bytes;
 
   _CPU_cache_invalidate_entire_instruction();
-}
-
-static inline void _CPU_cache_freeze_instruction( void )
-{
-  /* TODO */
-}
-
-static inline void _CPU_cache_unfreeze_instruction( void )
-{
-  /* TODO */
 }
 
 static inline void _CPU_cache_flush_entire_data( void )

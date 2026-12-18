@@ -55,8 +55,6 @@ static void _CPU_cache_invalidate_1_data_line(const void *d_addr)
 {
   (void) d_addr;
 }
-static void _CPU_cache_freeze_data(void) {}
-static void _CPU_cache_unfreeze_data(void) {}
 static void _CPU_cache_flush_entire_data(void)
 {
   __asm__ volatile ("wbinvd");
@@ -97,14 +95,6 @@ static void _CPU_cache_enable_instruction(void)
 static void _CPU_cache_disable_instruction(void)
 {
   _CPU_disable_cache();
-}
-
-static void _CPU_cache_freeze_instruction(void)
-{
-}
-
-static void _CPU_cache_unfreeze_instruction(void)
-{
 }
 
 #endif

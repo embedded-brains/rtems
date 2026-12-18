@@ -50,13 +50,17 @@ BSP_START_TEXT_SECTION void bsp_start_hook_1( void )
   ctrl = arm_cp15_get_control();
 
   if ( ( ctrl & ARM_CP15_CTRL_I ) == 0 ) {
-    rtems_cache_invalidate_entire_instruction();
+    arm_cp15_instruction_cache_invalidate();
+    _ARM_Instruction_synchronization_barrier();
+
     ctrl |= ARM_CP15_CTRL_I;
     arm_cp15_set_control(ctrl);
   }
 
   if ( ( ctrl & ARM_CP15_CTRL_C ) == 0 ) {
-    rtems_cache_invalidate_entire_data();
+    arm_cp15_data_cache_all_invalidate();
+    _ARM_Data_synchronization_barrier();
+
     ctrl |= ARM_CP15_CTRL_C;
     arm_cp15_set_control(ctrl);
   }
