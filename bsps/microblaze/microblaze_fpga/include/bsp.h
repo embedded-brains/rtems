@@ -49,13 +49,9 @@ extern "C" {
 
 #define BSP_FEATURE_IRQ_EXTENSION
 
-#ifdef BSP_MICROBLAZE_FPGA_USE_FDT
+#if defined(BSP_DTB_IS_SUPPORTED) || defined(BSP_START_COPY_FDT_FROM_U_BOOT)
 #define BSP_FDT_IS_SUPPORTED
-#ifndef BSP_START_COPY_FDT_FROM_U_BOOT
-extern const unsigned char system_dtb[];
-extern const size_t system_dtb_size;
-#endif /* BSP_START_COPY_FDT_FROM_U_BOOT */
-#endif /* BSP_MICROBLAZE_FPGA_USE_FDT */
+#endif
 
 void microblaze_enable_icache(void);
 void microblaze_enable_dcache(void);

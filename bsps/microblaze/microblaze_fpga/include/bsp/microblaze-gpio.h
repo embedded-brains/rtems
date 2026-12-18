@@ -36,7 +36,7 @@
 #ifndef LIBBSP_MICROBLAZE_FPGA_MICROBLAZE_GPIO_H
 #define LIBBSP_MICROBLAZE_FPGA_MICROBLAZE_GPIO_H
 
-#include <bspopts.h>
+#include <bsp.h>
 #include <bsp/utility.h>
 #include <rtems.h>
 
@@ -136,7 +136,7 @@ typedef struct {
   Microblaze_GPIO_config     config[2];
 } Microblaze_GPIO_context;
 
-#ifdef BSP_MICROBLAZE_FPGA_USE_FDT
+#ifdef BSP_FDT_IS_SUPPORTED
 /**
  * @brief Initialize GPIO context from FDT.
  *
@@ -152,7 +152,7 @@ rtems_status_code microblaze_gpio_init_context_from_fdt(
   Microblaze_GPIO_context *context,
   int                      index
 );
-#endif /* BSP_MICROBLAZE_FPGA_USE_FDT */
+#endif /* BSP_FDT_IS_SUPPORTED */
 
 /**
  * @brief Get configuration for the specified GPIO channel.

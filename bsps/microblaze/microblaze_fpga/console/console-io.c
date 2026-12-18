@@ -40,18 +40,18 @@
 
 #include <sys/param.h>
 #include <bsp/console-termios.h>
+#include <bsp.h>
 #include <bsp/fatal.h>
-#include <bspopts.h>
 #include <dev/serial/uartlite.h>
 
-#ifdef BSP_MICROBLAZE_FPGA_USE_FDT
+#ifdef BSP_FDT_IS_SUPPORTED
 #include <bsp/fdt.h>
 #include <libfdt.h>
 #endif
 
 #include <rtems/console.h>
 
-#ifndef BSP_MICROBLAZE_FPGA_USE_FDT
+#ifndef BSP_FDT_IS_SUPPORTED
 static uart_lite_context uart_lite_instances[] = {
   {
     .base = RTEMS_TERMIOS_DEVICE_CONTEXT_INITIALIZER( "UARTLITE" ),
@@ -83,9 +83,9 @@ size_t dynamic_console_device_count;
 /* Override the console_device_table and console_device_count */
 #define console_device_table dynamic_console_device_table
 #define console_device_count dynamic_console_device_count
-#endif /* BSP_MICROBLAZE_FPGA_USE_FDT */
+#endif /* BSP_FDT_IS_SUPPORTED */
 
-#ifdef BSP_MICROBLAZE_FPGA_USE_FDT
+#ifdef BSP_FDT_IS_SUPPORTED
 static int microblaze_fpga_get_stdout_node(const void *fdt)
 {
   int node;
@@ -149,7 +149,7 @@ rtems_device_driver console_initialize(
   uint32_t port;
   uint32_t stdout_port = BSP_MICROBLAZE_FPGA_CONSOLE_UART;
 
-#ifdef BSP_MICROBLAZE_FPGA_USE_FDT
+#ifdef BSP_FDT_IS_SUPPORTED
   initialize_uart_arrays(BSP_MICROBLAZE_FPGA_MAX_UARTS);
 
   const char compatible[] = "xlnx,xps-uartlite-1.00.a";
@@ -205,7 +205,7 @@ rtems_device_driver console_initialize(
     if ( disabled || ( port >= console_device_count ) )
       continue;
   }
-#endif /* BSP_MICROBLAZE_FPGA_USE_FDT */
+#endif /* BSP_FDT_IS_SUPPORTED */
 
   rtems_termios_initialize();
 
