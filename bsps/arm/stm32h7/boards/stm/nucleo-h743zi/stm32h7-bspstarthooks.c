@@ -38,11 +38,11 @@
 
 void bsp_start_hook_0(void)
 {
-  if ((RCC->AHB3ENR & RCC_AHB3ENR_FMCEN) == 0) {
+  if (!__HAL_RCC_SYSCFG_IS_CLK_ENABLED()) {
     /*
-     * Only perform the low-level initialization if necessary.  An initialized
-     * FMC indicates that a boot loader already performed the low-level
-     * initialization.
+     * Only perform the low-level initialization if necessary.  An enabled
+     * SYSCFG clock indicates that a boot loader already performed the
+     * low-level initialization.
      */
     SystemInit();
     stm32h7_init_power();

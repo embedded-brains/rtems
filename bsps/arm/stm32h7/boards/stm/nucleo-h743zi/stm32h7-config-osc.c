@@ -31,22 +31,27 @@
 
 #include <stm32h7/hal.h>
 
+/*
+ * The board carries no crystal for the high speed oscillator.  The OSC_IN pin
+ * takes a clock signal, so the oscillator runs in bypass mode.  The device
+ * accepts a write to the bypass bit only while the oscillator is off.
+ */
 const RCC_OscInitTypeDef stm32h7_config_oscillator = {
   .OscillatorType = RCC_OSCILLATORTYPE_HSI | RCC_OSCILLATORTYPE_HSE
     | RCC_OSCILLATORTYPE_LSE | RCC_OSCILLATORTYPE_HSI48,
-  .HSEState = RCC_HSE_ON,
+  .HSEState = RCC_HSE_BYPASS,
   .LSEState = RCC_LSE_ON,
   .HSIState = RCC_HSI_DIV1,
   .HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT,
   .HSI48State = RCC_HSI48_ON,
   .PLL.PLLState = RCC_PLL_ON,
   .PLL.PLLSource = RCC_PLLSOURCE_HSE,
-  .PLL.PLLM = 5,
-  .PLL.PLLN = 192,
+  .PLL.PLLM = 1,
+  .PLL.PLLN = 120,
   .PLL.PLLP = 2,
-  .PLL.PLLQ = 12,
+  .PLL.PLLQ = 4,
   .PLL.PLLR = 2,
-  .PLL.PLLRGE = RCC_PLL1VCIRANGE_2,
+  .PLL.PLLRGE = RCC_PLL1VCIRANGE_3,
   .PLL.PLLVCOSEL = RCC_PLL1VCOWIDE,
   .PLL.PLLFRACN = 0
 };
