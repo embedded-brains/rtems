@@ -77,8 +77,6 @@ LINKER_SYMBOL(bsp_r1_ram_end)
  */
 BSP_START_TEXT_SECTION void versal_setup_mmu_and_cache(void);
 
-void versal_debug_console_flush(void);
-
 uint32_t versal_clock_i2c0(void);
 
 uint32_t versal_clock_i2c1(void);

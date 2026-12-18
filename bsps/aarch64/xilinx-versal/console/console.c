@@ -96,13 +96,6 @@ rtems_status_code console_initialize(
   return RTEMS_SUCCESSFUL;
 }
 
-void versal_debug_console_flush(void)
-{
-  versal_uart_reset_tx_flush(
-    &versal_uart_instances[BSP_CONSOLE_MINOR].pl011_ctx.base
-  );
-}
-
 static int versal_debug_console_out(int c)
 {
   rtems_termios_device_context *base =

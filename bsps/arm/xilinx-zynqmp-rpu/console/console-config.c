@@ -34,6 +34,7 @@
 #include <rtems/bspIo.h>
 #include <rtems/termiostypes.h>
 
+#include <bsp/bootcard.h>
 #include <bsp/irq.h>
 #include <dev/serial/zynq-uart.h>
 #include <dev/serial/zynq-uart-regs.h>
@@ -82,9 +83,4 @@ rtems_status_code console_initialize(
   }
 
   return RTEMS_SUCCESSFUL;
-}
-
-void zynqmp_debug_console_flush(void)
-{
-  zynq_uart_reset_tx_flush((zynq_uart *) ZYNQ_UART_KERNEL_IO_BASE_ADDR);
 }

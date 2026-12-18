@@ -32,6 +32,8 @@ links:
 - role: build-dependency
   uid: optcflags
 - role: build-dependency
+  uid: optdrainkerncharout
+- role: build-dependency
   uid: optlinkflags
 - role: build-dependency
   uid: optldflags
