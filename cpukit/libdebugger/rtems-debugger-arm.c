@@ -1213,13 +1213,19 @@ static void arm_debug_break_unload(void) {
   rtems_interrupt_lock_context lock_context;
   int i;
   rtems_interrupt_lock_acquire(&target_lock, &lock_context);
-  if (debug_registers != NULL) {
-    for (i = 0; i < hw_breakpoints; ++i) {
+  for (i = 0; i < hw_breakpoints; ++i) {
+    /*
+     * An external debugger may use the breakpoints which the debugger
+     * server did not enable.
+     */
+    if (!ARM_HWB_ENALBED(i)) {
+      continue;
+    }
+
+    if (debug_registers != NULL) {
       ARM_MMAP_WRITE(ARM_MMAP_DBGBCR + i, 0);
       ARM_MMAP_WRITE(ARM_MMAP_DBGBVR + i, 0);
-    }
-  } else {
-    for (i = 0; i < hw_breakpoints; ++i) {
+    } else {
       arm_debug_break_c14_write_control(i, 0);
       arm_debug_break_c14_write_value(i, 0);
     }
