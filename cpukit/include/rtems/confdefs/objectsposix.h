@@ -59,14 +59,35 @@
   #define CONFIGURE_MAXIMUM_POSIX_KEYS 0
 #endif
 
+/*
+ * The macros of this file appear in preprocessor conditions, so they mask the
+ * unlimited flag without the cast of rtems_resource_maximum_per_allocation().
+ */
+#define _CONFIGURE_POSIX_KEYS_PER_ALLOCATION \
+  ( CONFIGURE_MAXIMUM_POSIX_KEYS & ~RTEMS_UNLIMITED_OBJECTS )
+
 #ifndef CONFIGURE_MAXIMUM_POSIX_KEY_VALUE_PAIRS
-  #define CONFIGURE_MAXIMUM_POSIX_KEY_VALUE_PAIRS \
-  ( CONFIGURE_MAXIMUM_POSIX_KEYS *                \
-    ( CONFIGURE_MAXIMUM_POSIX_THREADS + CONFIGURE_MAXIMUM_TASKS ) )
+  #define _CONFIGURE_POSIX_KEY_VALUE_PAIRS_DEFAULT                       \
+  ( _CONFIGURE_POSIX_KEYS_PER_ALLOCATION *                               \
+    ( ( CONFIGURE_MAXIMUM_POSIX_THREADS & ~RTEMS_UNLIMITED_OBJECTS ) +   \
+      ( CONFIGURE_MAXIMUM_TASKS & ~RTEMS_UNLIMITED_OBJECTS ) ) )
+
+  #if ( ( CONFIGURE_MAXIMUM_POSIX_KEYS | CONFIGURE_MAXIMUM_POSIX_THREADS | \
+          CONFIGURE_MAXIMUM_TASKS ) &                                       \
+        RTEMS_UNLIMITED_OBJECTS ) != 0 &&                                   \
+    _CONFIGURE_POSIX_KEY_VALUE_PAIRS_DEFAULT > 0
+    #define CONFIGURE_MAXIMUM_POSIX_KEY_VALUE_PAIRS \
+    rtems_resource_unlimited( _CONFIGURE_POSIX_KEY_VALUE_PAIRS_DEFAULT )
+  #else
+    #define CONFIGURE_MAXIMUM_POSIX_KEY_VALUE_PAIRS \
+    _CONFIGURE_POSIX_KEY_VALUE_PAIRS_DEFAULT
+  #endif
 #endif
 
-#if CONFIGURE_MAXIMUM_POSIX_KEYS > 0 && \
-  CONFIGURE_MAXIMUM_POSIX_KEY_VALUE_PAIRS < CONFIGURE_MAXIMUM_POSIX_KEYS
+/* The check compares the objects of the first allocation block */
+#if _CONFIGURE_POSIX_KEYS_PER_ALLOCATION > 0 &&                         \
+  ( CONFIGURE_MAXIMUM_POSIX_KEY_VALUE_PAIRS & ~RTEMS_UNLIMITED_OBJECTS ) < \
+    _CONFIGURE_POSIX_KEYS_PER_ALLOCATION
   #error \
     "CONFIGURE_MAXIMUM_POSIX_KEY_VALUE_PAIRS must be greater than or equal to CONFIGURE_MAXIMUM_POSIX_KEYS"
 #endif

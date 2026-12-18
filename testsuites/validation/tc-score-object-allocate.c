@@ -223,10 +223,22 @@ typedef struct {
   size_t inactive_before;
 
   /**
-   * @brief This member contains the size which the heaps allocated before the
-   *   action.
+   * @brief This member contains the size which the RTEMS Workspace allocated
+   *   before the action.
    */
-  uint64_t allocated_before;
+  uint64_t workspace_before;
+
+  /**
+   * @brief This member contains the size which the C Program Heap allocated
+   *   before the action.
+   */
+  uint64_t heap_before;
+
+  /**
+   * @brief This member contains the size of the largest free area of the RTEMS
+   *   Workspace before the action.
+   */
+  uintptr_t workspace_largest_before;
 
   /**
    * @brief This member contains the count of free thread queue heads of the
@@ -766,7 +778,7 @@ static void Construct( Context *ctx )
     void *tables;
 
     /* The extension frees the tables which it replaces */
-    tables = _Workspace_Allocate(
+    tables = _Malloc_Allocate_unbound(
       count *
       ( sizeof( *info->object_blocks ) + sizeof( *info->inactive_per_block ) )
     );
@@ -1078,8 +1090,8 @@ static void ScoreObjectReqAllocate_Pre_Memory_Prepare(
   switch ( state ) {
     case ScoreObjectReqAllocate_Pre_Memory_Enough: {
       /*
-       * While the RTEMS Workspace or the C Program Heap can provide the memory
-       * for one more allocation block of the object class.
+       * While the C Program Heap can provide the memory for one more
+       * allocation block of the object class.
        */
       ctx->fail_when = 0;
       break;
@@ -1087,8 +1099,8 @@ static void ScoreObjectReqAllocate_Pre_Memory_Prepare(
 
     case ScoreObjectReqAllocate_Pre_Memory_Exhausted: {
       /*
-       * While neither the RTEMS Workspace nor the C Program Heap can provide
-       * the memory for one more allocation block of the object class.
+       * While the C Program Heap cannot provide the memory for one more
+       * allocation block of the object class.
        */
       switch (
         ScoreObjectReqAllocate_Pre_Memory_Exhausted_GetRepresentative( ctx )
@@ -1241,14 +1253,18 @@ static void ScoreObjectReqAllocate_Post_Memory_Check(
   switch ( state ) {
     case ScoreObjectReqAllocate_Post_Memory_Block: {
       /*
-       * The memory which the RTEMS Workspace and the C Program Heap allocated
-       * shall be increased by at least the size of the objects of an
-       * allocation block.
+       * The C Program Heap and not the RTEMS Workspace shall provide the
+       * memory for the objects of an allocation block.
        */
+      T_assert_ge_uptr(
+        ctx->workspace_largest_before,
+        (uintptr_t) ctx->info->objects_per_block * ctx->info->object_size
+      );
       T_ge_u64(
-        TxObjectsGetAllocatedSize() - ctx->allocated_before,
+        TxObjectsGetHeapAllocatedSize() - ctx->heap_before,
         (uint64_t) ctx->info->objects_per_block * ctx->info->object_size
       );
+      T_eq_u64( TxObjectsGetWorkspaceAllocatedSize(), ctx->workspace_before );
       break;
     }
 
@@ -1257,7 +1273,8 @@ static void ScoreObjectReqAllocate_Post_Memory_Check(
        * The memory which the RTEMS Workspace and the C Program Heap allocated
        * shall be unchanged.
        */
-      T_eq_u64( TxObjectsGetAllocatedSize(), ctx->allocated_before );
+      T_eq_u64( TxObjectsGetWorkspaceAllocatedSize(), ctx->workspace_before );
+      T_eq_u64( TxObjectsGetHeapAllocatedSize(), ctx->heap_before );
       break;
     }
 
@@ -1361,7 +1378,9 @@ static void ScoreObjectReqAllocate_Action(
   Arrange( ctx );
   ctx->maximum_before = _Objects_Get_maximum_index( ctx->info );
   ctx->inactive_before = TxObjectsCountInactive( ctx->info );
-  ctx->allocated_before = TxObjectsGetAllocatedSize();
+  ctx->workspace_before = TxObjectsGetWorkspaceAllocatedSize();
+  ctx->heap_before = TxObjectsGetHeapAllocatedSize();
+  ctx->workspace_largest_before = TxObjectsGetWorkspaceLargestFreeSize();
   ctx->heads_count_before = TxObjectsCountFreeHeads();
   ctx->heads_first_before = TxObjectsGetFirstFreeHeads();
   TakeBlockSnapshot( ctx );

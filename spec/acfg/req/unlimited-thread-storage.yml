@@ -1,0 +1,24 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/task-stack-allocator
+- role: requirement-refinement
+  uid: group
+rationale: |
+  The ${/score/heap/glossary/workspace:/term} then reserves no stack and no
+  ${/glossary/tls:/term} area for a thread. Only the capacity of the
+  ${/score/heap/glossary/c-program-heap:/term} limits the ${/glossary/tls:/term}
+  size, unless the application configuration defines
+  ${../if/max-thread-local-storage-size:/name}.
+requirement-type: functional
+text: |
+  Where ${../if/max-tasks:/name} or ${../if/max-posix-threads:/name} enables the
+  ${/score/object/glossary/unlimited-mode:/term}, where the application
+  configuration does not define ${../if/task-stack-allocator:/name}, the
+  ${/score/heap/glossary/c-program-heap:/term} shall provide the stack of each
+  task and of each POSIX thread which the stack allocator allocates.
+type: requirement

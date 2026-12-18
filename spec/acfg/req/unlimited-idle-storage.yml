@@ -1,0 +1,21 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: interface-function
+  uid: ../if/task-stack-allocator-for-idle
+- role: requirement-refinement
+  uid: group
+rationale: null
+requirement-type: functional
+text: |
+  Where ${../if/max-tasks:/name} or ${../if/max-posix-threads:/name} enables the
+  ${/score/object/glossary/unlimited-mode:/term}, where the application
+  configuration defines none of ${../if/task-stack-allocator:/name},
+  ${../if/idle-task-storage-size:/name} and
+  ${../if/task-stack-allocator-for-idle:/name}, the
+  ${/score/heap/glossary/c-program-heap:/term} shall provide the task storage
+  area of each ${/glossary/idletask:/term}.
+type: requirement

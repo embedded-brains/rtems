@@ -19,8 +19,12 @@ links:
   uid: ../constraint/option-not-pre-qualified
 name: CONFIGURE_UNLIMITED_OBJECTS
 notes: |
-  If an object class uses unlimited objects, then the RTEMS Workspace allocates
-  from the C Program Heap if its storage area is exhausted.
+  The C Program Heap provides the memory of each extension of an object class
+  which uses unlimited objects. If an object class uses unlimited objects, then
+  the RTEMS Workspace allocates from the C Program Heap if its storage area is
+  exhausted. If the class of the tasks or of the POSIX threads uses unlimited
+  objects, then the C Program Heap provides the stacks of all threads, see
+  ${task-stack-allocator:/name}.
 
   This option does not override an explicit configuration for a particular object
   class by the user.

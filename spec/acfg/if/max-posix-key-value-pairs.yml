@@ -4,10 +4,12 @@ copyrights:
 - Copyright (C) 1988, 2008 On-Line Applications Research Corporation (OAR)
 - Copyright (C) 2026 Critical Software S.A.
 default-value: |
-  The default value is
-  ${max-posix-keys:/name} *
-  ( ${max-tasks:/name} +
-  ${max-posix-threads:/name} ).
+  The default value is the number of objects per allocation block of
+  ${max-posix-keys:/name} times the sum of the numbers of objects per allocation
+  block of ${max-tasks:/name} and ${max-posix-threads:/name}.  If one of the
+  three options enables the ${/score/object/glossary/unlimited-mode:/term} and
+  the product is not zero, then the default value enables the unlimited mode
+  with this product as the number of objects per allocation block.
 description: |
   The value of this configuration option defines the maximum number of key value
   pairs used by POSIX API Keys that can be concurrently active.

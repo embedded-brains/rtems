@@ -216,6 +216,21 @@ bool TxObjectsIsFreed( const Objects_Information *info, Objects_Id id );
 uint64_t TxObjectsGetAllocatedSize( void );
 
 /**
+ * @brief Gets the size which the RTEMS Workspace allocated.
+ */
+uint64_t TxObjectsGetWorkspaceAllocatedSize( void );
+
+/**
+ * @brief Gets the size which the C Program Heap allocated.
+ */
+uint64_t TxObjectsGetHeapAllocatedSize( void );
+
+/**
+ * @brief Gets the size of the largest free area of the RTEMS Workspace.
+ */
+uintptr_t TxObjectsGetWorkspaceLargestFreeSize( void );
+
+/**
  * @brief Counts the free thread queue heads of the class of the tasks.
  */
 size_t TxObjectsCountFreeHeads( void );

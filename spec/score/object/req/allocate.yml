@@ -79,17 +79,23 @@ post-conditions:
   states:
   - name: Block
     test-code: |
+      T_assert_ge_uptr(
+        ctx->workspace_largest_before,
+        (uintptr_t) ctx->info->objects_per_block * ctx->info->object_size
+      );
       T_ge_u64(
-        TxObjectsGetAllocatedSize() - ctx->allocated_before,
+        TxObjectsGetHeapAllocatedSize() - ctx->heap_before,
         (uint64_t) ctx->info->objects_per_block * ctx->info->object_size
       );
+      T_eq_u64( TxObjectsGetWorkspaceAllocatedSize(), ctx->workspace_before );
     text: |
-      The memory which the ${../../heap/glossary/workspace:/term} and the
-      ${../../heap/glossary/c-program-heap:/term} allocated shall be increased by at
-      least the size of the objects of an ${../glossary/allocation-block:/term}.
+      The ${../../heap/glossary/c-program-heap:/term} and not the
+      ${../../heap/glossary/workspace:/term} shall provide the memory for the objects
+      of an ${../glossary/allocation-block:/term}.
   - name: Nop
     test-code: |
-      T_eq_u64( TxObjectsGetAllocatedSize(), ctx->allocated_before );
+      T_eq_u64( TxObjectsGetWorkspaceAllocatedSize(), ctx->workspace_before );
+      T_eq_u64( TxObjectsGetHeapAllocatedSize(), ctx->heap_before );
     text: |
       The memory which the ${../../heap/glossary/workspace:/term} and the
       ${../../heap/glossary/c-program-heap:/term} allocated shall be unchanged.
@@ -259,9 +265,9 @@ pre-conditions:
     test-code: |
       ctx->fail_when = 0;
     text: |
-      While the ${../../heap/glossary/workspace:/term} or the
-      ${../../heap/glossary/c-program-heap:/term} can provide the memory for one more
-      ${../glossary/allocation-block:/term} of the ${../glossary/object-class:/term}.
+      While the ${../../heap/glossary/c-program-heap:/term} can provide the memory
+      for one more ${../glossary/allocation-block:/term} of the
+      ${../glossary/object-class:/term}.
   - name: Exhausted
     representatives:
     - name: Block
@@ -283,9 +289,9 @@ pre-conditions:
         ctx->fail_when = 1;
     test-code: null
     text: |
-      While neither the ${../../heap/glossary/workspace:/term} nor the
-      ${../../heap/glossary/c-program-heap:/term} can provide the memory for one more
-      ${../glossary/allocation-block:/term} of the ${../glossary/object-class:/term}.
+      While the ${../../heap/glossary/c-program-heap:/term} cannot provide the memory
+      for one more ${../glossary/allocation-block:/term} of the
+      ${../glossary/object-class:/term}.
   test-epilogue: null
   test-prologue: null
 rationale: |
@@ -321,10 +327,15 @@ rationale: |
   ${../glossary/inactive-object:/term}, 2 states.
 
   Dimension Memory covers the memory which the extension needs, 2 states. The
-  test makes the n-th allocation from the ${../../heap/glossary/workspace:/term}
-  fail to arrange the state Exhausted. The representatives name the memory which
-  the failed allocation was for: the objects, the block tables or the thread
-  queue heads.
+  test makes the n-th allocation from the
+  ${../../heap/glossary/c-program-heap:/term} fail to arrange the state
+  Exhausted. The representatives name the memory which the failed allocation was
+  for: the objects, the block tables or the thread queue heads.
+
+  The post-condition Memory observes the two heaps apart. The
+  ${../../heap/glossary/workspace:/term} has room for an
+  ${../glossary/allocation-block:/term} before the call, so an extension from the
+  workspace storage area would change it.
 
   The test allocates and frees the objects through the object information. It
   does not create the objects through a directive. The tests of the create
@@ -341,7 +352,9 @@ test-action: |
   Arrange( ctx );
   ctx->maximum_before = _Objects_Get_maximum_index( ctx->info );
   ctx->inactive_before = TxObjectsCountInactive( ctx->info );
-  ctx->allocated_before = TxObjectsGetAllocatedSize();
+  ctx->workspace_before = TxObjectsGetWorkspaceAllocatedSize();
+  ctx->heap_before = TxObjectsGetHeapAllocatedSize();
+  ctx->workspace_largest_before = TxObjectsGetWorkspaceLargestFreeSize();
   ctx->heads_count_before = TxObjectsCountFreeHeads();
   ctx->heads_first_before = TxObjectsGetFirstFreeHeads();
   TakeBlockSnapshot( ctx );
@@ -418,10 +431,23 @@ test-context:
   member: |
     size_t inactive_before
 - brief: |
-    This member contains the size which the heaps allocated before the action.
+    This member contains the size which the RTEMS Workspace allocated before the
+    action.
   description: null
   member: |
-    uint64_t allocated_before
+    uint64_t workspace_before
+- brief: |
+    This member contains the size which the C Program Heap allocated before the
+    action.
+  description: null
+  member: |
+    uint64_t heap_before
+- brief: |
+    This member contains the size of the largest free area of the RTEMS Workspace
+    before the action.
+  description: null
+  member: |
+    uintptr_t workspace_largest_before
 - brief: |
     This member contains the count of free thread queue heads of the class of the
     tasks before the action.
@@ -648,7 +674,7 @@ test-support: |
       void *tables;
 
       /* The extension frees the tables which it replaces */
-      tables = _Workspace_Allocate(
+      tables = _Malloc_Allocate_unbound(
         count *
         ( sizeof( *info->object_blocks ) + sizeof( *info->inactive_per_block ) )
       );

@@ -5,7 +5,10 @@ copyrights:
 - Copyright (C) 2021 On-Line Applications Research Corporation (OAR)
 default-value: |
   By default, the IDLE task storage area will be allocated from the RTEMS
-  Workspace.
+  Workspace.  If ${max-tasks:/name} or ${max-posix-threads:/name} enables the
+  ${/score/object/glossary/unlimited-mode:/term} and
+  ${task-stack-allocator:/name} is not defined, then the IDLE task storage area
+  is allocated from the C Program Heap.
 description: |
   The value of this configuration option is the address for the stack allocator
   allocate handler used to allocate the task storage area of each

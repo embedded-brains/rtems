@@ -89,7 +89,9 @@ static void _Thread_Extend_information( Objects_Information *base )
    * allocation leaves the object information unchanged.
    */
   if ( new_count > 0 ) {
-    new_heads = _Workspace_Allocate( new_count * _Thread_queue_Heads_size );
+    new_heads = _Malloc_Allocate_unbound(
+      new_count * _Thread_queue_Heads_size
+    );
 
     if ( new_heads == NULL ) {
       return;

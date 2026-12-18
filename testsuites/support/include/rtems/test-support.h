@@ -1317,13 +1317,16 @@ bool DeleteTimerServer( void );
 void MemoryAllocationFailWhen( uint32_t counter );
 
 /**
- * @brief Fails an allocation from the RTEMS Workspace when the counter reaches
- *   zero.
+ * @brief Fails an allocation from the RTEMS Workspace or the C Program Heap
+ *   when the counter reaches zero.
  *
  * This function initializes an internal counter which is decremented before
- * each call of _Workspace_Allocate() from a module which the test program
- * links with the `--wrap=_Workspace_Allocate` linker option.  When the counter
- * decrements from one to zero, the allocation fails and NULL will be returned.
+ * each call of _Workspace_Allocate() and _Malloc_Allocate_unbound() from a
+ * module which the test program links with the `--wrap=_Workspace_Allocate`
+ * and `--wrap=_Malloc_Allocate_unbound` linker options.  A call of
+ * _Malloc_Allocate_unbound() within _Workspace_Allocate() does not decrement
+ * the counter.  When the counter decrements from one to zero, the allocation
+ * fails and NULL will be returned.
  *
  * @param counter is the initial counter value.
  */
@@ -1333,11 +1336,12 @@ void WorkspaceAllocationFailWhen( uint32_t counter );
  * @brief Seizes the objects of a class and lets the extension of the class
  *   fail.
  *
- * The function makes each allocation from the RTEMS Workspace fail in a module
- * which the test program links with the `--wrap=_Workspace_Allocate` linker
- * option.  It then calls T_seize_objects().  An object class in unlimited mode
- * therefore has no inactive object and cannot extend until the call of
- * SurrenderObjects().
+ * The function makes each allocation from the RTEMS Workspace and each call of
+ * _Malloc_Allocate_unbound() fail in a module which the test program links
+ * with the `--wrap=_Workspace_Allocate` and `--wrap=_Malloc_Allocate_unbound`
+ * linker options.  It then calls T_seize_objects().  An object class in
+ * unlimited mode therefore has no inactive object and cannot extend until the
+ * call of SurrenderObjects().
  *
  * @param create is the object create handler of T_seize_objects().
  *
@@ -1351,8 +1355,8 @@ void *SeizeObjects(
 );
 
 /**
- * @brief Lets the allocations from the RTEMS Workspace succeed and surrenders
- *   the objects which SeizeObjects() seized.
+ * @brief Lets the allocations from the RTEMS Workspace and the C Program Heap
+ *   succeed and surrenders the objects which SeizeObjects() seized.
  *
  * @param objects is the seized objects.
  *

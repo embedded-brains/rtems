@@ -3,8 +3,8 @@ appl-config-option-type: initializer
 copyrights:
 - Copyright (C) 1988, 2008 On-Line Applications Research Corporation (OAR)
 default-value: |
-  The default value is `_Workspace_Free`, which indicates that task stacks
-  will be allocated from the RTEMS Workspace.
+  The default value is `_Workspace_Free`, which frees a task stack allocated
+  from the RTEMS Workspace or from the C Program Heap.
 description: |
   The value of this configuration option initializes the stack allocator
   deallocate handler.

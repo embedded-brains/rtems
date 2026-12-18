@@ -201,6 +201,13 @@ links:
     rule: constParameterCallback
     scope: finding
     tool: Cppcheck
+  - file: cpukit/score/src/stackallocatorforidleheap.c
+    hash: yEW4CFoo9UgDvf0vd4uT3B8iRbK9wT9RVOBZaGf40YE=
+    identifier: CPC-KZD3AC
+    message: Parameter 'storage_size' can be declared as pointer to const
+    rule: constParameterPointer
+    scope: finding
+    tool: Cppcheck
   - file: cpukit/score/src/threadqops.c
     hash: ubY_N-nMGbEIhtRI-B211aLbXSk5DbtOSqnyBMIpCsc=
     identifier: CPC-A5K2AK

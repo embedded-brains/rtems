@@ -86,6 +86,8 @@ links:
 - role: build-dependency
   uid: fatal-too-large-tls-size
 - role: build-dependency
+  uid: fatal-unlimited-idle-storage
+- role: build-dependency
   uid: fatal-workspace-too-large-tls-size
 - role: build-dependency
   uid: model-0
@@ -167,6 +169,10 @@ links:
   uid: validation-unlimited-0
 - role: build-dependency
   uid: validation-unlimited-1
+- role: build-dependency
+  uid: validation-unlimited-2
+- role: build-dependency
+  uid: validation-unlimited-3
 - role: build-dependency
   uid: validation-unlimited-smp-0
 - role: build-dependency

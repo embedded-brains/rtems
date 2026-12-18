@@ -831,6 +831,11 @@
  * is used to specify task stack requirements *above* the minimum size
  * required.
  *
+ * If this configuration option or @ref CONFIGURE_MAXIMUM_POSIX_THREADS enables
+ * the unlimited mode and @ref CONFIGURE_TASK_STACK_ALLOCATOR is not defined,
+ * then the C Program Heap provides the stack of each thread. The RTEMS
+ * Workspace reserves no stack in this case.
+ *
  * The maximum number of POSIX threads is specified by @ref
  * CONFIGURE_MAXIMUM_POSIX_THREADS.
  *
@@ -3152,9 +3157,19 @@
  * @endparblock
  *
  * @par Notes
+ * @parblock
  * This parameter is very important. If the application creates tasks with
  * stacks larger then the minimum, then that memory is **not** accounted for by
  * `<rtems/confdefs.h>`.
+ *
+ * The value of this configuration option has no effect if the task stacks are
+ * not allocated from the RTEMS Workspace. This is the case if @ref
+ * CONFIGURE_MAXIMUM_TASKS or @ref CONFIGURE_MAXIMUM_POSIX_THREADS enables the
+ * unlimited mode and @ref CONFIGURE_TASK_STACK_ALLOCATOR is not defined. This
+ * is also the case if @ref CONFIGURE_TASK_STACK_ALLOCATOR, @ref
+ * CONFIGURE_TASK_STACK_DEALLOCATOR and @ref
+ * CONFIGURE_TASK_STACK_ALLOCATOR_AVOIDS_WORK_SPACE are defined.
+ * @endparblock
  */
 #define CONFIGURE_EXTRA_TASK_STACKS
 
@@ -3541,7 +3556,11 @@
  *
  * With @ref CONFIGURE_UNIFIED_WORK_AREAS or an unlimited object class, the
  * RTEMS Workspace allocates an area which exceeds the reserved size from the C
- * Program Heap. The fatal error does not occur in this case.
+ * Program Heap. The fatal error does not occur in this case. If @ref
+ * CONFIGURE_MAXIMUM_TASKS or @ref CONFIGURE_MAXIMUM_POSIX_THREADS enables the
+ * unlimited mode and @ref CONFIGURE_TASK_STACK_ALLOCATOR is not defined, then
+ * the RTEMS Workspace reserves no area. Only the capacity of the C Program
+ * Heap then limits the thread-local storage size.
  *
  * Use RTEMS_ALIGN_UP() and #RTEMS_TASK_STORAGE_ALIGNMENT to adjust the size to
  * meet the minimum alignment requirement of a thread-local storage area.
@@ -3973,8 +3992,12 @@
  *
  * @par Notes
  * @parblock
- * If an object class uses unlimited objects, then the RTEMS Workspace
- * allocates from the C Program Heap if its storage area is exhausted.
+ * The C Program Heap provides the memory of each extension of an object class
+ * which uses unlimited objects. If an object class uses unlimited objects,
+ * then the RTEMS Workspace allocates from the C Program Heap if its storage
+ * area is exhausted. If the class of the tasks or of the POSIX threads uses
+ * unlimited objects, then the C Program Heap provides the stacks of all
+ * threads, see @ref CONFIGURE_TASK_STACK_ALLOCATOR.
  *
  * This option does not override an explicit configuration for a particular
  * object class by the user.
@@ -4285,7 +4308,8 @@
  * @par Default Value
  * This configuration option has no default value.  If it is not specified,
  * then the task storage area for each IDLE task will allocated from the RTEMS
- * Workspace or through a custom IDLE task stack allocator.
+ * Workspace, from the C Program Heap, or through a custom IDLE task stack
+ * allocator, see @ref CONFIGURE_TASK_STACK_ALLOCATOR_FOR_IDLE.
  *
  * @par Constraints
  * The value of the configuration option shall be greater than or equal to @ref
@@ -4294,12 +4318,13 @@
  * @par Notes
  * @parblock
  * By default, the IDLE task storage areas are allocated from the RTEMS
- * Workspace. Applications which do not want to use a heap allocator can use
- * this configuration option to use statically allocated memory for the IDLE
- * task storage areas. The task storage area contains the task stack, the
- * thread-local storage, and the floating-point context on architectures with a
- * separate floating-point context. The size of the thread-local storage area
- * is defined at link time or by the @ref
+ * Workspace or from the C Program Heap, see @ref
+ * CONFIGURE_TASK_STACK_ALLOCATOR_FOR_IDLE. Applications which do not want to
+ * use a heap allocator can use this configuration option to use statically
+ * allocated memory for the IDLE task storage areas. The task storage area
+ * contains the task stack, the thread-local storage, and the floating-point
+ * context on architectures with a separate floating-point context. The size of
+ * the thread-local storage area is defined at link time or by the @ref
  * CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE configuration option. You have
  * to estimate the actual thread-local storage size if you want to use this
  * configuration option. If the IDLE task stack size would be less than the
@@ -4687,8 +4712,13 @@
  * value pairs used by POSIX API Keys that can be concurrently active.
  *
  * @par Default Value
- * The default value is @ref CONFIGURE_MAXIMUM_POSIX_KEYS * ( @ref
- * CONFIGURE_MAXIMUM_TASKS + @ref CONFIGURE_MAXIMUM_POSIX_THREADS ).
+ * The default value is the number of objects per allocation block of @ref
+ * CONFIGURE_MAXIMUM_POSIX_KEYS times the sum of the numbers of objects per
+ * allocation block of @ref CONFIGURE_MAXIMUM_TASKS and @ref
+ * CONFIGURE_MAXIMUM_POSIX_THREADS.  If one of the three options enables the
+ * unlimited mode and the product is not zero, then the default value enables
+ * the unlimited mode with this product as the number of objects per allocation
+ * block.
  *
  * @par Constraints
  * @parblock
@@ -4976,6 +5006,11 @@
  * support enabled. The configuration option @ref CONFIGURE_EXTRA_TASK_STACKS
  * is used to specify thread stack requirements **above** the minimum size
  * required.
+ *
+ * If this configuration option or @ref CONFIGURE_MAXIMUM_TASKS enables the
+ * unlimited mode and @ref CONFIGURE_TASK_STACK_ALLOCATOR is not defined, then
+ * the C Program Heap provides the stack of each thread. The RTEMS Workspace
+ * reserves no stack in this case.
  *
  * The maximum number of Classic API Tasks is specified by @ref
  * CONFIGURE_MAXIMUM_TASKS.
@@ -6032,7 +6067,10 @@
  *
  * @par Default Value
  * The default value is `_Workspace_Allocate`, which indicates that task stacks
- * will be allocated from the RTEMS Workspace.
+ * will be allocated from the RTEMS Workspace.  If @ref CONFIGURE_MAXIMUM_TASKS
+ * or @ref CONFIGURE_MAXIMUM_POSIX_THREADS enables the unlimited mode, then the
+ * default value is `_Malloc_Allocate_unbound`, which indicates that the task
+ * stacks are allocated from the C Program Heap.
  *
  * @par Constraints
  * The value of the configuration option shall be defined to a valid function
@@ -6085,7 +6123,10 @@
  *
  * @par Default Value
  * By default, the IDLE task storage area will be allocated from the RTEMS
- * Workspace.
+ * Workspace.  If @ref CONFIGURE_MAXIMUM_TASKS or @ref
+ * CONFIGURE_MAXIMUM_POSIX_THREADS enables the unlimited mode and @ref
+ * CONFIGURE_TASK_STACK_ALLOCATOR is not defined, then the IDLE task storage
+ * area is allocated from the C Program Heap.
  *
  * @par Constraints
  * @parblock
@@ -6175,8 +6216,8 @@
  * deallocate handler.
  *
  * @par Default Value
- * The default value is `_Workspace_Free`, which indicates that task stacks
- * will be allocated from the RTEMS Workspace.
+ * The default value is `_Workspace_Free`, which frees a task stack allocated
+ * from the RTEMS Workspace or from the C Program Heap.
  *
  * @par Constraints
  * The value of the configuration option shall be defined to a valid function

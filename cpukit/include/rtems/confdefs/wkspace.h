@@ -66,6 +66,17 @@
 #include <rtems/sysinit.h>
 
 /*
+ * An unlimited thread class places the storage areas of all threads in the C
+ * Program Heap, unless the application provides a stack allocator.
+ */
+#if !defined( CONFIGURE_TASK_STACK_ALLOCATOR ) &&   \
+  !defined( CONFIGURE_TASK_STACK_DEALLOCATOR ) &&   \
+  ( ( CONFIGURE_MAXIMUM_TASKS | CONFIGURE_MAXIMUM_POSIX_THREADS ) & \
+    RTEMS_UNLIMITED_OBJECTS ) != 0
+  #define _CONFIGURE_TASK_STACKS_FROM_HEAP
+#endif
+
+/*
  * The application configuration reserves no block in the workspace under three
  * conditions.  No thread allocates its stack from the workspace.  No POSIX
  * object takes memory.  The application defines no option which reserves
@@ -79,7 +90,8 @@
   CONFIGURE_MAXIMUM_POSIX_QUEUED_SIGNALS == 0 &&                             \
   CONFIGURE_MAXIMUM_POSIX_SEMAPHORES == 0 &&                                 \
   CONFIGURE_MAXIMUM_POSIX_SHMS == 0 &&                                       \
-  ( ( defined( CONFIGURE_TASK_STACK_ALLOCATOR ) &&                           \
+  ( defined( _CONFIGURE_TASK_STACKS_FROM_HEAP ) ||                           \
+    ( defined( CONFIGURE_TASK_STACK_ALLOCATOR ) &&                           \
       defined( CONFIGURE_TASK_STACK_DEALLOCATOR ) &&                         \
       defined( CONFIGURE_TASK_STACK_ALLOCATOR_AVOIDS_WORK_SPACE ) ) ||       \
     ( _CONFIGURE_IDLE_THREAD_COUNT +                                         \
@@ -206,9 +218,10 @@
       ? (uintptr_t) CONFIGURE_MAXIMUM_THREAD_LOCAL_STORAGE_SIZE \
       : (uintptr_t) THREAD_DEFAULT_MAXIMUM_TLS_SIZE )
 
-#if defined( CONFIGURE_TASK_STACK_ALLOCATOR ) && \
-  defined( CONFIGURE_TASK_STACK_DEALLOCATOR ) && \
-  defined( CONFIGURE_TASK_STACK_ALLOCATOR_AVOIDS_WORK_SPACE )
+#if defined( _CONFIGURE_TASK_STACKS_FROM_HEAP ) ||  \
+  ( defined( CONFIGURE_TASK_STACK_ALLOCATOR ) &&    \
+    defined( CONFIGURE_TASK_STACK_DEALLOCATOR ) &&  \
+    defined( CONFIGURE_TASK_STACK_ALLOCATOR_AVOIDS_WORK_SPACE ) )
   #define _CONFIGURE_WORKSPACE_TLS_AREA_COUNT 0
   #define _CONFIGURE_WORKSPACE_STACK_SPACE_SIZE 0
 #else
@@ -675,6 +688,15 @@ const Stack_Allocator_free _Stack_Allocator_free = _CONFIGURE_ASSERT_NOT_NULL(
   defined( CONFIGURE_TASK_STACK_DEALLOCATOR )
   #error \
     "CONFIGURE_TASK_STACK_ALLOCATOR and CONFIGURE_TASK_STACK_DEALLOCATOR must be both defined or both undefined"
+#elif defined( _CONFIGURE_TASK_STACKS_FROM_HEAP )
+const bool _Stack_Allocator_avoids_workspace = true;
+
+/*
+ * The default deallocator _Workspace_Free() returns an area of the C Program
+ * Heap to that heap, since an unlimited object class enables the fallback.
+ */
+const Stack_Allocator_allocate
+  _Stack_Allocator_allocate = _Malloc_Allocate_unbound;
 #endif
 
 #ifdef CONFIGURE_IDLE_TASK_STORAGE_SIZE
@@ -705,8 +727,13 @@ char _Stack_Allocator_allocate_for_idle_storage_areas
 #endif
 
 #ifndef CONFIGURE_TASK_STACK_ALLOCATOR_FOR_IDLE
-  #define CONFIGURE_TASK_STACK_ALLOCATOR_FOR_IDLE \
-  _Stack_Allocator_allocate_for_idle_workspace
+  #ifdef _CONFIGURE_TASK_STACKS_FROM_HEAP
+    #define CONFIGURE_TASK_STACK_ALLOCATOR_FOR_IDLE \
+    _Stack_Allocator_allocate_for_idle_heap
+  #else
+    #define CONFIGURE_TASK_STACK_ALLOCATOR_FOR_IDLE \
+    _Stack_Allocator_allocate_for_idle_workspace
+  #endif
 #endif
 
 const Stack_Allocator_allocate_for_idle
