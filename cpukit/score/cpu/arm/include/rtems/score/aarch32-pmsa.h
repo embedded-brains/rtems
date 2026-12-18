@@ -10,7 +10,7 @@
  */
 
 /*
- * Copyright (C) 2020 embedded brains GmbH & Co. KG
+ * Copyright (C) 2020, 2022 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -198,6 +198,11 @@ extern "C" {
  *
  * In addition to the default section definitions, the BSP should provide
  * section definitions for the memory-mapped devices and other memory areas.
+ *
+ * The objects of the `.bsp_start_data` section shall be aligned to
+ * ::AARCH32_PMSA_MIN_REGION_ALIGN.  Their sizes shall be integral multiples of
+ * ::AARCH32_PMSA_MIN_REGION_ALIGN.  The start data region then shares no
+ * granule with a code region.
  */
 #define AARCH32_PMSA_DEFAULT_SECTIONS \
   { \
@@ -212,6 +217,10 @@ extern "C" {
     .begin = (uint32_t) bsp_section_start_begin, \
     .end = (uint32_t) bsp_section_start_end, \
     .attributes = AARCH32_PMSA_CODE_CACHED \
+  }, { \
+    .begin = (uint32_t) bsp_section_startdata_begin, \
+    .end = (uint32_t) bsp_section_startdata_end, \
+    .attributes = AARCH32_PMSA_DATA_READ_WRITE_UNCACHED \
   }, { \
     .begin = (uint32_t) bsp_section_vector_begin, \
     .end = (uint32_t) bsp_section_vector_end, \
@@ -235,6 +244,10 @@ extern "C" {
   }, { \
     .begin = (uint32_t) bsp_section_rtemsstack_begin, \
     .end = (uint32_t) bsp_section_rtemsstack_end, \
+    .attributes = AARCH32_PMSA_DATA_READ_WRITE_DEFAULT \
+  }, { \
+    .begin = (uint32_t) bsp_section_noinit_begin, \
+    .end = (uint32_t) bsp_section_noinit_end, \
     .attributes = AARCH32_PMSA_DATA_READ_WRITE_DEFAULT \
   }, { \
     .begin = (uint32_t) bsp_section_work_begin, \
@@ -353,6 +366,81 @@ size_t _AArch32_PMSA_Map_sections_to_regions(
   AArch32_PMSA_Region        *regions,
   size_t                      region_max
 );
+
+/**
+ * @brief Gets the region settings of the region associated with the index.
+ *
+ * @param region_index is the region index.
+ *
+ * @param[out] region is a reference to a region descriptor.  The current
+ *   region settings will be stored in the referenced object.
+ *
+ * @par Notes
+ * The caller disables interrupts.
+ */
+void _AArch32_PMSA_Get_region(
+  size_t               region_index,
+  AArch32_PMSA_Region *region
+);
+
+/**
+ * @brief Sets the region associated with the index to the settings defined by
+ *   the region descriptor.
+ *
+ * @param region_index is the region index.
+ *
+ * @param region is a reference to a region descriptor.  The region settings
+ *   will be set according to the referenced object.  The base and the limit
+ *   shall be aligned on AARCH32_PMSA_MIN_REGION_ALIGN.
+ *
+ * @par Notes
+ * The function changes only the MPU of the executing processor.  The caller
+ * disables interrupts.  After the last region change, the caller issues a
+ * data synchronization barrier and an instruction synchronization barrier.
+ */
+void _AArch32_PMSA_Set_region(
+  size_t                     region_index,
+  const AArch32_PMSA_Region *region
+);
+
+/**
+ * @brief Disables the region associated with the index.
+ *
+ * @param region_index is the region index.
+ *
+ * @par Notes
+ * The function changes only the MPU of the executing processor.  The caller
+ * disables interrupts.  After the last region change, the caller issues a
+ * data synchronization barrier and an instruction synchronization barrier.
+ */
+void _AArch32_PMSA_Disable_region( size_t region_index );
+
+/**
+ * @brief Tries to find an unused region.
+ *
+ * @retval SIZE_MAX There was no unused region available.
+ *
+ * @return Returns the index associated with an unused region.
+ *
+ * @par Notes
+ * The caller disables interrupts.
+ */
+size_t _AArch32_PMSA_Find_unused_region( void );
+
+/**
+ * @brief Tries to find the region containing the address.
+ *
+ * @param address is the address.
+ *
+ * @retval SIZE_MAX The specified address was not contained in a region.
+ *
+ * @return Returns the index associated with the region containing the
+ *   specified address.
+ *
+ * @par Notes
+ * The caller disables interrupts.
+ */
+size_t _AArch32_PMSA_Find_region( const volatile void *address );
 
 /**
  * @brief This array provides section definitions to initialize the memory

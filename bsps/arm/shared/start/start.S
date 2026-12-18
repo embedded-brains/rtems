@@ -242,18 +242,18 @@ _start:
 	/* Calculate interrupt stack area end for current processor */
 	ldr	r1, =_ISR_Stack_size
 #ifdef RTEMS_SMP
-	add	r3, r7, #1
-	mul	r1, r1, r3
+	add	r5, r7, #1
+	mul	r1, r1, r5
 #endif
 	ldr	r0, =_ISR_Stack_area_begin
-	add	r3, r1, r0
+	add	r5, r1, r0
 
 	/* Save original CPSR value */
 	mrs	r4, cpsr
 
 #ifdef BSP_START_IN_HYP_SUPPORT
 	orr	r0, r4, #(ARM_PSR_I | ARM_PSR_F)
-	msr	cpsr, r4
+	msr	cpsr_c, r0
 
 	and	r0, r4, #ARM_PSR_M_MASK
 	cmp	r0, #ARM_PSR_M_HYP
@@ -262,25 +262,44 @@ _start:
 	/* Boot loader starts kernel in HYP mode, switch to SVC necessary */
 
 	ldr	r1, =bsp_stack_hyp_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
+	/* Set HVBAR */
 	ldr	r0, =bsp_start_hyp_vector_table_begin
 	mcr	p15, 4, r0, c12, c0, 0
 
+	/* Set HCR and HSTR to zero */
 	mov	r0, #0
 	mcr	p15, 4, r0, c1, c1, 0
-	mcr	p15, 4, r0, c1, c1, 2
 	mcr	p15, 4, r0, c1, c1, 3
-/*
- * HSCTLR.TE
- * optional start of hypervisor handlers in Thumb mode
- *	orr	r0, #(1 << 30)
- */
-	mcr	p15, 4, r0, c1, c0, 0	/* HSCTLR */
-	mrc	p15, 4, r0, c1, c1, 1	/* HDCR */
-	and	r0, #0x1f		/* Preserve HPMN */
-	mcr	p15, 4, r0, c1, c1, 1	/* HDCR */
+
+	/*
+	 * Clear HCPTR[TCPAC], HCPTR[TTA], HCPTR[TASE], HCPTR[TCP11], and
+	 * HCPTR[TCP10].  Keep the RES1 bits.
+	 */
+	mrc	p15, 4, r0, c1, c1, 2
+	ldr	r1, =0x80108c00
+	bic	r0, r0, r1
+	mcr	p15, 4, r0, c1, c1, 2
+
+	/* Clear HSCTLR[TE] to take exceptions in A32 state */
+	mrc	p15, 4, r0, c1, c0, 0
+	bic	r0, #(1 << 30)
+	mcr	p15, 4, r0, c1, c0, 0
+
+	/* Set HDCR to zero except HDCR[HPMN] */
+	mrc	p15, 4, r0, c1, c1, 1
+	and	r0, #0x1f
+	mcr	p15, 4, r0, c1, c1, 1
+
+	/*
+	 * Call bsp_start_hook_hyp_mode().  Keep the device tree pointer of
+	 * the boot loader in r6, since the hook may clobber r2.
+	 */
+	mov	r6, r2
+	bl	bsp_start_hook_hyp_mode
+	mov	r2, r6
 
 	/* Prepare SVC mode for eret */
 	mrs	r0, cpsr
@@ -304,8 +323,8 @@ _start:
 	mov	r0, #(ARM_PSR_M_FIQ | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
 	ldr	r1, =bsp_stack_fiq_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
 #ifdef BSP_START_NEEDS_REGISTER_INITIALIZATION
 	/* These are banked FIQ mode registers */
@@ -320,20 +339,20 @@ _start:
 	mov	r0, #(ARM_PSR_M_ABT | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
 	ldr	r1, =bsp_stack_abt_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
 	/* Enter UND mode and set up the UND stack pointer */
 	mov	r0, #(ARM_PSR_M_UND | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
 	ldr	r1, =bsp_stack_und_size
-	mov	sp, r3
-	sub	r3, r3, r1
+	mov	sp, r5
+	sub	r5, r5, r1
 
 	/* Enter IRQ mode and set up the IRQ stack pointer */
 	mov	r0, #(ARM_PSR_M_IRQ | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
-	mov	sp, r3
+	mov	sp, r5
 
 	/*
 	 * Enter SVC mode and set up the SVC stack pointer, reuse IRQ stack
@@ -341,7 +360,7 @@ _start:
 	 */
 	mov	r0, #(ARM_PSR_M_SVC | ARM_PSR_I | ARM_PSR_F)
 	msr	cpsr, r0
-	mov	sp, r3
+	mov	sp, r5
 
 	/* Stay in SVC mode */
 

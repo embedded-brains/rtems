@@ -15,7 +15,7 @@ install:
 ldflags: []
 links:
   - role: build-dependency
-    uid: ../tst-xfail-psxfenv01
+    uid: optlinkflags
   - role: build-dependency
     uid: ../tst-xfail-memory
 type: build

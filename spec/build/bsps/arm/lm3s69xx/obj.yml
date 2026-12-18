@@ -19,11 +19,15 @@ install:
       - bsps/arm/lm3s69xx/include/bsp/ssi.h
       - bsps/arm/lm3s69xx/include/bsp/syscon.h
       - bsps/arm/lm3s69xx/include/bsp/uart.h
+  - destination: ${BSP_INCLUDEDIR}/dev/irq
+    source:
+      - bsps/include/dev/irq/armv7m-tm27.h
   - destination: ${BSP_LIBDIR}
     source:
       - bsps/arm/lm3s69xx/start/linkcmds.lm3s3749
       - bsps/arm/lm3s69xx/start/linkcmds.lm3s6965
       - bsps/arm/lm3s69xx/start/linkcmds.lm3s6965_qemu
+      - bsps/arm/lm3s69xx/start/linkcmds.lm4f120_qemu
 links: []
 source:
   - bsps/arm/lm3s69xx/console/console-config.c
@@ -34,6 +38,7 @@ source:
   - bsps/arm/lm3s69xx/start/io.c
   - bsps/arm/lm3s69xx/start/syscon.c
   - bsps/arm/shared/clock/clock-armv7m.c
+  - bsps/arm/shared/cpucounter/cpucounter-armv7m.c
   - bsps/arm/shared/irq/irq-armv7m.c
   - bsps/arm/shared/irq/irq-dispatch-armv7m.c
   - bsps/arm/shared/start/bsp-start-memcpy.S
@@ -41,8 +46,6 @@ source:
   - bsps/arm/shared/start/bspstarthook0-empty.c
   - bsps/shared/cache/nocache.c
   - bsps/shared/dev/btimer/btimer-cpucounter.c
-  - bsps/shared/dev/cpucounter/cpucounterfrequency.c
-  - bsps/shared/dev/cpucounter/cpucounterread.c
   - bsps/shared/dev/getentropy/getentropy-cpucounter.c
   - bsps/shared/dev/serial/legacy-console-control.c
   - bsps/shared/dev/serial/legacy-console-select.c
