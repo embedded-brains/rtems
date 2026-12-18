@@ -38,12 +38,30 @@
 #include <assert.h>
 #include <bsp.h>
 #include <clock.h>
+#include <dev/irq/x86-ioapic.h>
+#include <errno.h>
+#include <inttypes.h>
 #include <pic.h>
+#include <rtems/bspIo.h>
 #include <rtems/score/idt.h>
 
 extern void apic_spurious_handler(void);
 
 volatile uint32_t* bsp_lapic_base;
+
+/* Maximum count of I/O APICs */
+#define AMD64_IOAPIC_COUNT_MAX 16
+
+static struct {
+  ioapic_t ioapic;
+  uint32_t gsi_base;
+} ioapics[AMD64_IOAPIC_COUNT_MAX];
+
+static struct ioapic ioapic_storage[AMD64_IOAPIC_COUNT_MAX];
+
+/* The pin states are indexed by the global system interrupt */
+static struct ioapic_intsrc ioapic_pins[AMD64_INTERRUPT_GSI_COUNT];
+static uint8_t ioapic_count = 0;
 
 #ifdef RTEMS_SMP
 /* Maps the processor index to the Local APIC ID */
@@ -66,6 +84,149 @@ static bool has_lapic_support(void)
   uint32_t eax, ebx, ecx, edx;
   cpuid(1, &eax, &ebx, &ecx, &edx);
   return (edx >> 9) & 1;
+}
+
+/**
+ * @brief Find the I/O APIC and pin for the given global interrupt number.
+ *
+ * Searches the list of discovered I/O APICs for the one that handles the
+ * specified global interrupt and returns the corresponding `ioapic_t` and
+ * pin index.
+ *
+ * @param intr Global interrupt number (GSI).
+ * @param[out] ioapic Pointer to place the found `ioapic_t`.
+ * @param[out] pin Pointer to place the pin index within the I/O APIC.
+ *
+ * @return 0 on success, `ENOENT` if no matching I/O APIC was found.
+ */
+static int madt_find_interrupt(uint32_t intr, ioapic_t *ioapic, uint8_t *pin)
+{
+  for (int i = 0; i < ioapic_count; i++) {
+    uint32_t base = ioapics[i].gsi_base;
+
+    if (ioapics[i].ioapic == NULL || intr < base ||
+        intr - base >= ioapics[i].ioapic->numpins)
+      continue;
+
+    *ioapic = ioapics[i].ioapic;
+    *pin = (uint8_t) (intr - base);
+    return 0;
+  }
+
+  return ENOENT;
+}
+
+/**
+ * @brief Parse an ACPI MADT interrupt override entry.
+ *
+ * Applies polarity/trigger and remapping information carried in an
+ * `ACPI_MADT_INTERRUPT_OVERRIDE` entry to the corresponding I/O APIC
+ * pin configuration.
+ *
+ * @param entry The MADT interrupt override entry to parse.
+ */
+static void madt_parse_interrupt_override(ACPI_MADT_INTERRUPT_OVERRIDE *entry)
+{
+  bool is_active_high, is_edge_triggered;
+  ioapic_t override_ioapic, current_ioapic;
+  uint8_t override_pin, current_pin;
+
+  DBG_PRINTF("APIC: override: SourceIrq=%d GlobalIrq=%d IntiFlags=0x%04x\n",
+             entry->SourceIrq, entry->GlobalIrq, entry->IntiFlags);
+
+  if (entry->SourceIrq >= IOAPIC_ISA_INTS) {
+    DBG_PRINTF("APIC: override: SourceIrq=%d >= IOAPIC_ISA_INTS=%d, skipping\n",
+           entry->SourceIrq, IOAPIC_ISA_INTS);
+    return;
+  }
+
+  if (madt_find_interrupt(entry->GlobalIrq, &current_ioapic, &current_pin) != 0) {
+    DBG_PRINTF("APIC: override: madt_find_interrupt failed for GlobalIrq=%d\n",
+           entry->GlobalIrq);
+    return;
+  }
+
+  switch (entry->IntiFlags & ACPI_MADT_POLARITY_MASK) {
+    case ACPI_MADT_POLARITY_ACTIVE_HIGH:
+      is_active_high = true;
+      break;
+    case ACPI_MADT_POLARITY_ACTIVE_LOW:
+      is_active_high = false;
+      break;
+    case ACPI_MADT_POLARITY_CONFORMS:
+      is_active_high = true;
+      break;
+    default:
+      DBG_PRINTF("APIC: override: unknown polarity bits=0x%x for IRQ %d, skipping\n",
+             entry->IntiFlags & ACPI_MADT_POLARITY_MASK, entry->SourceIrq);
+      return;
+  }
+
+  switch (entry->IntiFlags & ACPI_MADT_TRIGGER_MASK) {
+    case ACPI_MADT_TRIGGER_EDGE:
+      is_edge_triggered = true;
+      break;
+    case ACPI_MADT_TRIGGER_LEVEL:
+      is_edge_triggered = false;
+      break;
+    case ACPI_MADT_TRIGGER_CONFORMS:
+      is_edge_triggered = true;
+      break;
+    default:
+      DBG_PRINTF("APIC: override: unknown trigger bits=0x%x for IRQ %d, skipping\n",
+             entry->IntiFlags & ACPI_MADT_TRIGGER_MASK, entry->SourceIrq);
+      return;
+  }
+
+  if (entry->SourceIrq != entry->GlobalIrq) {
+    if (ioapic_remap_irq(current_ioapic, current_pin, entry->SourceIrq) == 0) {
+      DBG_PRINTF("APIC: IRQ override src=%u -> global=%u (ioapic=%u pin=%u)\n",
+                 entry->SourceIrq,
+                 entry->GlobalIrq,
+                 current_ioapic,
+                 current_pin);
+    } else {
+      DBG_PRINTF("APIC: IRQ remap failed: src=%u global=%u\n",
+                 entry->SourceIrq,
+                 entry->GlobalIrq);
+      return;
+    }
+
+    if (madt_find_interrupt(entry->SourceIrq, &override_ioapic, &override_pin) == 0) {
+      int irq = ioapic_get_irq(override_ioapic, override_pin);
+      if (irq == entry->SourceIrq) {
+        ioapic_disable_vector(override_ioapic, override_pin);
+      }
+    } else {
+      DBG_PRINTF("APIC: override: no IOAPIC found for SourceIrq=%d\n",
+             entry->SourceIrq);
+    }
+  } else {
+    DBG_PRINTF("APIC: override: SourceIrq==GlobalIrq=%d, no remap needed\n",
+           entry->SourceIrq);
+  }
+
+  ioapic_set_polarity(current_ioapic, current_pin, is_active_high);
+  ioapic_set_triggermode(current_ioapic, current_pin, is_edge_triggered);
+}
+
+/**
+ * @brief Dispatch handler for MADT interrupt source subtables.
+ *
+ * Called for each subtable found while walking the MADT; this function
+ * dispatches to specific parsers based on the subtable type.
+ *
+ * @param entry MADT subtable header.
+ */
+static void madt_parse_interrupt_sources(ACPI_SUBTABLE_HEADER *entry)
+{
+  switch (entry->Type) {
+    case ACPI_MADT_TYPE_INTERRUPT_OVERRIDE:
+      madt_parse_interrupt_override((ACPI_MADT_INTERRUPT_OVERRIDE*) entry);
+      break;
+    default:
+      break;
+  }
 }
 
 /**
@@ -95,6 +256,53 @@ static void madt_subtables_handler(ACPI_SUBTABLE_HEADER* entry)
                                         (ACPI_MADT_LOCAL_APIC_OVERRIDE*) entry;
       bsp_lapic_base = (uint32_t*) lapic_override->Address;
       break;
+    case ACPI_MADT_TYPE_IO_APIC: {
+      ACPI_MADT_IO_APIC* ioapic_entry = (ACPI_MADT_IO_APIC*) entry;
+      uint32_t gsi_base = ioapic_entry->GlobalIrqBase;
+      uint32_t pin_capacity = 0;
+      struct ioapic_intsrc *pins = NULL;
+
+      if (ioapic_count >= AMD64_IOAPIC_COUNT_MAX) {
+        printk("APIC: ignore I/O APIC %u\n", ioapic_entry->Id);
+        break;
+      }
+
+      if (gsi_base < AMD64_INTERRUPT_GSI_COUNT) {
+        pin_capacity = AMD64_INTERRUPT_GSI_COUNT - gsi_base;
+        pins = &ioapic_pins[gsi_base];
+      }
+
+      ioapic_t ioapic = ioapic_create(
+        &ioapic_storage[ioapic_count],
+        pins,
+        pin_capacity,
+        ioapic_entry->Address,
+        lapic_get_id(),
+        ioapic_entry->Id,
+        gsi_base
+      );
+      if (ioapic == NULL) {
+        break;
+      }
+      ioapics[ioapic_count].ioapic = ioapic;
+      ioapics[ioapic_count].gsi_base = ioapic_entry->GlobalIrqBase;
+      ioapic_count++;
+
+      if (
+        (uint64_t) ioapic_entry->GlobalIrqBase + ioapic->numintr >
+          AMD64_INTERRUPT_GSI_COUNT
+      ) {
+        printk(
+          "APIC: ignore the interrupts from %" PRIu32 " of I/O APIC %u\n",
+          ioapic_entry->GlobalIrqBase < AMD64_INTERRUPT_GSI_COUNT ?
+            (uint32_t) AMD64_INTERRUPT_GSI_COUNT :
+            ioapic_entry->GlobalIrqBase,
+          ioapic_entry->Id
+        );
+      }
+
+      break;
+    }
     default:
       break;
   }
@@ -130,6 +338,12 @@ static bool parse_madt(void)
     madt_subtables_handler
   );
 
+  acpi_walk_subtables(
+    (ACPI_TABLE_HEADER*) madt,
+    sizeof(ACPI_TABLE_MADT),
+    madt_parse_interrupt_sources
+  );
+
   return true;
 }
 
@@ -144,7 +358,7 @@ static bool parse_madt(void)
 static uint32_t lapic_timer_calc_ticks_per_sec(void)
 {
   /* Configure LAPIC timer in one-shot mode to prepare for calibration */
-  bsp_lapic_base[LAPIC_REGISTER_LVT_TIMER] = BSP_VECTOR_APIC_TIMER;
+  bsp_lapic_base[LAPIC_REGISTER_LVT_TIMER] = AMD64_IDT_VECTOR_APIC_TIMER;
   bsp_lapic_base[LAPIC_REGISTER_TIMER_DIV] = LAPIC_TIMER_SELECT_DIVIDER;
 
   uint8_t chan2_value;
@@ -231,7 +445,7 @@ static void wait_ipi(void)
 }
 #endif
 
-bool lapic_initialize(void)
+bool apic_initialize(void)
 {
   if (has_lapic_support() == false || parse_madt() == false) {
     return false;
@@ -283,6 +497,15 @@ bool lapic_initialize(void)
   pic_remap(PIC1_REMAP_DEST, PIC2_REMAP_DEST);
   pic_disable();
 
+  for (int i = 0; i < ioapic_count; i++) {
+    DBG_PRINTF("APIC: registering ioapic[%d] ptr=%p gsi_base=%u numintr=%u\n",
+               i, (void*)ioapics[i].ioapic,
+               (unsigned)ioapics[i].gsi_base,
+               (unsigned)ioapics[i].ioapic->numintr);
+    ioapic_register(ioapics[i].ioapic);
+    DBG_PRINTF("APIC: ioapic[%d] registered successfully\n", i);
+  }
+  DBG_PRINTF("APIC: total I/O APICs registered: %u\n", (unsigned)ioapic_count);
   return true;
 }
 
@@ -310,7 +533,8 @@ uint32_t lapic_timer_calc_ticks(uint64_t desired_freq_hz)
 
 void lapic_timer_enable(uint32_t reload_value)
 {
-  bsp_lapic_base[LAPIC_REGISTER_LVT_TIMER] = BSP_VECTOR_APIC_TIMER | LAPIC_SELECT_TMR_PERIODIC;
+  bsp_lapic_base[LAPIC_REGISTER_LVT_TIMER] =
+    AMD64_IDT_VECTOR_APIC_TIMER | LAPIC_SELECT_TMR_PERIODIC;
   bsp_lapic_base[LAPIC_REGISTER_TIMER_DIV] = LAPIC_TIMER_SELECT_DIVIDER;
   bsp_lapic_base[LAPIC_REGISTER_TIMER_INITCNT] = reload_value;
 }
@@ -350,6 +574,21 @@ bool lapic_is_pending(uint32_t vector)
     (vector / 32) * LAPIC_REGISTER_IRR_STRIDE;
 
   return (bsp_lapic_base[reg] & (UINT32_C(1) << (vector % 32))) != 0;
+}
+
+bool apic_get_gsi_pin(uint32_t gsi, ioapic_t *ioapic, uint8_t *pin)
+{
+  return madt_find_interrupt(gsi, ioapic, pin) == 0;
+}
+
+uint8_t lapic_get_processor_id(uint32_t cpu_index)
+{
+#ifdef RTEMS_SMP
+  return cpu_to_lapic_map[cpu_index];
+#else
+  (void) cpu_index;
+  return lapic_get_id();
+#endif
 }
 
 #ifdef RTEMS_SMP

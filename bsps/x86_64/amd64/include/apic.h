@@ -38,6 +38,7 @@
 #define _AMD64_APIC_H
 
 #include <bsp/apic.h>
+#include <dev/irq/x86-ioapic.h>
 #include <rtems/score/basedefs.h>
 
 #ifdef __cplusplus
@@ -63,6 +64,29 @@ extern "C" {
 #define LAPIC_ICR_DEST_SELF          0x40000
 
 #define LAPIC_SELECT_TMR_PERIODIC    0x20000
+
+/*
+ * The legacy PIC delivers its interrupt requests to the IDT vectors from
+ * AMD64_IDT_VECTOR_PIC_FIRST up to AMD64_IDT_VECTOR_DEVICE_FIRST - 1.  It
+ * stays masked, so only its spurious interrupt requests arrive there.
+ */
+#define AMD64_IDT_VECTOR_PIC_FIRST    0x20
+
+/*
+ * The global system interrupts get the IDT vectors from
+ * AMD64_IDT_VECTOR_DEVICE_FIRST up to AMD64_IDT_VECTOR_DEVICE_LAST.
+ */
+#define AMD64_IDT_VECTOR_DEVICE_FIRST 0x30
+#define AMD64_IDT_VECTOR_DEVICE_LAST  0xdf
+
+/*
+ * The Local APIC prioritizes the IDT vectors by their upper four bits.  The
+ * timer is above the devices, and the interprocessor interrupt is above the
+ * timer.
+ */
+#define AMD64_IDT_VECTOR_APIC_TIMER   0xe0
+#define AMD64_IDT_VECTOR_SOFTWARE     0xe1
+#define AMD64_IDT_VECTOR_IPI          0xf0
 
 extern volatile uint32_t *bsp_lapic_base;
 extern uint8_t bsp_lapic_to_cpu_map[xAPIC_MAX_APIC_ID + 1];
@@ -156,15 +180,17 @@ RTEMS_STATIC_ASSERT(
   } while(0);                                                            \
 
 /**
- * @brief Initializes the Local APIC by hardware and software enabling it.
+ * @brief Initializes the IO APIC and Local APIC by hardware and software enabling it.
  *
  * Initializes the Local APIC by hardware and software enabling it, and sets
  * up the bsp_lapic_base pointer that can be used as a 32-bit addressable array to
  * access Local APIC registers.
  *
+ * Initializes all the IOAPIC found during MADT parsing.
+ *
  * @return true if successful.
  */
-bool lapic_initialize(void);
+bool apic_initialize(void);
 
 /**
  * @brief Calculates the number of Local APIC timer ticks which can be used
@@ -215,6 +241,29 @@ void lapic_raise_self(uint32_t vector);
  * @return true if the interrupt request register bit of the vector is set.
  */
 bool lapic_is_pending(uint32_t vector);
+
+/**
+ * @brief Gets the I/O APIC and the pin of the global system interrupt.
+ *
+ * @param gsi is the global system interrupt.
+ *
+ * @param[out] ioapic is the I/O APIC of the global system interrupt.
+ *
+ * @param[out] pin is the pin of the global system interrupt.
+ *
+ * @return Returns true, if an I/O APIC has a pin for the global system
+ *   interrupt, otherwise false.
+ */
+bool apic_get_gsi_pin(uint32_t gsi, ioapic_t *ioapic, uint8_t *pin);
+
+/**
+ * @brief Gets the Local APIC ID of the processor.
+ *
+ * @param cpu_index is the index of the processor.
+ *
+ * @return Returns the Local APIC ID of the processor.
+ */
+uint8_t lapic_get_processor_id(uint32_t cpu_index);
 
 #ifdef RTEMS_SMP
 /**
