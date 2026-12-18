@@ -259,18 +259,11 @@ typedef struct Per_CPU_Job {
 
 #endif /* defined( RTEMS_SMP ) */
 
+#if defined( RTEMS_PROFILING )
 /**
  * @brief Per-CPU statistics.
  */
-
-/*
- * This was added to address the following warning:
- * warning: struct has no members
- */
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpedantic"
 typedef struct {
-#if defined( RTEMS_PROFILING )
   /**
    * @brief The thread dispatch disabled begin instant in CPU counter ticks.
    *
@@ -335,9 +328,8 @@ typedef struct {
    * This value may overflow.
    */
   uint64_t total_interrupt_time;
-#endif /* defined( RTEMS_PROFILING ) */
 } Per_CPU_Stats;
-#pragma GCC diagnostic pop
+#endif /* defined( RTEMS_PROFILING ) */
 
 /**
  * @brief Per-CPU watchdog header index.
@@ -641,14 +633,15 @@ typedef struct Per_CPU_Control {
 
   struct Record_Control *record;
 
+#if defined( RTEMS_PROFILING )
   Per_CPU_Stats Stats;
+#endif
 } Per_CPU_Control;
 
 #if defined( RTEMS_SMP )
-typedef struct {
+typedef union {
   Per_CPU_Control per_cpu;
-  char            unused_space_for_cache_line_alignment
-    [ PER_CPU_CONTROL_SIZE - sizeof( Per_CPU_Control ) ];
+  char unused_space_for_cache_line_alignment[ PER_CPU_CONTROL_SIZE ];
 } Per_CPU_Control_envelope;
 #else
 typedef struct {
