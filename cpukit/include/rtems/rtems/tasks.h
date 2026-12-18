@@ -626,17 +626,17 @@ typedef bool ( *rtems_task_visitor )( rtems_tcb *, void * );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - When the directive operates on a global object, the directive sends a
- *   message to remote nodes. This may preempt the calling task.
+ *   message to remote nodes. This can preempt the calling task.
  *
  * - The number of tasks available to the application is configured through the
  *   @ref CONFIGURE_MAXIMUM_TASKS application configuration option.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may allocate memory from the RTEMS
+ *   unlimited objects, the directive can allocate memory from the RTEMS
  *   Workspace.
  *
  * - The number of global objects available to the application is configured
@@ -744,17 +744,17 @@ rtems_status_code rtems_task_create(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - When the directive operates on a global object, the directive sends a
- *   message to remote nodes. This may preempt the calling task.
+ *   message to remote nodes. This can preempt the calling task.
  *
  * - The number of tasks available to the application is configured through the
  *   @ref CONFIGURE_MAXIMUM_TASKS application configuration option.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may allocate memory from the RTEMS
+ *   unlimited objects, the directive can allocate memory from the RTEMS
  *   Workspace.
  *
  * - The number of global objects available to the application is configured
@@ -836,7 +836,7 @@ rtems_status_code rtems_task_construct(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_ident(
@@ -865,7 +865,7 @@ rtems_status_code rtems_task_ident(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_id rtems_task_self( void );
@@ -925,7 +925,7 @@ rtems_id rtems_task_self( void );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  * @endparblock
  */
@@ -991,10 +991,10 @@ rtems_status_code rtems_task_start(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may change the priority of a task. This may cause the
+ * - The directive can change the priority of a task. This can cause the
  *   calling task to be preempted.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  * @endparblock
  */
@@ -1078,17 +1078,17 @@ rtems_status_code rtems_task_restart(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - When the directive operates on a global object, the directive sends a
- *   message to remote nodes. This may preempt the calling task.
+ *   message to remote nodes. This can preempt the calling task.
  *
  * - The calling task does not have to be the task that created the object. Any
  *   local task that knows the object identifier can delete the object.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may free memory to the RTEMS Workspace.
+ *   unlimited objects, the directive can free memory to the RTEMS Workspace.
  * @endparblock
  */
 rtems_status_code rtems_task_delete( rtems_id id );
@@ -1130,12 +1130,12 @@ rtems_status_code rtems_task_delete( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not return to the caller.
+ * - The directive does not return to the caller.
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 RTEMS_NO_RETURN void rtems_task_exit( void );
@@ -1182,8 +1182,8 @@ RTEMS_NO_RETURN void rtems_task_exit( void );
  *
  * - The directive may be called from within task context.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -1221,11 +1221,11 @@ rtems_status_code rtems_task_suspend( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -1264,7 +1264,7 @@ rtems_status_code rtems_task_resume( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_is_suspended( rtems_id id );
@@ -1329,11 +1329,11 @@ rtems_status_code rtems_task_is_suspended( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may change the priority of a task. This may cause the
+ * - The directive can change the priority of a task. This can cause the
  *   calling task to be preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -1399,7 +1399,7 @@ rtems_status_code rtems_task_set_priority(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_priority(
@@ -1518,12 +1518,12 @@ rtems_status_code rtems_task_get_priority(
  * - The directive may be called from within task context.
  *
  * - When the directive enables preemption for the calling task, another task
- *   may preempt the calling task.
+ *   can preempt the calling task.
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 rtems_status_code rtems_task_mode(
@@ -1571,8 +1571,8 @@ rtems_status_code rtems_task_mode(
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 rtems_status_code rtems_task_wake_after( rtems_interval ticks );
@@ -1613,8 +1613,8 @@ rtems_status_code rtems_task_wake_after( rtems_interval ticks );
  *
  * - While thread dispatching is disabled, if the directive performs a thread
  *   dispatch, then the fatal error with the fatal source INTERNAL_ERROR_CORE
- *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL will
- *   occur.
+ *   and the fatal code INTERNAL_ERROR_BAD_THREAD_DISPATCH_DISABLE_LEVEL
+ *   occurs.
  * @endparblock
  */
 rtems_status_code rtems_task_wake_when( const rtems_time_of_day *time_buffer );
@@ -1656,7 +1656,7 @@ rtems_status_code rtems_task_wake_when( const rtems_time_of_day *time_buffer );
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_scheduler(
@@ -1724,7 +1724,7 @@ rtems_status_code rtems_task_get_scheduler(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may change the priority of a task. This may cause the
+ * - The directive can change the priority of a task. This can cause the
  *   calling task to be preempted.
  * @endparblock
  */
@@ -1779,7 +1779,7 @@ rtems_status_code rtems_task_set_scheduler(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_affinity(
@@ -1831,7 +1831,7 @@ rtems_status_code rtems_task_get_affinity(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may change the processor affinity of a task. This may cause
+ * - The directive can change the processor affinity of a task. This can cause
  *   the calling task to be preempted.
  * @endparblock
  */
@@ -1880,7 +1880,7 @@ rtems_status_code rtems_task_set_affinity(
  *
  * - The directive may be called from within task context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_task_get_cpu_usage( rtems_id id, struct timespec *ts );
@@ -1919,7 +1919,7 @@ rtems_status_code rtems_task_get_cpu_usage( rtems_id id, struct timespec *ts );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive dereferences a pointer parameter without a check for NULL,

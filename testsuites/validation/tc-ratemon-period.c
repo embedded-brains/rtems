@@ -530,13 +530,6 @@ static void RtemsRatemonReqPeriod_Pre_Length_Prepare(
     case RtemsRatemonReqPeriod_Pre_Length_Ticks: {
       /*
        * While the `length` parameter is not equal to RTEMS_PERIOD_STATUS.
-       *
-       * Note:
-       *
-       * - RTEMS_PERIOD_STATUS == 0
-       *
-       * - The `length` parameter of all calls to rtems_rate_monotonic_period()
-       *   must have the same value (see interval).
        */
       ctx->length_param = period_length;
       break;

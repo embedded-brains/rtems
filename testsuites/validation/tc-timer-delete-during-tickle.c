@@ -49,13 +49,14 @@
  *
  * @ingroup TestsuitesValidationSmpOnly0
  *
- * @brief Tests that a delete of a timer in interrupt context ends after the
- *   Timer Service Routine of the timer returns.
+ * @brief Tests that a delete of a TIMER_INTERVAL or TIMER_TIME_OF_DAY class
+ *   timer ends after the Timer Service Routine of the timer returns.
  *
  * This test case performs the following actions:
  *
- * - Let a task of the second processor delete a timer in interrupt context
- *   while the tickle of the first processor runs the adaptor of the timer.
+ * - Let a task of the second processor delete a TIMER_INTERVAL or
+ *   TIMER_TIME_OF_DAY class timer while the tickle of the first processor runs
+ *   the adaptor of the timer.
  *
  *   - Check that the tickle reached the window of the test.
  *
@@ -288,9 +289,9 @@ static T_fixture RtemsTimerValDeleteDuringTickle_Fixture = {
 };
 
 /**
- * @brief Let a task of the second processor delete a timer in interrupt
- *   context while the tickle of the first processor runs the adaptor of the
- *   timer.
+ * @brief Let a task of the second processor delete a TIMER_INTERVAL or
+ *   TIMER_TIME_OF_DAY class timer while the tickle of the first processor runs
+ *   the adaptor of the timer.
  */
 static void RtemsTimerValDeleteDuringTickle_Action_0(
   RtemsTimerValDeleteDuringTickle_Context *ctx

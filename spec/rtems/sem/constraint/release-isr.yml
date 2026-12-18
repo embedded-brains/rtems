@@ -7,6 +7,6 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  When a local, counting semaphore or a local, simple binary semaphore is
+  While a local, counting semaphore or a local, simple binary semaphore is
   accessed, the directive may be called from within interrupt context.
 type: constraint

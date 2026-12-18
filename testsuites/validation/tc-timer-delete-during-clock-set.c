@@ -48,13 +48,15 @@
  *
  * @ingroup TestsuitesValidationSmpOnly0
  *
- * @brief Tests that a delete of a timer of the realtime clock ends after a set
- *   of that clock returns from the Timer Service Routine of the timer.
+ * @brief Tests that a delete of a TIMER_TIME_OF_DAY or
+ *   TIMER_TIME_OF_DAY_ON_TASK class timer ends after a set of CLOCK_REALTIME
+ *   returns from the Timer Service Routine of the timer.
  *
  * This test case performs the following actions:
  *
- * - Let a task of the second processor delete a timer of the realtime clock
- *   while a set of that clock runs the Timer Service Routine of the timer.
+ * - Let a task of the second processor delete a TIMER_TIME_OF_DAY or
+ *   TIMER_TIME_OF_DAY_ON_TASK class timer while a set of CLOCK_REALTIME runs
+ *   the Timer Service Routine of the timer.
  *
  *   - Check that the set reached the window of the test.
  *
@@ -234,9 +236,9 @@ static T_fixture RtemsTimerValDeleteDuringClockSet_Fixture = {
 };
 
 /**
- * @brief Let a task of the second processor delete a timer of the realtime
- *   clock while a set of that clock runs the Timer Service Routine of the
- *   timer.
+ * @brief Let a task of the second processor delete a TIMER_TIME_OF_DAY or
+ *   TIMER_TIME_OF_DAY_ON_TASK class timer while a set of CLOCK_REALTIME runs
+ *   the Timer Service Routine of the timer.
  */
 static void RtemsTimerValDeleteDuringClockSet_Action_0(
   RtemsTimerValDeleteDuringClockSet_Context *ctx

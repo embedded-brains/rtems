@@ -80,10 +80,19 @@ typedef enum {
 } RtemsTimerReqCreate_Post_Status;
 
 typedef enum {
-  RtemsTimerReqCreate_Post_Name_Valid,
-  RtemsTimerReqCreate_Post_Name_Invalid,
+  RtemsTimerReqCreate_Post_Name_Param,
   RtemsTimerReqCreate_Post_Name_NA
 } RtemsTimerReqCreate_Post_Name;
+
+typedef enum {
+  RtemsTimerReqCreate_Post_Class_Dormant,
+  RtemsTimerReqCreate_Post_Class_NA
+} RtemsTimerReqCreate_Post_Class;
+
+typedef enum {
+  RtemsTimerReqCreate_Post_State_Inactive,
+  RtemsTimerReqCreate_Post_State_NA
+} RtemsTimerReqCreate_Post_State;
 
 typedef enum {
   RtemsTimerReqCreate_Post_IdVar_Set,
@@ -97,7 +106,9 @@ typedef struct {
   uint16_t Pre_Id_NA : 1;
   uint16_t Pre_Free_NA : 1;
   uint16_t Post_Status : 3;
-  uint16_t Post_Name : 2;
+  uint16_t Post_Name : 1;
+  uint16_t Post_Class : 1;
+  uint16_t Post_State : 1;
   uint16_t Post_IdVar : 2;
 } RtemsTimerReqCreate_Entry;
 
@@ -322,13 +333,16 @@ static void RtemsTimerReqCreate_Post_Name_Check(
 {
   rtems_status_code sc;
   rtems_id          id;
+  rtems_name        name;
 
   switch ( state ) {
-    case RtemsTimerReqCreate_Post_Name_Valid: {
+    case RtemsTimerReqCreate_Post_Name_Param: {
       /*
-       * The unique object name shall identify the timer created by the
-       * rtems_timer_create() call.
+       * The object name of the timer shall be the value of the `name`
+       * parameter.
        */
+      T_rsc_success( rtems_object_get_classic_name( ctx->id_value, &name ) );
+      T_eq_u32( name, NAME );
       id = 0;
       sc = rtems_timer_ident( NAME, &id );
       T_rsc_success( sc );
@@ -336,16 +350,45 @@ static void RtemsTimerReqCreate_Post_Name_Check(
       break;
     }
 
-    case RtemsTimerReqCreate_Post_Name_Invalid: {
+    case RtemsTimerReqCreate_Post_Name_NA:
+      break;
+  }
+}
+
+static void RtemsTimerReqCreate_Post_Class_Check(
+  RtemsTimerReqCreate_Context   *ctx,
+  RtemsTimerReqCreate_Post_Class state
+)
+{
+  switch ( state ) {
+    case RtemsTimerReqCreate_Post_Class_Dormant: {
       /*
-       * The unique object name shall not identify a timer.
+       * The timer class of the timer shall be TIMER_DORMANT.
        */
-      sc = rtems_timer_ident( NAME, &id );
-      T_rsc( sc, RTEMS_INVALID_NAME );
+      T_eq_int( GetTimerClass( ctx->id_value ), TIMER_DORMANT );
       break;
     }
 
-    case RtemsTimerReqCreate_Post_Name_NA:
+    case RtemsTimerReqCreate_Post_Class_NA:
+      break;
+  }
+}
+
+static void RtemsTimerReqCreate_Post_State_Check(
+  RtemsTimerReqCreate_Context   *ctx,
+  RtemsTimerReqCreate_Post_State state
+)
+{
+  switch ( state ) {
+    case RtemsTimerReqCreate_Post_State_Inactive: {
+      /*
+       * The timer shall be in inactive state.
+       */
+      T_eq_int( GetTimerState( ctx->id_value ), TIMER_INACTIVE );
+      break;
+    }
+
+    case RtemsTimerReqCreate_Post_State_NA:
       break;
   }
 }
@@ -421,13 +464,18 @@ static void RtemsTimerReqCreate_Cleanup( RtemsTimerReqCreate_Context *ctx )
 static const RtemsTimerReqCreate_Entry
 RtemsTimerReqCreate_Entries[] = {
   { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_InvName,
-    RtemsTimerReqCreate_Post_Name_Invalid, RtemsTimerReqCreate_Post_IdVar_Nop },
+    RtemsTimerReqCreate_Post_Name_NA, RtemsTimerReqCreate_Post_Class_NA,
+    RtemsTimerReqCreate_Post_State_NA, RtemsTimerReqCreate_Post_IdVar_Nop },
   { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_InvAddr,
-    RtemsTimerReqCreate_Post_Name_Invalid, RtemsTimerReqCreate_Post_IdVar_Nop },
+    RtemsTimerReqCreate_Post_Name_NA, RtemsTimerReqCreate_Post_Class_NA,
+    RtemsTimerReqCreate_Post_State_NA, RtemsTimerReqCreate_Post_IdVar_Nop },
   { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_Ok,
-    RtemsTimerReqCreate_Post_Name_Valid, RtemsTimerReqCreate_Post_IdVar_Set },
+    RtemsTimerReqCreate_Post_Name_Param,
+    RtemsTimerReqCreate_Post_Class_Dormant,
+    RtemsTimerReqCreate_Post_State_Inactive, RtemsTimerReqCreate_Post_IdVar_Set },
   { 0, 0, 0, 0, RtemsTimerReqCreate_Post_Status_TooMany,
-    RtemsTimerReqCreate_Post_Name_Invalid, RtemsTimerReqCreate_Post_IdVar_Nop }
+    RtemsTimerReqCreate_Post_Name_NA, RtemsTimerReqCreate_Post_Class_NA,
+    RtemsTimerReqCreate_Post_State_NA, RtemsTimerReqCreate_Post_IdVar_Nop }
 };
 
 static const uint8_t
@@ -477,6 +525,8 @@ static void RtemsTimerReqCreate_TestVariant( RtemsTimerReqCreate_Context *ctx )
   RtemsTimerReqCreate_Action( ctx );
   RtemsTimerReqCreate_Post_Status_Check( ctx, ctx->Map.entry.Post_Status );
   RtemsTimerReqCreate_Post_Name_Check( ctx, ctx->Map.entry.Post_Name );
+  RtemsTimerReqCreate_Post_Class_Check( ctx, ctx->Map.entry.Post_Class );
+  RtemsTimerReqCreate_Post_State_Check( ctx, ctx->Map.entry.Post_State );
   RtemsTimerReqCreate_Post_IdVar_Check( ctx, ctx->Map.entry.Post_IdVar );
 }
 

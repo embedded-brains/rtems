@@ -93,7 +93,7 @@ extern "C" {
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The calling task does not have to be the task that created the object. Any
@@ -208,7 +208,7 @@ typedef Internal_errors_Source rtems_fatal_source;
  * - The directive may be called from within device driver initialization
  *   context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_extension_ident( rtems_name name, rtems_id *id );
@@ -290,7 +290,7 @@ typedef User_extensions_Table rtems_extensions_table;
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The number of extension sets available to the application is configured

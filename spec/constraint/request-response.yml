@@ -8,5 +8,5 @@ links:
 rationale: null
 text: |
   The directive sends a request to another task and waits for a response. This
-  may cause the calling task to be blocked and unblocked.
+  can cause the calling task to be blocked and unblocked.
 type: constraint

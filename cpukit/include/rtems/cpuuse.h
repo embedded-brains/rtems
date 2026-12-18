@@ -84,7 +84,7 @@ struct rtems_printer;
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 int rtems_cpu_info_report( const struct rtems_printer *printer );
@@ -111,7 +111,7 @@ int rtems_cpu_info_report( const struct rtems_printer *printer );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -165,7 +165,7 @@ void rtems_cpu_usage_report( void );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive dereferences a pointer parameter without a check for NULL,
@@ -193,7 +193,7 @@ void rtems_cpu_usage_report_with_plugin( const struct rtems_printer *printer );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -219,11 +219,11 @@ void rtems_cpu_usage_reset( void );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  * @endparblock
  */
 void rtems_cpu_usage_top( void );
@@ -251,11 +251,11 @@ void rtems_cpu_usage_top( void );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The directive sends a request to another task and waits for a response.
- *   This may cause the calling task to be blocked and unblocked.
+ *   This can cause the calling task to be blocked and unblocked.
  * @endparblock
  */
 void rtems_cpu_usage_top_with_plugin( const struct rtems_printer *printer );

@@ -7,7 +7,7 @@ links:
   uid: /req/usage-constraints
 rationale: null
 text: |
-  When a local semaphore is accessed and the request can be immediately
+  While a local semaphore is accessed and the request can be immediately
   satisfied, the directive may be called from within device driver initialization
   context.
 type: constraint

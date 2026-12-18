@@ -1,0 +1,15 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+functional-type: function
+links:
+- role: requirement-refinement
+  uid: ../if/group
+rationale: null
+references: []
+requirement-type: functional
+text: |
+  The system shall determine the ${../glossary/expirationtimepoint:/term} of a
+  ${../if/interval:/name} class timer by the ${/glossary/tick:/term} count.
+type: requirement

@@ -202,18 +202,18 @@ extern "C" {
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - When the directive operates on a global object, the directive sends a
- *   message to remote nodes. This may preempt the calling task.
+ *   message to remote nodes. This can preempt the calling task.
  *
  * - The number of partitions available to the application is configured
  *   through the @ref CONFIGURE_MAXIMUM_PARTITIONS application configuration
  *   option.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may allocate memory from the RTEMS
+ *   unlimited objects, the directive can allocate memory from the RTEMS
  *   Workspace.
  *
  * - The number of global objects available to the application is configured
@@ -299,7 +299,7 @@ rtems_status_code rtems_partition_create(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_partition_ident(
@@ -353,17 +353,17 @@ rtems_status_code rtems_partition_ident(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - When the directive operates on a global object, the directive sends a
- *   message to remote nodes. This may preempt the calling task.
+ *   message to remote nodes. This can preempt the calling task.
  *
  * - The calling task does not have to be the task that created the object. Any
  *   local task that knows the object identifier can delete the object.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may free memory to the RTEMS Workspace.
+ *   unlimited objects, the directive can free memory to the RTEMS Workspace.
  * @endparblock
  */
 rtems_status_code rtems_partition_delete( rtems_id id );
@@ -411,16 +411,16 @@ rtems_status_code rtems_partition_delete( rtems_id id );
  * @parblock
  * The following constraints apply to this directive:
  *
- * - When the directive operates on a local object, the directive may be called
- *   from within interrupt context.
+ * - While the directive operates on a local object, the directive may be
+ *   called from within interrupt context.
  *
  * - The directive may be called from within task context.
  *
- * - When the directive operates on a local object, the directive will not
+ * - While the directive operates on a local object, the directive does not
  *   cause the calling task to be preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */
@@ -456,16 +456,16 @@ rtems_status_code rtems_partition_get_buffer( rtems_id id, void **buffer );
  * @parblock
  * The following constraints apply to this directive:
  *
- * - When the directive operates on a local object, the directive may be called
- *   from within interrupt context.
+ * - While the directive operates on a local object, the directive may be
+ *   called from within interrupt context.
  *
  * - The directive may be called from within task context.
  *
- * - When the directive operates on a local object, the directive will not
+ * - While the directive operates on a local object, the directive does not
  *   cause the calling task to be preempted.
  *
- * - When the directive operates on a remote object, the directive sends a
- *   message to the remote node and waits for a reply. This will preempt the
+ * - While the directive operates on a remote object, the directive sends a
+ *   message to the remote node and waits for a reply. The wait preempts the
  *   calling task.
  * @endparblock
  */

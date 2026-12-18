@@ -166,16 +166,17 @@ pre-conditions:
   test-epilogue: null
   test-prologue: null
 rationale: |
-  The directive waits for the ${../glossary/timerserviceroutine:/term} of a timer
-  in ${../glossary/servercontext:/term}, because the Timer Server task calls that
-  routine outside the lock of the server. A routine which calls the directive
-  itself would wait for itself, so the directive tells the two callers apart. The
-  dimension Server therefore carries one state per caller and one state for a
-  timer whose routine does not run. A system which has no Timer Server task takes
-  a state of its own. The directive returns for that system before it reads the
-  state of any routine. A ${../if/delete:/params[0]/name} parameter which is
-  associated with no timer leaves the Timer Server nothing to run, so the
-  dimension does not apply to that case.
+  The directive waits for the ${../glossary/timerserviceroutine:/term} of a
+  ${../if/interval-on-task:/name} or ${../if/time-of-day-on-task:/name} class
+  timer, because the Timer Server task calls that routine outside the lock of the
+  server. A routine which calls the directive itself would wait for itself, so
+  the directive tells the two callers apart. The dimension Server therefore
+  carries one state per caller and one state for a timer whose routine does not
+  run. A system which has no Timer Server task takes a state of its own. The
+  directive returns for that system before it reads the state of any routine. A
+  ${../if/delete:/params[0]/name} parameter which is associated with no timer
+  leaves the Timer Server nothing to run, so the dimension does not apply to that
+  case.
 requirement-type: functional
 skip-reasons:
   ServerIdle: |

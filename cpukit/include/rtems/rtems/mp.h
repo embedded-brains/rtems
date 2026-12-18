@@ -121,7 +121,7 @@ extern "C" {
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  * @endparblock
  */

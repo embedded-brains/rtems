@@ -8,5 +8,5 @@ links:
 rationale: null
 text: |
   Where the object class corresponding to the directive is configured to use
-  unlimited objects, the directive may free memory to the RTEMS Workspace.
+  unlimited objects, the directive can free memory to the RTEMS Workspace.
 type: constraint

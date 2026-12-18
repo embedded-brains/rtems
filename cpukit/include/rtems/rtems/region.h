@@ -114,7 +114,7 @@ extern "C" {
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -162,7 +162,7 @@ rtems_status_code rtems_region_get_segment_size(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -261,14 +261,14 @@ rtems_status_code rtems_region_get_statistics(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The number of regions available to the application is configured through
  *   the @ref CONFIGURE_MAXIMUM_REGIONS application configuration option.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may allocate memory from the RTEMS
+ *   unlimited objects, the directive can allocate memory from the RTEMS
  *   Workspace.
  * @endparblock
  */
@@ -329,7 +329,7 @@ rtems_status_code rtems_region_create(
  *
  * - The directive may be called from within any runtime context.
  *
- * - The directive will not cause the calling task to be preempted.
+ * - The directive does not cause the calling task to be preempted.
  * @endparblock
  */
 rtems_status_code rtems_region_ident( rtems_name name, rtems_id *id );
@@ -373,14 +373,14 @@ rtems_status_code rtems_region_ident( rtems_name name, rtems_id *id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - The calling task does not have to be the task that created the object. Any
  *   local task that knows the object identifier can delete the object.
  *
  * - Where the object class corresponding to the directive is configured to use
- *   unlimited objects, the directive may free memory to the RTEMS Workspace.
+ *   unlimited objects, the directive can free memory to the RTEMS Workspace.
  * @endparblock
  */
 rtems_status_code rtems_region_delete( rtems_id id );
@@ -434,7 +434,7 @@ rtems_status_code rtems_region_delete( rtems_id id );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -536,7 +536,7 @@ rtems_status_code rtems_region_extend(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  *
  * - When the request cannot be immediately satisfied and the #RTEMS_WAIT
@@ -603,10 +603,10 @@ rtems_status_code rtems_region_get_segment(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may unblock a task. This may cause the calling task to be
+ * - The directive can unblock a task. This can cause the calling task to be
  *   preempted.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -664,7 +664,7 @@ rtems_status_code rtems_region_return_segment( rtems_id id, void *segment );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -727,7 +727,7 @@ rtems_status_code rtems_region_resize_segment(
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */
@@ -789,7 +789,7 @@ rtems_region_get_information( rtems_id id, Heap_Information_block *the_info );
  *
  * - The directive may be called from within task context.
  *
- * - The directive may obtain and release the object allocator mutex. This may
+ * - The directive can obtain and release the object allocator mutex. This can
  *   cause the calling task to be preempted.
  * @endparblock
  */

@@ -68,13 +68,11 @@ post-conditions:
       be disabled.
   - name: Maybe
     test-code: |
-      /* The comment of pre-condition `CanDisable` for the `Yes` state. */
-      if ( ctx->attributes.can_disable ) {
-        T_false( ctx->enabled_after );
-      }
+      /* This state specifies no requirement. */
     text: |
-      The interrupt vector specified by ${../if/entry-remove:/params[0]/name} may be
-      disabled.
+      This state specifies no enabled status of the interrupt vector specified by the
+      ${../if/entry-remove:/params[0]/name} parameter. The interrupt controller of
+      the target decides whether the call disables the interrupt vector.
   - name: 'No'
     test-code: |
       /* The comment of pre-condition `CanDisable` for the `Yes` state. */
@@ -291,20 +289,24 @@ pre-conditions:
        * ${../if/vector-disable:/name} which is validated separately in detail.
        */
     text: |
-      While the interrupt vector associated with the
-      ${../if/entry-remove:/params[0]/name} parameter can be disabled.
+      While the ${../if/attributes:/definition[3]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/entry-remove:/params[0]/name} parameter is true.
   - name: Maybe
     test-code: |
       /* See comment for `Yes` state */
     text: |
-      While the interrupt vector associated with the
-      ${../if/entry-remove:/params[0]/name} parameter may be disabled.
+      While the ${../if/attributes:/definition[3]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/entry-remove:/params[0]/name} parameter is false, while the
+      ${../if/attributes:/definition[4]/default/name} member is true.
   - name: 'No'
     test-code: |
       /* See comment for `Yes` state */
     text: |
-      While the interrupt vector associated with the
-      ${../if/entry-remove:/params[0]/name} parameter cannot be disabled.
+      While the ${../if/attributes:/definition[4]/default/name} member of the
+      attributes of the interrupt vector associated with the
+      ${../if/entry-remove:/params[0]/name} parameter is false.
   test-epilogue: null
   test-prologue: null
 - name: First

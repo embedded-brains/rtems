@@ -7,8 +7,9 @@ links:
 - role: requirement-refinement
   uid: ../if/group
 rationale: |
-  A set of the ${../glossary/realtimeclock:/term} expires every timer of that
-  clock which the new time of day reaches. It calls the
+  A set of ${/glossary/clock-realtime:/term} expires every
+  ${../if/time-of-day:/name} or ${../if/time-of-day-on-task:/name} class timer
+  which the new time of day reaches. It calls the
   ${../glossary/timerserviceroutine:/term} of such a timer in the
   ${/glossary/task:/term} which sets the clock, and outside the lock of the
   watchdog collection. A delete of another processor frees the timer in that
@@ -17,7 +18,7 @@ rationale: |
   one processor does not cover it.
 requirement-type: functional
 text: |
-  While a set of the ${../glossary/realtimeclock:/term} runs the
+  While a set of ${/glossary/clock-realtime:/term} runs the
   ${../glossary/timerserviceroutine:/term} of a timer, when a
   ${/glossary/task:/term} deletes the timer, the system shall end the directive
   after the routine returns.

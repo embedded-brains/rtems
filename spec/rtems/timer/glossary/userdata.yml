@@ -1,0 +1,14 @@
+SPDX-License-Identifier: CC-BY-SA-4.0
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+glossary-type: term
+links:
+- role: glossary-member
+  uid: group
+term: user data
+text: |
+  The user data of a timer is the pointer which the system passes as the second
+  argument to the ${../glossary/timerserviceroutine:/term} of the timer. A timer
+  has user data from its first scheduling.
+type: glossary
