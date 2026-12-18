@@ -9,7 +9,7 @@
  */
 
 /*
- * Copyright (C) 2012, 2022 embedded brains GmbH & Co. KG
+ * Copyright (C) 2012, 2025 embedded brains GmbH & Co. KG
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -74,6 +74,7 @@ typedef enum {
   BSP_FATAL_CONSOLE_REGISTER_DEV_2,
   BSP_FATAL_HEAP_EXTEND_ERROR,
   BSP_FATAL_MEMORY_ECC_ERROR,
+  BSP_FATAL_FDT_OVERFLOW,
 
   /* ARM fatal codes */
   BSP_ARM_A9MPCORE_FATAL_CLOCK_IRQ_INSTALL = BSP_FATAL_CODE_BLOCK(1),

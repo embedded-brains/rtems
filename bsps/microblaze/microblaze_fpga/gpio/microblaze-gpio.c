@@ -47,7 +47,7 @@
 extern "C" {
 #endif /* __cplusplus */
 
-#ifdef BSP_MICROBLAZE_FPGA_USE_FDT
+#ifdef BSP_FDT_IS_SUPPORTED
 rtems_status_code microblaze_gpio_init_context_from_fdt(
   Microblaze_GPIO_context *context,
   int index
@@ -153,7 +153,7 @@ rtems_status_code microblaze_gpio_init_context_from_fdt(
 
   return RTEMS_SUCCESSFUL;
 }
-#endif /* BSP_MICROBLAZE_FPGA_USE_FDT */
+#endif /* BSP_FDT_IS_SUPPORTED */
 
 void microblaze_gpio_get_configuration(
   Microblaze_GPIO_context *ctx,
