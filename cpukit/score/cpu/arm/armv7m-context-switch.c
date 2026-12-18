@@ -44,13 +44,10 @@
 #ifdef ARM_MULTILIB_ARCH_V7M
 
 void __attribute__((naked)) _CPU_Context_switch(
-  Context_Control *executing,
-  Context_Control *heir
+  Context_Control *executing RTEMS_UNUSED,
+  Context_Control *heir RTEMS_UNUSED
 )
 {
-  (void) executing;
-  (void) heir;
-
   __asm__ volatile (
     "movw r2, #:lower16:_Per_CPU_Information\n"
     "movt r2, #:upper16:_Per_CPU_Information\n"
