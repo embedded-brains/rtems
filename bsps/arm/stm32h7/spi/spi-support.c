@@ -138,7 +138,11 @@ static int stm32h7_spi_set_prescaler(stm32h7_spi_context *ctx, uint32_t speed_hz
     uint32_t remainder = (2 * ctx->bus.max_speed_hz) % speed_hz;
     uint32_t prescaler_value;
     if (divider > 256) {
-      /* not able to divide enough to accomodate clock rate request */
+      /* not able to divide enough to accommodate clock rate request */
+      return 1;
+    }
+
+    if (divider == 0) {
       return 1;
     }
     /* prescaler values with scale factor N are (log2(N)-1) << 24 */
@@ -147,7 +151,7 @@ static int stm32h7_spi_set_prescaler(stm32h7_spi_context *ctx, uint32_t speed_hz
       prescaler_value++;
     }
     if (prescaler_value > SPI_BAUDRATEPRESCALER_256 >> 24) {
-      /* not able to divide enough to accomodate clock rate request */
+      /* not able to divide enough to accommodate clock rate request */
       return 1;
     }
     prescaler_value <<= 28;
@@ -380,9 +384,12 @@ static int stm32h7_spi_txrx(
   int ret;
 
 #ifdef STM32H7_SPI_USE_INTERRUPTS
+  /* Reset error status before starting a new transfer */
+  ctx->error = STM32H7_SPI_COMPLETE;
+
 #ifdef STM32H7_SPI_USE_DMA
   /* DMA rx requires a 32-byte aligned buffer */
-  if (((uintptr_t) pRxData) % 32 != 0) {
+  if (pRxData != NULL && ((uintptr_t)pRxData) % 32 != 0) {
     return -EINVAL;
   }
   /* SPI6 only supports BDMA, not HDMA */
@@ -456,6 +463,9 @@ static int stm32h7_spi_tx(
   ctx->spi.hdmatx = NULL;
 
 #ifdef STM32H7_SPI_USE_INTERRUPTS
+  /* Reset error status before starting a new transfer */
+  ctx->error = STM32H7_SPI_COMPLETE;
+
 #ifdef STM32H7_SPI_USE_DMA
   /* SPI6 only supports BDMA, not HDMA */
   if ((uintptr_t) ctx->spi.Instance != SPI6_BASE) {
@@ -505,6 +515,9 @@ static int stm32h7_spi_rx(
   ctx->spi.hdmarx = NULL;
 
 #ifdef STM32H7_SPI_USE_INTERRUPTS
+  /* Reset error status before starting a new transfer */
+  ctx->error = STM32H7_SPI_COMPLETE;
+
 #ifdef STM32H7_SPI_USE_DMA
   /* DMA rx requires a 32-byte aligned buffer */
   if (((uintptr_t) pData) % 32 != 0) {
@@ -579,7 +592,7 @@ static int stm32h7_spi_transfer(
       }
     }
     /* set final to true on last iteration */
-    stm32h7_spi_apply_postmessage_settings(ctx, msg, i == msg_count);
+    stm32h7_spi_apply_postmessage_settings(ctx, msg, i == (msg_count - 1));
   }
 
   return 0;
@@ -702,7 +715,7 @@ static int stm32h7_register_spi_device(
     &ctx->spi_irq_entry
   );
   if (sc != RTEMS_SUCCESSFUL) {
-    return false;
+    return -1;
   }
   rtems_binary_semaphore_init(&ctx->sem, "STM32H7 SPI");
 #endif
