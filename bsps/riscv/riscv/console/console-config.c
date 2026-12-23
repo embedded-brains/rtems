@@ -109,6 +109,8 @@ static int riscv_fe310_output_char(rtems_termios_device_context *base, int c)
 }
 #endif
 
+#if ((RISCV_ENABLE_SIFIVE_UART_SUPPORT != 0) || \
+     (RISCV_CONSOLE_MAX_NS16550_DEVICES > 0))
 static int riscv_get_console_node(const void *fdt)
 {
   const char *stdout_path;
@@ -134,6 +136,7 @@ static int riscv_get_console_node(const void *fdt)
   return fdt_path_offset(fdt, stdout_path);
 #endif
 }
+#endif
 
 #if RISCV_CONSOLE_MAX_NS16550_DEVICES > 0
 static uint8_t riscv_console_get_reg_8(uintptr_t addr, uint8_t i)
@@ -173,13 +176,19 @@ static void riscv_console_probe(void)
 {
   const void *fdt;
   int node;
+#if ((RISCV_ENABLE_SIFIVE_UART_SUPPORT != 0) || \
+     (RISCV_CONSOLE_MAX_NS16550_DEVICES > 0))
   int console_node;
+#endif
 #if RISCV_CONSOLE_MAX_NS16550_DEVICES > 0
   size_t ns16550_devices;
 #endif
 
   fdt = bsp_fdt_get();
+#if ((RISCV_ENABLE_SIFIVE_UART_SUPPORT != 0) || \
+     (RISCV_CONSOLE_MAX_NS16550_DEVICES > 0))
   console_node = riscv_get_console_node(fdt);
+#endif
 #if RISCV_CONSOLE_MAX_NS16550_DEVICES > 0
   ns16550_devices = 0;
 #endif
