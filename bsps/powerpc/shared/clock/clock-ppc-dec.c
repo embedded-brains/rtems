@@ -59,8 +59,6 @@ SPR_RW(BOOKE_TCR)
 SPR_RW(BOOKE_TSR)
 SPR_RW(BOOKE_DECAR)
 
-extern int BSP_connect_clock_handler(void);
-
 /*
  *  Clock ticks since initialization
  */
