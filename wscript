@@ -1615,6 +1615,7 @@ def configure_variant(conf, cp, bsp_map, path_list, top_group, variant):
     conf.env["BSP_NAME"] = bsp_name
     conf.env["BSP_FAMILY"] = family
     conf.env["DEST_OS"] = "rtems"
+    conf.env["DEST_OS_VERSION"] = version['__RTEMS_MAJOR__']
 
     # For the enabled-by evaluation we have to use the base BSP defined by the
     # build specification and not the BSP name provided by the user.
@@ -1731,6 +1732,10 @@ def build(bld):
         return
     bic = BuildItemContext(bld.env.ARCH_INCLUDES.split(), [], [], [], [], [],
                            [])
+    if bld.env.DEST_OS_VERSION != version['__RTEMS_MAJOR__']:
+        bld.fatal('RTEMS ' + version['__RTEMS_MAJOR__'] +
+                  ' version does not match configured version: ' +
+                  bld.env.DEST_OS_VERSION)
     bsps[bld.env.ARCH][bld.env.BSP_BASE].build(bld, bic)
     items[bld.env.TOPGROUP].build(bld, bic)
 
