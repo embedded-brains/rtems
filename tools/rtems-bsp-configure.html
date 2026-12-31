@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTEMS BSP Configure <!--TITLE_VERSION-->7<!--/TITLE_VERSION--></title>
+  <link rel="icon" type="image/x-icon" href="https://www.rtems.org/favicon.ico" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-sky-500/40 text-sky-200 text-xs font-medium shadow-xl"></div>
+
+  <!-- Top Navigation & Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="h-12 px-3.5 rounded-xl bg-slate-900 border border-sky-500/30 flex items-center justify-center shadow-md shadow-sky-500/10 shrink-0">
+          <img
+            src="https://www.rtems.org/rtems.webp"
+            alt="RTEMS Logo"
+            class="h-8 w-auto object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg class="hidden w-7 h-7 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">RTEMS BSP Configure</h1>
+            <span id="app-version" class="text-xs sm:text-sm font-normal tracking-tight text-slate-300"><!--VERSION-->7<!--/VERSION--></span>
+            <span id="active-bsp-badge" class="hidden px-2 py-0.5 text-[11px] font-mono rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30"></span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400 mt-1 flex-wrap">
+            <span id="header-subtitle">No spec directory loaded — select your RTEMS <code class="text-slate-300">spec/build</code> directory</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div id="global-search-wrapper" class="hidden relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="option-search-input"
+            type="text"
+            placeholder="Filter options..."
+            class="w-56 sm:w-64 pl-9 pr-8 py-1.5 text-xs bg-slate-900 border border-slate-700/90 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
+          />
+          <button id="clear-option-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          </svg>
+          <span>Select Spec Directory</span>
+          <input id="spec-dir-input" type="file" webkitdirectory directory multiple class="hidden" />
+        </label>
+
+        <label id="load-ini-label" class="hidden cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Load INI</span>
+          <input id="load-ini-input" type="file" accept=".ini,text/plain" class="hidden" />
+        </label>
+
+        <button id="save-ini-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="save-ini-label">Save INI</span>
+        </button>
+
+        <button id="reset-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 text-xs font-medium border border-rose-500/30 transition">
+          <span>Clear</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+    <!-- Empty State -->
+    <section id="empty-state" class="flex-1 flex items-center justify-center py-10">
+      <div class="max-w-2xl w-full rounded-2xl bg-slate-900/75 border-2 border-dashed border-slate-700/90 hover:border-sky-500/60 transition-all p-8 sm:p-12 text-center shadow-2xl">
+        <div class="h-20 px-6 mx-auto rounded-2xl bg-slate-950 border border-sky-500/30 inline-flex items-center justify-center mb-6 shadow-lg shadow-sky-500/10">
+          <img
+            src="https://www.rtems.org/rtems.webp"
+            alt="RTEMS Logo"
+            class="h-14 w-auto object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+        </div>
+
+        <h2 class="text-xl font-bold text-white tracking-tight">Select RTEMS Spec Directory</h2>
+        <p class="text-sm text-slate-400 mt-2 max-w-lg mx-auto leading-relaxed">
+          Choose your local RTEMS <code class="text-sky-300">spec/build</code> directory (or the full RTEMS source tree). Only BSP index files are scanned on load; YAML specs and <code class="text-sky-300">enabled-by</code> defaults are parsed lazily when you select a BSP.
+        </p>
+
+        <!-- Loading Progress Bar -->
+        <div id="loading-progress" class="hidden mt-6 max-w-md mx-auto text-left space-y-2">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span id="loading-status" class="text-sky-300">Scanning files...</span>
+            <span id="loading-pct" class="text-slate-400">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="loading-bar" class="h-full bg-sky-500 transition-all duration-75" style="width: 0%"></div>
+          </div>
+          <div id="loading-detail" class="text-[11px] font-mono text-slate-500 truncate"></div>
+        </div>
+
+        <div id="empty-buttons" class="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <label class="cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-sky-600/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            </svg>
+            <span>Browse Spec Directory</span>
+            <input id="empty-dir-input" type="file" webkitdirectory directory multiple class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loaded Workspace -->
+    <div id="workspace" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Arch & BSP Selector -->
+      <aside class="xl:col-span-3 space-y-4">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-lg space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-semibold text-white">1. Architecture</h2>
+              <span id="arch-count-badge" class="text-[11px] font-mono text-slate-500">0</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-2">Select a target CPU architecture</p>
+            <input id="arch-filter-input" type="text" placeholder="Filter architectures..." class="w-full mb-2 px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            <div id="arch-list" class="max-h-56 overflow-y-auto space-y-1 pr-1 font-mono text-xs"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-semibold text-white">2. BSP</h2>
+              <span id="bsp-count-badge" class="text-[11px] font-mono text-slate-500">0</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-2">Select a BSP for this architecture</p>
+            <input id="bsp-filter-input" type="text" placeholder="Filter BSPs..." class="w-full mb-2 px-3 py-1.5 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            <div id="bsp-list" class="max-h-72 overflow-y-auto space-y-1 pr-1 font-mono text-xs"></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-lg space-y-3 text-xs">
+          <div>
+            <label for="compiler-select" class="block text-[11px] text-slate-400 mb-1">Compiler (for <code class="text-slate-300">enabled-by</code>)</label>
+            <select id="compiler-select" class="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-950 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-sky-500">
+              <option value="gcc">gcc</option>
+              <option value="clang">clang</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+              <div class="text-slate-400 text-[11px]">Architectures</div>
+              <div id="stat-arches" class="text-lg font-bold font-mono text-sky-300 mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+              <div class="text-slate-400 text-[11px]">BSPs Found</div>
+              <div id="stat-bsps" class="text-lg font-bold font-mono text-emerald-300 mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 col-span-2">
+              <div class="text-slate-400 text-[11px]">Spec Files Indexed (Cached)</div>
+              <div id="stat-options" class="text-lg font-bold font-mono text-white mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Column: Options Editor -->
+      <section class="xl:col-span-6 space-y-4">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h2 id="editor-title" class="text-sm font-semibold text-white">BSP Options</h2>
+              <span id="bsp-loading-indicator" title="Ready" class="w-5 h-5 inline-flex items-center justify-center rounded-full shrink-0 cursor-help text-slate-500 transition-colors">
+                <svg id="bsp-icon-idle" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <svg id="bsp-icon-loading" class="hidden w-4 h-4 text-sky-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                </svg>
+              </span>
+            </div>
+            <p id="editor-subtitle" class="text-xs text-slate-400 truncate">Select an architecture and BSP to evaluate its options</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs shrink-0">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <input id="toggle-modified-only" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-sky-500 focus:ring-0" />
+              <span>Modified Only</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-amber-300/90" title="Show option UID, parent group UID, and raw YAML keys">
+              <input id="toggle-debug-mode" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-amber-500 focus:ring-0" />
+              <span>Debug</span>
+            </label>
+            <button id="reset-options-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div id="options-container" class="space-y-1.5"></div>
+      </section>
+
+      <!-- Right Column: Live Multi-BSP config.ini Preview -->
+      <aside class="xl:col-span-3 sticky top-24 rounded-2xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h2 class="text-sm font-semibold text-white">INI Preview</h2>
+            <p id="ini-sections-summary" class="text-[11px] font-mono text-slate-400">0 BSP(s) in config</p>
+          </div>
+          <button id="copy-ini-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 border border-slate-700 transition">Copy</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="ini-filename-input" class="block text-[11px] text-slate-400">Output filename</label>
+          <input
+            id="ini-filename-input"
+            type="text"
+            value="config.ini"
+            placeholder="config.ini"
+            class="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-950 border border-slate-700 rounded-lg text-emerald-300 focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="add-bsp-to-ini-btn"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition shadow-sm"
+          >
+            <span>+ Add BSP to INI</span>
+          </button>
+          <button
+            id="clear-ini-btn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 text-xs border border-slate-700 hover:border-rose-500/40 transition"
+            title="Clear all BSP sections from INI"
+          >
+            Clear
+          </button>
+        </div>
+
+        <div id="ini-bsp-chips" class="flex flex-wrap gap-1.5"></div>
+
+        <pre id="ini-preview" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-[55vh] whitespace-pre"></pre>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE — lazy per-BSP parsing & caching
+    // =========================================================================
+    let fileIndex = new Map();      // uid -> File object (no YAML parsed until needed)
+    let parsedCache = new Map();    // uid -> parsed YAML data object
+    let bsps = new Map();           // arch -> Map(bsp -> { uid, family, data? })
+    let selectedArch = '';
+    let selectedBsp = '';
+    let selectedCompiler = 'gcc';
+    let currentOptions = [];        // Array of { name, description, defaultVal, isBool, format, uid }
+    let modifiedValues = new Map(); // name -> value (current BSP)
+    let iniConfigs = new Map();     // 'arch/bsp' -> { compiler, modified: Map(name -> val) }
+    let evalGeneration = 0;         // cancels stale async evaluations when user clicks another BSP quickly
+
+    function yieldToUI() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function setBspLoadingState(isLoading, tooltipText) {
+      const wrap = document.getElementById('bsp-loading-indicator');
+      const idle = document.getElementById('bsp-icon-idle');
+      const spin = document.getElementById('bsp-icon-loading');
+      if (!wrap || !idle || !spin) return;
+      if (isLoading) {
+        idle.classList.add('hidden');
+        spin.classList.remove('hidden');
+        wrap.classList.remove('text-slate-500', 'text-emerald-400');
+        wrap.classList.add('text-sky-400');
+        wrap.title = tooltipText || 'Evaluating BSP specs...';
+      } else {
+        spin.classList.add('hidden');
+        idle.classList.remove('hidden');
+        wrap.classList.remove('text-sky-400');
+        wrap.classList.add(tooltipText && tooltipText.startsWith('Loaded') ? 'text-emerald-400' : 'text-slate-500');
+        wrap.title = tooltipText || 'Ready';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function loadSpecItem(uid) {
+      if (parsedCache.has(uid)) return parsedCache.get(uid);
+      const file = fileIndex.get(uid);
+      if (!file) return null;
+      try {
+        const text = await file.text();
+        const data = jsyaml.load(text);
+        if (data && typeof data === 'object') {
+          data._uid = uid;
+          parsedCache.set(uid, data);
+          return data;
+        }
+      } catch (err) {
+        console.warn('Failed to parse YAML:', uid, err);
+      }
+      parsedCache.set(uid, null);
+      return null;
+    }
+
+    // =========================================================================
+    // 2. ENABLED-BY & DEFAULT EVALUATION (mirrors RTEMS wscript)
+    // =========================================================================
+    function isEnabled(enabledSet, enabledBy) {
+      if (typeof enabledBy === 'boolean') return enabledBy;
+      if (Array.isArray(enabledBy)) {
+        return enabledBy.some(sub => isEnabled(enabledSet, sub));
+      }
+      if (enabledBy && typeof enabledBy === 'object') {
+        const keys = Object.keys(enabledBy);
+        if (keys.length === 0) return false;
+        const op = keys[0];
+        const val = enabledBy[op];
+        if (op === 'and') return Array.isArray(val) && val.every(sub => isEnabled(enabledSet, sub));
+        if (op === 'or') return Array.isArray(val) && val.some(sub => isEnabled(enabledSet, sub));
+        if (op === 'not') return !isEnabled(enabledSet, val);
+        return false;
+      }
+      return enabledSet.has(enabledBy);
+    }
+
+    function formatPythonStyle(fmt, value) {
+      if (!fmt || fmt === '{}') return String(value);
+      return fmt.replace(/\{([^}]*)\}/g, (match, spec) => {
+        if (!spec) return String(value);
+        const m = spec.match(/^:(#)?(0)?(\d+)?([xXd])$/);
+        if (m && typeof value === 'number') {
+          const [, alt, zero, widthStr, type] = m;
+          const width = widthStr ? parseInt(widthStr, 10) : 0;
+          let str = type === 'd' ? value.toString(10) : value.toString(16);
+          if (type === 'X') str = str.toUpperCase();
+          const prefix = (alt && (type === 'x' || type === 'X')) ? (type === 'X' ? '0X' : '0x') : '';
+          if (zero && width > prefix.length + str.length) {
+            str = '0'.repeat(width - prefix.length - str.length) + str;
+          }
+          return prefix + str;
+        }
+        return String(value);
+      });
+    }
+
+    function computeDefaultValue(data, enabledSet) {
+      let value = null;
+      const defaults = Array.isArray(data['default']) ? data['default'] : [];
+      for (const def of defaults) {
+        if (def && typeof def === 'object' && isEnabled(enabledSet, def['enabled-by'])) {
+          value = def['value'];
+          break;
+        }
+      }
+      if (value === null || value === undefined) return null;
+      if (Array.isArray(value)) return value.join(' ');
+      if (typeof value === 'boolean') return value;
+      return formatPythonStyle(data['format'] || '{}', value);
+    }
+
+    function normUid(baseUid, relUid) {
+      if (!relUid) return '';
+      if (relUid.startsWith('/')) return relUid;
+      const baseDir = baseUid.substring(0, baseUid.lastIndexOf('/'));
+      const parts = (baseDir + '/' + relUid).split('/');
+      const stack = [];
+      for (const part of parts) {
+        if (!part || part === '.') continue;
+        if (part === '..') stack.pop();
+        else stack.push(part);
+      }
+      return '/' + stack.join('/');
+    }
+
+    async function collectBspOptionsLazy(topUid, bspUid, enabledSet, myGen) {
+      const visited = new Set();
+      const collected = [];
+      const stack = [];
+      if (bspUid && fileIndex.has(bspUid)) stack.push({ uid: bspUid, parentUid: '' });
+      if (topUid && fileIndex.has(topUid)) stack.push({ uid: topUid, parentUid: '' });
+
+      let processed = 0;
+
+      while (stack.length > 0) {
+        if (myGen !== evalGeneration) return null; // superseded by newer selection
+
+        const { uid, parentUid } = stack.pop();
+        if (!uid || visited.has(uid)) continue;
+        visited.add(uid);
+
+        const item = await loadSpecItem(uid);
+        processed++;
+        if (processed % 25 === 0) {
+          setBspLoadingState(true, `Evaluating ${uid} (${processed} specs, ${collected.length} options)`);
+          await yieldToUI();
+        }
+
+        if (!item || item['type'] !== 'build') continue;
+        if (!isEnabled(enabledSet, item['enabled-by'])) continue;
+
+        const links = Array.isArray(item['links']) ? item['links'] : [];
+        for (let i = links.length - 1; i >= 0; i--) {
+          const link = links[i];
+          if (link && link.role === 'build-dependency') {
+            const target = normUid(uid, link.uid);
+            if (!visited.has(target)) stack.push({ uid: target, parentUid: uid });
+          }
+        }
+
+        if (item['build-type'] === 'option') {
+          const defaultVal = computeDefaultValue(item, enabledSet);
+          if (defaultVal !== null && defaultVal !== undefined) {
+            const isBool = typeof defaultVal === 'boolean' ||
+              (Array.isArray(item['actions']) && item['actions'].some(a => a && Object.prototype.hasOwnProperty.call(a, 'get-boolean')));
+            const parts = uid.split('/').filter(Boolean);
+            const uidDir = parts.slice(0, -1).join('/');
+            collected.push({
+              uid,
+              uidDir,
+              parentUid: parentUid || '',
+              name: item['name'],
+              description: item['description'] || '',
+              defaultVal,
+              isBool,
+              format: item['format'] || '{}',
+              rawKeys: Object.keys(item).filter(k => k !== '_uid').sort(),
+              rawData: item,
+            });
+          }
+        }
+      }
+
+      document.getElementById('stat-options').textContent = `${fileIndex.size} (${parsedCache.size})`;
+      return collected;
+    }
+
+    // =========================================================================
+    // 3. FAST DIRECTORY INDEXING (ONLY BSP FILES PARSED UP FRONT)
+    // =========================================================================
+    async function loadSpecDirectory(fileList) {
+      if (!fileList || fileList.length === 0) return;
+
+      if (typeof jsyaml === 'undefined') {
+        showToast('YAML parser (js-yaml) failed to load — check network connection');
+        return;
+      }
+
+      fileIndex.clear();
+      parsedCache.clear();
+      bsps.clear();
+      selectedArch = '';
+      selectedBsp = '';
+      currentOptions = [];
+      modifiedValues.clear();
+      evalGeneration++;
+
+      const progWrap = document.getElementById('loading-progress');
+      const progStatus = document.getElementById('loading-status');
+      const progPct = document.getElementById('loading-pct');
+      const progBar = document.getElementById('loading-bar');
+      const progDetail = document.getElementById('loading-detail');
+      const emptyBtns = document.getElementById('empty-buttons');
+
+      progWrap.classList.remove('hidden');
+      emptyBtns.classList.add('hidden');
+
+      const allFiles = Array.from(fileList).filter(f => {
+        const p = (f.webkitRelativePath || f.name).replace(/\\/g, '/');
+        return p.endsWith('.yml') && !p.split('/').pop().startsWith('.');
+      });
+
+      let ymlFiles = allFiles.filter(f => {
+        const p = (f.webkitRelativePath || f.name).replace(/\\/g, '/');
+        return p.includes('spec/build/');
+      });
+      let baseMarker = 'spec/build/';
+
+      if (ymlFiles.length === 0) {
+        ymlFiles = allFiles;
+        const firstPath = (allFiles[0]?.webkitRelativePath || '').replace(/\\/g, '/');
+        baseMarker = firstPath.includes('/') ? firstPath.split('/')[0] + '/' : '';
+      }
+
+      if (ymlFiles.length === 0) {
+        progWrap.classList.add('hidden');
+        emptyBtns.classList.remove('hidden');
+        showToast('No RTEMS spec .yml files found in selected directory');
+        return;
+      }
+
+      const bspCandidates = [];
+      for (let i = 0; i < ymlFiles.length; i++) {
+        const file = ymlFiles[i];
+        const relPath = (file.webkitRelativePath || file.name).replace(/\\/g, '/');
+        let uidPath = relPath;
+        const markerIdx = relPath.indexOf(baseMarker);
+        if (markerIdx !== -1) {
+          uidPath = relPath.slice(markerIdx + baseMarker.length);
+        }
+        const uid = '/' + uidPath.replace(/\.yml$/, '');
+        fileIndex.set(uid, file);
+
+        const baseName = uid.split('/').pop();
+        if (uid.startsWith('/bsps/') && baseName.startsWith('bsp')) {
+          bspCandidates.push(uid);
+        }
+
+        if (i % 500 === 0) {
+          const pct = Math.round(((i + 1) / ymlFiles.length) * 50);
+          progStatus.textContent = `Indexing spec files (${i + 1}/${ymlFiles.length})...`;
+          progPct.textContent = `${pct}%`;
+          progBar.style.width = `${pct}%`;
+          progDetail.textContent = uid;
+          await yieldToUI();
+        }
+      }
+
+      let bspCount = 0;
+      for (let i = 0; i < bspCandidates.length; i++) {
+        const uid = bspCandidates[i];
+        const data = await loadSpecItem(uid);
+        if (data && data['type'] === 'build' && data['build-type'] === 'bsp' && data['arch'] && data['bsp']) {
+          const arch = String(data['arch']).trim();
+          const bsp = String(data['bsp']).trim();
+          if (!bsps.has(arch)) bsps.set(arch, new Map());
+          bsps.get(arch).set(bsp, { uid, family: data['family'] || '' });
+          bspCount++;
+        }
+
+        if (i % 20 === 0 || i === bspCandidates.length - 1) {
+          const pct = 50 + Math.round(((i + 1) / Math.max(bspCandidates.length, 1)) * 50);
+          progStatus.textContent = `Reading BSP definitions (${i + 1}/${bspCandidates.length})...`;
+          progPct.textContent = `${pct}%`;
+          progBar.style.width = `${pct}%`;
+          progDetail.textContent = uid;
+          await yieldToUI();
+        }
+      }
+
+      progWrap.classList.add('hidden');
+      emptyBtns.classList.remove('hidden');
+
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('workspace').classList.remove('hidden');
+      document.getElementById('global-search-wrapper').classList.remove('hidden');
+      document.getElementById('load-ini-label').classList.remove('hidden');
+      document.getElementById('save-ini-btn').classList.remove('hidden');
+      document.getElementById('reset-btn').classList.remove('hidden');
+
+      document.getElementById('stat-arches').textContent = bsps.size;
+      document.getElementById('stat-bsps').textContent = bspCount;
+      document.getElementById('stat-options').textContent = `${fileIndex.size} (${parsedCache.size})`;
+      document.getElementById('header-subtitle').textContent =
+        `Indexed ${fileIndex.size} spec files, ${bspCount} BSPs across ${bsps.size} architectures`;
+
+      renderArchList();
+      renderBspList();
+      renderOptions();
+      renderIniPreview();
+      showToast(`Indexed ${bsps.size} architectures and ${bspCount} BSPs`);
+    }
+
+    // =========================================================================
+    // 4. ARCH & BSP SELECTION
+    // =========================================================================
+    function renderArchList() {
+      const container = document.getElementById('arch-list');
+      const filter = document.getElementById('arch-filter-input').value.trim().toLowerCase();
+      const arches = Array.from(bsps.keys())
+        .filter(a => !filter || a.toLowerCase().includes(filter))
+        .sort();
+
+      document.getElementById('arch-count-badge').textContent = arches.length;
+
+      if (arches.length === 0) {
+        container.innerHTML = '<div class="text-slate-500 text-center py-4">No architectures found</div>';
+        return;
+      }
+
+      container.innerHTML = arches.map(arch => {
+        const active = arch === selectedArch;
+        const count = bsps.get(arch)?.size || 0;
+        return `
+          <button
+            type="button"
+            onclick="selectArch('${escapeHtml(arch)}')"
+            class="w-full flex items-center justify-between gap-2 text-left px-3 py-1.5 rounded-lg border transition ${
+              active
+                ? 'bg-sky-500/20 border-sky-400 text-sky-200 font-semibold'
+                : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+            }"
+          >
+            <span class="truncate">${escapeHtml(arch)}</span>
+            <span class="text-[10px] ${active ? 'text-sky-300' : 'text-slate-500'} shrink-0">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectArch(arch) {
+      evalGeneration++;
+      selectedArch = arch;
+      selectedBsp = '';
+      currentOptions = [];
+      modifiedValues.clear();
+      setBspLoadingState(false, 'Ready');
+      document.getElementById('active-bsp-badge').classList.add('hidden');
+      renderIniPreview();
+      document.getElementById('editor-title').textContent = `BSP Options — ${arch}`;
+      document.getElementById('editor-subtitle').textContent = 'Select a BSP from the list to evaluate its options';
+      renderArchList();
+      renderBspList();
+      renderOptions();
+      renderIniPreview();
+    }
+
+    function renderBspList() {
+      const container = document.getElementById('bsp-list');
+      const filter = document.getElementById('bsp-filter-input').value.trim().toLowerCase();
+      if (!selectedArch || !bsps.has(selectedArch)) {
+        document.getElementById('bsp-count-badge').textContent = '0';
+        container.innerHTML = '<div class="text-slate-500 text-center py-4">Select an architecture first</div>';
+        return;
+      }
+
+      const bspNames = Array.from(bsps.get(selectedArch).keys())
+        .filter(b => !filter || b.toLowerCase().includes(filter))
+        .sort();
+
+      document.getElementById('bsp-count-badge').textContent = bspNames.length;
+
+      container.innerHTML = bspNames.map(bsp => {
+        const active = bsp === selectedBsp;
+        return `
+          <button
+            type="button"
+            onclick="selectBsp('${escapeHtml(bsp)}')"
+            class="w-full text-left px-3 py-1.5 rounded-lg border transition truncate ${
+              active
+                ? 'bg-sky-500/20 border-sky-400 text-sky-200 font-semibold'
+                : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+            }"
+          >
+            ${escapeHtml(bsp)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function selectBsp(bsp, preserveModified = false) {
+      const myGen = ++evalGeneration;
+      selectedBsp = bsp;
+      if (!preserveModified) modifiedValues.clear();
+      renderBspList();
+
+      const bspEntry = bsps.get(selectedArch)?.get(bsp);
+      if (!bspEntry) return;
+
+      const badge = document.getElementById('active-bsp-badge');
+      badge.textContent = `${selectedArch}/${bsp}`;
+      badge.classList.remove('hidden');
+
+      const bspKey = `${selectedArch}/${bsp}`;
+      if (!preserveModified && iniConfigs.has(bspKey)) {
+        const saved = iniConfigs.get(bspKey);
+        if (saved.compiler) {
+          selectedCompiler = saved.compiler;
+          document.getElementById('compiler-select').value = selectedCompiler;
+        }
+        modifiedValues = new Map(saved.modified);
+      }
+
+      const family = bspEntry.family || '';
+      const enabledSet = new Set([
+        selectedCompiler,
+        selectedArch,
+        `bsps/${selectedArch}/${family}`,
+        `${selectedArch}/${bsp}`,
+      ]);
+
+      setBspLoadingState(true, `Starting evaluation for ${selectedArch}/${bsp}...`);
+      // Keep existing options visible while evaluating to avoid layout flash
+
+      const topGroupUid = fileIndex.has('/grp') ? '/grp' : '';
+      const resolved = await collectBspOptionsLazy(topGroupUid, bspEntry.uid, enabledSet, myGen);
+      if (myGen !== evalGeneration || resolved === null) return;
+
+      setBspLoadingState(false, `Loaded ${resolved.length} options for ${selectedArch}/${bsp}`);
+      currentOptions = resolved;
+
+      document.getElementById('editor-title').textContent = `Options for ${selectedArch}/${bsp}`;
+      document.getElementById('editor-subtitle').textContent =
+        `${currentOptions.length} option(s) resolved via ${topGroupUid || 'BSP links'} (family: ${family || 'none'}, compiler: ${selectedCompiler})`;
+
+      renderOptions();
+      renderIniPreview();
+    }
+
+    // =========================================================================
+    // 5. LOAD EXISTING INI FILE
+    // =========================================================================
+    function parseIni(text) {
+      const sections = new Map();
+      let currentSection = '';
+      for (const raw of text.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#') || line.startsWith(';')) continue;
+        if (line.startsWith('[') && line.endsWith(']')) {
+          currentSection = line.slice(1, -1).trim();
+          if (!sections.has(currentSection)) sections.set(currentSection, new Map());
+          continue;
+        }
+        const eqIdx = line.indexOf('=');
+        if (eqIdx > 0 && currentSection) {
+          sections.get(currentSection).set(line.slice(0, eqIdx).trim(), line.slice(eqIdx + 1).trim());
+        }
+      }
+      return sections;
+    }
+
+    async function loadExistingIniFile(file) {
+      if (!file) return;
+      const text = await file.text();
+      const sections = parseIni(text);
+      if (sections.size === 0) {
+        showToast('No [arch/bsp] section found in INI file');
+        return;
+      }
+
+      document.getElementById('ini-filename-input').value = file.name;
+
+      let loadedSections = 0;
+      let firstMatchedKey = null;
+      sections.forEach((kv, section) => {
+        if (!section.includes('/')) return;
+        const compiler = kv.get('COMPILER') || 'gcc';
+        const modMap = new Map();
+        kv.forEach((val, key) => {
+          if (key === 'COMPILER') return;
+          modMap.set(key, val);
+        });
+        iniConfigs.set(section, { compiler, modified: modMap });
+        loadedSections++;
+        if (!firstMatchedKey) {
+          const [arch, bsp] = section.split('/').map(s => s.trim());
+          if (bsps.has(arch) && bsps.get(arch).has(bsp)) {
+            firstMatchedKey = section;
+          }
+        }
+      });
+
+      if (firstMatchedKey) {
+        await jumpToIniBsp(firstMatchedKey);
+      } else {
+        renderOptions();
+        renderIniPreview();
+      }
+      showToast(`Loaded ${loadedSections} BSP section(s) from ${file.name}`);
+    }
+
+    // =========================================================================
+    // 6. OPTIONS EDITOR & INI PREVIEW
+    // =========================================================================
+    function formatDefaultValue(opt) {
+      if (opt.isBool) {
+        return (opt.defaultVal === true || opt.defaultVal === 'true' || opt.defaultVal === 'True') ? 'True' : 'False';
+      }
+      return opt.defaultVal === null || opt.defaultVal === undefined ? '' : String(opt.defaultVal);
+    }
+
+    function addCurrentBspToIni() {
+      if (!selectedArch || !selectedBsp) {
+        showToast('Select an architecture and BSP first');
+        return;
+      }
+      const key = `${selectedArch}/${selectedBsp}`;
+      const existed = iniConfigs.has(key);
+      iniConfigs.set(key, {
+        compiler: selectedCompiler,
+        modified: new Map(modifiedValues),
+      });
+      renderIniPreview();
+      showToast(existed ? `Updated [${key}] in INI` : `Added [${key}] to INI`);
+    }
+
+    function removeBspFromIni(key) {
+      iniConfigs.delete(key);
+      renderIniPreview();
+      showToast(`Removed [${key}] from INI`);
+    }
+
+    async function jumpToIniBsp(key) {
+      const [arch, bsp] = key.split('/');
+      if (!arch || !bsp || !bsps.has(arch) || !bsps.get(arch).has(bsp)) return;
+      selectedArch = arch;
+      renderArchList();
+      await selectBsp(bsp, false);
+    }
+
+    function setOptionValue(name, val, defaultVal) {
+      if (String(val) === String(defaultVal)) {
+        modifiedValues.delete(name);
+      } else {
+        modifiedValues.set(name, val);
+      }
+      // If this BSP is already explicitly added, keep it synced in place.
+      // Otherwise it remains a draft shown in grey until "+ Add BSP to INI" is clicked.
+      const key = `${selectedArch}/${selectedBsp}`;
+      if (selectedArch && selectedBsp && iniConfigs.has(key)) {
+        iniConfigs.set(key, {
+          compiler: selectedCompiler,
+          modified: new Map(modifiedValues),
+        });
+      }
+      renderIniPreview();
+    }
+
+    function dirSortKey(dir) {
+      const d = (dir || '').toLowerCase();
+      if (d === 'cpukit' || d.startsWith('cpukit/')) {
+        return [0, d.split('/').length, d];
+      }
+      if (d === 'bsps' || d.startsWith('bsps/')) {
+        return [1, d.split('/').length, d];
+      }
+      if (d === 'testsuites' || d.startsWith('testsuites/')) {
+        return [2, d.split('/').length, d];
+      }
+      return [3, d.split('/').length, d];
+    }
+
+    function compareDirKeys(a, b) {
+      const ka = dirSortKey(a);
+      const kb = dirSortKey(b);
+      if (ka[0] !== kb[0]) return ka[0] - kb[0];
+      if (ka[1] !== kb[1]) return ka[1] - kb[1];
+      return ka[2].localeCompare(kb[2]);
+    }
+
+    function renderOptionRow(opt, debugMode) {
+      const isMod = modifiedValues.has(opt.name);
+      const defDisplay = formatDefaultValue(opt);
+      const val = isMod ? modifiedValues.get(opt.name) : defDisplay;
+      const safeName = escapeHtml(opt.name);
+      const helpText = opt.description ? escapeHtml(opt.description) : 'No description provided in spec.';
+
+      const controlHtml = opt.isBool
+        ? `<label class="inline-flex items-center gap-2 cursor-pointer text-xs">
+             <input
+               type="checkbox"
+               ${val === true || val === 'true' || val === 'True' ? 'checked' : ''}
+               onchange="setOptionValue('${safeName}', this.checked ? 'True' : 'False', '${escapeHtml(defDisplay)}'); renderOptions();"
+               class="rounded bg-slate-950 border-slate-600 text-sky-500 focus:ring-0"
+             />
+             <span class="font-mono text-slate-200">${val === true || val === 'true' || val === 'True' ? 'True' : 'False'}</span>
+           </label>`
+        : `<input
+             type="text"
+             value="${escapeHtml(String(val))}"
+             placeholder="${escapeHtml(defDisplay !== '' ? defDisplay : 'set or evaluated during configure')}"
+             oninput="setOptionValue('${safeName}', this.value, '${escapeHtml(defDisplay)}')"
+             class="flex-1 w-full min-w-[120px] px-2.5 py-1 text-xs font-mono bg-slate-950 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 placeholder:italic focus:outline-none focus:border-sky-500"
+           />`;
+
+      const debugHtml = debugMode ? `
+        <div class="mt-1.5 pt-1.5 border-t border-slate-800/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono text-slate-400">
+          <span><span class="text-amber-400/80">uid:</span> ${escapeHtml(opt.uid)}</span>
+          <span><span class="text-amber-400/80">dir:</span> ${escapeHtml(opt.uidDir)}</span>
+          ${opt.parentUid ? `<span><span class="text-amber-400/80">parent:</span> ${escapeHtml(opt.parentUid)}</span>` : ''}
+          <span><span class="text-amber-400/80">keys:</span> ${escapeHtml((opt.rawKeys || []).join(', '))}</span>
+        </div>
+      ` : '';
+
+      return `
+        <div
+          title="${helpText}"
+          class="rounded-lg bg-slate-900/80 border ${isMod ? 'border-sky-500/60' : 'border-slate-800'} px-3 py-2 transition hover:border-slate-700 overflow-hidden"
+        >
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs font-semibold ${isMod ? 'text-sky-300' : 'text-white'} shrink-0" title="${helpText}">${safeName}</span>
+            ${opt.description ? `<span class="text-slate-500 hover:text-sky-300 cursor-help text-[11px] shrink-0" title="${helpText}">ⓘ</span>` : ''}
+            <span class="text-slate-500 font-mono text-xs shrink-0">=</span>
+            <div class="flex-1 flex items-center gap-2 min-w-0 overflow-hidden">
+              ${controlHtml}
+              ${defDisplay !== '' ? `<span class="hidden sm:inline-block max-w-[40%] truncate px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-950 text-slate-400 border border-slate-800 shrink-0" title="Spec default: ${escapeHtml(defDisplay)}">def: ${escapeHtml(defDisplay)}</span>` : ''}
+              ${isMod ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">mod</span>' : ''}
+            </div>
+          </div>
+          ${debugHtml}
+        </div>
+      `;
+    }
+
+    function renderOptions() {
+      const container = document.getElementById('options-container');
+      const query = document.getElementById('option-search-input').value.trim().toLowerCase();
+      const modOnly = document.getElementById('toggle-modified-only').checked;
+      const debugMode = document.getElementById('toggle-debug-mode').checked;
+
+      if (!selectedBsp) {
+        container.innerHTML = '<div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-8 text-center text-xs text-slate-500">Pick an architecture and BSP from the left panel to view and edit its options.</div>';
+        return;
+      }
+
+      const filtered = currentOptions.filter(opt => {
+        if (modOnly && !modifiedValues.has(opt.name)) return false;
+        if (!query) return true;
+        return opt.name.toLowerCase().includes(query) ||
+               opt.description.toLowerCase().includes(query) ||
+               (opt.uidDir || '').toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-8 text-center text-xs text-slate-500">No options match your current filter.</div>';
+        return;
+      }
+
+      // Group options by uidDir
+      const groups = new Map();
+      for (const opt of filtered) {
+        const key = opt.uidDir || '(root)';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(opt);
+      }
+
+      const sortedDirs = Array.from(groups.keys()).sort(compareDirKeys);
+
+      container.innerHTML = sortedDirs.map(dir => {
+        const opts = groups.get(dir);
+        const modCount = opts.filter(o => modifiedValues.has(o.name)).length;
+        const badgeColor =
+          dir === 'cpukit' || dir.startsWith('cpukit/')
+            ? 'text-sky-300 bg-sky-500/10 border-sky-500/30'
+            : dir === 'bsps' || dir.startsWith('bsps/')
+              ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
+              : dir === 'testsuites' || dir.startsWith('testsuites/')
+                ? 'text-violet-300 bg-violet-500/10 border-violet-500/30'
+                : 'text-slate-300 bg-slate-800/80 border-slate-700';
+
+        return `
+          <div class="space-y-1.5 pt-2 first:pt-0">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border truncate ${badgeColor}">${escapeHtml(dir)}</span>
+                <span class="text-[11px] font-mono text-slate-500">${opts.length} option${opts.length === 1 ? '' : 's'}</span>
+              </div>
+              ${modCount > 0 ? `<span class="text-[10px] font-mono text-sky-300">${modCount} modified</span>` : ''}
+            </div>
+            <div class="space-y-1.5">
+              ${opts.map(opt => renderOptionRow(opt, debugMode)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatSectionLines(bspKey, compiler, modMap) {
+      const lines = [
+        `[${bspKey}]`,
+        `COMPILER = ${compiler || 'gcc'}`,
+      ];
+      const keys = Array.from(modMap.keys()).sort();
+      for (const k of keys) {
+        lines.push(`${k} = ${modMap.get(k)}`);
+      }
+      if (keys.length === 0) {
+        lines.push('# (All options at default values)');
+      }
+      return lines.join('\n');
+    }
+
+    function buildIniText() {
+      const sections = [];
+      iniConfigs.forEach((cfg, bspKey) => {
+        sections.push(formatSectionLines(bspKey, cfg.compiler, cfg.modified));
+      });
+      if (sections.length === 0) {
+        return '# Select a BSP and click "+ Add BSP to INI" to add it.\n';
+      }
+      return sections.join('\n\n') + '\n';
+    }
+
+    function renderIniPreview() {
+      const summaryEl = document.getElementById('ini-sections-summary');
+      const chipsEl = document.getElementById('ini-bsp-chips');
+      const previewEl = document.getElementById('ini-preview');
+      const activeKey = selectedArch && selectedBsp ? `${selectedArch}/${selectedBsp}` : '';
+      const hasDraft = Boolean(activeKey && !iniConfigs.has(activeKey));
+
+      if (summaryEl) {
+        summaryEl.textContent = `${iniConfigs.size} added${hasDraft ? ' + 1 draft' : ''}`;
+      }
+      if (chipsEl) {
+        chipsEl.innerHTML = Array.from(iniConfigs.keys()).map(key => {
+          const isActive = key === activeKey;
+          const safeKey = escapeHtml(key);
+          return `
+            <div class="inline-flex items-center rounded-md border text-[10px] font-mono transition ${
+              isActive
+                ? 'bg-sky-500/20 border-sky-400 text-sky-200'
+                : 'bg-slate-950 border-slate-700 text-slate-300'
+            }">
+              <button type="button" onclick="jumpToIniBsp('${safeKey}')" class="px-2 py-0.5 hover:text-white truncate max-w-[180px]" title="Switch to ${safeKey}">${safeKey}</button>
+              <button type="button" onclick="removeBspFromIni('${safeKey}')" class="px-1.5 py-0.5 text-slate-500 hover:text-rose-400 border-l border-slate-800" title="Remove ${safeKey}">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+      if (previewEl) {
+        const blocks = [];
+        iniConfigs.forEach((cfg, bspKey) => {
+          const text = escapeHtml(formatSectionLines(bspKey, cfg.compiler, cfg.modified));
+          blocks.push(`<span class="text-white">${text}</span>`);
+        });
+        if (hasDraft) {
+          const draftText = escapeHtml(formatSectionLines(activeKey, selectedCompiler, modifiedValues));
+          blocks.push(`<span class="text-slate-500 italic" title="Not added yet — click + Add BSP to INI to keep">${draftText}</span>`);
+        }
+        if (blocks.length === 0) {
+          previewEl.innerHTML = '<span class="text-slate-500"># Select a BSP and click "+ Add BSP to INI" to add it.</span>';
+        } else {
+          previewEl.innerHTML = blocks.join('\n\n');
+        }
+      }
+    }
+
+    function saveIniFile() {
+      if (iniConfigs.size === 0) {
+        showToast('Add a BSP or modify an option before saving');
+        return;
+      }
+      const inputEl = document.getElementById('ini-filename-input');
+      let filename = (inputEl?.value || 'config.ini').trim();
+      if (!filename) filename = 'config.ini';
+      if (!filename.toLowerCase().endsWith('.ini')) filename += '.ini';
+      const blob = new Blob([buildIniText()], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Saved ${filename}`);
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('spec-dir-input').addEventListener('change', e => loadSpecDirectory(e.target.files));
+      document.getElementById('empty-dir-input').addEventListener('change', e => loadSpecDirectory(e.target.files));
+
+      document.getElementById('load-ini-input').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          loadExistingIniFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('compiler-select').addEventListener('change', e => {
+        selectedCompiler = e.target.value;
+        if (selectedBsp) selectBsp(selectedBsp, true);
+      });
+
+      document.getElementById('arch-filter-input').addEventListener('input', renderArchList);
+      document.getElementById('bsp-filter-input').addEventListener('input', renderBspList);
+
+      const searchInput = document.getElementById('option-search-input');
+      const clearBtn = document.getElementById('clear-option-search');
+      searchInput.addEventListener('input', () => {
+        clearBtn.classList.toggle('hidden', !searchInput.value);
+        renderOptions();
+      });
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderOptions();
+      });
+
+      document.getElementById('toggle-modified-only').addEventListener('change', renderOptions);
+      document.getElementById('toggle-debug-mode').addEventListener('change', renderOptions);
+
+      document.getElementById('add-bsp-to-ini-btn').addEventListener('click', addCurrentBspToIni);
+      document.getElementById('clear-ini-btn').addEventListener('click', () => {
+        iniConfigs.clear();
+        modifiedValues.clear();
+        renderOptions();
+        renderIniPreview();
+        showToast('Cleared all BSP sections from INI');
+      });
+
+      document.getElementById('reset-options-btn').addEventListener('click', () => {
+        modifiedValues.clear();
+        if (selectedArch && selectedBsp && iniConfigs.has(`${selectedArch}/${selectedBsp}`)) {
+          iniConfigs.set(`${selectedArch}/${selectedBsp}`, {
+            compiler: selectedCompiler,
+            modified: new Map(modifiedValues),
+          });
+        }
+        renderOptions();
+        renderIniPreview();
+        showToast('Reset options to defaults');
+      });
+
+      document.getElementById('save-ini-btn').addEventListener('click', saveIniFile);
+
+      document.getElementById('copy-ini-btn').addEventListener('click', () => {
+        const text = buildIniText();
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied INI to clipboard');
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        evalGeneration++;
+        fileIndex.clear();
+        parsedCache.clear();
+        bsps.clear();
+        selectedArch = '';
+        selectedBsp = '';
+        modifiedValues.clear();
+        iniConfigs.clear();
+        document.getElementById('workspace').classList.add('hidden');
+        document.getElementById('empty-state').classList.remove('hidden');
+        document.getElementById('global-search-wrapper').classList.add('hidden');
+        document.getElementById('load-ini-label').classList.add('hidden');
+        document.getElementById('save-ini-btn').classList.add('hidden');
+        document.getElementById('reset-btn').classList.add('hidden');
+        document.getElementById('active-bsp-badge').classList.add('hidden');
+        document.getElementById('header-subtitle').textContent = 'No spec directory loaded — select your RTEMS spec/build directory';
+      });
+    });
+  </script>
+</body>
+</html>
