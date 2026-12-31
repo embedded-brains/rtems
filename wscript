@@ -188,8 +188,7 @@ def _enable_asm_explicit_target(self):
 
 
 def _c_explicit_target(self, node):
-    task = self.create_task("c", node,
-                            self.bld.bldnode.make_node(self.target))
+    task = self.create_task("c", node, self.bld.bldnode.make_node(self.target))
     task.dep_nodes.extend(self.to_nodes(getattr(self, "explicit_deps", [])))
     try:
         self.compiled_tasks.append(task)
@@ -564,7 +563,8 @@ class Item(object):
         root, ext = os.path.splitext(base)
         target = os.path.join(outdir, root + ".dtb")
         bld(rule="${DTC} -I dts -O dtb -o ${TGT} ${SRC} > ${TGT}",
-            source=source, target=target)
+            source=source,
+            target=target)
         return target
 
     def bin2c(self, bld, source, name=None, target=None):
