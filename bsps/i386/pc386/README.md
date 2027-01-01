@@ -274,6 +274,7 @@ after this is done create a build directory and descend into it:
       $ mkdir build
       $ cd build
 ```
+
 then configure GRUB with the standard options:
 
 ```shell
@@ -302,24 +303,28 @@ add file systems to low-level formatted diskettes:
 
 1. To add a DOS FAT file system to a low-level formatted diskette:
 
-  a) If you have mtools installed:
+a) If you have mtools installed:
 
-       'mformat a:'.
+```
+   'mformat a:'.
+```
 
-  b) Assuming that you are formatting the diskette in the first
-     floppy disk drive ('/dev/fd0' under Linux):
+b) Assuming that you are formatting the diskette in the first
+floppy disk drive ('/dev/fd0' under Linux):
 
-       'mkdosfs /dev/fd0' or
+```
+   'mkdosfs /dev/fd0' or
 
-       'mkfs.msdos /dev/fd0'.
+   'mkfs.msdos /dev/fd0'.
+```
 
 2. To add a Linux ext2fs file system to a low-level formatted
    diskette, assuming that you are formatting the diskette in the
    first floppy disk drive ('/dev/fd0' under Linux):
 
-     'mke2fs /dev/fd0' or
+   'mke2fs /dev/fd0' or
 
-     'mkfs.ext2 /dev/fd0'.
+   'mkfs.ext2 /dev/fd0'.
 
 Next we will install using 'rawrite' or 'dd' to the 'GRUB RAW'
 diskette.
@@ -335,15 +340,16 @@ FreeBSD versions and Linux just fine):
 ```
 
 Under DOS/Windows/NT, courtesy of Eric Hanchrow (erich@microsoft.com):
- * Use the copy /b command to binary concatenate the stage1 and
-   stage2 files together via:
+
+- Use the copy /b command to binary concatenate the stage1 and
+  stage2 files together via:
 
 ```shell
          copy /b stage1\stage1 stage2\stage2 grub.raw
 ```
 
- * Use rawrite.exe (which is available in many places on the net and
-   in some Linux distributions) to write grub.raw to a diskette.
+- Use rawrite.exe (which is available in many places on the net and
+  in some Linux distributions) to write grub.raw to a diskette.
 
 (CCJ: I am not sure about the Windows location etc)
 
@@ -480,7 +486,7 @@ The GRUB documents how to get GRUB to load a configuration file.
 
 ## 6.4 Using NetBoot to load RTEMS PC386 applications
 
-To load the '*.bt' files you can
+To load the '\*.bt' files you can
 Alternatively, if you have a PC connected to a network with a
 BOOTP server and a TFTP server (this can very well be you're Linux
 RTEMS host system), you can use Gero Kuhlmann's NetBoot loader, to
@@ -491,7 +497,7 @@ ftp://sunsite.unc.edu/pub/Linux/system/boot/ethernet/netboot-0.7.3.tar.gz
 or in any of Sunsite's mirrors. It is also available from NetBoot's
 homepage:
 
-  http://www.han.de/~gero/netboot
+http://www.han.de/~gero/netboot
 
 After unarchiving 'netboot-0.7.3.tar.gz' you should change to the
 base directory of this and run:

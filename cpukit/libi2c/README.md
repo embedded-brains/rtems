@@ -1,11 +1,9 @@
-Copyright and License
----------------------
+## Copyright and License
 
 For Copyright and License of the source code, see the header in
-libi2c.c. 
+libi2c.c.
 
-Overview
---------
+## Overview
 
 This directory contains a general I2C/SPI API library. It offers a
 standard API to I2C or SPI based device drivers, abstracting the low
@@ -17,16 +15,13 @@ In most cases throughout this document, i2c and spi devices are
 handled in a similar way. Therefore spi will not be explicitly named
 in every location.
 
+## Features
 
-Features
----------
+- supports multiple i2c and/or spi busses
+- supports multiple devices connected to each i2c/spi bus
+- handles bus and device registration to the I/O manager
 
-  + supports multiple i2c and/or spi busses 
-  + supports multiple devices connected to each i2c/spi bus
-  + handles bus and device registration to the I/O manager
-
-Structure
----------
+## Structure
 
 This library defines a layered API to i2c and spi devices. The
 layering is:
@@ -53,31 +48,31 @@ layering is:
 This document will describe the following interfaces in separate
 sections:
 
-  + the interface between the RTEMS I/O Manager and the libi2c OS
-  interface (5<->4)
+- the interface between the RTEMS I/O Manager and the libi2c OS
+  interface (5\<->4)
 
-  + the interface between the libi2c OS interface and the high level
-  i2c device driver (4<->3)
+- the interface between the libi2c OS interface and the high level
+  i2c device driver (4\<->3)
 
-  + the interface between the high level i2c device driver and the
-  libi2c low level abstraction layer (3<->2)
+- the interface between the high level i2c device driver and the
+  libi2c low level abstraction layer (3\<->2)
 
-  + the interface between the libi2c low level abstraction layer and
-  the i2c controller driver (2<->1)
+- the interface between the libi2c low level abstraction layer and
+  the i2c controller driver (2\<->1)
 
+## Differences between i2c and spi bus
 
-Differences between i2c and spi bus
------------------------------------
 SPI and I2C has many similarities, but also some differences:
 
 - I2C uses inband addressing (the first bits sent select, which slave
-device is addressed) while SPI uses dedicated select lines to address
-a slave device
+  device is addressed) while SPI uses dedicated select lines to address
+  a slave device
 
 - SPI supports combined full duplex read-write transactions while I2C
-either sends or receives data from a slave device
+  either sends or receives data from a slave device
 
 - SPI supports a varity of per-slave options, which include:
+
   - number of bits per character to transfer
   - polarity and phase of clock wrt data
   - clock frequency
@@ -86,13 +81,14 @@ The libi2c API defines a superset of functions to handle both flavours
 of serial data transmission, but care should be taken not to use
 features dedicated to the wrong type of serial bus.
 
+## Library Initialization
 
-Library Initialization
-----------------------
 Before any libi2c API is used, the library must be initialized. This
 is achived with a call to function
 
-    rtems_libi2c_initialize (). 
+```
+rtems_libi2c_initialize (). 
+```
 
 It creates a global mutex to lock internal data structures and
 registers the OS adaption layer to the RTEMS I/O manager.
@@ -123,13 +119,12 @@ For the time being, we must rely on the BSP (predriver_hook)
 to initialize the i2c system if it is used by other drivers
 (e.g., the RTC driver may have to use a i2c device).
 
+## Bus Registration
 
-Bus Registration
-----------------
 Each i2c and/or spi bus available must be registerd with a call to
 
-int rtems_libi2c_register_bus (char *name, 
-			       rtems_libi2c_bus_t * bus)
+int rtems_libi2c_register_bus (char \*name,
+rtems_libi2c_bus_t * bus)
 
 It registers the bus to the libi2c internal data structures and
 creates a device node in the RTEMS filesystem with the given name. If
@@ -146,21 +141,20 @@ subsequent calls to register devices attached to this bus (see below).
 Typically the BSP startup code will perform this registration for each
 bus available on the board.
 
+## Device/Driver Registration
 
-Device/Driver Registration
---------------------------
 Each device attached to an i2c or spi bus must be registered with a
 call to
 
 int
-rtems_libi2c_register_drv (char *name, rtems_libi2c_drv_t * drvtbl,
-                           unsigned bus, unsigned i2caddr);
+rtems_libi2c_register_drv (char \*name, rtems_libi2c_drv_t * drvtbl,
+unsigned bus, unsigned i2caddr);
 
 With this call, libi2c is informed, that:
 
 - a device is attached to the given "bus" number (which in fact is the
-return value received from a previous rtems_libi2c_register_bus()
-call) with the address "i2caddr"
+  return value received from a previous rtems_libi2c_register_bus()
+  call) with the address "i2caddr"
 
 - the device is managed by a driver, who's entry functions are listed
   in "drvtbl"
@@ -177,9 +171,7 @@ Note: If you have multiple devices of the same type, you must register
 each of them through a separate call (with the same "drvtbl", but
 different name/bus/i2caddr).
 
-
-(5<->4) RTEMS I/O Manager and the libi2c OS adaption layer IF
--------------------------------------------------------------
+## (5\<->4) RTEMS I/O Manager and the libi2c OS adaption layer IF
 
 The RTEMS I/O Manager regards the libi2c OS adaption layer as a normal
 RTEMS Device Driver with one unique major number and a set of minor
@@ -213,8 +205,7 @@ The main reason for the libi2c OS adaption layer is, that it
 dispatches the RTEMS I/O Manager calls to the proper device driver
 according to the minor number used.
 
-libi2c OS adaption layer and the high level i2c device driver IF
-----------------------------------------------------------------
+## libi2c OS adaption layer and the high level i2c device driver IF
 
 Each high level i2c device driver provides a set of functions in the
 rtems_libi2c_drv_t data structure passed the libi2c when the device is
@@ -224,8 +215,8 @@ the RTEMS I/O Mangers calls "open", "close", "read", "write",
 needed may be omited (and replaced by a NULL pointer in
 rtems_libi2c_drv_t).
 
-high level i2c device driver and libi2c low level abstraction layer IF
-----------------------------------------------------------------------
+## high level i2c device driver and libi2c low level abstraction layer IF
+
 libi2c provides a set of functions for the high level drivers. These
 functions are:
 
@@ -242,7 +233,7 @@ rtems_libi2c_ioctl();
 
 Please look into libi2c.h for the proper parameters and return codes.
 
-These functions perform the proper i2c operations when called. 
+These functions perform the proper i2c operations when called.
 
 A typical access sequence for the I2C bus would be:
 
@@ -254,20 +245,20 @@ rtems_libi2c_send_stop();
 ```
 
 Alternatively, the rtems_libi2c_write_bytes() call could be relpaced
-with a 
+with a
 
 ```c
           rtems_libi2c_read_bytes() 
 ```
+
 call or a sequence of multiple calls.
 
 Note: rtems_libi2c_send_start() locks the i2c/spi bus used, so no other
 device can use this i2c/spi bus, until rtems_libi2c_send_stop() function
 is called for the same device.
 
+## Special provisions for SPI devices:
 
-Special provisions for SPI devices:
------------------------------------
 For SPI devices and their drivers, the libi2c interface is used
 slightly differently:
 
@@ -296,19 +287,22 @@ rtems_libi2c_send_stop();
 ```
 
 Alternatively, the rtems_libi2c_write_bytes() call could be relpaced
-with a 
+with a
+
 ```c
          rtems_libi2c_read_bytes() 
 ```
-or a 
+
+or a
+
 ```c
          rtems_libi2c_ioctl(...,RTEMS_LIBI2C_IOCTL_READ_WRITE,...)
 ```
+
 call or a sequence of multiple calls.
 
+## libi2c low level abstraction layer and i2c controller driver IF
 
-libi2c low level abstraction layer and i2c controller driver IF
----------------------------------------------------------------
 Each low level i2c/spi driver must provide a set of bus_ops functions
 as defined in the rtems_libi2c_bus_ops_t structure.
 
@@ -339,11 +333,10 @@ typedef struct rtems_libi2c_bus_ops_
 ```
 
 Each of these functions performs the corresponding function to the i2c
-bus. 
+bus.
 
+## Special provisions for SPI devices:
 
-Special provisions for SPI devices:
------------------------------------
 For SPI busses, special behaviour is required:
 
 ```c
@@ -365,12 +358,13 @@ For SPI busses, special behaviour is required:
              will send and receive data at the same time.
 ```
 
-Note: 
+Note:
+
 - low-level I2C drivers normally are specific to the master
-device, but independent from the board hardware. So in many cases they
-can totally reside in libcpu or libchip.
+  device, but independent from the board hardware. So in many cases they
+  can totally reside in libcpu or libchip.
 
 - low-level SPI drivers are mostly board independent, but the
-  addressing is board/BSP dependent. Therefore the (*send_start),
-  (*send_addr) and (*send_stop) functions are typically defined in the
+  addressing is board/BSP dependent. Therefore the (\*send_start),
+  (\*send_addr) and (\*send_stop) functions are typically defined in the
   BSP. The rest of the functions can reside in libcpu or libchip.

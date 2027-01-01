@@ -134,6 +134,8 @@ typedef struct {
 #define CPU_INTERRUPT_FRAME_R11 CPU_INTERRUPT_FRAME_R10 + 8
 #define CPU_INTERRUPT_FRAME_RSP CPU_INTERRUPT_FRAME_R11 + 8
 
+#define CPU_INTERRUPT_FRAME_RED_ZONE_SIZE 144
+
 #ifndef ASM
 
 /*
@@ -179,6 +181,14 @@ typedef struct {
    * in case the interrupt handler needs to align it.
    */
   uint8_t padding[8];
+
+  /**
+   * An interrupt entry may place the frame below the red zone of the
+   * interrupted context.  The red zone and the alignment of the frame take at
+   * most CPU_INTERRUPT_FRAME_RED_ZONE_SIZE bytes.  Under RTEMS_SMP, the
+   * context switch uses the frame in the per-CPU control as a stack.
+   */
+  uint8_t red_zone[CPU_INTERRUPT_FRAME_RED_ZONE_SIZE];
 } CPU_Interrupt_frame;
 
 extern Context_Control_fp _CPU_Null_fp_context;
@@ -196,7 +206,8 @@ extern Context_Control_fp _CPU_Null_fp_context;
   (CPU_INTERRUPT_FRAME_X86_64_SIZE       + \
    CPU_INTERRUPT_FRAME_PROLOGUE_SIZE     + \
    CPU_INTERRUPT_FRAME_CALLER_SAVED_SIZE + \
-   CPU_INTERRUPT_FRAME_PADDING_SIZE)
+   CPU_INTERRUPT_FRAME_PADDING_SIZE      + \
+   CPU_INTERRUPT_FRAME_RED_ZONE_SIZE)
 
 /*
  * When SMP is enabled, percpuasm.c has a similar assert, but since we use the
@@ -265,12 +276,7 @@ static inline void _CPU_ISR_Set_level(uint32_t new_level)
 
 static inline uint32_t _CPU_ISR_Get_level(void)
 {
-  uint64_t rflags;
-
-  __asm__ volatile ( "pushf; \
-                      popq %0"
-                     : "=rm" (rflags)
-  );
+  uint64_t rflags = __builtin_ia32_readeflags_u64();
 
   uint32_t level = (rflags & EFLAGS_INTR_ENABLE) ? 0 : 1;
   return level;

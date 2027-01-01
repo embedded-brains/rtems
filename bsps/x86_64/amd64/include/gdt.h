@@ -39,6 +39,42 @@
 #define GDT_CODE_SEG_OFFSET 0x8
 #define GDT_DATA_SEG_OFFSET 0x10
 
+/**
+ * @brief Interrupt stack table entry used by the interrupts.
+ */
+#define AMD64_IST_INDEX_INTERRUPT 1
+
+/**
+ * @brief Interrupt stack table entry used by the raw interrupt handlers.
+ */
+#define AMD64_IST_INDEX_RAW 2
+
+/**
+ * @brief Size in bytes of the raw interrupt stack of each processor.
+ */
+#define AMD64_RAW_INTERRUPT_STACK_SIZE 4096
+
+/**
+ * @brief Interrupt stack table entry used by the NMI.
+ */
+#define AMD64_IST_INDEX_NMI 3
+
+/**
+ * @brief Interrupt stack table entry used by the double fault.
+ */
+#define AMD64_IST_INDEX_DOUBLE_FAULT 4
+
+/**
+ * @brief Interrupt stack table entry used by the machine check.
+ */
+#define AMD64_IST_INDEX_MACHINE_CHECK 5
+
+/**
+ * @brief Size in bytes of the NMI, double fault and machine check stacks of
+ *   each processor.
+ */
+#define AMD64_EXCEPTION_STACK_SIZE 4096
+
 #ifndef ASM
 #include <rtems/score/basedefs.h>
 
@@ -59,6 +95,17 @@ typedef struct {
 } RTEMS_PACKED gdt_desc;
 
 extern const gdt_desc amd64_gdt_descriptor;
+
+/**
+ * @brief Loads the task state segment of the processor into the task
+ *   register.
+ *
+ * The task state segment holds the interrupt stack table.  Each processor
+ * calls the function once, before it loads the interrupt descriptor table.
+ *
+ * @param cpu_index is the index of the executing processor.
+ */
+void amd64_load_task_state_segment(uint32_t cpu_index);
 #endif // ASM
 
 #endif // GDT_H

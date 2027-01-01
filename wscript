@@ -188,8 +188,7 @@ def _enable_asm_explicit_target(self):
 
 
 def _c_explicit_target(self, node):
-    task = self.create_task("c", node,
-                            self.bld.bldnode.make_node(self.target))
+    task = self.create_task("c", node, self.bld.bldnode.make_node(self.target))
     task.dep_nodes.extend(self.to_nodes(getattr(self, "explicit_deps", [])))
     try:
         self.compiled_tasks.append(task)
@@ -564,7 +563,8 @@ class Item(object):
         root, ext = os.path.splitext(base)
         target = os.path.join(outdir, root + ".dtb")
         bld(rule="${DTC} -I dts -O dtb -o ${TGT} ${SRC} > ${TGT}",
-            source=source, target=target)
+            source=source,
+            target=target)
         return target
 
     def bin2c(self, bld, source, name=None, target=None):
@@ -1695,7 +1695,23 @@ def append_variant_builds(bld):
         UninstallContext,
     )
 
-    for var in bld.env["VARIANTS"]:
+    variants = bld.env["VARIANTS"]
+    if bld.options.targets:
+        targets = [
+            t.strip() for t in bld.options.targets.split(",") if t.strip()
+        ]
+        invalid = [t for t in targets if t not in variants]
+        if invalid:
+            bld.fatal("Target(s) not configured: {}".format(
+                ", ".join(invalid)))
+        variants = targets
+        # Clear bld.options.targets so Waf doesn't treat arch/bsp
+        # names as task generator targets
+        bld.targets = ""
+        bld.options.targets = ""
+        waflib.Options.options.targets = ""
+
+    for var in variants:
         for c in (BuildContext, CleanContext, InstallContext,
                   UninstallContext):
             name = c.__name__.replace("Context", "").lower()
@@ -1703,7 +1719,7 @@ def append_variant_builds(bld):
             class rtems_context(c):
                 cmd = name + "_" + var
                 variant = var
-                last_variant = var == bld.env["VARIANTS"][-1]
+                last_variant = var == variants[-1]
 
                 def compile(self):
                     global variant_errors

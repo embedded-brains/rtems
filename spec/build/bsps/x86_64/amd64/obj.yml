@@ -11,6 +11,7 @@ install:
   - destination: ${BSP_INCLUDEDIR}
     source:
       - bsps/x86_64/amd64/include/apic.h
+      - bsps/x86_64/amd64/include/bootinfo.h
       - bsps/x86_64/amd64/include/bsp.h
       - bsps/x86_64/amd64/include/clock.h
       - bsps/x86_64/amd64/include/freebsd_loader.h

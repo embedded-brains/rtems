@@ -1,21 +1,22 @@
-Avnet MCF5282 
-=============
+# Avnet MCF5282
+
 ```
 CPU: MCF5282, 59MHz
 RAM: 16M
 ROM: 8M
 ```
-This is an evaluation board that uses the MCF5282 Coldfire CPU. It runs at about 59MHz scaled
-from a 7.372MHz crystal and is integrated with the Avnet designed AvBus. 
 
-ACKNOWLEDGEMENTS
-----------------
+This is an evaluation board that uses the MCF5282 Coldfire CPU. It runs at about 59MHz scaled
+from a 7.372MHz crystal and is integrated with the Avnet designed AvBus.
+
+## ACKNOWLEDGEMENTS
+
 This BSP is based on the work of:
-    D. Peter Siddons
-    Brett Swimley
-    Jay Monkman
-    Eric Norum
-    Mike Bertosh
+D. Peter Siddons
+Brett Swimley
+Jay Monkman
+Eric Norum
+Mike Bertosh
 
 ```
 BSP NAME:           av5282
@@ -27,9 +28,8 @@ COPROCESSORS:       N/A
 DEBUG MONITOR:      AVMON
 ```
 
+## PERIPHERALS
 
-PERIPHERALS
------------
 ```
 TIMERS:             Four PIT (RTEMS clock is PIT3), Four Timers
 RESOLUTION:         10 microsecond 
@@ -41,8 +41,8 @@ SCSI:               none
 NETWORKING:         Internal 10/100MHz FEC
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       PIT3
 IOSUPP DRIVER:      none
@@ -51,8 +51,8 @@ TIMER DRIVER:       TIMER3
 TTY DRIVER:         UART1, 2 and 3
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               UART1 Terminal
 ELECTRICAL:         RS-232
@@ -62,9 +62,12 @@ PARITY:             None
 STOP BITS:          1
 ```
 
-Memory map
-==========
-      Memory map as set up by AVMON bootstrap and BSP initialization
+# Memory map
+
+```
+  Memory map as set up by AVMON bootstrap and BSP initialization
+```
+
 ```
           +--------------------------------------------------+
 0000 0000 |    16 MByte SDRAM                                | 00FF FFFF
@@ -113,9 +116,8 @@ FF80 0000 | External 8 MByte Flash memory                                       
           +--------------------------------------------------+
 ```
 
+# Interrupt map
 
-Interrupt map
-=============
 ```
 +-----+-----------------------------------------------------------------------+
 |     |                                PRIORITY                               |
@@ -138,8 +140,8 @@ Interrupt map
 +-----+--------+--------+--------+--------+--------+--------+--------+--------+
 ```
 
-TIMING TESTS
-------------
+## TIMING TESTS
+
 ```
 *** TIME TEST 1 ***
 rtems_semaphore_create 28

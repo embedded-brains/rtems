@@ -47,10 +47,7 @@ int sem_clockwait(
   const struct timespec *__restrict abstime
 )
 {
-  Sem_Control          *sem;
-  Thread_queue_Context  queue_context;
-  ISR_Level             level;
-  unsigned int          count;
+  int eno;
 
   if ( !_POSIX_Is_valid_clock_id( clock_id ) ) {
     rtems_set_errno_and_return_minus_one( EINVAL );
@@ -58,22 +55,10 @@ int sem_clockwait(
 
   POSIX_SEMAPHORE_VALIDATE_OBJECT( _sem );
 
-  sem = _Sem_Get( &_sem->_Semaphore );
-  _Thread_queue_Context_initialize( &queue_context );
-  _Thread_queue_Context_ISR_disable( &queue_context, level );
-  _Sem_Queue_acquire_critical( sem, &queue_context );
-
-  count = sem->count;
-  if ( RTEMS_PREDICT_TRUE( count > 0 ) ) {
-    sem->count = count - 1;
-    _Sem_Queue_release( sem, level, &queue_context );
-    return 0;
+  eno = _Semaphore_Wait_timed_clock( &_sem->_Semaphore, abstime, clock_id );
+  if ( eno != 0 ) {
+    rtems_set_errno_and_return_minus_one( eno );
   }
 
-  int status = _Semaphore_Wait_timed_clock (
-    &_sem->_Semaphore,
-    abstime,
-    clock_id 
-  );
-  return _POSIX_Zero_or_minus_one_plus_errno( status );
+  return 0;
 }

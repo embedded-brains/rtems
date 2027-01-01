@@ -46,14 +46,10 @@ LINKER_SYMBOL(__TEXT_START__);
 LINKER_SYMBOL(__TEXT_END__);
 LINKER_SYMBOL(__DATA_START__);
 LINKER_SYMBOL(__DATA_END__);
-LINKER_SYMBOL(bsp_section_sdata_begin);
-LINKER_SYMBOL(bsp_section_sdata_end);
 LINKER_SYMBOL(__CONST_START__);
 LINKER_SYMBOL(__CONST_END__);
 LINKER_SYMBOL(__bss_start);
 LINKER_SYMBOL(__bss_end);
-LINKER_SYMBOL(bsp_section_sbss_begin);
-LINKER_SYMBOL(bsp_section_sbss_end);
 
 uintptr_t _BSP_memory_section_start(rtems_memory_section section) {
   uintptr_t addr = 0;

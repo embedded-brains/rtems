@@ -1,5 +1,5 @@
-rbtx4925
-========
+# rbtx4925
+
 ```
 BSP NAME:           rbtx4925
 BOARD:              Toshiba RBTX4925 SBC
@@ -13,8 +13,8 @@ DEBUG MONITOR:      PMON
 
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             TX4925 internal
 SERIAL PORTS:       PMON controlled
@@ -25,8 +25,8 @@ SCSI:               none
 NETWORKING:         none
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       TX4925 internal
 IOSUPP DRIVER:      N/A
@@ -35,8 +35,8 @@ TIMER DRIVER:       TX4925 internal
 TTY DRIVER:         uses PMON
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               Console port 0
 ELECTRICAL:         RS-232

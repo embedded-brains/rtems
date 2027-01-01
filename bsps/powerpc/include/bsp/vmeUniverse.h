@@ -66,6 +66,7 @@
 #include <vme.h>
 #else
 
+#include <rtems/rtems/status.h>
 #include <bsp/vme_am_defs.h>
 
 #endif
@@ -776,6 +777,13 @@ vmeUniverseMapCRG(unsigned long vme_base, unsigned long address_space);
 
 
 #ifdef __rtems__
+
+/* VME RMW test-and-set of bit 7 */
+rtems_status_code
+vmeUniverseBusTasXX(volatile LERegister *ubase, volatile void *addr);
+
+rtems_status_code
+vmeUniverseBusTas(volatile void *addr);
 
 /* VME Interrupt Handler functionality */
 

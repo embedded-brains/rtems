@@ -110,6 +110,7 @@
 #include <rtems/score/sysstate.h>
 #include <bsp.h>
 #include <libcpu/byteorder.h>
+#include <libcpu/io.h>
 
 /* allow the BSP to override the default routines */
 #ifndef BSP_PCI_FIND_DEVICE
@@ -1642,6 +1643,38 @@ static int lvl2bit(unsigned int level) {
 }
 
 RTEMS_INTERRUPT_LOCK_DEFINE(static, vmeUniverse_lock, "vmeUniverse_lock")
+
+rtems_status_code vmeUniverseBusTasXX(volatile LERegister *base,
+                                      volatile void *addr) {
+  uint32_t pci_addr;
+  uint8_t val;
+  rtems_interrupt_lock_context lock_context;
+
+  if (!base)
+    return RTEMS_INCORRECT_STATE;
+
+  pci_addr = (uint32_t)(uintptr_t)addr - PCI_MEM_BASE;
+
+  rtems_interrupt_lock_acquire(&vmeUniverse_lock, &lock_context);
+  vmeUniverseWriteRegXX(base, 0x80808080, UNIV_REGOFF_SCYC_EN);
+  vmeUniverseWriteRegXX(base, 0, UNIV_REGOFF_SCYC_CMP);
+  vmeUniverseWriteRegXX(base, 0x80808080, UNIV_REGOFF_SCYC_SWP);
+  vmeUniverseWriteRegXX(base, pci_addr & ~3, UNIV_REGOFF_SCYC_ADDR);
+  vmeUniverseWriteRegXX(base, UNIV_SCYC_CTL_SCYC_RMW, UNIV_REGOFF_SCYC_CTL);
+  vmeUniverseReadRegXX(base, UNIV_REGOFF_SCYC_CTL);
+  SYNC;
+  val = in_8((volatile uint8_t *)addr);
+  vmeUniverseWriteRegXX(base, 0, UNIV_REGOFF_SCYC_CTL);
+  vmeUniverseReadRegXX(base, UNIV_REGOFF_SCYC_CTL);
+  rtems_interrupt_lock_release(&vmeUniverse_lock, &lock_context);
+
+  return (val & 0x80) ? RTEMS_RESOURCE_IN_USE : RTEMS_SUCCESSFUL;
+}
+
+rtems_status_code vmeUniverseBusTas(volatile void *addr) {
+  DFLT_BASE;
+  return vmeUniverseBusTasXX(base, addr);
+}
 
 int vmeUniverseIntRoute(unsigned int level, unsigned int pin) {
   int i, shift;

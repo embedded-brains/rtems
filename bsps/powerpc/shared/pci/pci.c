@@ -57,8 +57,6 @@
   PCI_CONFIG_WR_ADDR((addr),                                                   \
                      PCI_CONFIG_ADDR_VAL((bus), (slot), (function), (offset)))
 
-extern void detect_host_bridge(void);
-
 /*
  * Bit encode for PCI_CONFIG_HEADER_TYPE register
  */

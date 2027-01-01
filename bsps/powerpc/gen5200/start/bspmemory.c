@@ -43,8 +43,6 @@ LINKER_SYMBOL(bsp_section_text_start);
 LINKER_SYMBOL(bsp_section_text_end);
 LINKER_SYMBOL(bsp_section_data_start);
 LINKER_SYMBOL(bsp_section_data_end);
-LINKER_SYMBOL(bsp_section_sdata_begin);
-LINKER_SYMBOL(bsp_section_sdata_end);
 LINKER_SYMBOL(bsp_section_rodata_start);
 LINKER_SYMBOL(bsp_section_rodata_end);
 LINKER_SYMBOL(bsp_section_bss_start);

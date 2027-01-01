@@ -1,4 +1,3 @@
-edb7312
-=======
+# edb7312
 
 This board is from Cogent.

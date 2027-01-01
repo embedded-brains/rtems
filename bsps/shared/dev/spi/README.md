@@ -1,5 +1,5 @@
-Version
-=======
+# Version
+
 The information in this file describes the source of the following files in
 bsps/shared/dev/spi/ and bsps/include/dev/spi/:
 
@@ -14,7 +14,7 @@ bsps/shared/dev/spi/ and bsps/include/dev/spi/:
 
 Import from:
 
-  https://github.com/Xilinx/embeddedsw.git
+https://github.com/Xilinx/embeddedsw.git
 
 ```
 commit 8a89579489c88ea5acd23d7d439ac928659c26cf

@@ -1,5 +1,5 @@
-MCP750
-======
+# MCP750
+
 ```
 BSP NAME:           MCP750
 BOARD:              MCP750 from motorola
@@ -12,8 +12,8 @@ MODE:               32 bit mode
 DEBUG MONITOR:      PPCBUG mode 
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             PPC internal Timebase register
   RESOLUTION:         ???
@@ -25,8 +25,8 @@ SCSI:               none
 NETWORKING:         DEC21140
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       PPC internal
 IOSUPP DRIVER:      N/A
@@ -35,8 +35,8 @@ TIMER DRIVER:       PPC internal
 TTY DRIVER:         PPC internal
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               Console port 0
 ELECTRICAL:         na
@@ -46,15 +46,12 @@ PARITY:             na
 STOP BITS:          na
 ```
 
-Notes
------
+## Notes
+
 Based on papyrus bsp which only really supports
 the PowerOpen ABI with an ELF assembler.
 
-
-
-Booting
-=======
+# Booting
 
 This file documents the on board monitor (PPCBUG) configuration used
 to be able to boot the archives located in powerpc-rtems/c/mcp750/bin.
@@ -149,31 +146,31 @@ BOOTP/RARP Reply Update Control: Yes/No (Y/N)       =Y?
 --------------------------------------------------------
 ```
 
+# QEMU
 
-QEMU
-====
 The 'qemuprep'/'qemuprep-altivec' BSPs are variants of
 'motorola_powerpc' that can run under QEMU. They are *not*
 binary compatible with other variants of 'motorola_powerpc'
 (nor with each other).
 
 Most significant differences to real hardware:
- - no OpenPIC, just a 8259 PIC (even though qemu implements an openpic
-   at least to some extent it is not configured into the prep platform
-   as of qemu-0.14.1).
- - no VME (absense of the VME controller is detected by the BSP)
- - the only network chip supported by both, qemu and vanilla RTEMS
-   is the ISA NE2000 controller. Note that the default interrupt line
-   settings used by RTEMS and QEMU differ: RTEMS uses 5 and QEMU 9.
-   This can be addressed by passing a RTEMS commandline option
-   --ne2k-irq=9.
-   Other controllers (i8559, e1000, pcnet) implemented by qemu can
-   also be used but require unbundled RTEMS drivers (libbsdport).
-   Note that the bundled 'if_fxp' has not been ported to PPC and works
-   on x86 only.
- - unlike a real motorola board you can run qemu emulating a 7400 CPU
-   which features altivec. I.e., you can use this BSP (altivec-enabled
-   variant) to test altivec-enabled code.
+
+- no OpenPIC, just a 8259 PIC (even though qemu implements an openpic
+  at least to some extent it is not configured into the prep platform
+  as of qemu-0.14.1).
+- no VME (absense of the VME controller is detected by the BSP)
+- the only network chip supported by both, qemu and vanilla RTEMS
+  is the ISA NE2000 controller. Note that the default interrupt line
+  settings used by RTEMS and QEMU differ: RTEMS uses 5 and QEMU 9.
+  This can be addressed by passing a RTEMS commandline option
+  --ne2k-irq=9.
+  Other controllers (i8559, e1000, pcnet) implemented by qemu can
+  also be used but require unbundled RTEMS drivers (libbsdport).
+  Note that the bundled 'if_fxp' has not been ported to PPC and works
+  on x86 only.
+- unlike a real motorola board you can run qemu emulating a 7400 CPU
+  which features altivec. I.e., you can use this BSP (altivec-enabled
+  variant) to test altivec-enabled code.
 
 Compatibility: qemu had quite a few bugs related to the PREP platform.
 Version 0.12.4, for example, required patches. 0.14.1 seems to have
@@ -198,11 +195,13 @@ configure RTEMS:
 ```
 
 7400/altivec variant only:
+
 ```shell
   configure --target=powerpc-rtems --enable-rtemsbsp=qemuprep-altivec
 ```
 
 both variants:
+
 ```shell
   configure --target=powerpc-rtems --enable-rtemsbsp='qemuprep qemuprep-altivec'
 ``
@@ -220,24 +219,28 @@ you run the PPC/PREP emulator and not a natively installed i386/PC
 emulating 'qemu')
 
 ```
--M prep         --- select machine type: prep
--cpu 604        --- select 604 CPU for non-altivec variant
--cpu 7400       --- select 7400 CPU for altivec variant
 
-              NOTE: the 7455 and 7457 emulations are buggy as of
-              qemu-0.14.1 and they won't work.
+-M prep --- select machine type: prep
+-cpu 604 --- select 604 CPU for non-altivec variant
+-cpu 7400 --- select 7400 CPU for altivec variant
+
+```
+          NOTE: the 7455 and 7457 emulations are buggy as of
+          qemu-0.14.1 and they won't work.
+```
 
 -bios <rtems-install-prefix>/powerpc-rtems/qemuprep/qemu_fakerom.bin
 -bios <rtems-install-prefix>/powerpc-rtems/qemuprep-altivec/qemu_fakerom.bin
-                --- select proprietary dummy 'BIOS'
+--- select proprietary dummy 'BIOS'
 
--nographic      --- redirect serial/IO to console where qemu is run
+-nographic --- redirect serial/IO to console where qemu is run
 
--kernel <path>  --- path to your RTEMS executable (.ralf file, e.g., 'hello.ralf')
--no-reboot      --- terminate after one run
--append <arg>   --- RTEMS kernel comand line (use e.g., to modify
-                    ne2000 driver interrupt line)
-```
+-kernel <path> --- path to your RTEMS executable (.ralf file, e.g., 'hello.ralf')
+-no-reboot --- terminate after one run
+-append <arg> --- RTEMS kernel comand line (use e.g., to modify
+ne2000 driver interrupt line)
+
+````
 
 Networking
 ----------
@@ -281,7 +284,8 @@ ppc-softmmu/qemu-system-ppc                               \
     -no-reboot                                            \
     -net nic,model=ne2k_isa                               \
     -net tap,vlan=0,ifname=tap0,script=no,downscript=no 
-```
+````
+
 Again: if you use the non-altivec BSP variant, use -cpu 604
 and if you use the altivec-enabled variant then you MUST use
 -cpu 7400.
@@ -290,14 +294,12 @@ Have fun.
 
 Till Straumann, 2011/07/18
 
+# dec21140
 
-dec21140
-========
 The dec21140 network driver is found in libchip/networking.
 
+# mtx603e
 
-mtx603e
-=======
 ```
 BSP NAME:           mtx603e
 BOARD:              MTX-60X boards from motorola
@@ -310,8 +312,8 @@ MODE:               32 bit mode
 DEBUG MONITOR:      PPCBUG mode 
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             PPC internal Timebase register
   RESOLUTION:         ???
@@ -323,9 +325,8 @@ SCSI:               none
 NETWORKING:         DEC21140
 ```
 
+## DRIVER INFORMATION
 
-DRIVER INFORMATION
-------------------
 ```
 CLOCK DRIVER:       PPC internal
 IOSUPP DRIVER:      N/A
@@ -334,9 +335,8 @@ TIMER DRIVER:       PPC internal
 TTY DRIVER:         PPC internal
 ```
 
+## STDIO
 
-STDIO
------
 ```
 PORT:               Console port 0
 ELECTRICAL:         na
@@ -346,13 +346,12 @@ PARITY:             na
 STOP BITS:          na
 ```
 
-Notes
------
+## Notes
 
-This bsp is an instantiation of the generic motorola_powerpc BSP.  It is
-"virtual" in the sense it does not supply any per-bsp files.  Instead,
+This bsp is an instantiation of the generic motorola_powerpc BSP. It is
+"virtual" in the sense it does not supply any per-bsp files. Instead,
 it is defined by the aclocal and make/custom config files which supply
-#defines that adapt the shared powerpc code.  This is seen in the
+#defines that adapt the shared powerpc code. This is seen in the
 bootloader and irq setup files.
 
 Although created for a MTX-603e board, this bsp should be readily
@@ -362,48 +361,49 @@ MCP750 board.
 Some MTX boards have multiple processors, at this time RTEMS does not
 support SMP and there is no internal awareness of the architecture.
 
+# MVME2100
 
-
-MVME2100
-========
 The MVME2100 is a Motorola VMEbus board which is similar to the other
-Motorola PowerPC boards supported by this BSP.  But it does not support
-the Motorola CPU Configuration Register.  This makes it impossible to
+Motorola PowerPC boards supported by this BSP. But it does not support
+the Motorola CPU Configuration Register. This makes it impossible to
 dynamically probe and determine that you are executing on this board
-variant.  So this BSP variant must be explicitly built to only support
-the MVME2100.  The complete list of differences found so far is:
+variant. So this BSP variant must be explicitly built to only support
+the MVME2100. The complete list of differences found so far is:
 
-  * No CPU Configuration Register
-  * one COM port
-  * COM port is on PCI IRQ not ISA IRQ
-  * limited on RAM (32 or 64 MB)
-  * uses the EPIC interrupt controller on the MPC8240
-  * does not have an ISA bus but has an ISA I/O address space
-  * cannot set DBAT2 in bspstart like other variants because
-    there are PCI/ISA Interrupt Acknowledge registers at this space
-    This BSP may have left some PCI memory uncovered
-  * PPCBug starts programs with vectors still in ROM
+- No CPU Configuration Register
+- one COM port
+- COM port is on PCI IRQ not ISA IRQ
+- limited on RAM (32 or 64 MB)
+- uses the EPIC interrupt controller on the MPC8240
+- does not have an ISA bus but has an ISA I/O address space
+- cannot set DBAT2 in bspstart like other variants because
+  there are PCI/ISA Interrupt Acknowledge registers at this space
+  This BSP may have left some PCI memory uncovered
+- PPCBug starts programs with vectors still in ROM
 
 Supported Features:
-  - Interrupt driven console using termios
-  - Network device driver
-  - Real-Time Clock driver
-  - Clock Tick Device Driver
+
+- Interrupt driven console using termios
+- Network device driver
+- Real-Time Clock driver
+- Clock Tick Device Driver
 
 Things to address:
-  - Does not return to monitor
-  - Level 1 cache is disabled for now
-  - Check on trying to read CPU Configuration Register for CHRP/Prep for PCI
-    and report a failure if in the wrong mode.  May be able to set the model
-    but it may be hard to test if we break PPCBug.
-  - Use NVRAM for network configuration information
+
+- Does not return to monitor
+- Level 1 cache is disabled for now
+- Check on trying to read CPU Configuration Register for CHRP/Prep for PCI
+  and report a failure if in the wrong mode. May be able to set the model
+  but it may be hard to test if we break PPCBug.
+- Use NVRAM for network configuration information
 
 BSP Features Not Implemented:
-  - VMEbus mapped in but untested
-  - OpenPIC features not required for BSP are not supported
 
-Memory Map
-----------
+- VMEbus mapped in but untested
+- OpenPIC features not required for BSP are not supported
+
+## Memory Map
+
 ```
                                                      BAT Mapping
 
@@ -471,11 +471,10 @@ Memory Map
     0000 0000   |------------------------------------| ----- 0000 0000
 ```
 
+## TTCP Performance on First Day Run
 
-TTCP Performance on First Day Run
----------------------------------
 Fedora Core 1 on (according to /proc/cpuinfo) a 300 Mhz P3 using Netgear
-10/100 CardBus NIC on a dedicated 10BaseT LAN.  
+10/100 CardBus NIC on a dedicated 10BaseT LAN.
 
 ```
 ON MVME2100:            ttcp -t -s 192.168.2.107
@@ -498,9 +497,8 @@ ttcp-r: 11588 I/O calls, msec/call = 1.36, calls/sec = 751.98
 ttcp-r: 0.0user 15.4sys 0:15real 100% 0i+0d 0maxrss 0+0pf 0+0csw
 ```
 
+# MVME2300
 
-MVME2300
-========
 This BSP was adapted from Eric Valette MCP750 Generic motorola
 port to MVME2300 by Jay Kulpinski <jskulpin@eng01.gdds.com>.
 In other to work correctly, the Tundra Universe chip must
@@ -508,14 +506,14 @@ be turned off using PPCBug as explained below.
 
 The Tundra Universe chip is a bridge between the PCI and VME buses.
 It has four programmable mapping windows in each direction, much like
-the Raven.  PPCBUG lets you specify the mappings if you don't want
-to do it in your application.  The mappings on our board, which may
+the Raven. PPCBUG lets you specify the mappings if you don't want
+to do it in your application. The mappings on our board, which may
 or not be the default Motorola mappings, had one window appearing
-at 0x01000000 in PCI space.  This is the same place the bootloader
-code remapped the Raven registers.  The windows' mappings are 
+at 0x01000000 in PCI space. This is the same place the bootloader
+code remapped the Raven registers. The windows' mappings are
 very likely to be application specific, so I wouldn't worry too
 much about setting them in the BSP, but it would be nice to have
-a standard interface to do so.  Whoever needs that first can 
+a standard interface to do so. Whoever needs that first can
 incorporate the ppcn_60x BSP code for the Universe chip. :-)
 
 These options in PPCBUG's ENV command did the job:
@@ -540,9 +538,8 @@ PCI Slave Image 3 Bound Address Register = 30000000?
 PCI Slave Image 3 Translation Offset     = D0000000?        
 ```
 
+# MVME2400
 
-MVME2400
-========
 The generic motorla_powerpc BSP was adapted to work on a MVME2432 by
 Thomas Doerfler <Thomas.Doerfler@embedded-brains.de>.
 
@@ -575,10 +572,9 @@ PCI Slave Image 3 Bound Address Register = 30000000?
 PCI Slave Image 3 Translation Offset     = D0000000?        
 ```
 
+# Other Boards
 
-Other Boards
-============
-This BSP is designed to support multiple Motorola PowerPC boards.  The
+This BSP is designed to support multiple Motorola PowerPC boards. The
 following extract from some email from Eric Valette should provide
 the basic information required to use this BSP on other models.
 
@@ -670,4 +666,4 @@ int mpc60x_set_exception  (const rtems_raw_except_connect_data* except)
 ```
 
 NB : re readding the code I should have done a switch... TSSSS.A future patche
-     I think.
+I think.

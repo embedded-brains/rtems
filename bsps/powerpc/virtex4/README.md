@@ -1,5 +1,5 @@
-virtex4
-=======
+# virtex4
+
 Adapted from virtex BSP
 
 ```
@@ -14,8 +14,8 @@ MODE:               32 bit mode
 DEBUG MONITOR:
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             405 internal
 SERIAL PORTS:       none
@@ -26,8 +26,8 @@ SCSI:               none
 NETWORKING:         none
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       PPC Decrementer
 IOSUPP DRIVER:      N/A
@@ -36,22 +36,25 @@ TIMER DRIVER:       N/A
 TTY DRIVER:         N/A
 ```
 
-STDIO
------
-PORT:               N/A
-ELECTRICAL:         N/A
-BAUD:               N/A
+## STDIO
+
+PORT: N/A
+ELECTRICAL: N/A
+BAUD: N/A
 BITS PER CHARACTER: N/A
-PARITY:             N/A
-STOP BITS:          N/A
+PARITY: N/A
+STOP BITS: N/A
+
 ```
 
 Board description
 -----------------
 ```
-clock rate:	350 MHz
-ROM:		N/A
-RAM:		128MByte DRAM
+
+clock rate: 350 MHz
+ROM: N/A
+RAM: 128MByte DRAM
+
 ```
 
 Virtex only supports single processor operations.
@@ -92,3 +95,4 @@ modified:
 - bsps/powerpc/virtex4/*
 	well, they should be generic, so there _should_ be no reason
 	to mess around there (but who knows...)
+```

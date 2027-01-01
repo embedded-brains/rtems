@@ -1,5 +1,4 @@
-Motorola MCF5329EVB
-===================
+# Motorola MCF5329EVB
 
 Zoom + (LogicPD)
 
@@ -9,24 +8,22 @@ CORESRAM: 32K
 FLASH: 2M
 DRAM: 32M
 ```
+
 This is a Motorola Zoom evaluation board that uses the MCF5329 Coldfire CPU on
-a logicPD card.  This board is running at 240MHz with DRAM clocking at 80MHz.
+a logicPD card. This board is running at 240MHz with DRAM clocking at 80MHz.
 
 The bsp is configured for the MT46V16M16TG-75:F DRAM.
 
-NOTES
------
+## NOTES
 
 This BSP is based heavily off the 5235 BSP.
 
-TODO
------
+## TODO
 
 Add other drivers for can, i2c, lcd (fb), qspi etc.
 
+## Interrupt map
 
-Interrupt map
--------------
 ```
 +-----+
 |     |
@@ -49,8 +46,8 @@ Interrupt map
 +-----+
 ```
 
-Timing tests
-------------
+## Timing tests
+
 ```
       Timings
 

@@ -1,9 +1,8 @@
-fsmount
-=======
+# fsmount
 
 Author: Thomas Doerfler 02/07/2003
 
-fsmount.c contains the function fsmount. It processes the 
+fsmount.c contains the function fsmount. It processes the
 fs table given as an parameter to create the listed mount points
 and mount the corresponding file systems to their mount points.
 See "c/src/tests/samples/fileio" for a sample on how to use this

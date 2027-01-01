@@ -1,11 +1,11 @@
-Version
-=======
+# Version
+
 The information in this file describes the source of files in
 bsps/shared/dev/nand/ and bsps/include/dev/nand/.
 
 Import from:
 
-  https://github.com/Xilinx/embeddedsw.git
+https://github.com/Xilinx/embeddedsw.git
 
 ```
 commit 5330a64c8efd14f0eef09befdbb8d3d738c33ec2

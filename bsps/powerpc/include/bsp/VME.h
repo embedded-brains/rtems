@@ -55,6 +55,7 @@
  */
 
 #include <stdio.h>
+#include <rtems/rtems/status.h>
 
 /* address modifiers & friends */
 #include <bsp/vme_am_defs.h>
@@ -129,6 +130,10 @@ BSP_VMEInboundPortsShow(FILE *f);
 /* Assert VME SYSRESET */
 void
 BSP_VMEResetBus(void);
+
+/* VME RMW test-and-set of bit 7 */
+rtems_status_code
+BSP_VMEBusTas(volatile void *addr);
 
 #ifdef __cplusplus
 }

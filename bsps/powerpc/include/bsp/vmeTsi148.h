@@ -55,6 +55,7 @@
  */
 
 #include <stdint.h>
+#include <rtems/rtems/status.h>
 #include <bsp/vme_am_defs.h>
 
 
@@ -138,6 +139,14 @@ vmeTsi148ResetBusXX(BERegister *base);
 /* Pull VME SYSRESET line of the 1st controller */
 void
 vmeTsi148ResetBus(void);
+
+/* VME RMW test-and-set of bit 7 */
+rtems_status_code
+vmeTsi148BusTasXX(BERegister *base, volatile void *addr);
+
+/* VME RMW test-and-set of bit 7 on the 1st controller */
+rtems_status_code
+vmeTsi148BusTas(volatile void *addr);
 
 /* NOTE: all non-'XX' versions of driver entry points which
  *       have an associated 'XX' entry point operate on the

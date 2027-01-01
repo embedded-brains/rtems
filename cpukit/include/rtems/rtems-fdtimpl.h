@@ -34,7 +34,8 @@
  * @brief This header file provides the implementation interfaces of the
  *   flattened device tree support.
  *
- * Internal implementation Support for loading, managing and accessing FDT blobs in RTEMS.
+ * Internal implementation Support for loading, managing and accessing FDT blobs
+ * in RTEMS.
  */
 
 /**
@@ -68,15 +69,15 @@
  */
 
 typedef struct {
-  const char *name;   /**< The full path of the FDT item. */
-  int         offset; /**< The offset of the item in the FDT blob. */
+  const char* name; /**< The full path of the FDT item. */
+  int offset;       /**< The offset of the item in the FDT blob. */
 } rtems_fdt_index_entry;
 
 typedef struct {
   int num_entries;                /**< The number of entries in this index. */
-  rtems_fdt_index_entry *entries; /**< An ordered set of entries which we
-                                          *  can binary search. */
-  char *names; /**< Storage allocated for all the path names. */
+  rtems_fdt_index_entry* entries; /**< An ordered set of entries which we
+                                   *  can binary search. */
+  char* names; /**< Storage allocated for all the path names. */
 } rtems_fdt_index;
 
 /**
@@ -84,11 +85,11 @@ typedef struct {
  */
 struct rtems_fdt_blob {
   rtems_chain_node node; /**< The node's link in the chain. */
-  const void      *blob; /**< The FDT blob. */
-  const char      *name; /**< The name of the blob. */
-  int              refs; /**< The number of active references of the blob. */
+  const void* blob;      /**< The FDT blob. */
+  const char* name;      /**< The name of the blob. */
+  int refs;              /**< The number of active references of the blob. */
   rtems_fdt_index
-    index; /**< The index used for quick access to items in the blob. */
+      index; /**< The index used for quick access to items in the blob. */
 };
 
 /**
@@ -97,9 +98,9 @@ struct rtems_fdt_blob {
  * unloaded..
  */
 typedef struct {
-  rtems_mutex         lock;  /**< The FDT lock id */
+  rtems_mutex lock;          /**< The FDT lock id */
   rtems_chain_control blobs; /**< List if loaded blobs. */
-  const char         *paths; /**< Search paths for blobs. */
+  const char* paths;         /**< Search paths for blobs. */
 } rtems_fdt_data;
 
 /**
@@ -115,66 +116,58 @@ typedef struct {
  *
  * @see rtems_fdt_valid_handle().
  */
-static inline bool rtems_fdt_valid_handle_unprotected(
-  const rtems_fdt_handle *handle,
-  const rtems_fdt_data   *fdt
-)
-{
-  if ( handle && handle->blob ) {
-    rtems_chain_node *node;
+static inline bool
+rtems_fdt_valid_handle_unprotected(const rtems_fdt_handle* handle,
+                                   const rtems_fdt_data* fdt) {
+  if (handle && handle->blob) {
+    rtems_chain_node* node;
 
-    node = rtems_chain_first( &fdt->blobs );
+    node = rtems_chain_first(&fdt->blobs);
 
-    while ( !rtems_chain_is_tail( &fdt->blobs, node ) ) {
-      rtems_fdt_blob *blob = (rtems_fdt_blob *) node;
-      if ( handle->blob == blob ) {
+    while (!rtems_chain_is_tail(&fdt->blobs, node)) {
+      rtems_fdt_blob* blob = (rtems_fdt_blob*)node;
+      if (handle->blob == blob) {
         return true;
       }
-      node = rtems_chain_next( node );
+      node = rtems_chain_next(node);
     }
   }
   return false;
 }
 
-static inline int rtems_fdt_deflate(
-  void *dtb,
-  size_t dtb_size,
-  void *cdata,
-  size_t c_size
-)
-{
+static inline int rtems_fdt_deflate(void* dtb, size_t dtb_size, void* cdata,
+                                    size_t c_size) {
   z_stream stream;
-  int      err;
-  stream.next_in = (Bytef *) cdata;
-  stream.avail_in = (uInt) c_size;
-  stream.next_out = (void *) dtb;
-  stream.avail_out = (uInt) dtb_size;
-  stream.zalloc = (alloc_func) 0;
-  stream.zfree = (free_func) 0;
-  err = inflateInit( &stream );
-  if ( err == Z_OK ) {
-    err = inflateReset2( &stream, 31 );
+  int err;
+  stream.next_in = (Bytef*)cdata;
+  stream.avail_in = (uInt)c_size;
+  stream.next_out = (void*)dtb;
+  stream.avail_out = (uInt)dtb_size;
+  stream.zalloc = (alloc_func)0;
+  stream.zfree = (free_func)0;
+  err = inflateInit(&stream);
+  if (err == Z_OK) {
+    err = inflateReset2(&stream, 31);
   }
-  if ( err == Z_OK ) {
-    err = inflate( &stream, Z_FINISH );
+  if (err == Z_OK) {
+    err = inflate(&stream, Z_FINISH);
   }
-  if ( ( err == Z_OK ) || ( err == Z_STREAM_END ) ) {
-    err = inflateEnd( &stream );
+  if ((err == Z_OK) || (err == Z_STREAM_END)) {
+    err = inflateEnd(&stream);
   }
-  if ( ( err != Z_OK ) || ( dtb_size != stream.total_out ) ) {
+  if ((err != Z_OK) || (dtb_size != stream.total_out)) {
     return -RTEMS_FDT_ERR_READ_FAIL;
   }
   return 0;
 }
 
-static inline int rtems_fdt_read_file( int fp, void *data, size_t size )
-{
+static inline int rtems_fdt_read_file(int fp, void* data, size_t size) {
   size_t offset = 0;
-  int    r;
+  int r;
 
-  while ( size ) {
-    r = read( fp, data + offset, size );
-    if ( r < 0 ) {
+  while (size) {
+    r = read(fp, data + offset, size);
+    if (r < 0) {
       return r;
     }
     size -= r;
@@ -184,18 +177,15 @@ static inline int rtems_fdt_read_file( int fp, void *data, size_t size )
   return offset;
 }
 
-static inline int rtems_fdt_load_file(
-  const char *filename,
-  struct stat *stat_buf
-)
-{
+static inline int rtems_fdt_load_file(const char* filename,
+                                      struct stat* stat_buf) {
   int bf;
-  if ( stat( filename, stat_buf ) < 0 ) {
+  if (stat(filename, stat_buf) < 0) {
     return -RTEMS_FDT_ERR_NOT_FOUND;
   }
 
-  bf = open( filename, O_RDONLY );
-  if ( bf < 0 ) {
+  bf = open(filename, O_RDONLY);
+  if (bf < 0) {
     return -RTEMS_FDT_ERR_READ_FAIL;
   }
 

@@ -1,5 +1,5 @@
-virtex5
-=======
+# virtex5
+
 Adapted from virtex BSP
 
 ```
@@ -14,8 +14,8 @@ MODE:               32 bit mode
 DEBUG MONITOR:
 ```
 
-PERIPHERALS
------------
+## PERIPHERALS
+
 ```
 TIMERS:             440 internal
 SERIAL PORTS:       none
@@ -26,8 +26,8 @@ SCSI:               none
 NETWORKING:         none
 ```
 
-DRIVER INFORMATION
-------------------
+## DRIVER INFORMATION
+
 ```
 CLOCK DRIVER:       PPC Decrementer
 IOSUPP DRIVER:      N/A
@@ -36,8 +36,8 @@ TIMER DRIVER:       N/A
 TTY DRIVER:         N/A
 ```
 
-STDIO
------
+## STDIO
+
 ```
 PORT:               N/A
 ELECTRICAL:         N/A
@@ -47,16 +47,16 @@ PARITY:             N/A
 STOP BITS:          N/A
 ```
 
-Board description
------------------
-clock rate:	465 MHz
-ROM:		N/A
-RAM:		4GByte DRAM
+## Board description
+
+clock rate: 465 MHz
+ROM: N/A
+RAM: 4GByte DRAM
 
 Virtex only supports single processor operations.
 
-Porting
--------
+## Porting
+
 This board support package is written for a naked Virtex 5/PPC FPGA
 system. The rough features of such a board are described above.
 The BSP itself makes no assumptions on what is loaded in the FPGA,
@@ -65,12 +65,12 @@ or external, from which code can be run.
 
 This BSP has been constructed so that an application of both firmware
 and software can be layered on top of it by supplying implementations
-for the various 'weak' symbols.  These symbols are prefaced with the
-term 'app_'.  Applications can thus be built outside of the RTEMS
+for the various 'weak' symbols. These symbols are prefaced with the
+term 'app\_'. Applications can thus be built outside of the RTEMS
 directory tree by linking with the appropriate libraries.
 
-The linkcmds file describes the memory layout.  Included in this
-definition is a section of memory named MsgArea.  Output sent to
+The linkcmds file describes the memory layout. Included in this
+definition is a section of memory named MsgArea. Output sent to
 stdout is recorded in this area and can be dumped using the JTAG
 interface, for example.
 
@@ -78,16 +78,16 @@ For adapting this BSP to other boards, the following files should be
 modified:
 
 - bsps/powerpc/virtex5/start/linkcmds
-	for the memory layout required
+  for the memory layout required
 
 - bsps/powerpc/virtex5/start/bspstart.c
-	Here you can select the clock source for the timers and the
-        serial interface (system clock or external clock pin), the
-        clock rates, etc.
+  Here you can select the clock source for the timers and the
+  serial interface (system clock or external clock pin), the
+  clock rates, etc.
 
 - bsps/powerpc/virtex5/include/bsp.h
-	some BSP-related constants
+  some BSP-related constants
 
-- bsps/powerpc/virtex5/*
-	well, they should be generic, so there _should_ be no reason
-	to mess around there (but who knows...)
+- bsps/powerpc/virtex5/\*
+  well, they should be generic, so there _should_ be no reason
+  to mess around there (but who knows...)

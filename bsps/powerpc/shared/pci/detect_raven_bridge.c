@@ -35,8 +35,6 @@ extern const pci_config_access_functions pci_indirect_functions;
  *         have a raven chip so there is no point having 2100 code here
  */
 
-extern unsigned int EUMBBAR;
-
 void detect_host_bridge(void) {
   /*
    * If the processor is an 8240 or an 8245 then the PIC is built

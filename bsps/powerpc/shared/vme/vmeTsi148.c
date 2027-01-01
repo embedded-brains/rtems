@@ -137,6 +137,12 @@
 
 #define TSI_VIACK_1_REG 0x204
 
+#define TSI_RMWAU_REG 0x220 /* RMW PCI address, upper */
+#define TSI_RMWAL_REG 0x224 /* RMW PCI address, lower */
+#define TSI_RMWEN_REG 0x228 /* RMW bit enable */
+#define TSI_RMWC_REG 0x22c  /* RMW compare data */
+#define TSI_RMWS_REG 0x230  /* RMW swap data */
+
 #define TSI_VMCTRL_REG 0x234
 #define TSI_VMCTRL_VSA (1 << 27)
 #define TSI_VMCTRL_VS (1 << 26)
@@ -530,6 +536,37 @@ void vmeTsi148ResetBusXX(BERegister *base) {
 }
 
 void vmeTsi148ResetBus(void) { vmeTsi148ResetBusXX(THEBASE); }
+
+rtems_status_code vmeTsi148BusTasXX(BERegister *base, volatile void *addr) {
+  uint32_t pci_addr;
+  uint32_t vmctrl;
+  uint8_t val;
+  rtems_interrupt_lock_context lock_context;
+
+  CHECK_BASE(base, 1, RTEMS_INCORRECT_STATE);
+
+  pci_addr = (uint32_t)(uintptr_t)addr - PCI_MEM_BASE;
+
+  rtems_interrupt_lock_acquire(&vmeTsi148_lock, &lock_context);
+  TSI_WR(base, TSI_RMWEN_REG, 0x80808080);
+  TSI_WR(base, TSI_RMWC_REG, 0);
+  TSI_WR(base, TSI_RMWS_REG, 0x80808080);
+  TSI_WR(base, TSI_RMWAU_REG, 0);
+  TSI_WR(base, TSI_RMWAL_REG, pci_addr & ~3);
+  vmctrl = TSI_RD(base, TSI_VMCTRL_REG);
+  TSI_WR(base, TSI_VMCTRL_REG, vmctrl | TSI_VMCTRL_RMWEN);
+  TSI_RD(base, TSI_VMCTRL_REG);
+  val = in_8((volatile uint8_t *)addr);
+  TSI_WR(base, TSI_VMCTRL_REG, vmctrl & ~TSI_VMCTRL_RMWEN);
+  TSI_RD(base, TSI_VMCTRL_REG);
+  rtems_interrupt_lock_release(&vmeTsi148_lock, &lock_context);
+
+  return (val & 0x80) ? RTEMS_RESOURCE_IN_USE : RTEMS_SUCCESSFUL;
+}
+
+rtems_status_code vmeTsi148BusTas(volatile void *addr) {
+  return vmeTsi148BusTasXX(THEBASE, addr);
+}
 
 /* convert an address space selector to a corresponding
  * Tsi148 control mode word

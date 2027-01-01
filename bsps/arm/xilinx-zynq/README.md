@@ -1,17 +1,14 @@
-Xilinx Zynq Support
-===================
+# Xilinx Zynq Support
 
 The Zynq is supports the common hard IP that is common to all
 versions of the Zynq device family.
 
-MMU
----
+## MMU
 
 To access the PL (FPGA Logic) create an MMU table in your application
 and create the entries that map to your FPGA IP.
 
-QEMU
-----
+## QEMU
 
 Tested only on Qemu.
 
@@ -23,6 +20,6 @@ cd build
 ../configure --prefix=/opt/qemu --interp-prefix=/opt/qemu
 make
 make install
-export PATH="$PATH:/opt/qemu/bin"
+export PATH="\$PATH:/opt/qemu/bin"
 
 qemu-system-arm -no-reboot -serial null -serial mon:stdio -net none -nographic -M xilinx-zynq-a9 -m 256M -kernel ticker.exe

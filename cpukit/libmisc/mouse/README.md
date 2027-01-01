@@ -1,5 +1,4 @@
-Mouse
-=====
+# Mouse
 
 SOURCE: http://www.kryslix.com/nsfaq/Q.12.html
 
@@ -31,8 +30,8 @@ shell  1         GND
 4      20        DTR     Positive voltage to mouse and reset/detection
 ```
 
-RTS = Request to Send   CTS  = Clear to Send
-DSR = Data Set Ready    DTR  = Data Terminal Ready
+RTS = Request to Send CTS = Clear to Send
+DSR = Data Set Ready DTR = Data Terminal Ready
 GND = Protective Ground SGND = Signal Ground
 
 To function correctly, both the RTS and DTR lines must be
@@ -91,9 +90,7 @@ packet after it is released). If a 4th byte is encountered (i.e., an
 extra byte with D6 set to 0) then D5 of that byte (0x20) indicates the
 status of the middle mouse button.
 
-
-Mouse systems mouse
--------------------
+## Mouse systems mouse
 
 Serial data parameters:
 1200bps, 8 databits, 1 stop-bit
@@ -113,14 +110,14 @@ Byte 5  Y7'     Y6'     Y5'     Y4'     Y3'     Y4'     Y1'     Y0'
 LB is left button state (0=pressed, 1=released)
 CB is center button state (0=pressed, 1=released)
 RB is right button state (0=pressed, 1=released)
-X7-X0 movement in X direction since last packet in signed byte 
-      format (-128..+127), positive direction right
-Y7-Y0 movement in Y direction since last packet in signed byte 
-      format (-128..+127), positive direction up
-X7'-X0' movement in X direction since sending of X7-X0 packet in signed byte 
-      format (-128..+127), positive direction right
-Y7'-Y0' movement in Y direction since sending of Y7-Y0 in signed byte 
-      format (-128..+127), positive direction up
+X7-X0 movement in X direction since last packet in signed byte
+format (-128..+127), positive direction right
+Y7-Y0 movement in Y direction since last packet in signed byte
+format (-128..+127), positive direction up
+X7'-X0' movement in X direction since sending of X7-X0 packet in signed byte
+format (-128..+127), positive direction right
+Y7'-Y0' movement in Y direction since sending of Y7-Y0 in signed byte
+format (-128..+127), positive direction up
 
 The last two bytes in the packet (bytes 4 and 5) contain information
 about movement data changes which have occured after data bytes 2 and
@@ -131,14 +128,13 @@ PS/2 mouse
 The standard PS/2 mouse (such as the Logitech mouse) defaults to 160 CPI
 and can be switched to 40, 80, 160 or 320 CPI via software. The Microsoft
 mouse driver for Windows 3.x and Windows 95 defaults to 160 counts per
-inch. The maximum tracking rate for PS/2 mouse is 40 reports/second *
+inch. The maximum tracking rate for PS/2 mouse is 40 reports/second \*
 255 counts per report, or 10200 counts per second. A 100 CPI mouse could
 discriminate motion up to 102 inches per second while a 400 CPI mouse
 could discriminate motion up to 25.2 inches per second.
 
+## Connector pinout
 
-Connector pinout
-----------------
 ```
 Pin     Wire Name
 1       DATA
@@ -150,8 +146,8 @@ Pin     Wire Name
 Shield  Chassis
 ```
 
-Packet Format
--------------
+## Packet Format
+
 ```
         D7      D6      D5      D4      D3      D2      D1      D0
 Byte 1  XV      XV      YS      XS       1       M       R       L
@@ -167,8 +163,7 @@ XS,YS   Movement data sign bits (1 = negative)
 XV,YV   Movement data overflow bits (1 = overflow has occured)
 ```
 
-Physical connector
-------------------
+## Physical connector
 
 The PS/2 mouse connector has the following pinout when looking at the
 connector on the back of the computer:
@@ -209,22 +204,22 @@ buttons (the M bit is always 0 on 2 button mice).
 
 References
 
-* Original PC mouse info page by Tomi Engdahl
+- Original PC mouse info page by Tomi Engdahl
   http://www.hut.fi/~then/mytexts/mouse.html
 
-* PC Magazine May 28, 1991
+- PC Magazine May 28, 1991
 
-* Programmer's Reference to Genius Mouse
+- Programmer's Reference to Genius Mouse
   ftp://x2ftp.oulu.fi/pub/msdos/programming/docs/gmouse.doc
 
-* Logitech Pointing Device Hardware Information Product Support Document # 1410
+- Logitech Pointing Device Hardware Information Product Support Document # 1410
   ftp://ftp.logitech.com/pub/TechSupport/MOUSE/HELP/1410.txt
 
-* Mice: How do they work? by Richard Torrens
+- Mice: How do they work? by Richard Torrens
   http://box.argonet.co.uk/users/4qd/meece.html
 
-* In Pursuit Of The Perfect Portable Pointer by Intelink Electronics
-from EDN Products Edition April 16, 1977 pages 43-45
+- In Pursuit Of The Perfect Portable Pointer by Intelink Electronics
+  from EDN Products Edition April 16, 1977 pages 43-45
 
-* Programming the Microsoft Mouse 
+- Programming the Microsoft Mouse
   http://www.geocities.com/SiliconValley/2151/mouse.html

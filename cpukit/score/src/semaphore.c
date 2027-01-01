@@ -104,29 +104,39 @@ int _Semaphore_Wait_timed_clock(
   Sem_Control         *sem;
   Thread_queue_Context queue_context;
   ISR_Level            level;
+  Thread_Control      *executing;
+  unsigned int         count;
 
   sem = _Sem_Get( _sem );
   _Thread_queue_Context_initialize( &queue_context );
   _Thread_queue_Context_ISR_disable( &queue_context, level );
+  executing = _Sem_Queue_acquire_critical( sem, &queue_context );
 
-  _Thread_queue_Context_set_thread_state(
-    &queue_context,
-    STATES_WAITING_FOR_SEMAPHORE
-  );
-  _Thread_queue_Context_set_enqueue_timeout_by_clock_id_timespec(
-    &queue_context,
-    abstime,
-    true,
-    clock_id
-  );
-  _Thread_queue_Context_set_ISR_level( &queue_context, level );
-  _Thread_queue_Enqueue(
-    &sem->Queue.Queue,
-    SEMAPHORE_TQ_OPERATIONS,
-    _Thread_Executing,
-    &queue_context
-  );
-  return _Thread_Wait_get_status( _Thread_Executing );
+  count = sem->count;
+  if ( RTEMS_PREDICT_TRUE( count > 0 ) ) {
+    sem->count = count - 1;
+    _Sem_Queue_release( sem, level, &queue_context );
+    return 0;
+  } else {
+    _Thread_queue_Context_set_thread_state(
+      &queue_context,
+      STATES_WAITING_FOR_SEMAPHORE
+    );
+    _Thread_queue_Context_set_enqueue_timeout_by_clock_id_timespec(
+      &queue_context,
+      abstime,
+      true,
+      clock_id
+    );
+    _Thread_queue_Context_set_ISR_level( &queue_context, level );
+    _Thread_queue_Enqueue(
+      &sem->Queue.Queue,
+      SEMAPHORE_TQ_OPERATIONS,
+      executing,
+      &queue_context
+    );
+    return STATUS_GET_POSIX( _Thread_Wait_get_status( executing ) );
+  }
 }
 
 int _Semaphore_Wait_timed_ticks( struct _Semaphore_Control *_sem, uint32_t ticks )

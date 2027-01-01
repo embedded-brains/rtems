@@ -45,8 +45,6 @@
 #include <rtems/bspIo.h>
 #include <rtems/score/idt.h>
 
-extern void apic_spurious_handler(void);
-
 volatile uint32_t* bsp_lapic_base;
 
 /* Maximum count of I/O APICs */
@@ -475,12 +473,6 @@ bool apic_initialize(void)
   /*
    * Software enable the APIC by mapping spurious vector and setting enable bit.
    */
-  uintptr_t old;
-  amd64_install_raw_interrupt(
-    BSP_VECTOR_SPURIOUS,
-    (uintptr_t) apic_spurious_handler,
-    &old
-  );
   bsp_lapic_base[LAPIC_REGISTER_SPURIOUS] =
     LAPIC_SPURIOUS_ENABLE | BSP_VECTOR_SPURIOUS;
 

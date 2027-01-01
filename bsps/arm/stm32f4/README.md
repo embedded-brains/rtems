@@ -1,5 +1,4 @@
-STM32F4-Discovery
-=================
+# STM32F4-Discovery
 
 Tested with STM32F4-Discovery evaluation board.
 
